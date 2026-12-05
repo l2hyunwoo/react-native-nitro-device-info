@@ -244,6 +244,9 @@ class DeviceInfo : HybridDeviceInfoSpec() {
                     Build.MODEL.contains("Emulator") ||
                     Build.MODEL.contains("Android SDK built for x86") ||
                     Build.MANUFACTURER.contains("Genymotion") ||
+                    // Current Google emulator images (sdk_gphone*) use these hardware names.
+                    Build.HARDWARE.contains("goldfish") ||
+                    Build.HARDWARE.contains("ranchu") ||
                     (Build.BRAND.startsWith("generic") && Build.DEVICE.startsWith("generic")) ||
                     "google_sdk" == Build.PRODUCT
             )
@@ -827,7 +830,12 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     override fun isSideLoadingEnabled(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.packageManager.canRequestPackageInstalls()
+            // Throws SecurityException when the app does not declare REQUEST_INSTALL_PACKAGES.
+            try {
+                context.packageManager.canRequestPackageInstalls()
+            } catch (e: SecurityException) {
+                false
+            }
         } else {
             runCatching {
                 @Suppress("DEPRECATION")
