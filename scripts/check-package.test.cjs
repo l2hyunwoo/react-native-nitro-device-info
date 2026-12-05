@@ -54,16 +54,15 @@ before(() => {
 
 function changedArchive(directory, change) {
   const fixture = fs.mkdtempSync(path.join(temporary, 'fixture-'));
-  tar.x({
+  tar.extractSync({
     file: archives.get(directory),
     cwd: fixture,
-    sync: true,
     strict: true,
   });
   change(path.join(fixture, 'package'));
   const filename = path.join(fixture, 'changed.tgz');
-  tar.c(
-    { file: filename, cwd: fixture, gzip: true, sync: true, portable: true },
+  tar.createSync(
+    { file: filename, cwd: fixture, gzip: true, portable: true },
     ['package']
   );
   return filename;
