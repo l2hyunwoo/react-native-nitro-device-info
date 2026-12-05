@@ -94,7 +94,22 @@ function describe(checker, exported, file) {
     exported.flags & ts.SymbolFlags.Alias
       ? checker.getAliasedSymbol(exported)
       : exported;
+  if (sym.flags & (ts.SymbolFlags.Class | ts.SymbolFlags.Enum)) {
+    // shortcut: classes and enums are not serialized structurally; add it when the package exports one.
+    throw new Error(
+      `${exported.getName()}: exported class/enum is not supported`
+    );
+  }
   const out = {};
+  // `export type { x }` removes the value for callers although the alias resolves to the same symbol.
+  if (
+    exported.declarations?.some(
+      (d) =>
+        ts.isExportSpecifier(d) && (d.isTypeOnly || d.parent.parent.isTypeOnly)
+    )
+  ) {
+    out.typeOnly = true;
+  }
   if (sym.flags & ts.SymbolFlags.Value) {
     out.value = checker.typeToString(
       checker.getTypeOfSymbolAtLocation(sym, file),
@@ -102,28 +117,38 @@ function describe(checker, exported, file) {
       typeFlags
     );
   }
+  const typeParameters = (decl) =>
+    (decl.typeParameters ?? []).map((p) => normalize(p.getText()));
   if (sym.flags & ts.SymbolFlags.Interface) {
-    const decl = sym.declarations.find(ts.isInterfaceDeclaration);
+    // Merged interfaces have one declaration per block.
+    const decls = sym.declarations.filter(ts.isInterfaceDeclaration);
     out.interface = {
-      extends: (decl.heritageClauses ?? []).flatMap((h) =>
-        h.types.map((t) => normalize(t.getText()))
+      typeParameters: typeParameters(decls[0]),
+      extends: decls.flatMap((d) =>
+        (d.heritageClauses ?? []).flatMap((h) =>
+          h.types.map((t) => normalize(t.getText()))
+        )
       ),
       members: sortKeys(
         Object.fromEntries(
-          decl.members.map((m) =>
-            m.name
-              ? [m.name.getText(), memberSignature(checker, m)]
-              : [normalize(m.getText()), ts.SyntaxKind[m.kind]]
-          )
+          decls
+            .flatMap((d) => d.members)
+            .map((m) =>
+              m.name
+                ? [m.name.getText(), memberSignature(checker, m)]
+                : [normalize(m.getText()), ts.SyntaxKind[m.kind]]
+            )
         )
       ),
     };
   } else if (sym.flags & ts.SymbolFlags.TypeAlias) {
+    const decl = sym.declarations.find(ts.isTypeAliasDeclaration);
     out.type = checker.typeToString(
       checker.getDeclaredTypeOfSymbol(sym),
       undefined,
       typeFlags | ts.TypeFormatFlags.InTypeAlias
     );
+    if (decl?.typeParameters) out.typeParameters = typeParameters(decl);
   }
   return out;
 }
@@ -131,14 +156,18 @@ function describe(checker, exported, file) {
 function memberSignature(checker, member) {
   const symbol = checker.getSymbolAtLocation(member.name);
   const type = checker.getTypeOfSymbolAtLocation(symbol, member);
+  const optional = member.questionToken ? '?' : '';
   if (ts.isMethodSignature(member)) {
-    const [sig] = type.getCallSignatures();
-    return `method ${checker.signatureToString(sig, undefined, typeFlags)}`;
+    // The symbol's type carries every overload; strip `| undefined` from optional methods.
+    const signatures = checker
+      .getNonNullableType(type)
+      .getCallSignatures()
+      .map((sig) => checker.signatureToString(sig, undefined, typeFlags));
+    return `method${optional} ${signatures.join(' & ')}`;
   }
   const readonly = member.modifiers?.some(
     (m) => m.kind === ts.SyntaxKind.ReadonlyKeyword
   );
-  const optional = member.questionToken ? '?' : '';
   return `${readonly ? 'readonly ' : ''}property${optional}: ${checker.typeToString(type, undefined, typeFlags)}`;
 }
 

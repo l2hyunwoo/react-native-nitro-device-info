@@ -139,7 +139,7 @@ const EXPECTED_ERRORS: Partial<
   Record<Member, Partial<Record<string, { pattern: RegExp }>>>
 > = {
   getDeviceToken: {
-    android: { pattern: /.*/ },
+    android: { pattern: /getDeviceToken\(\) is only available on iOS/ },
     ios: { pattern: /com\.apple\.devicecheck\.error Code=1\b/ },
   },
 };
@@ -274,7 +274,12 @@ class Boundary extends Component<
   }
 }
 
-type HookResult = { first?: { value: unknown; ms: number }; error?: unknown };
+type HookResult = {
+  first?: { value: unknown; ms: number };
+  last?: unknown;
+  invalid?: { value: unknown };
+  error?: unknown;
+};
 
 function HookProbeView({
   probe,
@@ -287,6 +292,8 @@ function HookProbeView({
 }) {
   const value = probe.use();
   result.first ??= { value, ms: performance.now() - mountedAt };
+  result.last = value;
+  if (!result.invalid && !probe.valid(value)) result.invalid = { value };
   return null;
 }
 
@@ -299,20 +306,23 @@ function HookProbes({ onDone }: { onDone: () => void }) {
   const mountedAt = useRef(performance.now()).current;
   useEffect(() => {
     const timer = setTimeout(() => {
-      for (const [name, probe] of Object.entries(HOOKS)) {
+      for (const name of Object.keys(HOOKS)) {
         const r = results[name]!;
         const ms = r.first?.ms ?? HOOK_WINDOW_MS;
         if (r.error !== undefined) {
           report(`hook:${name}`, 'sync', false, ms, {
             error: errorMessage(r.error),
           });
-        } else if (!r.first || !probe.valid(r.first.value)) {
+        } else if (!r.first || r.invalid) {
           report(`hook:${name}`, 'sync', false, ms, {
-            error: 'unexpected first value type',
-            value: r.first?.value,
+            error: 'unexpected value type',
+            value: r.invalid?.value,
           });
         } else {
-          report(`hook:${name}`, 'sync', true, ms, { value: r.first.value });
+          report(`hook:${name}`, 'sync', true, ms, {
+            value: r.first.value,
+            last: r.last,
+          });
         }
       }
       onDone();

@@ -28,7 +28,11 @@ mkdir -p "$log_dir"
 raw_log=$log_dir/device-$platform.log
 result_log=$log_dir/smoke-rn-$platform.log
 pids=()
-cleanup() { for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done; }
+restore_js_location=
+cleanup() {
+  for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done
+  if [[ -n $restore_js_location ]]; then $restore_js_location >/dev/null 2>&1 || true; fi
+}
 trap cleanup EXIT
 die() { echo "smoke: $*" >&2; exit 1; }
 
@@ -68,6 +72,12 @@ if [[ $platform == ios ]]; then
     "$app/ios/build/Build/Products/Debug-iphonesimulator/NitroDeviceInfoExample.app"
   xcrun simctl terminate "$udid" "$bundle_id" 2>/dev/null || true
   # The prebuilt React core ignores RCT_METRO_PORT; this user default selects the server.
+  # Restore the previous value on exit so normal debug launches use their usual server.
+  if prev_js_location=$(xcrun simctl spawn "$udid" defaults read "$bundle_id" RCT_jsLocation 2>/dev/null); then
+    restore_js_location="xcrun simctl spawn $udid defaults write $bundle_id RCT_jsLocation $prev_js_location"
+  else
+    restore_js_location="xcrun simctl spawn $udid defaults delete $bundle_id RCT_jsLocation"
+  fi
   xcrun simctl spawn "$udid" defaults write "$bundle_id" RCT_jsLocation "localhost:$port"
   xcrun simctl spawn "$udid" log stream --style compact --level info \
     --predicate 'subsystem == "com.facebook.react.log"' >"$raw_log" 2>&1 &
@@ -80,6 +90,7 @@ else
     for s in $(adb devices | awk '/^emulator-[0-9]+\tdevice$/ {print $1}'); do
       [[ $(adb -s "$s" emu avd name 2>/dev/null | head -1 | tr -d '\r') == "$avd" ]] && echo "$s" && return
     done
+    return 0
   }
   serial=$(find_serial)
   if [[ -z $serial ]]; then
@@ -88,7 +99,12 @@ else
     for _ in $(seq 120); do serial=$(find_serial); [[ -n $serial ]] && break; sleep 2; done
     [[ -n $serial ]] || die "emulator $avd did not start"
   fi
-  until [[ $(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; do sleep 2; done
+  for _ in $(seq 150); do
+    [[ $(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]] && break
+    sleep 2
+  done
+  [[ $(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]] ||
+    die "emulator $serial did not finish booting within 300s"
   abi=$(adb -s "$serial" shell getprop ro.product.cpu.abi | tr -d '\r')
   echo "smoke: building Android for $serial/$abi (log: $log_dir/build-android.log)"
   # assemble + `adb -s` install so no other connected device is touched.
