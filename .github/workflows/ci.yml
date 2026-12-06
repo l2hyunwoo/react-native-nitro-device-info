@@ -121,6 +121,33 @@ jobs:
           npm pack ./packages/react-native --ignore-scripts --pack-destination ./packages/react-native
           yarn test:web
 
+  mcp-server:
+    name: MCP Server
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Type check MCP server
+        run: yarn workspace @nitro-device-info/mcp-server typecheck
+
+      # The build bundles packages/core/src/DeviceInfo.nitro.ts and docs/docs into data/.
+      - name: Build MCP server
+        run: yarn workspace @nitro-device-info/mcp-server build
+
+      - name: Run MCP server tests
+        run: yarn workspace @nitro-device-info/mcp-server test
+
   build-ios:
     name: Build iOS
     runs-on: xcode-27
