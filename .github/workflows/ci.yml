@@ -2,16 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [v2]
   pull_request:
-    branches: [main, develop]
-  workflow_call:
-    inputs:
-      full_validation:
-        description: Run every check for a release
-        type: boolean
-        required: false
-        default: true
+    branches: [v2]
 
 permissions:
   contents: read
@@ -20,76 +13,14 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  BUN_VERSION: 1.4.4
+
 jobs:
-  # Detect which files changed to conditionally run jobs
-  changes:
-    name: Detect Changes
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    runs-on: ubuntu-26.04
-    outputs:
-      integrity: ${{ inputs.full_validation && 'true' || steps.filter.outputs.integrity }}
-      library: ${{ inputs.full_validation && 'true' || steps.filter.outputs.library }}
-      mcp-server: ${{ inputs.full_validation && 'true' || steps.filter.outputs.mcp-server }}
-      docs: ${{ inputs.full_validation && 'true' || steps.filter.outputs.docs }}
-      deps: ${{ inputs.full_validation && 'true' || steps.filter.outputs.deps }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-
-      - name: Check for changes
-        if: ${{ !inputs.full_validation }}
-        uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
-        id: filter
-        with:
-          filters: |
-            library:
-              - 'packages/react-native-nitro-device-info/**'
-              - 'example/showcase/**'
-              - 'example/benchmark/**'
-            integrity:
-              - 'packages/react-native-nitro-device-integrity/**'
-              - 'example/integrity-demo/**'
-            mcp-server:
-              - 'packages/mcp-server/**'
-              - 'packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts'
-              - 'packages/react-native-nitro-device-integrity/src/DeviceIntegrity.nitro.ts'
-              - 'docs/**'
-              - 'README.md'
-            docs:
-              - 'docs/**'
-            deps:
-              - 'package.json'
-              - 'yarn.lock'
-              - '.yarn/patches/**'
-              - 'scripts/**'
-              - '.changeset/**'
-              - '.github/actions/**'
-              - '.github/workflows/release.yml'
-              - '.yarnrc.yml'
-              - '.nvmrc'
-              - '.github/workflows/ci.yml'
-              - 'jest.config.js'
-              - 'tsconfig.json'
-
-      - name: Debug outputs
-        run: |
-          echo "integrity=${{ steps.filter.outputs.integrity }}"
-          echo "library=${{ steps.filter.outputs.library }}"
-          echo "mcp-server=${{ steps.filter.outputs.mcp-server }}"
-          echo "docs=${{ steps.filter.outputs.docs }}"
-          echo "deps=${{ steps.filter.outputs.deps }}"
-
   lint:
     name: Lint
     runs-on: ubuntu-26.04
     timeout-minutes: 30
-    needs: changes
-    if: ${{ needs.changes.outputs.library == 'true' || needs.changes.outputs.mcp-server == 'true' || needs.changes.outputs.integrity == 'true' || needs.changes.outputs.deps == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -109,69 +40,57 @@ jobs:
       - name: Run oxlint
         run: yarn lint
 
+      - name: Generate nitrogen code
+        run: yarn nitrogen
+
       - name: Run TypeScript type check
         run: yarn typecheck
 
-      - name: Build library
-        if: ${{ needs.changes.outputs.library == 'true' || needs.changes.outputs.deps == 'true' }}
-        run: yarn prepare
+      - name: Check host copies of packages/core
+        run: node scripts/materialize.mjs --check
 
-      - name: Run library tests
-        if: ${{ needs.changes.outputs.library == 'true' || needs.changes.outputs.deps == 'true' }}
-        run: yarn workspace react-native-nitro-device-info test --runInBand
-
-      - name: Check public DeviceType union
-        if: ${{ needs.changes.outputs.library == 'true' || needs.changes.outputs.deps == 'true' }}
-        run: yarn tsc --noEmit --strict --skipLibCheck --module esnext --moduleResolution bundler --target es2022 --jsx react-jsx packages/react-native-nitro-device-info/src/__tests__/device-type.typetest.ts
-
-      - name: Run integrity regression tests
-        if: ${{ needs.changes.outputs.integrity == 'true' || needs.changes.outputs.deps == 'true' }}
-        run: yarn test:integrity
-
-      - name: Type check and build integrity library
-        if: ${{ needs.changes.outputs.integrity == 'true' || needs.changes.outputs.deps == 'true' }}
-        run: |
-          yarn workspace react-native-nitro-device-integrity typecheck
-          yarn workspace react-native-nitro-device-integrity prepare
-
-  build:
-    name: Build Library
+  # 2.x keeps the 1.x public API: compare with main on every push and pull request.
+  public-api:
+    name: Public API
     runs-on: ubuntu-26.04
     timeout-minutes: 30
-    needs: changes
-    if: ${{ needs.changes.outputs.library == 'true' || needs.changes.outputs.deps == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
           cache: 'yarn'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
 
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Build TypeScript
-        run: yarn prepare
+      - name: Install the NitroUI package
+        working-directory: packages/nitro-ui
+        run: bun install --frozen-lockfile && bun run specs
 
-      - name: Verify build outputs
-        run: |
-          test -d packages/react-native-nitro-device-info/lib/module || exit 1
-          test -d packages/react-native-nitro-device-info/lib/typescript || exit 1
-          test -d packages/react-native-nitro-device-info/nitrogen/generated || exit 1
+      - name: Generate nitrogen code
+        run: yarn nitrogen
 
-  build-ios:
-    name: Build iOS (${{ matrix.linkage }})
-    runs-on: xcode-27
-    timeout-minutes: 60
-    needs: changes
-    if: ${{ needs.changes.outputs.library == 'true' || needs.changes.outputs.deps == 'true' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        linkage: [static, dynamic]
+      - name: Compare with main and between hosts
+        run: node scripts/compare-public-api.mjs --base origin/main
+
+      - name: Check host boundaries
+        run: bash scripts/check-boundaries.sh
+
+  test:
+    name: Test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -181,12 +100,6 @@ jobs:
         with:
           node-version: '22'
           cache: 'yarn'
-
-      - name: Cache CocoaPods downloads
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/Library/Caches/CocoaPods
-          key: pods-download-${{ runner.os }}-${{ matrix.linkage }}-${{ hashFiles('example/showcase/package.json') }}
 
       - name: Install dependencies
         run: yarn install --immutable
@@ -194,45 +107,63 @@ jobs:
       - name: Build library
         run: yarn prepare
 
-      - name: Install example dependencies
-        working-directory: example/showcase
+      # The hooks import the package by name, which resolves to the built types.
+      - name: Check public DeviceType union
+        run: yarn tsc --noEmit --strict --skipLibCheck --module esnext --moduleResolution bundler --target es2022 --jsx react-jsx packages/react-native/src/__tests__/device-type.typetest.ts
+
+      - name: Run library tests
+        run: yarn workspace @nitro-device-info/react-native test --runInBand
+
+      - name: Test the packed web entry
+        run: |
+          npm pack ./packages/react-native --ignore-scripts --pack-destination ./packages/react-native
+          yarn test:web
+
+  build-ios:
+    name: Build iOS
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: 'yarn'
+
+      - name: Cache React Native SwiftPM artifacts
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/Library/Caches/ReactNative/spm-artifacts
+          key: ${{ runner.os }}-rn-spm-${{ hashFiles('yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-rn-spm-
+
+      - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Install Pods
-        working-directory: example/showcase/ios
-        # The Podfile treats any set USE_FRAMEWORKS as a linkage, so only export it for the dynamic leg.
-        run: |
-          if [ "${{ matrix.linkage }}" = "dynamic" ]; then export USE_FRAMEWORKS=dynamic; fi
-          pod install
+      - name: Build library
+        run: yarn prepare
+
+      # Nitro v1 builds iOS through Swift Package Manager (react-native spm), not CocoaPods.
+      - name: Set up Swift packages
+        working-directory: example/showcase
+        run: yarn react-native spm --yes
 
       - name: Build iOS app
-        working-directory: example/showcase
+        working-directory: example/showcase/ios
         run: |
-          xcodebuild \
-            -workspace ios/NitroDeviceInfoExample.xcworkspace \
-            -scheme NitroDeviceInfoExample \
-            -configuration Release \
-            -sdk iphonesimulator \
-            -derivedDataPath ios/build \
-            -quiet \
-            CODE_SIGNING_ALLOWED=NO
-
-      - name: Verify bundled privacy manifest
-        working-directory: example/showcase
-        # Static linkage puts the bundle at the app root; dynamic linkage puts it inside NitroDeviceInfo.framework.
-        run: |
-          app=ios/build/Build/Products/Release-iphonesimulator/NitroDeviceInfoExample.app
-          manifests=$(find "$app" -path '*/NitroDeviceInfo_privacy.bundle/PrivacyInfo.xcprivacy')
-          echo "$manifests"
-          test "$(printf '%s\n' "$manifests" | grep -c .)" -eq 1
-          plutil -lint "$manifests"
+          set -o pipefail
+          xcodebuild -project NitroDeviceInfoExample.xcodeproj -scheme NitroDeviceInfoExample \
+            -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ci -quiet CODE_SIGNING_ALLOWED=NO build
 
   build-android:
     name: Build Android
     runs-on: ubuntu-26.04
     timeout-minutes: 30
-    needs: changes
-    if: ${{ needs.changes.outputs.library == 'true' || needs.changes.outputs.deps == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -255,8 +186,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-            example/showcase/android/.gradle
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', '**/gradle.properties') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('example/showcase/android/**/*.gradle*', 'packages/react-native/android/*.gradle', '**/gradle-wrapper.properties') }}
           restore-keys: |
             gradle-${{ runner.os }}-
 
@@ -266,43 +196,30 @@ jobs:
       - name: Build library
         run: yarn prepare
 
-      - name: Install example dependencies
-        working-directory: example/showcase
-        run: yarn install --immutable
-
-      - name: Run ktlint checks
-        working-directory: example/showcase/android
-        run: ./gradlew :react-native-nitro-device-info:ktlintCheck --no-daemon
-
       - name: Build Android app
         working-directory: example/showcase/android
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: ./gradlew :app:assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon --console=plain
 
-  build-integrity:
-    name: Build Integrity (${{ matrix.platform }})
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
-    needs: [changes, lint]
-    if: ${{ needs.changes.outputs.integrity == 'true' || needs.changes.outputs.deps == 'true' }}
+  build-nitro-ui:
+    name: Build NitroUI (${{ matrix.platform }})
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: ios
-            runner: xcode-27
           - platform: android
             runner: ubuntu-26.04
+          - platform: ios
+            runner: xcode-27
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          node-version: '22'
-          cache: 'yarn'
+          bun-version: ${{ env.BUN_VERSION }}
 
       - name: Setup Java
         if: matrix.platform == 'android'
@@ -318,130 +235,24 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-            example/integrity-demo/android/.gradle
-          key: integrity-gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', '**/gradle.properties') }}
+          key: ${{ runner.os }}-gradle-nitro-ui-${{ hashFiles('example-nitro-ui/android/gradle/wrapper/gradle-wrapper.properties', 'example-nitro-ui/android/**/*.gradle.kts', 'packages/nitro-ui/android/nitro-ui.gradle') }}
           restore-keys: |
-            integrity-gradle-${{ runner.os }}-
+            ${{ runner.os }}-gradle-nitro-ui-
 
-      - name: Cache CocoaPods downloads
-        if: matrix.platform == 'ios'
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/Library/Caches/CocoaPods
-          key: pods-download-${{ runner.os }}-${{ hashFiles('example/integrity-demo/package.json') }}
+      # The example copies the package through `file:`, so generate its nitrogen code first.
+      - name: Install the NitroUI package
+        working-directory: packages/nitro-ui
+        run: bun install --frozen-lockfile && bun run specs
 
-      - name: Install dependencies
-        run: yarn install --immutable
+      - name: Install the NitroUI example
+        working-directory: example-nitro-ui
+        run: bun install --frozen-lockfile
 
-      - name: Build integrity library
-        run: yarn workspace react-native-nitro-device-integrity prepare
-
-      - name: Run Swift native regression tests
-        if: matrix.platform == 'ios'
-        run: yarn test:integrity:ios
-
-      - name: Run Android native regression tests
-        if: matrix.platform == 'android'
-        run: yarn test:integrity:android
-
-      - name: Install Pods
-        if: matrix.platform == 'ios'
-        working-directory: example/integrity-demo/ios
-        run: pod install
-
-      - name: Build iOS app
-        if: matrix.platform == 'ios'
-        working-directory: example/integrity-demo
+      - name: Build the NitroUI example
+        working-directory: example-nitro-ui
         run: |
-          xcodebuild \
-            -workspace ios/NitroDeviceIntegrityDemo.xcworkspace \
-            -scheme NitroDeviceIntegrityDemo \
-            -configuration Release \
-            -sdk iphonesimulator \
-            -derivedDataPath ios/build \
-            -quiet \
-            CODE_SIGNING_ALLOWED=NO
-
-      - name: Build Android app
-        if: matrix.platform == 'android'
-        working-directory: example/integrity-demo/android
-        run: ./gradlew :app:assembleDebug --no-daemon
-
-  validate-package:
-    name: Validate Public NPM Packages
-    runs-on: ubuntu-26.04
-    timeout-minutes: 30
-    needs: changes
-    if: ${{ needs.changes.outputs.library == 'true' || needs.changes.outputs.integrity == 'true' || needs.changes.outputs.mcp-server == 'true' || needs.changes.outputs.deps == 'true' }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: '22'
-          cache: 'yarn'
-
-      - name: Install npm used by the release pipeline
-        run: npm install --global npm@11.5.1
-
-      - name: Install dependencies
-        run: yarn install --immutable
-
-      - name: Build public packages
-        run: |
-          yarn prepare
-          yarn workspace react-native-nitro-device-integrity prepare
-          yarn workspace @react-native-nitro-device-info/mcp-server build
-
-      - name: Run release regression tests
-        run: yarn test:release
-
-      - name: Pack public packages without rebuilding
-        run: |
-          npm pack ./packages/react-native-nitro-device-info --ignore-scripts --pack-destination ./packages/react-native-nitro-device-info
-          npm pack ./packages/react-native-nitro-device-integrity --ignore-scripts --pack-destination ./packages/react-native-nitro-device-integrity
-          npm pack ./packages/mcp-server --ignore-scripts --pack-destination ./packages/mcp-server
-
-      - name: Verify package archives
-        run: node scripts/check-package.cjs packages/react-native-nitro-device-info/*.tgz packages/react-native-nitro-device-integrity/*.tgz packages/mcp-server/*.tgz
-
-      - name: Verify web package hooks
-        run: yarn test:web
-
-  # MCP Server CI also tracks the specs and documentation bundled in its archive
-  mcp-server:
-    name: MCP Server
-    runs-on: ubuntu-26.04
-    timeout-minutes: 30
-    needs: changes
-    if: ${{ needs.changes.outputs.mcp-server == 'true' || needs.changes.outputs.deps == 'true' }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: '22'
-          cache: 'yarn'
-
-      - name: Install dependencies
-        run: yarn install --immutable
-
-      - name: Type check MCP server
-        run: yarn workspace @react-native-nitro-device-info/mcp-server typecheck
-
-      - name: Build MCP server
-        run: yarn workspace @react-native-nitro-device-info/mcp-server build
-
-      - name: Run MCP server tests
-        run: yarn workspace @react-native-nitro-device-info/mcp-server test
-
-      - name: Verify build outputs
-        run: |
-          test -d packages/mcp-server/dist || exit 1
-          test -f packages/mcp-server/dist/index.js || exit 1
+          if [[ "${{ matrix.platform }}" == android ]]; then
+            bun run nitro-ui android --build-only --abi x86_64
+          else
+            bun run nitro-ui ios --build-only
+          fi

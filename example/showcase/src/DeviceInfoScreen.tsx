@@ -8,7 +8,7 @@ import {
   SafeAreaView,
   RefreshControl,
 } from 'react-native';
-import { createDeviceInfo } from 'react-native-nitro-device-info';
+import { createDeviceInfo } from '@nitro-device-info/react-native';
 import { PropertyCategory } from './types';
 import type { DeviceProperty } from './types';
 import { PROPERTY_CONFIGS, isPlatformSupported } from './config/propertyCategories';
@@ -112,7 +112,7 @@ export default function DeviceInfoScreen() {
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.title}>Device Information</Text>
-          <Text style={styles.subtitle}>react-native-nitro-device-info</Text>
+          <Text style={styles.subtitle}>@nitro-device-info/react-native</Text>
           <Text style={styles.propertyCount}>
             {properties.length} properties • {categoryKeys.length} categories
           </Text>

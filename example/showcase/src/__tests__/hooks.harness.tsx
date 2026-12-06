@@ -10,7 +10,7 @@ import {
   useBatteryLevel,
   usePowerState,
   useIsHeadphonesConnected,
-} from 'react-native-nitro-device-info';
+} from '@nitro-device-info/react-native';
 
 describe('React Hooks - Battery', () => {
   test('useBatteryLevel returns valid battery level', async () => {

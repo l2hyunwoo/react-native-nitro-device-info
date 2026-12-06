@@ -7,7 +7,7 @@
 
 import { describe, test, expect } from 'react-native-harness';
 import { Platform } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 describe('Edge Cases - No SIM Card', () => {
   test('getCarrier returns string without crashing', async () => {

@@ -7,7 +7,7 @@
 
 import { describe, test, expect } from 'react-native-harness';
 import { Platform } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 import { isValidDeviceType, VALID_DEVICE_TYPES } from './types';
 
 describe('Core Device Properties', () => {

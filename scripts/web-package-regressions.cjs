@@ -8,17 +8,22 @@ const { after, test } = require('node:test');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
-const packageDir = path.join(root, 'packages/react-native-nitro-device-info');
+const packageDir = path.join(root, 'packages/react-native');
 const { name, version } = require(path.join(packageDir, 'package.json'));
 const { buildSync } = createRequire(
   path.join(root, 'example/showcase/package.json')
 )('esbuild');
 const consumer = fs.mkdtempSync(path.join(os.tmpdir(), 'nitro-web-package-'));
 after(() => fs.rmSync(consumer, { recursive: true, force: true }));
-fs.mkdirSync(path.join(consumer, 'node_modules'));
+fs.mkdirSync(path.dirname(path.join(consumer, 'node_modules', name)), {
+  recursive: true,
+});
 execFileSync('tar', [
   '-xzf',
-  path.join(packageDir, `${name}-${version}.tgz`),
+  path.join(
+    packageDir,
+    `${name.replace(/^@/, '').replace('/', '-')}-${version}.tgz`
+  ),
   '-C',
   consumer,
 ]);
@@ -44,7 +49,12 @@ function bundle(entry, platform = 'browser', conditions = []) {
     conditions,
     format: 'cjs',
     tsconfigRaw: {},
-    external: ['react', 'react-native', 'react-native-nitro-modules'],
+    external: [
+      'react',
+      'react-native',
+      'react-native-nitro-modules',
+      'nitro-core',
+    ],
   });
 }
 

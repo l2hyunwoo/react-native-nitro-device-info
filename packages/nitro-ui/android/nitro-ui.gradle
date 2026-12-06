@@ -1,0 +1,12 @@
+android {
+  defaultConfig {
+    consumerProguardFiles(new File(buildscript.sourceFile.parentFile, "proguard-rules.pro"))
+  }
+}
+
+dependencies {
+  implementation("androidx.core:core-ktx:1.13.1")
+  // hasGms() checks for Google Play services at run time.
+  compileOnly("com.google.android.gms:play-services-base:18.5.0")
+  implementation("com.android.installreferrer:installreferrer:2.2")
+}

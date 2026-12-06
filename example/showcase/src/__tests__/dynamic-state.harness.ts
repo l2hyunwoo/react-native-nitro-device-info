@@ -7,7 +7,7 @@
 
 import { describe, test, expect } from 'react-native-harness';
 import { Platform } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 import { isValidPowerState, isValidBcp47 } from './types';
 
 describe('Dynamic State APIs - Battery', () => {

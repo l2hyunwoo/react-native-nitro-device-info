@@ -7,7 +7,7 @@
 
 import { describe, test, expect } from 'react-native-harness';
 import { Platform } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 import { isValidNavigationMode, VALID_NAVIGATION_MODES } from './types';
 
 const describeIOS = Platform.OS === 'ios' ? describe : describe.skip;

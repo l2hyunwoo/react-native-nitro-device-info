@@ -1,23 +1,27 @@
 #!/usr/bin/env bash
-# Smoke-tests every DeviceInfo member and hook in the showcase app on a simulator/emulator.
+# Smoke-tests every DeviceInfo member and hook on a simulator/emulator.
 #
-# Usage: bash scripts/smoke.sh rn <ios|android>
+# Usage: bash scripts/smoke.sh <rn|nitro-ui> <ios|android>
 #
-# Builds the showcase Debug app, serves the smoke runner (example/showcase/src/smoke)
-# from Metro started with NITRO_SMOKE=1, launches the app, reads `SMOKE ...` lines from
-# the device log and exits 0 only when fail=0 and pass equals the expected item count.
+# rn: builds the showcase Debug app and serves the smoke runner (example/showcase/src/smoke)
+# from Metro started with NITRO_SMOKE=1.
+# nitro-ui: builds example-nitro-ui in Release with the NitroUI CLI (Bun on PATH, after
+# `bun install` in packages/nitro-ui and example-nitro-ui).
+# Then launches the app, reads `SMOKE ...` lines from the device log and exits 0 only
+# when fail=0 and pass equals the expected item count.
 #
 # Environment:
-#   SMOKE_METRO_PORT   Metro port (default 8082)
+#   SMOKE_METRO_PORT   Metro port for rn (default 8082)
 #   SMOKE_IOS_UDID     simulator UDID (default: first booted iPhone simulator)
 #   SMOKE_ANDROID_AVD  AVD to use (default nitro_release_verify); booted if not running
 #   SMOKE_LOG_DIR      where logs go (default $TMPDIR/nitro-device-info-smoke)
 set -euo pipefail
 
-[[ "${1:-}" == rn && "${2:-}" =~ ^(ios|android)$ ]] || {
-  echo "Usage: bash scripts/smoke.sh rn <ios|android>" >&2
+[[ "${1:-}" =~ ^(rn|nitro-ui)$ && "${2:-}" =~ ^(ios|android)$ ]] || {
+  echo "Usage: bash scripts/smoke.sh <rn|nitro-ui> <ios|android>" >&2
   exit 2
 }
+host=$1
 platform=$2
 root=$(cd "$(dirname "$0")/.." && pwd)
 app=$root/example/showcase
@@ -25,12 +29,18 @@ bundle_id=nitrodeviceinfo.example
 port=${SMOKE_METRO_PORT:-8082}
 log_dir=${SMOKE_LOG_DIR:-${TMPDIR:-/tmp}/nitro-device-info-smoke}
 mkdir -p "$log_dir"
-raw_log=$log_dir/device-$platform.log
-result_log=$log_dir/smoke-rn-$platform.log
+raw_log=$log_dir/device-$host-$platform.log
+result_log=$log_dir/smoke-$host-$platform.log
+nitro_ui_app=$root/example-nitro-ui
+nitro_ui_id=com.example.nitrodeviceinfoexample
+# The example installs packages/nitro-ui as a copy (file:), like a registry install; recopy it.
+refresh_nitro_ui_package() {
+  rm -rf node_modules/@nitro-device-info/nitro-ui && bun install
+}
 pids=()
 restore_js_location=
 cleanup() {
-  for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done
+  for p in ${pids[@]+"${pids[@]}"}; do kill "$p" 2>/dev/null || true; done
   if [[ -n $restore_js_location ]]; then $restore_js_location >/dev/null 2>&1 || true; fi
 }
 trap cleanup EXIT
@@ -43,12 +53,14 @@ expected=$(node "$root/scripts/compare-public-api.mjs" | node -e '
   console.log(members + hooks);')
 echo "smoke: expecting $expected items"
 
-if curl -sf "http://localhost:$port/status" >/dev/null; then
-  die "port $port is already in use; stop that server or set SMOKE_METRO_PORT"
+if [[ $host == rn ]]; then
+  if curl -sf "http://localhost:$port/status" >/dev/null; then
+    die "port $port is already in use; stop that server or set SMOKE_METRO_PORT"
+  fi
+  (cd "$app" && NITRO_SMOKE=1 exec npx react-native start --port "$port" --reset-cache) \
+    >"$log_dir/metro-$platform.log" 2>&1 &
+  pids+=($!)
 fi
-(cd "$app" && NITRO_SMOKE=1 exec npx react-native start --port "$port" --reset-cache) \
-  >"$log_dir/metro-$platform.log" 2>&1 &
-pids+=($!)
 
 if [[ $platform == ios ]]; then
   udid=${SMOKE_IOS_UDID:-$(xcrun simctl list devices booted -j | node -e '
@@ -57,13 +69,19 @@ if [[ $platform == ios ]]; then
   [[ -n $udid ]] || die "no booted iPhone simulator; boot one or set SMOKE_IOS_UDID"
   xcrun simctl boot "$udid" 2>/dev/null || true
   xcrun simctl bootstatus "$udid" -b >/dev/null
-  # Same test as CocoaPods' "sandbox is not in sync" check: install when Pods/ is missing or stale.
-  if ! cmp -s "$app/ios/Podfile.lock" "$app/ios/Pods/Manifest.lock"; then
-    echo "smoke: pod install"
-    (cd "$app/ios" && pod install) >"$log_dir/pod-install.log" 2>&1 || die "pod install failed"
-  fi
+  if [[ $host == nitro-ui ]]; then
+    echo "smoke: building NitroUI iOS (log: $log_dir/build-nitro-ui-ios.log)"
+    (cd "$nitro_ui_app" && refresh_nitro_ui_package && bun run nitro-ui prepare && bun run ios --device "$udid" --release) \
+      >"$log_dir/build-nitro-ui-ios.log" 2>&1 || die "NitroUI iOS build failed"
+    bundle_id=$nitro_ui_id
+    xcrun simctl terminate "$udid" "$bundle_id" 2>/dev/null || true
+    # NitroUI logs console output to the unified log under the app's bundle ID.
+    xcrun simctl spawn "$udid" log stream --style compact --level info \
+      --predicate "subsystem == \"$bundle_id\"" >"$raw_log" 2>&1 &
+    pids+=($!)
+  else
   echo "smoke: building iOS (log: $log_dir/build-ios.log)"
-  xcodebuild -workspace "$app/ios/NitroDeviceInfoExample.xcworkspace" \
+  xcodebuild -project "$app/ios/NitroDeviceInfoExample.xcodeproj" \
     -scheme NitroDeviceInfoExample -configuration Debug -sdk iphonesimulator \
     -destination "id=$udid" -derivedDataPath "$app/ios/build" \
     RCT_METRO_PORT="$port" build >"$log_dir/build-ios.log" 2>&1 ||
@@ -82,6 +100,7 @@ if [[ $platform == ios ]]; then
   xcrun simctl spawn "$udid" log stream --style compact --level info \
     --predicate 'subsystem == "com.facebook.react.log"' >"$raw_log" 2>&1 &
   pids+=($!)
+  fi
   launch() { xcrun simctl launch --terminate-running-process "$udid" "$bundle_id" >/dev/null; }
   alive() { xcrun simctl spawn "$udid" launchctl list | grep "$bundle_id" >/dev/null; }
 else
@@ -106,6 +125,13 @@ else
   [[ $(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]] ||
     die "emulator $serial did not finish booting within 300s"
   abi=$(adb -s "$serial" shell getprop ro.product.cpu.abi | tr -d '\r')
+  if [[ $host == nitro-ui ]]; then
+    echo "smoke: building NitroUI Android for $serial/$abi (log: $log_dir/build-nitro-ui-android.log)"
+    (cd "$nitro_ui_app" && refresh_nitro_ui_package && bun run nitro-ui prepare && bun run android --device "$serial" --release) \
+      >"$log_dir/build-nitro-ui-android.log" 2>&1 || die "NitroUI Android build failed"
+    bundle_id=$nitro_ui_id
+    log_tag=NitroUI
+  else
   echo "smoke: building Android for $serial/$abi (log: $log_dir/build-android.log)"
   # assemble + `adb -s` install so no other connected device is touched.
   (cd "$app/android" && ./gradlew app:assembleDebug --console=plain \
@@ -113,16 +139,20 @@ else
     >"$log_dir/build-android.log" 2>&1 || die "Android build failed"
   adb -s "$serial" install -r "$app/android/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
   adb -s "$serial" reverse "tcp:$port" "tcp:$port" >/dev/null
+  log_tag=ReactNativeJS
+  fi
   adb -s "$serial" shell am force-stop "$bundle_id"
   adb -s "$serial" logcat -c
-  adb -s "$serial" logcat -v raw -s ReactNativeJS:I >"$raw_log" 2>&1 &
+  adb -s "$serial" logcat -v raw -s "$log_tag:I" >"$raw_log" 2>&1 &
   pids+=($!)
   launch() { adb -s "$serial" shell am start -n "$bundle_id/.MainActivity" >/dev/null; }
   alive() { [[ -n $(adb -s "$serial" shell pidof "$bundle_id" | tr -d '\r') ]]; }
 fi
 
-for _ in $(seq 60); do curl -sf "http://localhost:$port/status" >/dev/null && break; sleep 1; done
-curl -sf "http://localhost:$port/status" >/dev/null || die "Metro did not start (see $log_dir/metro-$platform.log)"
+if [[ $host == rn ]]; then
+  for _ in $(seq 60); do curl -sf "http://localhost:$port/status" >/dev/null && break; sleep 1; done
+  curl -sf "http://localhost:$port/status" >/dev/null || die "Metro did not start (see $log_dir/metro-$platform.log)"
+fi
 
 launch
 echo "smoke: launched; waiting up to 180s for SMOKE DONE"
@@ -138,9 +168,9 @@ done
 
 # Reassemble chunked results (SMOKE+ lines) into one line per item. The iOS
 # compact log style prints a backslash as \134.
-grep -o 'SMOKE[+]\{0,1\} rn .*' "$raw_log" | sed -E -e 's/[[:space:]]+$//' -e 's/\\134/\\/g' | awk '
-  /^SMOKE rn / { if (line) print line; line = $0; next }
-  { sub(/^SMOKE\+ rn [^ ]+ /, ""); line = line $0 }
+grep -o "SMOKE[+]\{0,1\} $host .*" "$raw_log" | sed -E -e 's/[[:space:]]+$//' -e 's/\\134/\\/g' | awk -v host="$host" '
+  $1 == "SMOKE" && $2 == host { if (line) print line; line = $0; next }
+  { sub("^SMOKE[+] " host " [^ ]+ ", ""); line = line $0 }
   END { if (line) print line }' >"$result_log"
 echo "$done_line" >>"$result_log"
 

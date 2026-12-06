@@ -12,10 +12,10 @@ import {
   useIsWiredHeadphonesConnected,
   usePowerState,
   type DeviceInfo,
-} from 'react-native-nitro-device-info';
-import type { HybridObject } from 'react-native-nitro-modules';
+} from '@nitro-device-info/react-native';
+import type { HybridObject } from 'nitro-core';
 
-type Member = Exclude<keyof DeviceInfo, keyof HybridObject<{}>>;
+type Member = Exclude<keyof DeviceInfo, keyof HybridObject>;
 
 const CALL_TIMEOUT_MS = 5000;
 const HOOK_WINDOW_MS = 12000;
