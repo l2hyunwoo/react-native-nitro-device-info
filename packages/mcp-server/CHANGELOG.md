@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+### Minor Changes
+
+- c880ab4: The server no longer indexes the `react-native-nitro-device-integrity` attestation APIs. That package moved to its own repository.
+
 ## 1.1.3
 
 ### Patch Changes
