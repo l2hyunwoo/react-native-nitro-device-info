@@ -13,11 +13,6 @@ const packages = [
     build: 'prepare',
   },
   {
-    name: 'react-native-nitro-device-integrity',
-    directory: 'packages/react-native-nitro-device-integrity',
-    build: 'prepare',
-  },
-  {
     name: '@react-native-nitro-device-info/mcp-server',
     directory: 'packages/mcp-server',
     build: 'build',

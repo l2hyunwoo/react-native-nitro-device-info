@@ -1,6 +1,6 @@
 ---
 translationOf: guide/expo-setup.md
-sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
+sourceCommit: 94c44c80b837108aa23e762d2231072a380e0eb8
 ---
 
 # Expo 설정 {#expo-setup}
@@ -66,44 +66,12 @@ Plugin은 권한을 선언할 뿐 런타임에 요청하거나 [Android 일련�
 
 ## Device attestation(App Attest / Play Integrity) {#device-attestation-app-attest--play-integrity}
 
-서버에서 검증할 device attestation 토큰을 발급하는 선택 패키지 `react-native-nitro-device-integrity`에는 별도의 config plugin이 있습니다.
-
-```bash
-npx expo install react-native-nitro-device-integrity
-```
-
-```json
-{
-  "expo": {
-    "plugins": [
-      [
-        "react-native-nitro-device-integrity",
-        {
-          "appAttest": true
-        }
-      ]
-    ]
-  }
-}
-```
-
-| 옵션 | 기본값 | 효과 |
-| --- | --- | --- |
-| `appAttest` | `false` | iOS `com.apple.developer.devicecheck.appattest-environment` entitlement를 `development` 값으로 추가해 `DCAppAttestService`를 사용할 수 있게 합니다. |
-
-Entitlement 값은 항상 `development`로 기록합니다. TestFlight나 App Store로 배포하는 빌드는 iOS가 이 값을 무시하고 자동으로 프로덕션 환경을 사용하므로 두 환경에서 같은 값을 사용할 수 있습니다.
-
-:::warning Apple Developer 포털의 App Attest 기능도 필요합니다
-Plugin은 entitlement를 기록하지만 App ID에서 App Attest 기능을 켤 수는 없습니다. Apple Developer 포털에서 App ID의 **App Attest**를 켜거나 EAS / Xcode 자동 서명으로 관리하세요. 기능이 없으면 빌드 서명이 실패합니다(오류 `0xE8008016`).
-:::
-
-Play Integrity(Android)와 DeviceCheck(iOS)는 entitlement나 권한이 필요하지 않습니다. Play Integrity의 런타임 `cloudProjectNumber`만 필요하므로 config plugin을 요구하지 않습니다.
+선택 패키지 `react-native-nitro-device-integrity`에는 별도의 config plugin이 있습니다. 이 패키지는 별도 레포지터리로 옮겼습니다. 설정 방법은 [device attestation 가이드](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)를 참고하세요.
 
 ## 결과 확인 {#verifying-the-result}
 
 `npx expo prebuild --clean` 후 추가한 설정을 확인하세요.
 
 - `enableSerialNumber`를 켰다면 `android/app/src/main/AndroidManifest.xml`에 `<uses-permission android:name="android.permission.READ_PHONE_STATE" />`가 있어야 합니다.
-- `appAttest`를 켰다면 `ios/<app>/<app>.entitlements`에 `appattest-environment` 키가 있어야 합니다.
 
 Plugin은 멱등성을 유지하므로 prebuild를 다시 실행해도 항목이 중복되지 않습니다.

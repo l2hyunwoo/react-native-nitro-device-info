@@ -3,7 +3,6 @@ import {
   parseDeviceInfoFile,
   parseDeviceInfoContent,
   getDeviceInfoPath,
-  getDeviceIntegrityPath,
 } from './api-parser.js';
 import {
   parseDocsDirectory,
@@ -18,7 +17,6 @@ export {
   parseDeviceInfoFile,
   parseDeviceInfoContent,
   getDeviceInfoPath,
-  getDeviceIntegrityPath,
 } from './api-parser.js';
 export { parseMarkdownFile, parseMarkdownContent, parseDocsDirectory } from './doc-parser.js';
 
@@ -35,12 +33,6 @@ export interface IndexOptions {
 
   /** DeviceInfo content string (for testing without file access) */
   deviceInfoContent?: string;
-
-  /** Path to DeviceIntegrity.nitro.ts (auto-detected if not provided) */
-  deviceIntegrityPath?: string;
-
-  /** DeviceIntegrity content string (for testing without file access) */
-  deviceIntegrityContent?: string;
 
   /** Documentation chunks (for testing without file access) */
   documentationChunks?: DocumentationChunk[];
@@ -63,38 +55,6 @@ export function buildIndex(
       console.error(`Indexed ${apis.length} APIs from DeviceInfo.nitro.ts`);
     } catch (error) {
       console.error(`Warning: Could not parse DeviceInfo.nitro.ts: ${error}`);
-    }
-  }
-
-  // Parse DeviceIntegrity.nitro.ts (opt-in attestation package). Optional —
-  // absence is not an error (the package may not be present).
-  if (options.deviceIntegrityContent) {
-    apis.push(
-      ...parseDeviceInfoContent(options.deviceIntegrityContent, 'DeviceIntegrity')
-    );
-  } else {
-    try {
-      const integrityPath =
-        options.deviceIntegrityPath || getDeviceIntegrityPath(packageRoot);
-      const integrityApis = parseDeviceInfoFile(integrityPath, 'DeviceIntegrity');
-      apis.push(...integrityApis);
-      console.error(
-        `Indexed ${integrityApis.length} APIs from DeviceIntegrity.nitro.ts`
-      );
-    } catch (error) {
-      // A missing spec is expected (the attestation package is optional) and is
-      // reported as info. Any other failure (unreadable file, parser error) is
-      // surfaced as a warning so it isn't silently dropped.
-      const message = error instanceof Error ? error.message : String(error);
-      if (message.startsWith('Could not find DeviceIntegrity.nitro.ts')) {
-        console.error(
-          'Info: DeviceIntegrity.nitro.ts not found (attestation package not present); skipping.'
-        );
-      } else {
-        console.error(
-          `Warning: Could not parse DeviceIntegrity.nitro.ts: ${message}`
-        );
-      }
     }
   }
 

@@ -10,8 +10,10 @@ We want this community to be friendly and respectful to each other. Please follo
 
 This project is a monorepo managed using [Yarn workspaces](https://yarnpkg.com/features/workspaces). It contains the following packages:
 
-- Core library, optional attestation library, and MCP server in `packages/`.
-- Showcase, benchmark, and integrity demo apps in `example/`.
+- Core library and MCP server in `packages/`.
+- Showcase and benchmark apps in `example/`.
+
+The optional attestation package, `react-native-nitro-device-integrity`, has its own repository: [l2hyunwoo/react-native-nitro-device-integrity](https://github.com/l2hyunwoo/react-native-nitro-device-integrity). Send attestation changes there.
 - The documentation site in `docs/`, with its own dependency installation.
 
 To get started with the project, make sure you have the correct version of [Node.js](https://nodejs.org/) installed. See the [`.nvmrc`](./.nvmrc) file for the version used in this project.
@@ -39,11 +41,7 @@ To invoke **Nitrogen**, use the following command:
 yarn nitrogen
 ```
 
-For integrity bindings, use `yarn nitrogen:integrity`.
-
 The example apps ([showcase](example/showcase/README.md) and [benchmark](example/benchmark/README.md)) demonstrate usage of the library. You need to run one of them to test any changes you make.
-
-For attestation changes, use the [Integrity Demo](example/integrity-demo/README.md).
 
 Both apps are configured to use the local version of the library, so any changes you make to the library's source code will be reflected in the example apps. Changes to the library's JavaScript code will be reflected in the example apps without a rebuild, but native code changes will require a rebuild.
 
@@ -117,19 +115,18 @@ CI runs the core library Jest suite for library, dependency, and CI/Jest configu
 
 After `yarn prepare`, run `npm pack` in `packages/react-native-nitro-device-info`, then run `yarn test:web` from the repository root. This checks hooks, compat, browser/source conditions, and SSR fallbacks against the packed artifact using the showcase toolchain's installed esbuild. CI runs it in Validate NPM Package.
 
-Integrity package or demo changes run lint, `yarn workspace react-native-nitro-device-integrity typecheck`, and `yarn workspace react-native-nitro-device-integrity prepare`, followed by iOS and Android demo builds. Root `yarn prepare` builds only the core library. Dependency and CI workflow changes run both libraries' checks. Validate workflow syntax with `actionlint .github/workflows/ci.yml` and check that path filters cover the affected packages and configuration.
+Root `yarn prepare` builds only the core library. Validate workflow syntax with `actionlint .github/workflows/ci.yml` and check that path filters cover the affected packages and configuration.
 
 ### Android Harness port recovery
 
-The example apps patch Harness 1.6 to restore ADB reverse tunnels before each app launch, including retries.
+The showcase app patches Harness 1.6 to restore ADB reverse tunnels before each app launch, including retries.
 An ADB reconnect can remove these tunnels while Metro remains healthy.
 Without restoration, restarting the app can fail with "The app did not request its Metro bundle after 3 launch attempts".
 The deprecated `withRnHarness` Metro wrapper does not restore these connections.
 
-Build and install the example debug APKs on a running Android emulator before running this regression:
+Build and install the showcase debug APK on a running Android emulator before running this regression:
 
 ```sh
-yarn test:harness:android:reconnect integrity-demo emulator-5554
 yarn test:harness:android:reconnect showcase emulator-5554
 ```
 
@@ -140,26 +137,6 @@ It does not restart the shared ADB server or select a physical device.
 Keep other tools from stopping the ADB server during tests: a shutdown can still interrupt an active ADB command.
 Remove the Yarn patch when an upstream version restores the tunnels on every launch and passes this regression.
 CI does not run these device suites.
-
-### Integrity tests
-
-After installing workspace dependencies, build the integrity package from the repository root:
-
-```sh
-yarn workspace react-native-nitro-device-integrity prepare
-```
-
-Run the suites for the platforms available on your machine:
-
-| Command | Coverage | Requirements |
-| --- | --- | --- |
-| `yarn test:integrity` | Android runtime dependency, Expo plugin idempotence, demo SHA-256 vectors and stale key results | Workspace dependencies |
-| `yarn test:integrity:android` | Provider refresh races, retry limits, invalid project numbers | JDK 17 and the demo's Android SDK setup |
-| `yarn test:integrity:ios` | Base64 decoding and 32-byte hash validation | macOS and Xcode's `swiftc` with Foundation |
-
-Android tests live in `android/src/test` and run with JUnit and Google SDK mocks through the demo's Gradle project. Gradle supplies Kotlin. The iOS suite compiles production Swift with small platform doubles. CI runs each native suite in its platform job. These suites do not call Google or Apple servers.
-
-For native-to-JavaScript rejection tests and device selection, follow the [Integrity Demo harness instructions](example/integrity-demo/README.md#device-tests).
 
 ### Commit message convention
 
@@ -184,19 +161,18 @@ The pre-commit hook lints staged JavaScript and TypeScript files. The commit-msg
 
 ### Publishing to npm
 
-The three public packages use independent versions through [Changesets](.changeset/config.json). Examples and the private root are excluded.
+The two public packages use independent versions through [Changesets](.changeset/config.json). Examples and the private root are excluded.
 
 Run `yarn changeset` with a change to a published package. Select affected packages, choose the SemVer bump, and describe the user-visible change.
 
 | Package | When to add a changeset |
 | --- | --- |
 | `react-native-nitro-device-info` | API, implementation, or packaged content changes |
-| `react-native-nitro-device-integrity` | API, implementation, or packaged content changes after its first publication |
 | `@react-native-nitro-device-info/mcp-server` | MCP code or embedded specifications/documentation changes |
 
-MCP embeds both libraries' `.nitro.ts` specifications, `docs/docs/`, and the English root README during its build. Include an MCP changeset when these inputs change. This build dependency does not require a runtime dependency or matching versions.
+MCP embeds the core library's `.nitro.ts` specification, `docs/docs/`, and the English root README during its build. Include an MCP changeset when these inputs change. This build dependency does not require a runtime dependency or matching versions.
 
-The Release workflow creates a version PR on `main`. Maintainers review it and explicitly run publication. See the [maintainer release guide](.github/RELEASING.md) for setup, dry runs, first integrity publication, and recovery.
+The Release workflow creates a version PR on `main`. Maintainers review it and explicitly run publication. See the [maintainer release guide](.github/RELEASING.md) for setup, dry runs, and recovery.
 
 ### Scripts
 
@@ -209,15 +185,10 @@ The `package.json` file contains various scripts for common tasks:
 - `yarn test`: run unit tests with Jest.
 - `yarn nitrogen`: generate native bindings from `.nitro.ts` files.
 - `yarn prepare`: build the core library.
-- `yarn workspace react-native-nitro-device-integrity prepare`: build the attestation library.
-- `yarn test:integrity`: run integrity source regressions.
-- `yarn test:integrity:android`: run Android JUnit regressions through Gradle.
-- `yarn test:integrity:ios`: run Swift hash validation regressions.
-- `yarn test:release`: test release logic and packed artifacts after all three package builds (npm 11.5.1+ required).
+- `yarn test:release`: test release logic and packed artifacts after both package builds (npm 11.5.1+ required).
 - `yarn changeset`: describe the affected packages and version bumps.
 - `yarn version-packages`: apply pending changesets locally for review.
 - `yarn release:prepare` / `yarn release:verify`: prepare and check local release archives without publishing.
-- `yarn integrity-demo <command>`: run integrity demo commands (start/ios/android).
 - `yarn showcase <command>`: run showcase app commands (start/ios/android).
 - `yarn benchmark <command>`: run benchmark app commands (start/ios/android).
 

@@ -8,7 +8,6 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const workspaces = [
   'react-native-nitro-device-info',
-  'react-native-nitro-device-integrity',
   'mcp-server',
 ].map((directory) => path.join(root, 'packages', directory));
 
@@ -194,7 +193,6 @@ function checkPackage(filename) {
       requireTree('data', undefined, true);
       for (const file of [
         'DeviceInfo.nitro.ts',
-        'DeviceIntegrity.nitro.ts',
         'README.md',
       ])
         requireFile(`data/${file}`);
@@ -212,14 +210,13 @@ function checkPackage(filename) {
         const assert = require('node:assert/strict');
         const path = require('node:path');
         const packageRoot = process.argv[1];
-        const { buildIndex, validateIndex, getDeviceInfoPath, getDeviceIntegrityPath } = require(path.join(packageRoot, 'dist/indexer/index.js'));
+        const { buildIndex, validateIndex, getDeviceInfoPath } = require(path.join(packageRoot, 'dist/indexer/index.js'));
         const dist = path.join(packageRoot, 'dist');
         assert.equal(getDeviceInfoPath(dist), path.join(packageRoot, 'data/DeviceInfo.nitro.ts'));
-        assert.equal(getDeviceIntegrityPath(dist), path.join(packageRoot, 'data/DeviceIntegrity.nitro.ts'));
         const index = buildIndex(dist);
         const validation = validateIndex(index);
         assert.ok(validation.valid, validation.errors.join('; '));
-        for (const name of ['deviceId', 'requestIntegrityToken', 'attestKey', 'generateAssertion']) assert.ok(index.apis.has(name), 'Missing API: ' + name);
+        assert.ok(index.apis.has('deviceId'), 'Missing API: deviceId');
         assert.ok(index.chunks.some(chunk => chunk.source.startsWith(path.join(packageRoot, 'data/docs') + path.sep)), 'No packaged docs indexed');
         assert.ok(index.chunks.some(chunk => chunk.source === path.join(packageRoot, 'data/README.md')), 'No packaged README indexed');
       `,
@@ -312,7 +309,7 @@ function checkPackage(filename) {
         const assert = require('node:assert/strict');
         const plugin = require(process.argv[1]);
         assert.equal(typeof plugin, 'function');
-        const config = plugin({ name: 'package-smoke', slug: 'package-smoke', _internal: { projectRoot: process.cwd() } }, { enableSerialNumber: true, appAttest: true });
+        const config = plugin({ name: 'package-smoke', slug: 'package-smoke', _internal: { projectRoot: process.cwd() } }, { enableSerialNumber: true });
         assert.ok(config.mods && (config.mods.android || config.mods.ios), 'Plugin did not register a native mod');
       `,
           path.join(packageRoot, 'app.plugin.js'),

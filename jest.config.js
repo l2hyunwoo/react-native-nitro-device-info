@@ -6,9 +6,9 @@ module.exports = {
   // while mcp-server uses ts-jest in a node env — mixing them breaks one or the other.
   //
   // Only workspaces with runnable (non-device) jest suites are listed. Excluded:
-  //   - example/showcase, example/integrity-demo: react-native-harness preset,
+  //   - example/showcase: react-native-harness preset,
   //     *.harness.* suites need a connected device/runner — not runnable here.
-  //   - react-native-nitro-device-integrity, example/benchmark: no jest suites.
+  //   - example/benchmark: no jest suites.
   projects: [
     '<rootDir>/packages/react-native-nitro-device-info',
     '<rootDir>/packages/mcp-server',

@@ -193,7 +193,7 @@ Android MAC 주소 getter는 5초 캐시를 공유하며 접근이 제한되거�
 
 Android 헤드폰 감지는 유선·USB 헤드셋(API 26 이상 USB 지원)과 Bluetooth를 구별합니다. 비동기·동기 getter가 같은 감지를 사용합니다.
 
-> **서버에서 검증하는 device attestation이 필요한가요?** 위 로컬 검사는 우회할 수 있습니다. 하드웨어 기반의 서버 검증(Play Integrity / App Attest / DeviceCheck)에는 선택 패키지 [`react-native-nitro-device-integrity`](packages/react-native-nitro-device-integrity/README-ko.md)를 사용하세요. 패키지가 발급한 토큰은 백엔드에서 검증해야 합니다.
+> **서버에서 검증하는 device attestation이 필요한가요?** 위 로컬 검사는 우회할 수 있습니다. 하드웨어 기반의 서버 검증(Play Integrity / App Attest / DeviceCheck)에는 선택 패키지 [`react-native-nitro-device-integrity`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity)를 사용하세요. 이 패키지는 별도 레포지터리에서 관리합니다. 패키지가 발급한 토큰은 백엔드에서 검증해야 합니다.
 
 ## API 레퍼런스
 
@@ -291,7 +291,7 @@ import { getModel, useBatteryLevel } from 'react-native-nitro-device-info/compat
 
 ## 예제 앱
 
-레포지터리에는 라이브러리를 사용하고 테스트할 예제 앱 세 개가 있습니다.
+레포지터리에는 라이브러리를 사용하고 테스트할 예제 앱 두 개가 있습니다.
 
 ### Showcase 앱(`example/showcase/`)
 
@@ -331,24 +331,10 @@ yarn ios              # Run on iOS
 yarn android          # Run on Android
 ```
 
-### Integrity Demo 앱(`example/integrity-demo/`)
-
-선택 패키지 [`react-native-nitro-device-integrity`](packages/react-native-nitro-device-integrity/README-ko.md)의 예제입니다. device attestation 토큰(Play Integrity / App Attest / DeviceCheck)을 **발급**하고 화면에 표시합니다. 검증은 서버에서 담당합니다.
-
-**실행**:
-
-```bash
-# From repository root
-yarn integrity-demo start   # Start Metro bundler
-yarn integrity-demo ios     # Run on iOS (real device required for App Attest)
-yarn integrity-demo android # Run on Android (needs Google Play Services)
-```
-
 자세한 내용은 각 README를 참고하세요.
 
 - [Showcase 앱](example/showcase/README-ko.md)
 - [Benchmark 앱](example/benchmark/README-ko.md)
-- [Integrity Demo 앱](example/integrity-demo/README-ko.md)
 
 ## AI 연동용 MCP 서버
 

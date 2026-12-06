@@ -116,26 +116,11 @@ const CATEGORY_KEYWORDS: Record<string, ApiCategory> = {
   totaldiskcapacityold: 'legacy-compatibility',
   freediskstorageold: 'legacy-compatibility',
 
-  // Device Integrity & Attestation
+  // Device Integrity
   integrity: 'device-integrity',
   jailbreak: 'device-integrity',
   root: 'device-integrity',
   rooted: 'device-integrity',
-  attest: 'device-integrity',
-  attestation: 'device-integrity',
-  attestkey: 'device-integrity',
-  assertion: 'device-integrity',
-  generatekey: 'device-integrity',
-  devicecheck: 'device-integrity',
-  devicechecktoken: 'device-integrity',
-  playintegrity: 'device-integrity',
-  integritytoken: 'device-integrity',
-  // Specific attestation API names — avoid broad terms like "provider"/"supported"
-  // which would mislabel unrelated core APIs (determineCategory is substring-based).
-  standardprovider: 'device-integrity',
-  prepareintegrity: 'device-integrity',
-  providertype: 'device-integrity',
-  issupported: 'device-integrity',
 };
 
 /**
@@ -404,7 +389,7 @@ export function parseDeviceInfoContent(
 ): ApiDefinition[] {
   const apis: ApiDefinition[] = [];
 
-  // Find the target interface (e.g. DeviceInfo or DeviceIntegrity)
+  // Find the target interface (e.g. DeviceInfo)
   const interfaceMatch = content.match(
     new RegExp(
       `export\\s+interface\\s+${interfaceName}[\\s\\S]*?\\{([\\s\\S]*?)\\n\\}`
@@ -488,16 +473,5 @@ export function getDeviceInfoPath(packageRoot: string): string {
     packageRoot,
     'react-native-nitro-device-info',
     'DeviceInfo.nitro.ts'
-  );
-}
-
-/**
- * Get the path to the opt-in `DeviceIntegrity.nitro.ts` (attestation package).
- */
-export function getDeviceIntegrityPath(packageRoot: string): string {
-  return resolveNitroPath(
-    packageRoot,
-    'react-native-nitro-device-integrity',
-    'DeviceIntegrity.nitro.ts'
   );
 }

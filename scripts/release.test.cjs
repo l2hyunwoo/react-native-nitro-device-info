@@ -22,10 +22,6 @@ const env = {
 };
 const entries = [
   ['react-native-nitro-device-info', 'react-native-nitro-device-info'],
-  [
-    'react-native-nitro-device-integrity',
-    'react-native-nitro-device-integrity',
-  ],
   ['mcp-server', '@react-native-nitro-device-info/mcp-server'],
 ];
 
@@ -137,10 +133,16 @@ function fixture(t) {
 test('plans independent unpublished public versions and validates their archives', async (t) => {
   const f = fixture(t);
   f.versions.set(entries[0][1], { '1.0.0': {} });
+  const plan = await prepare(f.root, f.output, f);
+  assert.deepEqual(
+    plan.packages.map((pkg) => pkg.name),
+    [entries[1][1]]
+  );
+  const g = fixture(t);
   const privatePath = path.join(
-    f.root,
+    g.root,
     'packages',
-    entries[1][0],
+    entries[0][0],
     'package.json'
   );
   const privateManifest = JSON.parse(fs.readFileSync(privatePath, 'utf8'));
@@ -148,10 +150,9 @@ test('plans independent unpublished public versions and validates their archives
     privatePath,
     JSON.stringify({ ...privateManifest, private: true })
   );
-  const plan = await prepare(f.root, f.output, f);
   assert.deepEqual(
-    plan.packages.map((pkg) => pkg.name),
-    [entries[2][1]]
+    (await prepare(g.root, g.output, g)).packages.map((pkg) => pkg.name),
+    [entries[1][1]]
   );
   assert.equal(plan.sha, sha);
   assert.ok(
@@ -266,8 +267,8 @@ test('partial failure reruns skip exact archives and finish package tags/release
   assert.deepEqual([...f.releases], [`${entries[0][1]}@1.0.0`]);
   f.failPublish(undefined);
   await publish(f.root, f.output, { ...f, env });
-  assert.equal(f.tags.size, 3);
-  assert.equal(f.releases.size, 3);
+  assert.equal(f.tags.size, 2);
+  assert.equal(f.releases.size, 2);
   const first = f.calls.filter(
     ([command, args]) =>
       command === 'npm' &&
@@ -299,12 +300,12 @@ test('failure after registry success recovers the missing tag without republishi
   assert.equal(f.tags.size, 0);
   f.failTag(false);
   await publish(f.root, f.output, { ...f, env });
-  assert.equal(f.releases.size, 3);
+  assert.equal(f.releases.size, 2);
   assert.equal(
     f.calls.filter(
       ([command, args]) => command === 'npm' && args[0] === 'publish'
     ).length,
-    3
+    2
   );
 });
 
@@ -328,7 +329,7 @@ test('polls until the published version is visible before creating release metad
     },
   });
   assert.deepEqual(waits, [1_000, 2_000]);
-  assert.equal(f.releases.size, 3);
+  assert.equal(f.releases.size, 2);
 });
 
 test('bounds registry polling and recovers later without republishing the archive', async (t) => {
@@ -361,12 +362,12 @@ test('bounds registry polling and recovers later without republishing the archiv
   assert.equal(f.tags.size, 0);
   assert.equal(f.releases.size, 0);
   await publish(f.root, f.output, { ...f, env });
-  assert.equal(f.releases.size, 3);
+  assert.equal(f.releases.size, 2);
   assert.equal(
     f.calls.filter(
       ([command, args]) => command === 'npm' && args[0] === 'publish'
     ).length,
-    3
+    2
   );
 });
 
@@ -559,7 +560,7 @@ test('OIDC verification exchanges all package tokens without publishing or savin
   assert.ok(!summary.includes('test-exchange-token'));
   assert.equal(
     f.logs.filter((line) => line.startsWith('::add-mask::')).length,
-    4
+    3
   );
   assert.ok(
     f.logs
@@ -600,7 +601,7 @@ test('a failed package exchange still checks the other packages and fails the jo
   const f = oidcFixture(t);
   const request = async (url, options) => {
     const response = await f.request(url, options);
-    if (String(url).endsWith('/react-native-nitro-device-integrity'))
+    if (String(url).endsWith('/react-native-nitro-device-info'))
       return {
         ok: false,
         status: 401,
@@ -612,7 +613,7 @@ test('a failed package exchange still checks the other packages and fails the jo
     verifyOidc(f.root, { ...f, request }),
     /One or more npm OIDC exchanges failed/
   );
-  assert.equal(f.requests.length, 4);
+  assert.equal(f.requests.length, 3);
   assert.match(
     fs.readFileSync(f.summary, 'utf8'),
     /npm exchange failed: HTTP 401/
@@ -661,7 +662,7 @@ test('a successful npm exchange does not require optional expiry metadata', asyn
     return { ok: true, status: 201, json: async () => body };
   };
   const results = await verifyOidc(f.root, { ...f, request });
-  assert.equal(results.length, 3);
+  assert.equal(results.length, 2);
   assert.ok(
     results.every((result) => result.status === 201 && !('expires' in result))
   );

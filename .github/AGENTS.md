@@ -12,7 +12,7 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
 |------|-------------|
 | `workflows/ci.yml` | Main CI: lint, typecheck, build, build-ios, build-android, validate-package, mcp-server (path-based change detection) |
 | `workflows/release.yml` | Changesets version PRs on main push; manual dry run or verified archive publication for all public packages |
-| `RELEASING.md` / `RELEASING-ko.md` | Maintainer setup, publication, first integrity release, and recovery |
+| `RELEASING.md` / `RELEASING-ko.md` | Maintainer setup, publication, and recovery |
 | `workflows/docs-deploy.yml` | Docs deployment to GitHub Pages on push to main (`docs/**` path filter) |
 | `workflows/docs-validation.yml` | Docs build validation on PRs (`docs/**` path filter) |
 | `CODEOWNERS` | Default reviewer: @l2hyunwoo (all files) |
@@ -22,7 +22,7 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
 ## For AI Agents
 
 ### Working In This Directory
-- CI uses SHA-pinned `dorny/paths-filter` for change detection: `library`, `integrity`, `mcp-server`, `docs`, `deps`. MCP also tracks both bundled Nitro specs, documentation, and the root README. Shared scripts, Changesets, and release workflow changes trigger dependency checks.
+- CI uses SHA-pinned `dorny/paths-filter` for change detection: `library`, `mcp-server`, `docs`, `deps`. MCP also tracks the bundled Nitro spec, documentation, and the root README. Shared scripts, Changesets, and release workflow changes trigger dependency checks.
 - Reusable CI defaults `full_validation` to true so manual releases run every native and archive check.
 - Workflows use Node.js 22 and `yarn install --immutable`. Release jobs follow the Node.js 22 release line and pin npm 11.5.1; the CLI enforces Node.js 22.14.0+ and npm 11.5.1+.
 - CI jobs (triggered on push to main/develop and PRs):
@@ -30,12 +30,11 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
   - **build**: TypeScript build via `yarn prepare`, verifies `lib/module`, `lib/typescript`, `nitrogen/generated` outputs
   - **build-ios**: CocoaPods install + xcodebuild on `macos-15` (showcase app, Release config, iphonesimulator)
   - **build-android**: ktlint check + Gradle assembleDebug on `ubuntu-26.04` (Java 17 temurin)
-  - **validate-package**: build and pack all three public packages; run release/checker tests, archive validation, isolated Expo/MCP smoke checks, and web package regressions
-  - **build-integrity**: native iOS/Android example builds; Swift regressions in the iOS job and Gradle JUnit provider regressions in the Android job. Gradle supplies Kotlin; no standalone compiler installation is needed.
+  - **validate-package**: build and pack both public packages; run release/checker tests, archive validation, isolated Expo/MCP smoke checks, and web package regressions
   - **mcp-server**: typecheck + build + test when the server or its bundled source/documentation inputs change
 - Main pushes only create or update a Changesets version PR; they never publish. The version command refreshes the Yarn lockfile before the action commits.
-- Manual `release.yml` dispatch defaults `publish` to false. It validates CI, selects unpublished exact versions of device-info, device-integrity, and MCP, then uploads verified archives with their commit SHA and SHA512 digests.
-- Manual `verify_oidc: true` skips builds and publication. Its protected `npm` environment job checks GitHub OIDC claims and exchanges tokens for all three public packages. It masks credentials and records only results and expiry times. Both inputs set to true fail before token requests.
+- Manual `release.yml` dispatch defaults `publish` to false. It validates CI, selects unpublished exact versions of device-info and MCP, then uploads verified archives with their commit SHA and SHA512 digests.
+- Manual `verify_oidc: true` skips builds and publication. Its protected `npm` environment job checks GitHub OIDC claims and exchanges tokens for both public packages. It masks credentials and records only results and expiry times. Both inputs set to true fail before token requests.
 - Publication requires `publish: true`, `verify_oidc: false`, the main branch, no pending changesets, and the `npm` environment. Only publish and OIDC verification jobs have `id-token: write`. Publication uses npm CLI OIDC to publish the exact downloaded archives after revalidation. No npm token or automatic first-publication bootstrap is used.
 - Package tags use `{package-name}@{version}`. Tags and GitHub Releases are created only after the registry confirms the matching archive. Rerun failed jobs to recover partial releases with the original artifact; existing exact versions are not republished.
 - Release concurrency is repository-wide and never cancels an in-progress release.
@@ -44,7 +43,7 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
 - Verify workflow syntax with `actionlint`; do not trigger a workflow or publish unless explicitly authorized
 - Test path filters match actual monorepo directory structure (`packages/react-native-nitro-device-info/`, `packages/mcp-server/`, `docs/`, `example/`)
 - `yarn test:release` requires built public packages and covers archive validation and injected release failure/retry cases without publishing.
-- npm trusted publishers must authorize `release.yml`, the `npm` environment, and direct `npm publish` for each existing package. See [RELEASING.md](RELEASING.md) for the first integrity publication and recovery procedure.
+- npm trusted publishers must authorize `release.yml`, the `npm` environment, and direct `npm publish` for each existing package. See [RELEASING.md](RELEASING.md) for the recovery procedure.
 - Dirty local dry runs are marked as drafts and cannot be published. Release archives use `--ignore-scripts`; actual npm publication also uses `--provenance --access public`.
 
 ### Common Patterns

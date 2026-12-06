@@ -165,17 +165,11 @@ console.log(batteryLevel < 0
 
 ### device attestation
 
-기기에서 발급한 토큰을 서버에서 검증하는 device attestation API도 색인합니다. 선택 패키지 [`react-native-nitro-device-integrity`](../react-native-nitro-device-integrity/README-ko.md)(Play Integrity + App Attest / DeviceCheck)가 대상입니다. 이 패키지는 2026-10-10 기준 npm 미배포 상태입니다.
-
-> "Play Integrity 토큰을 어떻게 요청하나요?"
->
-> "attestKey와 generateAssertion의 차이는 무엇인가요?"
->
-> "device attestation API를 모두 보여 주세요"
+서버는 device attestation API를 색인하지 않습니다. 이 API는 별도 패키지 [`react-native-nitro-device-integrity`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity)에서 제공합니다.
 
 ### 문서 스냅샷
 
-배포 패키지는 핵심 API와 device attestation API 명세, 영어·한국어 사이트 Markdown, 라이브러리 README를 `data/`에 포함합니다. 서버는 패키지에 포함된 이 스냅샷을 색인하므로 웹사이트를 가져오거나 소스 레포지터리를 별도로 둘 필요가 없습니다.
+배포 패키지는 핵심 API 명세, 영어·한국어 사이트 Markdown, 라이브러리 README를 `data/`에 포함합니다. 서버는 패키지에 포함된 이 스냅샷을 색인하므로 웹사이트를 가져오거나 소스 레포지터리를 별도로 둘 필요가 없습니다.
 
 원문을 바꾸면 MCP 패키지를 다시 빌드하세요. 설치한 클라이언트에 변경을 전달하려면 새 MCP 릴리스를 배포해야 합니다. 사이트 배포만으로 기존 MCP 패키지가 갱신되지는 않습니다. 설치한 라이브러리와 스냅샷의 내용이 다르면 라이브러리의 선언을 확인하세요.
 
