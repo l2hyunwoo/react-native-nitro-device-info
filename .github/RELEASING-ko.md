@@ -14,7 +14,7 @@ changeset 작성 방법은 [기여 안내](../CONTRIBUTING-ko.md#npm-배포)를 
 ## 배포 설정
 
 - 저장소 설정에서 GitHub Actions의 PR 생성을 허용합니다. [Release (next) workflow](workflows/release-next.yml)는 Changesets로 `v2`의 버전 PR을 관리합니다.
-- `npm` GitHub environment와 필요한 reviewer를 설정합니다.
+- `npm` GitHub environment와 필요한 reviewer를 설정합니다. 배포 브랜치에 `v2`가 포함되어야 합니다. 그렇지 않으면 publish job이 시작되지 않습니다.
 - 패키지마다 [trusted publisher](https://docs.npmjs.com/trusted-publishers/)를 owner `l2hyunwoo`, repository `react-native-nitro-device-info`, workflow `release-next.yml`, environment `npm`으로 설정합니다. npm은 이미 존재하는 패키지에만 trusted publisher를 허용하므로 [최초 배포](#최초-배포)를 먼저 합니다.
 - publish job은 Node 22.14 이상, npm 11.5.1 이상과 `id-token: write`를 사용합니다. 장기 `NPM_TOKEN` 없이 OIDC와 provenance로 배포합니다.
 
@@ -36,17 +36,20 @@ changeset 작성 방법은 [기여 안내](../CONTRIBUTING-ko.md#npm-배포)를 
 
 ## 최초 배포
 
-trusted publisher는 npm에 이미 있는 패키지에만 추가할 수 있습니다. `@nitro-device-info` scope의 npm 관리자가 `v2` 로컬 checkout에서 패키지별 첫 버전을 한 번 배포합니다.
+두 패키지는 `2.0.0-next.0`으로 한 번 직접 배포했습니다. npm은 이미 있는 패키지에만 trusted publisher를 허용하므로, 이 절차는 새 패키지를 추가할 때만 다시 합니다.
+
+`@nitro-device-info` scope의 npm 관리자가 배포 설정이 들어간 `v2`의 깨끗한 로컬 checkout에서 배포합니다. npm은 11.5.1 이상을 사용합니다. 예를 들어 Node 22.14 이상에서 `npm install --global npm@11`을 실행하거나, npm 11이 포함된 Node를 사용합니다.
 
 ```sh
 yarn install --immutable
 (cd packages/nitro-ui && bun install --frozen-lockfile)
 RELEASE_DRY_RUN=true yarn release:prepare   # .release/*.tgz 빌드·검사
-npm publish .release/nitro-device-info-react-native-2.0.0-next.0.tgz --access public --tag next --ignore-scripts
-npm publish .release/nitro-device-info-nitro-ui-2.0.0-next.0.tgz --access public --tag next --ignore-scripts
+npm publish .release/<archive>.tgz --access public --tag next --ignore-scripts   # 패키지마다 한 번
 ```
 
-그다음 두 패키지의 trusted publisher를 위와 같이 설정합니다. 이후 버전은 workflow가 배포합니다.
+그다음 해당 패키지의 trusted publisher를 위와 같이 설정합니다. 이후 버전은 workflow가 배포합니다.
+
+`--tag next`로 배포해도 npm은 첫 배포 버전에 `latest`도 붙입니다. npm은 `latest`를 지울 수 없게 하므로, 정식 버전을 배포할 때까지 `latest`는 prerelease를 가리킵니다.
 
 ## 일부만 배포된 릴리스 복구
 

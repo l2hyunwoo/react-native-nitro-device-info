@@ -14,7 +14,7 @@ For changeset authoring, see [CONTRIBUTING](../CONTRIBUTING.md#publishing-to-npm
 ## Configure publication
 
 - Allow GitHub Actions to create pull requests in repository settings. The [Release (next) workflow](workflows/release-next.yml) uses Changesets to manage a version PR on `v2`.
-- Configure the `npm` GitHub environment and any required reviewers.
+- Configure the `npm` GitHub environment and any required reviewers. Its deployment branches must include `v2`; otherwise the publish job cannot start.
 - For each package, configure a [trusted publisher](https://docs.npmjs.com/trusted-publishers/) with owner `l2hyunwoo`, repository `react-native-nitro-device-info`, workflow `release-next.yml`, and environment `npm`. npm accepts a trusted publisher only for a package that exists, so do the [first publication](#first-publication) first.
 - The publish job uses Node 22.14+ and npm 11.5.1+ with `id-token: write`. It uses OIDC and provenance. It does not use a long-lived `NPM_TOKEN`.
 
@@ -36,17 +36,20 @@ On a pull request to `v2`, the **Dry Run** job applies the pending changesets in
 
 ## First publication
 
-A trusted publisher can only be added to a package that exists on npm. An npm maintainer of the `@nitro-device-info` scope publishes the first version of each package once from a local checkout of `v2`:
+Both packages were published once by hand as `2.0.0-next.0`. Do this again only for a new package, because npm accepts a trusted publisher only for a package that exists.
+
+An npm maintainer of the `@nitro-device-info` scope publishes from a clean local checkout of `v2` that already has the release setup. Use npm 11.5.1 or later: for example, Node 22.14+ with `npm install --global npm@11`, or a Node release that ships npm 11.
 
 ```sh
 yarn install --immutable
 (cd packages/nitro-ui && bun install --frozen-lockfile)
 RELEASE_DRY_RUN=true yarn release:prepare   # builds and checks .release/*.tgz
-npm publish .release/nitro-device-info-react-native-2.0.0-next.0.tgz --access public --tag next --ignore-scripts
-npm publish .release/nitro-device-info-nitro-ui-2.0.0-next.0.tgz --access public --tag next --ignore-scripts
+npm publish .release/<archive>.tgz --access public --tag next --ignore-scripts   # once per package
 ```
 
-Then configure the trusted publisher of both packages as above. Later versions are published by the workflow.
+Then configure the trusted publisher of the package as above. Later versions are published by the workflow.
+
+npm also points `latest` at the first published version, even with `--tag next`. npm does not let you remove `latest`, so it stays on the prerelease until a stable version is published.
 
 ## Recover a partial release
 
