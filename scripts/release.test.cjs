@@ -19,6 +19,7 @@ const env = {
   GITHUB_REPOSITORY: 'owner/repo',
   GITHUB_SHA: sha,
   RELEASE_PUBLISH: 'true',
+  RELEASE_TAG_TOKEN: 'tag-token',
 };
 const entries = [
   ['react-native', '@nitro-device-info/react-native'],
@@ -87,6 +88,7 @@ function fixture(t, version = '1.0.0') {
       );
     }
     if (command === 'gh' && args.includes('POST')) {
+      assert.equal(options.env?.GH_TOKEN, 'tag-token', 'Tags use RELEASE_TAG_TOKEN');
       if (tagFailure) throw new Error('Injected tag failure');
       const tag = args
         .find((arg) => arg.startsWith('ref='))
@@ -284,6 +286,15 @@ test('partial failure reruns skip exact archives and finish package tags/release
     assert.ok(args.includes('--ignore-scripts'));
     assert.ok(args.includes('--provenance'));
   }
+});
+
+test('publish requires RELEASE_TAG_TOKEN', async (t) => {
+  const f = fixture(t);
+  await prepare(f.root, f.output, f);
+  await assert.rejects(
+    publish(f.root, f.output, { ...f, env: { ...env, RELEASE_TAG_TOKEN: '' } }),
+    /RELEASE_TAG_TOKEN/
+  );
 });
 
 test('failure after registry success recovers the missing tag without republishing', async (t) => {

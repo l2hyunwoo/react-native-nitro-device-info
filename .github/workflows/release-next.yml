@@ -209,4 +209,5 @@ jobs:
         env:
           RELEASE_PUBLISH: 'true'
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG_TOKEN: ${{ secrets.RELEASE_TAG_TOKEN }}
         run: node scripts/release.cjs publish
