@@ -97,8 +97,9 @@ jobs:
         with:
           github-token: ${{ github.token }}
           version-script: yarn version-packages
-          commit-message: 'chore(release): version packages (next)'
-          pr-title: 'chore(release): version packages (next)'
+          # changesets/action appends " (<pre tag>)" in prerelease mode.
+          commit-message: 'chore(release): version packages'
+          pr-title: 'chore(release): version packages'
           create-github-releases: false
           push-git-tags: false
 
