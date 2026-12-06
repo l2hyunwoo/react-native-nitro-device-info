@@ -13,7 +13,9 @@ let cxxSettings: [CXXSetting] = [
   .define("NDEBUG", .when(configuration: .release)),
   .disableWarning("nullability-extension"),
 ]
-let swiftSources = ["ios", "\(generated)/apple/swift"]
+// Swift files only: a privacy manifest inside a source directory conflicts with its resource rule.
+let swiftSources = swiftFiles(in: "ios") + ["\(generated)/apple/swift"]
+let privacyManifest = "ios/PrivacyInfo.xcprivacy"
 let bridgeSources = ["c++", "NitroDeviceInfo-Swift-Cxx-Bridge.cpp", "NitroDeviceInfoAutolinking.cpp"]
 // Handwritten C++ in cpp/ is shared with Android and compiles with the generated shared C++.
 let userCxxSources = ["cpp"].filter(exists)
@@ -65,8 +67,9 @@ let package = Package(
       name: name,
       dependencies: [.target(name: "\(name)AppleCxx")] + nitroDependencies,
       path: ".",
-      exclude: excludes(in: ".", keeping: swiftSources),
+      exclude: excludes(in: ".", keeping: swiftSources + [privacyManifest]),
       sources: swiftSources,
+      resources: [.copy(privacyManifest)],
       cxxSettings: cxxSettings,
       swiftSettings: [
         // UIKit implementations run synchronously on the host's main thread.
@@ -96,6 +99,12 @@ let package = Package(
   ],
   cxxLanguageStandard: .cxx20
 )
+
+func swiftFiles(in path: String) -> [String] {
+  let directory = URL(fileURLWithPath: Context.packageDirectory).appendingPathComponent(path).path
+  return ((try? FileManager.default.contentsOfDirectory(atPath: directory)) ?? [])
+    .filter { $0.hasSuffix(".swift") }.sorted().map { "\(path)/\($0)" }
+}
 
 func exists(_ path: String) -> Bool {
   FileManager.default.fileExists(
