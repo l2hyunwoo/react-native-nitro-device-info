@@ -128,6 +128,7 @@ for (const [directory, file] of [
   ['react-native', 'plugin/build/withDeviceInfo.js'],
   ['react-native', 'nitrogen/generated/apple/swift/HybridDeviceInfoSpec.swift'],
   ['nitro-ui', 'Package.swift'],
+  ['nitro-ui', 'ios/PrivacyInfo.xcprivacy'],
   ['nitro-ui', 'android/nitro-ui.gradle'],
   [
     'nitro-ui',
