@@ -1,6 +1,8 @@
-// Extracts the public API of react-native-nitro-device-info from its emitted
-// .d.ts files. Prints JSON, or with `--base <git-ref>` compares against the API
-// at that ref and exits 1 on any difference.
+// Extracts the public API of the React Native package from its emitted .d.ts
+// files (packages/react-native on v2, packages/react-native-nitro-device-info on
+// 1.x). Prints JSON, or with `--base <git-ref>` compares against the API at that
+// ref and exits 1 on any difference. When packages/nitro-ui exists, its API must
+// also equal the RN package's API minus the RN-only entry points (both modes).
 //
 // Usage: node scripts/compare-public-api.mjs [--base <git-ref>]
 import { execFileSync } from 'node:child_process';
@@ -10,10 +12,11 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
-const pkgRel = 'packages/react-native-nitro-device-info';
-const ts = createRequire(path.join(repoRoot, pkgRel, 'package.json'))(
-  'typescript'
-);
+const rnPackage = (root) =>
+  ['packages/react-native', 'packages/react-native-nitro-device-info'].find(
+    (rel) => fs.existsSync(path.join(root, rel))
+  );
+const ts = createRequire(path.join(repoRoot, 'package.json'))('typescript');
 
 const ENTRIES = {
   '.': 'src/index.ts',
@@ -25,12 +28,13 @@ const typeFlags =
   ts.TypeFormatFlags.NoTruncation |
   ts.TypeFormatFlags.UseSingleQuotesForStringLiteralType;
 
-function extract(root) {
+// configDir supplies tsconfig.build.json; the NitroUI package has none and uses the RN one.
+function extract(root, pkgRel, entries = ENTRIES, configDir = pkgRel) {
   const pkgDir = path.join(root, pkgRel);
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'public-api-dts-'));
   try {
     const config = ts.getParsedCommandLineOfConfigFile(
-      path.join(pkgDir, 'tsconfig.build.json'),
+      path.join(root, configDir, 'tsconfig.build.json'),
       {
         noEmit: false,
         declaration: true,
@@ -40,8 +44,12 @@ function extract(root) {
       },
       { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} }
     );
+    const fileNames =
+      configDir === pkgRel
+        ? config.fileNames
+        : Object.values(entries).map((src) => path.join(pkgDir, src));
     const emitResult = ts
-      .createProgram(config.fileNames, config.options)
+      .createProgram(fileNames, config.options)
       .emit();
     const emitErrors = emitResult.diagnostics.filter(
       (d) => d.category === ts.DiagnosticCategory.Error
@@ -64,7 +72,7 @@ function extract(root) {
       path.join(pkgDir, 'node_modules'),
       path.join(root, 'node_modules'),
     ];
-    const program = ts.createProgram(Object.values(ENTRIES).map(dtsOf), {
+    const program = ts.createProgram(Object.values(entries).map(dtsOf), {
       ...config.options,
       noEmit: true,
       paths: {
@@ -74,7 +82,7 @@ function extract(root) {
     const checker = program.getTypeChecker();
 
     const api = {};
-    for (const [entry, src] of Object.entries(ENTRIES)) {
+    for (const [entry, src] of Object.entries(entries)) {
       const file = program.getSourceFile(dtsOf(src));
       const moduleSymbol = checker.getSymbolAtLocation(file);
       const exports = {};
@@ -94,23 +102,26 @@ function describe(checker, exported, file) {
     exported.flags & ts.SymbolFlags.Alias
       ? checker.getAliasedSymbol(exported)
       : exported;
-  if (sym.flags & (ts.SymbolFlags.Class | ts.SymbolFlags.Enum)) {
+  // `export type { x }` removes the value for callers although the alias resolves to the same symbol.
+  const typeOnly = exported.declarations?.some(
+    (d) =>
+      ts.isExportSpecifier(d) && (d.isTypeOnly || d.parent.parent.isTypeOnly)
+  );
+  // Nitro v1 specs are `declare class`es. Exported type-only, callers see only the instance
+  // type, so it is described like the 1.x interface it replaces.
+  const specClass =
+    typeOnly && sym.flags & ts.SymbolFlags.Class
+      ? sym.declarations.find(ts.isClassDeclaration)
+      : undefined;
+  if (!specClass && sym.flags & (ts.SymbolFlags.Class | ts.SymbolFlags.Enum)) {
     // shortcut: classes and enums are not serialized structurally; add it when the package exports one.
     throw new Error(
       `${exported.getName()}: exported class/enum is not supported`
     );
   }
   const out = {};
-  // `export type { x }` removes the value for callers although the alias resolves to the same symbol.
-  if (
-    exported.declarations?.some(
-      (d) =>
-        ts.isExportSpecifier(d) && (d.isTypeOnly || d.parent.parent.isTypeOnly)
-    )
-  ) {
-    out.typeOnly = true;
-  }
-  if (sym.flags & ts.SymbolFlags.Value) {
+  if (typeOnly) out.typeOnly = true;
+  if (!specClass && sym.flags & ts.SymbolFlags.Value) {
     out.value = checker.typeToString(
       checker.getTypeOfSymbolAtLocation(sym, file),
       undefined,
@@ -119,20 +130,23 @@ function describe(checker, exported, file) {
   }
   const typeParameters = (decl) =>
     (decl.typeParameters ?? []).map((p) => normalize(p.getText()));
-  if (sym.flags & ts.SymbolFlags.Interface) {
+  if (specClass || sym.flags & ts.SymbolFlags.Interface) {
     // Merged interfaces have one declaration per block.
-    const decls = sym.declarations.filter(ts.isInterfaceDeclaration);
+    const decls = specClass
+      ? [specClass]
+      : sym.declarations.filter(ts.isInterfaceDeclaration);
     out.interface = {
       typeParameters: typeParameters(decls[0]),
       extends: decls.flatMap((d) =>
         (d.heritageClauses ?? []).flatMap((h) =>
-          h.types.map((t) => normalize(t.getText()))
+          h.types.map((t) => normalizeBase(t.getText()))
         )
       ),
       members: sortKeys(
         Object.fromEntries(
           decls
             .flatMap((d) => d.members)
+            .filter((m) => !ts.isConstructorDeclaration(m))
             .map((m) =>
               m.name
                 ? [m.name.getText(), memberSignature(checker, m)]
@@ -157,7 +171,7 @@ function memberSignature(checker, member) {
   const symbol = checker.getSymbolAtLocation(member.name);
   const type = checker.getTypeOfSymbolAtLocation(symbol, member);
   const optional = member.questionToken ? '?' : '';
-  if (ts.isMethodSignature(member)) {
+  if (ts.isMethodSignature(member) || ts.isMethodDeclaration(member)) {
     // The symbol's type carries every overload; strip `| undefined` from optional methods.
     const signatures = checker
       .getNonNullableType(type)
@@ -172,6 +186,9 @@ function memberSignature(checker, member) {
 }
 
 const normalize = (s) => s.replace(/\s+/g, ' ').trim();
+// Nitro 0.x HybridObject takes the platform languages as a type argument; Nitro v1 moves them
+// to the spec's decorators. The base type itself is Nitro's, so only its name is compared.
+const normalizeBase = (s) => normalize(s).replace(/^HybridObject<.*>$/, 'HybridObject');
 
 function sortKeys(obj) {
   return Object.fromEntries(
@@ -215,15 +232,28 @@ function extractAtRef(ref) {
   git('worktree', 'add', '--detach', wt, sha);
   try {
     // A fresh worktree has no installed dependencies; borrow this checkout's.
-    for (const dir of ['', pkgRel]) {
-      const src = path.join(repoRoot, dir, 'node_modules');
+    const pkgRel = rnPackage(wt);
+    for (const [from, to] of [
+      ['', ''],
+      [rnPackage(repoRoot), pkgRel],
+    ]) {
+      const src = path.join(repoRoot, from, 'node_modules');
       if (fs.existsSync(src))
-        fs.symlinkSync(src, path.join(wt, dir, 'node_modules'));
+        fs.symlinkSync(src, path.join(wt, to, 'node_modules'));
     }
-    return extract(wt);
+    return extract(wt, pkgRel);
   } finally {
     git('worktree', 'remove', '--force', wt);
   }
+}
+
+function report(changes, label) {
+  if (changes.length) {
+    console.error(`Public API differs from ${label}:\n${changes.join('\n')}`);
+    return false;
+  }
+  console.error(`Public API matches ${label}.`);
+  return true;
 }
 
 const args = process.argv.slice(2);
@@ -235,15 +265,26 @@ if (args.length && (baseIdx !== 0 || args.length !== 2)) {
   process.exit(2);
 }
 
-const head = extract(repoRoot);
+const head = extract(repoRoot, rnPackage(repoRoot));
+// The NitroUI package has only the main entry point: /compat and web are RN-only.
+const hostsMatch =
+  !fs.existsSync(path.join(repoRoot, 'packages/nitro-ui')) ||
+  report(
+    diff(
+      { '.': head['.'] },
+      extract(
+        repoRoot,
+        'packages/nitro-ui',
+        { '.': 'src/index.ts' },
+        rnPackage(repoRoot)
+      )
+    ),
+    'the RN package (NitroUI package)'
+  );
 if (baseIdx === -1) {
   console.log(JSON.stringify(head, null, 2));
-} else {
-  const ref = args[1];
-  const changes = diff(extractAtRef(ref), head);
-  if (changes.length) {
-    console.log(`Public API differs from ${ref}:\n${changes.join('\n')}`);
-    process.exit(1);
-  }
-  console.log(`Public API matches ${ref}.`);
+  process.exit(hostsMatch ? 0 : 1);
 }
+const ref = args[1];
+const baseMatch = report(diff(extractAtRef(ref), head), ref);
+process.exit(baseMatch && hostsMatch ? 0 : 1);
