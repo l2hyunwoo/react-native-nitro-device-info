@@ -13,6 +13,10 @@
 
 A high-performance device information library for React Native, built on [Nitro Modules](https://nitro.margelo.com/) for zero-overhead native access through JSI.
 
+## 2.x prerelease
+
+This branch builds 2.x on Nitro v1 for two hosts: [`@nitro-device-info/react-native`](packages/react-native/README.md) and [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). Install them with the `next` tag. 2.x needs iOS 16.0+ and builds iOS with Swift Package Manager. The rest of this README describes 1.x. See the [2.x guide](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md) for installation and the Nitro and NitroUI version table.
+
 ## Features
 
 - 🚀 **Zero-overhead JSI bindings** - Direct JavaScript-to-native communication

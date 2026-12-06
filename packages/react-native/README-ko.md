@@ -1,13 +1,13 @@
-# react-native-nitro-device-info
+# @nitro-device-info/react-native
 
-Nitro Modules로 React Native의 기기 정보를 읽습니다. 기기·배터리·네트워크·디스플레이·시스템 API, React hook, 웹 fallback을 제공합니다.
+Nitro v1 기반으로 React Native의 기기 정보를 읽습니다. 기기·배터리·네트워크·디스플레이·시스템 API, React hook, 웹 fallback, Expo config plugin을 제공합니다. `react-native-nitro-device-info`의 2.x prerelease이며 API는 같습니다.
 
 ```sh
-npm install react-native-nitro-device-info react-native-nitro-modules
+npm install @nitro-device-info/react-native@next \
+  react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 \
+  nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 ```
 
-설치 후 iOS Pod를 설치하고 네이티브 앱을 다시 빌드하세요. 이 패키지는 iOS 15.1 이상과 Android API 24 이상을 지원합니다. React Native와 Nitro 버전은 더 높은 최소 플랫폼 버전을 요구할 수 있습니다.
+Nitro v1은 iOS를 Swift Package Manager로 빌드합니다. iOS deployment target을 16.0 이상으로 설정하고, 앱 디렉터리에서 `npx react-native spm --yes`를 실행한 뒤 네이티브 앱을 다시 빌드하세요. Android는 API 24 이상을 지원하며 React Native 0.88.0 이상이 필요합니다. Expo에서는 `app.json`의 `plugins`에 `"@nitro-device-info/react-native"`를 추가하고 prebuild를 실행하세요.
 
-사용법과 마이그레이션 예제는 [프로젝트 README](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/README-ko.md)를 참고하세요. 메서드 시그니처와 플랫폼 지원 범위는 [API 문서](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/)에서 확인할 수 있습니다.
-
-Play Integrity·App Attest·DeviceCheck 토큰이 필요하면 선택 패키지 [react-native-nitro-device-integrity](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-integrity/README-ko.md)의 배포 상태와 설정을 확인하세요. 토큰 검증에는 백엔드가 필요합니다.
+버전 표, NitroUI 패키지, 1.x에서 옮기는 방법은 [2.x 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md)를 참고하세요. 메서드 시그니처와 플랫폼 지원 범위는 [API 문서](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/)에서 확인할 수 있습니다.

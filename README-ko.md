@@ -13,6 +13,10 @@
 
 [Nitro Modules](https://nitro.margelo.com/)와 JSI를 통해 네이티브 코드에 직접 접근하는 React Native 기기 정보 라이브러리입니다.
 
+## 2.x prerelease
+
+이 브랜치는 Nitro v1 기반 2.x를 두 호스트용으로 빌드합니다: [`@nitro-device-info/react-native`](packages/react-native/README-ko.md), [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). `next` 태그로 설치하세요. 2.x는 iOS 16.0 이상이 필요하고 iOS를 Swift Package Manager로 빌드합니다. 이 README의 나머지 내용은 1.x 기준입니다. 설치 방법과 Nitro·NitroUI 버전 표는 [2.x 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md)를 참고하세요.
+
 ## 기능
 
 - 🚀 **JSI 바인딩**: JavaScript와 네이티브 코드의 직접 통신
