@@ -23,6 +23,6 @@ object HostContext : NitroActivityInitializer {
                 ?: throw IllegalStateException(
                     "NitroDeviceInfo has no application context. Add com.margelo.nitro.nitrodeviceinfo.HostContext " +
                         "as nitroUI.android.activityInitializer and run `nitro-ui prepare`, or call HostContext.initialize(context) " +
-                        "before JavaScript starts."
+                        "before JavaScript starts.",
                 )
 }

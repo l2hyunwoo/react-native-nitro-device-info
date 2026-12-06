@@ -23,10 +23,10 @@ import android.provider.Settings
 import android.telephony.TelephonyManager
 import android.util.Log
 import android.webkit.WebSettings
+import androidx.annotation.Keep
 import androidx.core.content.getSystemService
 import com.android.installreferrer.api.InstallReferrerClient
 import com.android.installreferrer.api.InstallReferrerStateListener
-import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
