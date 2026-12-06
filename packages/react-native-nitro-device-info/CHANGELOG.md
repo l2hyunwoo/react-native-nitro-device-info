@@ -2,6 +2,15 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 1.9.4
+
+### Patch Changes
+
+- afaf6f4: Add a React Native smoke script that calls every public API and hook on iOS and Android, and a script that compares the public API against a base ref.
+- c880ab4: The README now links to the new repository of the optional `react-native-nitro-device-integrity` attestation package.
+- 61450d3: Android: `isEmulator()` now returns `true` on current Google emulator images (`goldfish`/`ranchu` hardware, such as `sdk_gphone64_arm64`), and `isSideLoadingEnabled()` returns `false` instead of throwing `SecurityException` when the app does not declare `REQUEST_INSTALL_PACKAGES`.
+- f10d4d7: Internal: read the Android application context and the JS platform from one file each (`HostContext.kt`, `src/platform.ts`). No change to the public API or return values.
+
 ## 1.9.3
 
 ### Patch Changes
