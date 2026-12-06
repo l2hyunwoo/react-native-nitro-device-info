@@ -29,7 +29,6 @@ import com.android.installreferrer.api.InstallReferrerStateListener
 import com.facebook.proguard.annotations.DoNotStrip
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
-import com.margelo.nitro.NitroModules
 import com.margelo.nitro.core.Promise
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -63,10 +62,7 @@ class DeviceInfo : HybridDeviceInfoSpec() {
     // Private Properties & Caches
 
     private val context: Context
-        get() {
-            return NitroModules.applicationContext
-                ?: throw RuntimeException("React context not available")
-        }
+        get() = HostContext.applicationContext
 
     private val activityManager: ActivityManager by lazy {
         context.getSystemService<ActivityManager>() as ActivityManager

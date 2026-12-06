@@ -1,11 +1,11 @@
-import { Platform } from 'react-native';
+import { OS } from '../platform';
 
 /**
  * Low battery threshold constants by platform
  * - iOS: 20% (matches iOS low power mode trigger)
  * - Android: 15% (matches Android low battery warning)
  */
-export const LOW_BATTERY_THRESHOLD = Platform.OS === 'android' ? 0.15 : 0.2;
+export const LOW_BATTERY_THRESHOLD = OS === 'android' ? 0.15 : 0.2;
 
 /**
  * Check if a battery level is considered "low" based on platform-specific thresholds
