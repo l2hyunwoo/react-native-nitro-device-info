@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { OS } from '../platform';
 import { DeviceInfoModule } from '@nitro-device-info/nitro-ui';
+import { startPolling } from './utils';
 
 /**
  * Monitor screen brightness changes (iOS only).
@@ -46,14 +47,8 @@ export function useBrightness(): number | null {
       setBrightness(currentBrightness);
     };
 
-    updateBrightness();
-
     // Poll for changes (brightness changes can be frequent with auto-brightness)
-    const intervalId = setInterval(updateBrightness, 500);
-
-    return () => {
-      clearInterval(intervalId);
-    };
+    return startPolling(updateBrightness, 500);
   }, []);
 
   return brightness;

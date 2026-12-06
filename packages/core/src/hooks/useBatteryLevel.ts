@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import { startPolling } from './utils';
 
 /**
  * Monitor battery level changes by polling every five seconds.
@@ -37,13 +38,7 @@ export function useBatteryLevel(): number | null {
       setBatteryLevel(prev => prev === nextLevel ? prev : nextLevel);
     };
 
-    updateBatteryLevel();
-
-    const intervalId = setInterval(updateBatteryLevel, 5000);
-
-    return () => {
-      clearInterval(intervalId);
-    };
+    return startPolling(updateBatteryLevel, 5000);
   }, []);
 
   return batteryLevel;
