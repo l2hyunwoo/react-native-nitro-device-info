@@ -2,6 +2,12 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 2.0.0-next.2
+
+### Patch Changes
+
+- a2ec3e7: Polling hooks stop polling and log the error when a native read throws, instead of throwing from a timer callback.
+
 ## 2.0.0-next.1
 
 ### Patch Changes

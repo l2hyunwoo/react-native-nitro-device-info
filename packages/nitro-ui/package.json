@@ -1,6 +1,6 @@
 {
   "name": "@nitro-device-info/nitro-ui",
-  "version": "2.0.0-next.1",
+  "version": "2.0.0-next.2",
   "description": "Get device information in NitroUI apps, built with Nitro",
   "license": "MIT",
   "type": "module",
