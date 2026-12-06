@@ -1,6 +1,8 @@
 # MCP Server for AI Integration
 
-Enable AI coding assistants like Claude, Cursor, and Copilot to access accurate react-native-nitro-device-info documentation through the MCP (Model Context Protocol) server.
+Enable AI coding assistants like Claude, Cursor, and Copilot to access accurate @nitro-device-info documentation through the MCP (Model Context Protocol) server.
+
+> **Status:** the 2.x MCP server (`@nitro-device-info/mcp-server`) is not on npm yet. Until its first release, build it from the `v2` branch as described in the package README. Projects on 1.x keep using `@react-native-nitro-device-info/mcp-server`.
 
 ## Check the documentation version and entry point
 
@@ -19,7 +21,7 @@ The website also provides [llms.txt](https://l2hyunwoo.github.io/react-native-ni
 
 ## What is MCP?
 
-[MCP (Model Context Protocol)](https://modelcontextprotocol.io/) is an open protocol by Anthropic that enables AI tools to access external data sources and tools. The MCP server for react-native-nitro-device-info allows AI assistants to:
+[MCP (Model Context Protocol)](https://modelcontextprotocol.io/) is an open protocol by Anthropic that enables AI tools to access external data sources and tools. The MCP server for @nitro-device-info allows AI assistants to:
 
 - Retrieve API declarations and documentation sections
 - Generate correct TypeScript code with proper types
@@ -32,7 +34,7 @@ Run the `init` command in your React Native project to automatically configure M
 
 ```bash
 cd your-react-native-project
-npx @react-native-nitro-device-info/mcp-server init
+npx @nitro-device-info/mcp-server init
 ```
 
 This creates:
@@ -48,13 +50,13 @@ Then restart your IDE and start asking questions!
 No installation required. Configure your AI tool to run:
 
 ```bash
-npx @react-native-nitro-device-info/mcp-server
+npx @nitro-device-info/mcp-server
 ```
 
 ### Global Installation
 
 ```bash
-npm install -g @react-native-nitro-device-info/mcp-server
+npm install -g @nitro-device-info/mcp-server
 ```
 
 Then run:
@@ -76,7 +78,7 @@ nitro-device-info-mcp
   "mcpServers": {
     "nitro-device-info": {
       "command": "npx",
-      "args": ["@react-native-nitro-device-info/mcp-server"]
+      "args": ["@nitro-device-info/mcp-server"]
     }
   }
 }
@@ -93,7 +95,7 @@ Create `.cursor/mcp.json` in your project root:
   "mcpServers": {
     "nitro-device-info": {
       "command": "npx",
-      "args": ["@react-native-nitro-device-info/mcp-server"]
+      "args": ["@nitro-device-info/mcp-server"]
     }
   }
 }
@@ -106,7 +108,7 @@ For any MCP-compatible client using stdio transport:
 ```json
 {
   "command": "npx",
-  "args": ["@react-native-nitro-device-info/mcp-server"],
+  "args": ["@nitro-device-info/mcp-server"],
   "transport": "stdio"
 }
 ```
@@ -130,7 +132,7 @@ The MCP server provides three tools:
 The AI will query the MCP server and provide:
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 // Get battery level (0.0 to 1.0)
 const batteryLevel = DeviceInfoModule.getBatteryLevel();
@@ -174,7 +176,7 @@ After configuration, verify the MCP server is working:
 
 3. Test server directly:
    ```bash
-   npx @react-native-nitro-device-info/mcp-server --help
+   npx @nitro-device-info/mcp-server --help
    ```
 
 4. Check Claude Desktop logs (macOS):
