@@ -10,4 +10,4 @@ npm install react-native-nitro-device-info react-native-nitro-modules
 
 사용법과 마이그레이션 예제는 [프로젝트 README](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/README-ko.md)를 참고하세요. 메서드 시그니처와 플랫폼 지원 범위는 [API 문서](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/)에서 확인할 수 있습니다.
 
-Play Integrity·App Attest·DeviceCheck 토큰이 필요하면 선택 패키지 [react-native-nitro-device-integrity](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-integrity/README-ko.md)의 배포 상태와 설정을 확인하세요. 토큰 검증에는 백엔드가 필요합니다.
+Play Integrity·App Attest·DeviceCheck 토큰이 필요하면 선택 패키지 [react-native-nitro-device-integrity](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/README-ko.md)의 배포 상태와 설정을 확인하세요. 토큰 검증에는 백엔드가 필요합니다.

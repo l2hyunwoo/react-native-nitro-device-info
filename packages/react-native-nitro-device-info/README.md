@@ -12,4 +12,4 @@ This package supports iOS 15.1+ and Android API 24+. Your React Native and Nitro
 See the [project README](https://github.com/l2hyunwoo/react-native-nitro-device-info#readme) for usage and migration examples.
 See the [API documentation](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/) for method signatures and platform support.
 
-For Play Integrity, App Attest, or DeviceCheck tokens, see the optional [react-native-nitro-device-integrity package](https://github.com/l2hyunwoo/react-native-nitro-device-info/tree/main/packages/react-native-nitro-device-integrity) for availability and setup. Token verification requires your backend.
+For Play Integrity, App Attest, or DeviceCheck tokens, see the optional [react-native-nitro-device-integrity package](https://github.com/l2hyunwoo/react-native-nitro-device-integrity) for availability and setup. Token verification requires your backend.

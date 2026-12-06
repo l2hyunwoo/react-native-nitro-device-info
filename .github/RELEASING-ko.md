@@ -2,7 +2,7 @@
 
 [English](RELEASING.md) | **한국어**
 
-공개 패키지 3개를 배포하는 관리자를 위한 문서입니다. changeset 작성 방법은 [기여 안내](../CONTRIBUTING-ko.md#npm-배포)를 참고하세요.
+공개 패키지 2개를 배포하는 관리자를 위한 문서입니다. changeset 작성 방법은 [기여 안내](../CONTRIBUTING-ko.md#npm-배포)를 참고하세요.
 
 ## 배포 설정
 
@@ -10,7 +10,6 @@
 - GitHub의 `npm` environment와 필요한 승인자를 설정합니다.
 - 이미 배포된 각 npm 패키지에 [trusted publisher](https://docs.npmjs.com/trusted-publishers/)를 설정합니다. owner는 `l2hyunwoo`, repository는 `react-native-nitro-device-info`, workflow는 `release.yml`, environment는 `npm`입니다. 이 workflow가 사용하는 직접 `npm publish`를 허용하고 npm 설정의 만료 기간 안에 publisher를 활성화합니다.
 - GitHub-hosted runner에서 Node 22.14 이상과 npm 11.5.1 이상을 사용합니다. publish job은 `id-token: write` 권한으로 OIDC 인증을 사용하며 장기 `NPM_TOKEN`은 사용하지 않습니다.
-- 한 번도 배포하지 않은 패키지는 publisher 설정에 앞서 [최초 배포 절차](#integrity-최초-배포)를 거쳐야 합니다.
 
 ## 배포 없이 OIDC 검증
 
@@ -20,7 +19,7 @@
 gh workflow run release.yml --ref main -f publish=false -f verify_oidc=true
 ```
 
-선택한 커밋을 검토한 뒤 `npm` environment를 승인합니다. 이 모드는 GitHub OIDC 토큰을 요청하고 공개 패키지 3개의 npm 인증 토큰으로 교환합니다. 저장소, workflow, 브랜치, environment, 토큰 종류를 검사합니다. npm이 만료 정보를 반환하면 만료 시간도 검사합니다. 토큰 값은 마스킹하며 파일에 저장하지 않습니다. job 요약에는 패키지 이름, HTTP 결과, 반환된 만료 시간만 기록합니다.
+선택한 커밋을 검토한 뒤 `npm` environment를 승인합니다. 이 모드는 GitHub OIDC 토큰을 요청하고 공개 패키지 2개의 npm 인증 토큰으로 교환합니다. 저장소, workflow, 브랜치, environment, 토큰 종류를 검사합니다. npm이 만료 정보를 반환하면 만료 시간도 검사합니다. 토큰 값은 마스킹하며 파일에 저장하지 않습니다. job 요약에는 패키지 이름, HTTP 결과, 반환된 만료 시간만 기록합니다.
 
 이 모드에서는 릴리스 빌드와 배포를 건너뜁니다. 패키지 버전, dist-tag, Git 태그, GitHub Release를 변경하지 않습니다. 두 입력을 모두 `true`로 지정하면 검증에 실패하며 publish job은 실행되지 않습니다.
 
@@ -43,24 +42,6 @@ gh workflow run release.yml --ref main -f publish=false -f verify_oidc=true
 원래 workflow 실행의 **Re-run failed jobs**를 사용하세요. 원래 커밋과 archive를 유지합니다. 레지스트리의 archive 해시가 일치하는지 확인한 뒤 누락된 태그나 GitHub Release를 만들며 이미 배포된 정확한 버전은 다시 배포하지 않습니다.
 
 이미 배포한 버전의 릴리스 정보를 복구하려고 workflow를 새로 실행하지 마세요. 새로운 릴리스 계획은 이미 배포된 정확한 버전을 건너뜁니다. 레지스트리 조회에 실패하면 실행을 중단합니다.
-
-## Integrity 최초 배포
-
-integrity 최초 배포는 manifest의 `0.1.0`을 사용합니다. 최초 배포 전 수정에는 추가 버전 변경이 필요하지 않습니다. 배포 후에는 다른 패키지와 같은 changeset 기준을 따릅니다.
-
-이 배포를 승인하기 전에 지원하는 실기기의 attestation과 백엔드의 토큰 검증을 확인하세요. 빌드, 플랫폼 대역, 시뮬레이터 테스트로는 이 결과를 확인할 수 없습니다.
-
-1. 위 버전 PR과 릴리스 검증을 마칩니다. 배포가 승인되면 `main`에서 **Release**를 `publish: true`로 실행합니다. trusted publisher가 없어 publish job이 integrity에서 실패할 때까지 기다린 뒤 해당 실행의 검증된 integrity archive를 보존합니다.
-2. 인증된 npm 관리자가 검토한 integrity archive를 한 번 배포합니다.
-
-   ```sh
-   npm publish <checked-integrity-tarball.tgz> --access public --ignore-scripts
-   ```
-
-3. 패키지의 trusted publisher를 설정합니다.
-4. 같은 `publish: true` 실행의 **Re-run failed jobs**를 사용해 레지스트리의 archive 해시를 확인하고 릴리스 정보를 완성합니다.
-
-integrity만 beta로 배포하려고 모노레포 전체에 적용되는 `changeset pre enter`를 사용하지 마세요.
 
 ## 배포 없이 로컬 검증
 

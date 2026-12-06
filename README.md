@@ -71,7 +71,7 @@ Autolinking is enough for most APIs. A few APIs that need a permission or entitl
 }
 ```
 
-Then run `npx expo prebuild --clean`. See the [Expo Setup guide](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/expo-setup) for all options, the device-integrity plugin, and the `isSideLoadingEnabled()` caveat.
+Then run `npx expo prebuild --clean`. See the [Expo Setup guide](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/expo-setup) for all options, a link to the device attestation plugin, and the `isSideLoadingEnabled()` caveat.
 
 ## Quick Start
 
@@ -197,9 +197,8 @@ Android headphone detection distinguishes wired/USB headsets (USB on API 26+) fr
 > **Need server-verifiable attestation?** The local checks above are bypassable.
 > For hardware-backed, server-verified attestation (Play Integrity on Android,
 > App Attest / DeviceCheck on iOS), use the opt-in
-> [`react-native-nitro-device-integrity`](packages/react-native-nitro-device-integrity)
-> package. It issues tokens your backend verifies — see its
-> [README](packages/react-native-nitro-device-integrity/README.md).
+> [`react-native-nitro-device-integrity`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity)
+> package. It issues tokens your backend verifies. It is maintained in its own repository.
 
 ## API Reference
 
@@ -302,7 +301,7 @@ full mapping, caveats, and the optional native-API path.
 
 ## Example Apps
 
-This repository includes three example applications to help you get started and test the library:
+This repository includes two example applications to help you get started and test the library:
 
 ### Showcase App (`example/showcase/`)
 
@@ -346,28 +345,10 @@ yarn ios              # Run on iOS
 yarn android          # Run on Android
 ```
 
-### Integrity Demo App (`example/integrity-demo/`)
-
-A demo for the opt-in
-[`react-native-nitro-device-integrity`](packages/react-native-nitro-device-integrity)
-package. It **issues** attestation tokens (Play Integrity / App Attest /
-DeviceCheck) and shows them on screen — verification is left to your server, by
-design.
-
-**Running the integrity demo app**:
-
-```bash
-# From repository root
-yarn integrity-demo start   # Start Metro bundler
-yarn integrity-demo ios     # Run on iOS (real device required for App Attest)
-yarn integrity-demo android # Run on Android (needs Google Play Services)
-```
-
 For more details, see:
 
 - [Showcase App README](example/showcase/README.md)
 - [Benchmark App README](example/benchmark/README.md)
-- [Integrity Demo App README](example/integrity-demo/README.md)
 
 ## MCP Server for AI Integration
 

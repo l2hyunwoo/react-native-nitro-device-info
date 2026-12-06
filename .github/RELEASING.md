@@ -2,7 +2,7 @@
 
 [English](RELEASING.md) | [한국어](RELEASING-ko.md)
 
-This guide is for maintainers publishing the three public packages. For changeset authoring, see [CONTRIBUTING](../CONTRIBUTING.md#publishing-to-npm).
+This guide is for maintainers publishing the two public packages. For changeset authoring, see [CONTRIBUTING](../CONTRIBUTING.md#publishing-to-npm).
 
 ## Configure publication
 
@@ -10,7 +10,6 @@ This guide is for maintainers publishing the three public packages. For changese
 - Configure the `npm` GitHub environment and any required reviewers.
 - For each existing npm package, configure a [trusted publisher](https://docs.npmjs.com/trusted-publishers/) with owner `l2hyunwoo`, repository `react-native-nitro-device-info`, workflow `release.yml`, and environment `npm`. Allow direct `npm publish`, which this workflow uses. Activate the publisher within npm's configuration expiry period.
 - Use a GitHub-hosted runner with Node 22.14+ and npm 11.5.1+. The publish job has `id-token: write`; it uses OIDC without a long-lived `NPM_TOKEN`.
-- A package that has never been published needs the [first-publication procedure](#first-integrity-publication) before configuring its publisher.
 
 ## Verify OIDC without publication
 
@@ -20,7 +19,7 @@ Dispatch **Release** on `main` with `publish: false` and `verify_oidc: true`:
 gh workflow run release.yml --ref main -f publish=false -f verify_oidc=true
 ```
 
-Approve the `npm` environment after reviewing the selected commit. This mode requests a GitHub OIDC identity and exchanges it for npm credentials for all three public packages. It checks the repository, workflow, branch, environment, and token type. It validates expiry metadata when npm returns it. Token values are masked and are not saved to files. The job summary contains only package names, HTTP results, and any expiry times returned.
+Approve the `npm` environment after reviewing the selected commit. This mode requests a GitHub OIDC identity and exchanges it for npm credentials for both public packages. It checks the repository, workflow, branch, environment, and token type. It validates expiry metadata when npm returns it. Token values are masked and are not saved to files. The job summary contains only package names, HTTP results, and any expiry times returned.
 
 This mode skips release builds and publication. It does not change package versions, dist-tags, Git tags, or GitHub Releases. Setting both inputs to `true` fails verification and cannot run the publish job.
 
@@ -43,24 +42,6 @@ Publication requires `main`, no pending changesets, and an artifact from a clean
 Use **Re-run failed jobs** on the original workflow run. This retains the original commit and archives. Recovery checks the registry archive hash before creating a missing tag or GitHub Release; it does not republish an existing exact version.
 
 Do not dispatch a new workflow to recover release metadata for an already published version. New release plans skip published exact versions. Registry lookup failures stop the run.
-
-## First integrity publication
-
-The initial integrity release uses the manifest's `0.1.0` baseline. Fixes before its first publication do not need another bump. After publication, it follows the same changeset policy as the other packages.
-
-Before authorizing this release, confirm attestation on supported physical devices and token verification on your backend. Builds, platform doubles, and simulator tests do not establish these results.
-
-1. Complete the version PR and release validation above. Once publication is authorized, dispatch **Release** with `publish: true` on `main`. Wait for its publish job to fail on integrity because the package has no trusted publisher, and retain that run's checked integrity archive.
-2. An authenticated npm maintainer publishes the reviewed integrity archive once:
-
-   ```sh
-   npm publish <checked-integrity-tarball.tgz> --access public --ignore-scripts
-   ```
-
-3. Configure the package's trusted publisher.
-4. Use **Re-run failed jobs** on that same `publish: true` run to check the registry archive hash and complete release metadata.
-
-Do not use the monorepo-wide `changeset pre enter` command for an integrity-only beta release.
 
 ## Validate locally without publication
 
