@@ -24,7 +24,7 @@ before(() => {
     major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1))),
     `Archive tests require npm >=11.5.1 to honor --ignore-scripts during pack; found ${npmVersion}`
   );
-  for (const directory of ['react-native', 'nitro-ui']) {
+  for (const directory of ['react-native', 'nitro-ui', 'mcp-server']) {
     const manifest = require(
       path.join(root, 'packages', directory, 'package.json')
     );
@@ -62,7 +62,7 @@ function changedArchive(directory, change) {
   return filename;
 }
 
-test('validates both real npm archives, including the isolated Expo plugin', () => {
+test('validates the real npm archives, including the isolated Expo plugin', () => {
   for (const [directory, filename] of archives) {
     const manifest = require(
       path.join(root, 'packages', directory, 'package.json')
@@ -81,7 +81,7 @@ test('CLI accepts multiple archives and requires at least one', () => {
     [checker, ...archives.values()],
     { encoding: 'utf8' }
   );
-  assert.equal(output.trim().split('\n').length, 2);
+  assert.equal(output.trim().split('\n').length, archives.size);
   assert.throws(
     () => execFileSync(process.execPath, [checker], { stdio: 'pipe' }),
     /Usage: node scripts\/check-package.cjs/
@@ -95,7 +95,7 @@ test('validates from an unbuilt checkout without installed dependencies', () => 
     path.join(__dirname, 'check-package.cjs'),
     path.join(checkout, 'scripts/check-package.cjs')
   );
-  for (const directory of ['react-native', 'nitro-ui']) {
+  for (const directory of ['react-native', 'nitro-ui', 'mcp-server']) {
     const source = path.join(root, 'packages', directory);
     fs.cpSync(source, path.join(checkout, 'packages', directory), {
       recursive: true,
@@ -115,7 +115,7 @@ test('validates from an unbuilt checkout without installed dependencies', () => 
       stdio: ['ignore', 'pipe', 'pipe'],
     }
   );
-  assert.equal(output.trim().split('\n').length, 2);
+  assert.equal(output.trim().split('\n').length, archives.size);
 });
 
 for (const [directory, file] of [
@@ -135,6 +135,9 @@ for (const [directory, file] of [
   ],
   ['nitro-ui', 'nitrogen/generated/android/NitroDeviceInfo+autolinking.gradle'],
   ['nitro-ui', 'nitrogen/generated/shared/javascript/DeviceInfo.cjs'],
+  ['mcp-server', 'dist/index.js'],
+  ['mcp-server', 'dist/tools/get-api.js'],
+  ['mcp-server', 'data/DeviceInfo.nitro.ts'],
 ]) {
   test(`rejects ${directory} without ${file}`, () => {
     const filename = changedArchive(directory, (packageRoot) =>

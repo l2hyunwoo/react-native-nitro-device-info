@@ -26,7 +26,9 @@ const entries = [
   ['nitro-ui', '@nitro-device-info/nitro-ui'],
 ];
 
-function fixture(t, version = '1.0.0') {
+const server = '@nitro-device-info/mcp-server';
+
+function fixture(t, version = '1.0.0', serverVersion) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nitro-release-test-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const output = path.join(root, '.release');
@@ -42,6 +44,21 @@ function fixture(t, version = '1.0.0') {
       `# Changelog\n\n## ${version}\n\n- Fix one issue.\n\n## 0.9.0\n\n- Previous release.\n`
     );
   }
+  // The MCP server has its own version line; it stays private unless a test gives it a version.
+  const serverDirectory = path.join(root, 'packages', 'mcp-server');
+  fs.mkdirSync(serverDirectory, { recursive: true });
+  fs.writeFileSync(
+    path.join(serverDirectory, 'package.json'),
+    JSON.stringify(
+      serverVersion
+        ? { name: server, version: serverVersion }
+        : { name: server, version: '0.0.0', private: true }
+    )
+  );
+  fs.writeFileSync(
+    path.join(serverDirectory, 'CHANGELOG.md'),
+    `# Changelog\n\n## ${serverVersion}\n\n- Fix one issue.\n`
+  );
   const calls = [];
   const versions = new Map();
   const tags = new Map();
@@ -73,7 +90,7 @@ function fixture(t, version = '1.0.0') {
       );
       if (pkg.name === failure) throw new Error('Injected npm failure');
       versions.set(pkg.name, {
-        [version]: { dist: { integrity: pkg.integrity } },
+        [pkg.version]: { dist: { integrity: pkg.integrity } },
       });
       return '';
     }
@@ -98,9 +115,9 @@ function fixture(t, version = '1.0.0') {
     }
     if (command === 'gh' && args[0] === 'release') {
       assert.equal(tags.get(args[2]), sha, 'Tag must precede GitHub Release');
-      const name = args[2].slice(0, args[2].lastIndexOf('@'));
+      const at = args[2].lastIndexOf('@');
       assert.ok(
-        versions.get(name)?.[version],
+        versions.get(args[2].slice(0, at))?.[args[2].slice(at + 1)],
         'Registry success must precede GitHub Release'
       );
       assert.equal(args.at(-1), '- Fix one issue.');
@@ -544,4 +561,42 @@ test('a dry run on Actions packs a dirty checkout without matching the commit', 
       ([command, args]) => command !== 'npm' || args[0] !== 'publish'
     )
   );
+});
+
+test('the MCP server releases on its own version line', async (t) => {
+  const f = fixture(t, '2.0.0-next.2', '2.0.0-next.0');
+  for (const [, name] of entries) f.versions.set(name, { '2.0.0-next.2': {} });
+  const plan = await prepare(f.root, f.output, f);
+  assert.deepEqual(
+    plan.packages.map((pkg) => [pkg.name, pkg.version]),
+    [[server, '2.0.0-next.0']]
+  );
+  assert.ok(
+    f.calls.some(
+      ([command, args]) => command === 'yarn' && args.join(' ') === 'build'
+    ),
+    'The server is built before packing'
+  );
+  await publish(f.root, f.output, { ...f, env });
+  const [[, args]] = f.calls.filter(
+    ([command, args]) => command === 'npm' && args[0] === 'publish'
+  );
+  assert.equal(args[args.indexOf('--tag') + 1], 'next');
+  assert.deepEqual([...f.tags.keys()], [`${server}@2.0.0-next.0`]);
+  assert.deepEqual([...f.releases], [`${server}@2.0.0-next.0`]);
+  assert.equal(sync(f.root), '2.0.0-next.2');
+  assert.equal(
+    JSON.parse(
+      fs.readFileSync(
+        path.join(f.root, 'packages/mcp-server/package.json'),
+        'utf8'
+      )
+    ).version,
+    '2.0.0-next.0',
+    'sync leaves the server version alone'
+  );
+  const rerun = fixture(t, '2.0.0-next.2', '2.0.0-next.0');
+  for (const [, name] of entries) rerun.versions.set(name, { '2.0.0-next.2': {} });
+  rerun.versions.set(server, { '2.0.0-next.0': {} });
+  assert.deepEqual((await prepare(rerun.root, rerun.output, rerun)).packages, []);
 });

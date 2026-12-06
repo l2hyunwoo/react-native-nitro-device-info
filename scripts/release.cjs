@@ -7,14 +7,16 @@ const { setTimeout: delay } = require('node:timers/promises');
 
 const registryUrl = 'https://registry.npmjs.org';
 const releaseBranch = 'refs/heads/v2';
-// Both packages share one version. Changesets versions the RN package; `sync` copies its
-// version to the NitroUI package, which is a Bun project outside the Yarn workspace.
-const changelogFile = 'packages/react-native/CHANGELOG.md';
+// The RN and NitroUI packages share one version. Changesets versions the RN package; `sync`
+// copies its version to the NitroUI package, which is a Bun project outside the Yarn workspace.
+// The MCP server has its own version line.
 const packages = [
   {
     name: '@nitro-device-info/react-native',
     directory: 'packages/react-native',
     build: [['yarn', ['prepare']]],
+    changelog: 'packages/react-native/CHANGELOG.md',
+    shared: true,
   },
   {
     name: '@nitro-device-info/nitro-ui',
@@ -23,8 +25,18 @@ const packages = [
       ['bun', ['install', '--frozen-lockfile']],
       ['bun', ['run', 'specs']],
     ],
+    changelog: 'packages/react-native/CHANGELOG.md',
+    shared: true,
+  },
+  {
+    name: '@nitro-device-info/mcp-server',
+    directory: 'packages/mcp-server',
+    build: [['yarn', ['build']]],
+    changelog: 'packages/mcp-server/CHANGELOG.md',
+    shared: false,
   },
 ];
+const sharedPackages = packages.filter((entry) => entry.shared);
 
 const prerelease = (version) => version.includes('-');
 const distTag = (version) => (prerelease(version) ? 'next' : 'latest');
@@ -75,16 +87,16 @@ function publicPackages(root) {
     );
     return [{ ...entry, name: manifest.name, version: manifest.version }];
   });
-  assert.equal(
-    new Set(selected.map((pkg) => pkg.version)).size,
-    1,
-    'Both packages must have the same version (run `node scripts/release.cjs sync`)'
+  assert.ok(
+    new Set(selected.filter((pkg) => pkg.shared).map((pkg) => pkg.version))
+      .size <= 1,
+    'The RN and NitroUI packages must have the same version (run `node scripts/release.cjs sync`)'
   );
   return selected;
 }
 
 function sync(root) {
-  const [source, ...targets] = packages.map((entry) =>
+  const [source, ...targets] = sharedPackages.map((entry) =>
     path.join(root, entry.directory, 'package.json')
   );
   const { version } = JSON.parse(fs.readFileSync(source, 'utf8'));
@@ -274,7 +286,10 @@ function verify(root, output, { runner = run, env = process.env } = {}) {
 }
 
 function releaseNotes(root, pkg) {
-  const file = path.join(root, changelogFile);
+  const file = path.join(
+    root,
+    packages.find((entry) => entry.name === pkg.name).changelog
+  );
   if (fs.existsSync(file)) {
     const changelog = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
     const heading = `## ${pkg.version}\n`;

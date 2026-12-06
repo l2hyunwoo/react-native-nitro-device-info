@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const workspaces = ['react-native', 'nitro-ui'].map((directory) =>
+const workspaces = ['react-native', 'nitro-ui', 'mcp-server'].map((directory) =>
   path.join(root, 'packages', directory)
 );
 
@@ -185,6 +185,19 @@ function checkPackage(filename) {
           requireFile(`${types}/${relative.replace(/\.tsx?$/, '.d.ts')}`);
       }
     };
+
+    if (path.basename(workspace) === 'mcp-server') {
+      requireCompiled('src', 'dist', 'dist');
+      requireTree('data');
+      for (const file of ['data/DeviceInfo.nitro.ts', 'data/README.md'])
+        requireFile(file);
+      execFileSync(
+        process.execPath,
+        ['--check', path.join(packageRoot, manifest.bin['nitro-device-info-mcp'])],
+        { stdio: 'pipe' }
+      );
+      return `${manifest.name}@${manifest.version}`;
+    }
 
     const nitro = JSON.parse(
       fs.readFileSync(path.join(workspace, 'nitro.json'), 'utf8')
