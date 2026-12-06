@@ -2,7 +2,7 @@
   "compilerOptions": {
     "rootDir": ".",
     "paths": {
-      "react-native-nitro-device-info": ["./packages/react-native-nitro-device-info/src/index"]
+      "@nitro-device-info/react-native": ["./packages/react-native/src/index"]
     },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
@@ -27,6 +27,6 @@
     "target": "ESNext",
     "verbatimModuleSyntax": true
   },
-  "include": ["packages/react-native-nitro-device-info/src"],
+  "include": ["packages/react-native/src"],
   "exclude": ["node_modules", "lib", "docs", "**/__tests__"]
 }
