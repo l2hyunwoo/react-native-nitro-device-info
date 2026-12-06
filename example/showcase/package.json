@@ -14,10 +14,11 @@
     "test:e2e:android": "react-native-harness --harnessRunner android"
   },
   "dependencies": {
+    "@nitro-device-info/react-native": "workspace:*",
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "react": "19.3.0",
     "react-native": "0.88.0",
-    "react-native-nitro-device-info": "workspace:*",
-    "react-native-nitro-modules": "^0.37.1",
+    "react-native-nitro-modules": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "use-sync-external-store": "^1.6.0"
   },
   "devDependencies": {

@@ -10,8 +10,8 @@
 
 import { describe, test, expect } from 'react-native-harness';
 import { Platform } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
-import DeviceInfo, * as compat from 'react-native-nitro-device-info/compat';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import DeviceInfo, * as compat from '@nitro-device-info/react-native/compat';
 
 describe('compat: async getters resolve and agree with core', () => {
   test('getUniqueId resolves to the core uniqueId', async () => {

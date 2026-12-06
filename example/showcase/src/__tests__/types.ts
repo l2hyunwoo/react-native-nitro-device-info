@@ -3,7 +3,7 @@ import type {
   BatteryState,
   NavigationMode,
   PowerState,
-} from 'react-native-nitro-device-info';
+} from '@nitro-device-info/react-native';
 
 export type { DeviceType, BatteryState, NavigationMode, PowerState };
 

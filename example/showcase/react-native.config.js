@@ -1,20 +1,17 @@
 const path = require('path');
-const pkg = require('../../packages/react-native-nitro-device-info/package.json');
+const pkg = require('../../packages/react-native/package.json');
 
 module.exports = {
-  project: {
-    ios: {
-      automaticPodsInstallation: false,
-    },
-  },
   dependencies: {
     [pkg.name]: {
-      root: path.join(__dirname, '../../packages/react-native-nitro-device-info'),
+      root: path.join(__dirname, '../../packages/react-native'),
+    },
+    'nitro-core': {
+      // nitro-core ships no RN native code; RN CLI probes native folders before platform exclusions.
+      root: path.dirname(require.resolve('nitro-core')),
       platforms: {
-        // Codegen script incorrectly fails without this
-        // So we explicitly specify the platforms with empty object
-        ios: {},
-        android: {},
+        ios: null,
+        android: null,
       },
     },
   },

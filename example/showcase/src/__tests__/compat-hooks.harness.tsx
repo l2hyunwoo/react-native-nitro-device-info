@@ -7,7 +7,7 @@
  */
 
 import { describe, test, expect } from 'react-native-harness';
-import * as compat from 'react-native-nitro-device-info/compat';
+import * as compat from '@nitro-device-info/react-native/compat';
 
 // The 12 hooks `react-native-device-info` exposes, which the compat layer must
 // provide for a drop-in import to type-check and resolve at runtime.
