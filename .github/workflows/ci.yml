@@ -46,9 +46,6 @@ jobs:
       - name: Run TypeScript type check
         run: yarn typecheck
 
-      - name: Check public DeviceType union
-        run: yarn tsc --noEmit --strict --skipLibCheck --module esnext --moduleResolution bundler --target es2022 --jsx react-jsx packages/react-native/src/__tests__/device-type.typetest.ts
-
       - name: Check host copies of packages/core
         run: node scripts/materialize.mjs --check
 
@@ -109,6 +106,10 @@ jobs:
 
       - name: Build library
         run: yarn prepare
+
+      # The hooks import the package by name, which resolves to the built types.
+      - name: Check public DeviceType union
+        run: yarn tsc --noEmit --strict --skipLibCheck --module esnext --moduleResolution bundler --target es2022 --jsx react-jsx packages/react-native/src/__tests__/device-type.typetest.ts
 
       - name: Run library tests
         run: yarn workspace @nitro-device-info/react-native test --runInBand
