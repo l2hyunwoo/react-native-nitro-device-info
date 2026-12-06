@@ -2,6 +2,12 @@
 
 Entries before 2.x are for the 1.x package `@react-native-nitro-device-info/mcp-server`.
 
+## 2.0.0-next.1
+
+### Patch Changes
+
+- 39a4348: Publish the MCP server for the 2.x packages under the `next` tag. `init` now writes `@nitro-device-info/mcp-server@next` to the MCP config.
+
 ## 1.1.3
 
 ### Patch Changes
