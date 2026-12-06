@@ -188,7 +188,8 @@ function checkPackage(filename) {
 
     if (path.basename(workspace) === 'mcp-server') {
       requireCompiled('src', 'dist', 'dist');
-      requireTree('data');
+      // data/ is generated and gitignored; the publish job checks archives from an unbuilt checkout.
+      requireTree('data', undefined, true);
       for (const file of ['data/DeviceInfo.nitro.ts', 'data/README.md'])
         requireFile(file);
       execFileSync(
