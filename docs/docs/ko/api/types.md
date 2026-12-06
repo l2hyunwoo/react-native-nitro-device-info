@@ -5,7 +5,7 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 # 타입 정의 {#type-definitions}
 
-`react-native-nitro-device-info`의 TypeScript 타입 정의입니다.
+`@nitro-device-info/react-native`의 TypeScript 타입 정의입니다.
 
 ## 타입 import하기 {#importing-types}
 
@@ -16,7 +16,7 @@ import type {
   BatteryState,
   DeviceType,
   NavigationMode,
-} from 'react-native-nitro-device-info';
+} from '@nitro-device-info/react-native';
 ```
 
 ## 기본 타입 {#core-types}
@@ -190,8 +190,8 @@ if (deviceType === 'Tablet') {
 타입 선언을 앱에 복사하지 말고 패키지에서 제공하는 인터페이스를 import하세요.
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
-import type { DeviceInfo } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import type { DeviceInfo } from '@nitro-device-info/react-native';
 
 const deviceInfo: DeviceInfo = DeviceInfoModule;
 const model: string = deviceInfo.model;
@@ -207,8 +207,8 @@ const hasGms: boolean = deviceInfo.getHasGms();
 ### 타입을 지정해 전원 상태 다루기 {#type-safe-power-state}
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
-import type { PowerState, BatteryState } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import type { PowerState, BatteryState } from '@nitro-device-info/react-native';
 
 function getBatteryStatus(): string {
   const powerState: PowerState = DeviceInfoModule.getPowerState();
@@ -236,8 +236,8 @@ function getBatteryStatus(): string {
 ### 타입을 지정해 기기 유형별로 처리하기 {#type-safe-device-type-handling}
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
-import type { DeviceType } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import type { DeviceType } from '@nitro-device-info/react-native';
 
 function getLayoutMode(): 'mobile' | 'tablet' | 'desktop' {
   const deviceType: DeviceType = DeviceInfoModule.deviceType;
@@ -260,7 +260,7 @@ function getLayoutMode(): 'mobile' | 'tablet' | 'desktop' {
 필요에 따라 타입 별칭을 추가할 수 있습니다.
 
 ```typescript
-import type { DeviceInfo } from 'react-native-nitro-device-info';
+import type { DeviceInfo } from '@nitro-device-info/react-native';
 
 // Alias for device info
 type DI = DeviceInfo;

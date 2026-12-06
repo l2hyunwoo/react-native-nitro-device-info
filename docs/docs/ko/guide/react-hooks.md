@@ -20,17 +20,17 @@ React 훅은 마운트 후 기기 getter를 읽고 값을 갱신하려고 일정
 
 ## 설치 {#installation}
 
-훅은 `react-native-nitro-device-info`에 포함됩니다.
+훅은 `@nitro-device-info/react-native`에 포함됩니다.
 
 ```bash
 # npm
-npm install react-native-nitro-device-info react-native-nitro-modules
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 
 # yarn
-yarn add react-native-nitro-device-info react-native-nitro-modules
+yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 
-# Don't forget pod install for iOS
-cd ios && pod install
+# iOS: set up the Swift packages
+npx react-native spm --yes
 ```
 
 ## 갱신 간격과 초기값 {#update-intervals-and-initial-values}
@@ -54,7 +54,7 @@ cd ios && pod install
 배터리 잔량에 따라 자동으로 다시 렌더링합니다.
 
 ```tsx
-import { useBatteryLevel, usePowerState } from 'react-native-nitro-device-info';
+import { useBatteryLevel, usePowerState } from '@nitro-device-info/react-native';
 
 function BatteryWidget() {
   const batteryLevel = useBatteryLevel();
@@ -82,7 +82,7 @@ function BatteryWidget() {
 배터리가 부족할 때 경고를 표시합니다.
 
 ```tsx
-import { useBatteryLevelIsLow } from 'react-native-nitro-device-info';
+import { useBatteryLevelIsLow } from '@nitro-device-info/react-native';
 
 function LowBatteryAlert() {
   const lowBattery = useBatteryLevelIsLow();
@@ -115,7 +115,7 @@ import {
   useIsHeadphonesConnected,
   useIsWiredHeadphonesConnected,
   useIsBluetoothHeadphonesConnected
-} from 'react-native-nitro-device-info';
+} from '@nitro-device-info/react-native';
 
 function AudioOutputIndicator() {
   const anyHeadphones = useIsHeadphonesConnected();
@@ -141,7 +141,7 @@ function AudioOutputIndicator() {
 화면 밝기 변화를 확인합니다.
 
 ```tsx
-import { useBrightness } from 'react-native-nitro-device-info';
+import { useBrightness } from '@nitro-device-info/react-native';
 import { Platform } from 'react-native';
 
 function BrightnessDisplay() {
@@ -183,7 +183,7 @@ import {
   useIsWiredHeadphonesConnected,
   useIsBluetoothHeadphonesConnected,
   useBrightness,
-} from 'react-native-nitro-device-info';
+} from '@nitro-device-info/react-native';
 
 export function DeviceMonitorDashboard() {
   // Battery hooks
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
 네이티브 모듈이 올바르게 연결됐는지 확인하세요.
 
 ```tsx
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 // Debug: check if module is available
 console.log('DeviceInfoModule:', DeviceInfoModule);

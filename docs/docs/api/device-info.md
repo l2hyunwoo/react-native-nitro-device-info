@@ -7,7 +7,7 @@ The native build minimums are iOS 15.1 and Android API 24. Dependencies can requ
 ## Import
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 ```
 
 ---

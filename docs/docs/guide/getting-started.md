@@ -1,13 +1,13 @@
 # Getting Started
 
-This guide will help you install and configure `react-native-nitro-device-info` in your React Native project.
+This guide will help you install and configure `@nitro-device-info/react-native` in your React Native project.
 
 ## Prerequisites
 
 Before installing, ensure your project meets these requirements:
 
-- **React Native**: Use a version supported by your installed Nitro runtime. The repository examples use React Native 0.85.3; this does not establish a minimum supported version.
-- **iOS**: Deployment target 15.1 or higher
+- **React Native**: 0.88.0 or higher
+- **iOS**: Deployment target 16.0 or higher
 - **Android**: minSdkVersion 24 or higher (Android 7.0 Nougat)
 - **Node.js**: Follow your React Native toolchain requirements. Repository development uses Node.js 22.
 
@@ -19,28 +19,30 @@ Install the library and its peer dependency using your preferred package manager
 
 ```bash
 # npm
-npm install react-native-nitro-device-info react-native-nitro-modules
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 
 # yarn
-yarn add react-native-nitro-device-info react-native-nitro-modules
+yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 
 # pnpm
-pnpm add react-native-nitro-device-info react-native-nitro-modules
+pnpm add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 ```
 
-> **Important**: `react-native-nitro-modules` >=0.35.0 <1.0.0 is required as a peer dependency for JSI bindings.
+For a NitroUI app, install `@nitro-device-info/nitro-ui@next` instead (`bun add @nitro-device-info/nitro-ui@next`). See the [2.x guide](/guide/v2).
+
+> **Important**: Install exactly `react-native-nitro-modules` and `nitro-core` `1.0.0-alpha.nightly.137.gd4793c40b8b8`. Nitro v1 nightlies are not compatible with each other.
 
 ## Platform Setup
 
 ### iOS Configuration
 
-After installation, install the CocoaPods dependencies:
+Nitro v1 builds iOS with Swift Package Manager. After installation, set up the Swift packages from the app directory:
 
 ```sh
-cd ios && pod install && cd ..
+npx react-native spm --yes
 ```
 
-Rebuild the iOS app after installing the pods. Restarting Metro alone does not install native code.
+Rebuild the iOS app after you set up the packages. Restarting Metro alone does not install native code.
 
 ### iOS Privacy Manifest
 
@@ -77,7 +79,7 @@ Use a development build or EAS Build. Expo Go does not include this native modul
 To verify the installation was successful, add this code to your app:
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 console.log('Device ID:', DeviceInfoModule.deviceId);
 console.log('Brand:', DeviceInfoModule.brand);

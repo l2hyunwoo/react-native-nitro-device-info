@@ -103,7 +103,7 @@ verifyDeviceIntegrity(): Promise<boolean>
 ### Basic Check
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function SecurityCheck() {
   const isCompromised = DeviceInfoModule.isDeviceCompromised();
@@ -119,7 +119,7 @@ function SecurityCheck() {
 ### Financial App Protection
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 async function performTransaction(amount: number) {
   // Use async API for enhanced verification
@@ -137,7 +137,7 @@ async function performTransaction(amount: number) {
 ### Conditional Feature Access
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function DeviceAuthenticationLogin() {
   const isSecure = !DeviceInfoModule.isDeviceCompromised();

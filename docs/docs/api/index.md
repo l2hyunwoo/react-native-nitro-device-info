@@ -6,10 +6,10 @@ Choose the API entry point before copying an example. The root API and `/compat`
 
 | Import | Purpose | Example |
 | --- | --- | --- |
-| `{ DeviceInfoModule }` from `react-native-nitro-device-info` | Native properties and methods | `DeviceInfoModule.model` |
-| `DeviceInfo` from `react-native-nitro-device-info/compat` | `react-native-device-info` 15.x-style functions | `DeviceInfo.getModel()` |
-| `{ useBatteryLevel }` from `react-native-nitro-device-info` | React hook returning a value | `number \| null` |
-| `{ useIsHeadphonesConnected }` from `react-native-nitro-device-info/compat` | Compatibility hook result | `{ loading, result }` |
+| `{ DeviceInfoModule }` from `@nitro-device-info/react-native` | Native properties and methods | `DeviceInfoModule.model` |
+| `DeviceInfo` from `@nitro-device-info/react-native/compat` | `react-native-device-info` 15.x-style functions | `DeviceInfo.getModel()` |
+| `{ useBatteryLevel }` from `@nitro-device-info/react-native` | React hook returning a value | `number \| null` |
+| `{ useIsHeadphonesConnected }` from `@nitro-device-info/react-native/compat` | Compatibility hook result | `{ loading, result }` |
 | `{ DeviceIntegrityModule }` from `react-native-nitro-device-integrity` | Device attestation with backend verification | See [Device Attestation](/api/device-attestation) |
 
 `DeviceInfo` from the root is a TypeScript type. It is not a default runtime object. See [Migration](/api/migration) for compatibility caveats.
@@ -72,7 +72,7 @@ For the remaining members, see the [complete DeviceInfo reference](/api/device-i
 ## Call and return contracts
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 const model: string = DeviceInfoModule.model;
 const battery: number = DeviceInfoModule.getBatteryLevel();

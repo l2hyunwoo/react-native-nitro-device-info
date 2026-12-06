@@ -9,7 +9,7 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 웹용 entry point는 v1.8.0에 도입했습니다. 각 [API 레퍼런스 섹션](/api/#availability-badges)은 브라우저에서 얻는 값과 고정 fallback 값을 구별합니다.
 
-`react-native-nitro-device-info`는 JSI/네이티브 기술인 [Nitro](https://nitro.margelo.com/)를 사용합니다. 브라우저에는 네이티브 모듈이 없으므로 웹에서는 **패키지를 오류 없이 import하고 지원하지 않는 값은 명시적인 fallback 값으로 반환하는 것**을 목표로 합니다. 모든 기기 API를 재현하지는 않습니다.
+`@nitro-device-info/react-native`는 JSI/네이티브 기술인 [Nitro](https://nitro.margelo.com/)를 사용합니다. 브라우저에는 네이티브 모듈이 없으므로 웹에서는 **패키지를 오류 없이 import하고 지원하지 않는 값은 명시적인 fallback 값으로 반환하는 것**을 목표로 합니다. 모든 기기 API를 재현하지는 않습니다.
 
 따라서 네이티브와 웹(react-native-web, Next.js SSR)을 함께 대상으로 하는 모노레포에서도 웹 빌드 오류 없이 패키지를 사용할 수 있습니다.
 
@@ -19,7 +19,7 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 ```ts
 // Same import on every platform.
-import { DeviceInfoModule, createDeviceInfo } from 'react-native-nitro-device-info';
+import { DeviceInfoModule, createDeviceInfo } from '@nitro-device-info/react-native';
 ```
 
 일반적인 웹 toolchain에서는 다음 두 방식으로 웹 구현을 선택합니다.

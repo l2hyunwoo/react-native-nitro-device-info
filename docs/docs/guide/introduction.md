@@ -1,6 +1,6 @@
 # Introduction
 
-`react-native-nitro-device-info` reads device information from Swift and Kotlin through [Nitro Modules](https://nitro.margelo.com/). It provides synchronous properties, synchronous methods, Promise-based methods, and React hooks.
+`@nitro-device-info/react-native` reads device information from Swift and Kotlin through [Nitro Modules](https://nitro.margelo.com/). It provides synchronous properties, synchronous methods, Promise-based methods, and React hooks.
 
 ## Start with your task
 
@@ -21,14 +21,14 @@ The package has two API entry points. Their names and return types differ.
 
 ```typescript
 // Native API: named singleton, properties, and methods.
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 const model = DeviceInfoModule.model;
 const battery = DeviceInfoModule.getBatteryLevel();
 ```
 
 ```typescript
 // Compatibility API: react-native-device-info-style functions.
-import DeviceInfo from 'react-native-nitro-device-info/compat';
+import DeviceInfo from '@nitro-device-info/react-native/compat';
 
 async function readBattery() {
   return await DeviceInfo.getBatteryLevel();

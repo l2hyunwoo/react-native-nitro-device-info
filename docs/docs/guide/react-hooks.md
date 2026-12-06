@@ -14,17 +14,17 @@ React hooks read device getters after mount and poll for updates. They clear the
 
 ## Installation
 
-The hooks are included with `react-native-nitro-device-info`:
+The hooks are included with `@nitro-device-info/react-native`:
 
 ```bash
 # npm
-npm install react-native-nitro-device-info react-native-nitro-modules
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 
 # yarn
-yarn add react-native-nitro-device-info react-native-nitro-modules
+yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 
-# Don't forget pod install for iOS
-cd ios && pod install
+# iOS: set up the Swift packages
+npx react-native spm --yes
 ```
 
 ## Update intervals and initial values
@@ -48,7 +48,7 @@ The examples use root imports. Headphone hooks from `/compat` instead return `{ 
 Monitor battery level with automatic re-renders:
 
 ```tsx
-import { useBatteryLevel, usePowerState } from 'react-native-nitro-device-info';
+import { useBatteryLevel, usePowerState } from '@nitro-device-info/react-native';
 
 function BatteryWidget() {
   const batteryLevel = useBatteryLevel();
@@ -76,7 +76,7 @@ function BatteryWidget() {
 Show warnings when battery is low:
 
 ```tsx
-import { useBatteryLevelIsLow } from 'react-native-nitro-device-info';
+import { useBatteryLevelIsLow } from '@nitro-device-info/react-native';
 
 function LowBatteryAlert() {
   const lowBattery = useBatteryLevelIsLow();
@@ -109,7 +109,7 @@ import {
   useIsHeadphonesConnected,
   useIsWiredHeadphonesConnected,
   useIsBluetoothHeadphonesConnected
-} from 'react-native-nitro-device-info';
+} from '@nitro-device-info/react-native';
 
 function AudioOutputIndicator() {
   const anyHeadphones = useIsHeadphonesConnected();
@@ -135,7 +135,7 @@ function AudioOutputIndicator() {
 Track screen brightness changes:
 
 ```tsx
-import { useBrightness } from 'react-native-nitro-device-info';
+import { useBrightness } from '@nitro-device-info/react-native';
 import { Platform } from 'react-native';
 
 function BrightnessDisplay() {
@@ -177,7 +177,7 @@ import {
   useIsWiredHeadphonesConnected,
   useIsBluetoothHeadphonesConnected,
   useBrightness,
-} from 'react-native-nitro-device-info';
+} from '@nitro-device-info/react-native';
 
 export function DeviceMonitorDashboard() {
   // Battery hooks
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
 Check that the native module is properly linked:
 
 ```tsx
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 // Debug: check if module is available
 console.log('DeviceInfoModule:', DeviceInfoModule);

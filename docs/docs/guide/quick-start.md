@@ -7,7 +7,7 @@ This page uses the native API from the package root. For `react-native-device-in
 ## Read a property, call a method, await a Promise
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 // Properties: no parentheses and no await.
 const model = DeviceInfoModule.model;
@@ -48,7 +48,7 @@ import { Text, View } from 'react-native';
 import {
   DeviceInfoModule,
   useBatteryLevel,
-} from 'react-native-nitro-device-info';
+} from '@nitro-device-info/react-native';
 
 export default function DeviceInfoScreen() {
   const batteryLevel = useBatteryLevel();

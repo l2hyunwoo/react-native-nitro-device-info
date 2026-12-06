@@ -6,8 +6,9 @@ This guide is for maintainers who publish the 2.x packages from the `v2` branch:
 
 - `@nitro-device-info/react-native`
 - `@nitro-device-info/nitro-ui`
+- `@nitro-device-info/mcp-server`, on its own version line (see [MCP server](#mcp-server))
 
-Both packages have the same version. 2.x is in Changesets prerelease mode (`.changeset/pre.json`, tag `next`), so versions are `2.0.0-next.N` and npm installs them only with the `next` dist-tag. The 1.x package `react-native-nitro-device-info` is released from `main` by a different workflow.
+The first two packages have the same version. 2.x is in Changesets prerelease mode (`.changeset/pre.json`, tag `next`), so versions are `2.0.0-next.N` and npm installs them only with the `next` dist-tag. The 1.x package `react-native-nitro-device-info` is released from `main` by a different workflow.
 
 For changeset authoring, see [CONTRIBUTING](../CONTRIBUTING.md#publishing-to-npm).
 
@@ -53,10 +54,19 @@ npm also points `latest` at the first published version, even with `--tag next`.
 
 ## MCP server
 
-`@nitro-device-info/mcp-server` (`packages/mcp-server`) is `private` and is not released from `v2` yet. CI type-checks, builds and tests it. It has its own version line, while the release script publishes only the two packages that share one version. Releasing it needs these steps:
+`@nitro-device-info/mcp-server` (`packages/mcp-server`) has its own version line. The version PR bumps it only when a changeset names it, and it does not copy the React Native version to it. The workflow publishes it with the other packages, under the `next` tag, with its own tag `@nitro-device-info/mcp-server@<version>` and notes from `packages/mcp-server/CHANGELOG.md`.
 
-1. Remove `"private": true` and add the package to the release script with its own version and changelog, or publish it separately.
-2. Publish its first version by hand as above, then configure its trusted publisher.
+The package does not exist on npm yet, so publish `2.0.0-next.0` by hand once, from a clean checkout of `v2` that includes this setup. Use npm 11.5.1 or later:
+
+```sh
+yarn install --immutable
+(cd packages/nitro-ui && bun install --frozen-lockfile)
+yarn workspace @nitro-device-info/mcp-server build
+RELEASE_DRY_RUN=true yarn release:prepare   # packs and checks every package
+npm publish .release/nitro-device-info-mcp-server-2.0.0-next.0.tgz --access public --tag next --ignore-scripts
+```
+
+Then configure its trusted publisher with repository `react-native-nitro-device-info`, workflow `release-next.yml`, and environment `npm`. The next server version (`2.0.0-next.1`) is the first one that the workflow publishes through OIDC. npm also points `latest` at `2.0.0-next.0`, as described in [First publication](#first-publication).
 
 1.x users keep `@react-native-nitro-device-info/mcp-server`, which is released from `main`.
 

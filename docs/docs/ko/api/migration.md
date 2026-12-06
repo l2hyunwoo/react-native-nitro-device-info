@@ -5,11 +5,11 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 # 마이그레이션 가이드 {#migration-guide}
 
-`react-native-device-info`에서 `react-native-nitro-device-info`로 전환하는 방법입니다.
+`react-native-device-info`에서 `@nitro-device-info/react-native`로 전환하는 방법입니다.
 
 ## 개요 {#overview}
 
-`react-native-nitro-device-info`는 `react-native-device-info`(RNDI) 15.x와 같은 함수 이름, 시그니처, 기본 `DeviceInfo` 객체, 훅을 제공하는 **호환 계층**이 있습니다. `react-native-device-info` 대신 `react-native-nitro-device-info/compat`에서 import하면 **호출 코드는 유지할 수 있습니다**.
+`@nitro-device-info/react-native`는 `react-native-device-info`(RNDI) 15.x와 같은 함수 이름, 시그니처, 기본 `DeviceInfo` 객체, 훅을 제공하는 **호환 계층**이 있습니다. `react-native-device-info` 대신 `@nitro-device-info/react-native/compat`에서 import하면 **호출 코드는 유지할 수 있습니다**.
 
 어디까지 바꿀지에 따라 호환 API와 네이티브 API 중 하나를 선택하세요.
 
@@ -26,21 +26,21 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 ```bash
 # Install the new library + its peer dependency
-npm install react-native-nitro-device-info react-native-nitro-modules
-# (or: yarn add react-native-nitro-device-info react-native-nitro-modules)
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+# (or: yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8)
 
 # iOS
-cd ios && pod install && cd ..
+npx react-native spm --yes
 ```
 
 ### 2. codemod 실행 {#2-run-the-codemod}
 
-라이브러리에 포함된 codemod는 모든 `react-native-device-info` import를 `react-native-nitro-device-info/compat`으로 바꿉니다. **import 경로만 수정**하며 호출 코드는 바꾸지 않습니다.
+라이브러리에 포함된 codemod는 모든 `react-native-device-info` import를 `@nitro-device-info/react-native/compat`으로 바꿉니다. **import 경로만 수정**하며 호출 코드는 바꾸지 않습니다.
 
 ```bash
-npx react-native-nitro-device-info migrate
+npx -p @nitro-device-info/react-native nitro-device-info migrate
 # or target a specific directory:
-npx react-native-nitro-device-info migrate src
+npx -p @nitro-device-info/react-native nitro-device-info migrate src
 ```
 
 ES import(default, named, namespace), re-export, CommonJS `require()`를 바꿉니다.
@@ -51,11 +51,11 @@ import DeviceInfo from 'react-native-device-info';
 import { getModel, useBatteryLevel } from 'react-native-device-info';
 
 // After (rewritten automatically — call sites unchanged)
-import DeviceInfo from 'react-native-nitro-device-info/compat';
-import { getModel, useBatteryLevel } from 'react-native-nitro-device-info/compat';
+import DeviceInfo from '@nitro-device-info/react-native/compat';
+import { getModel, useBatteryLevel } from '@nitro-device-info/react-native/compat';
 ```
 
-수동으로 작업한다면 프로젝트 전체에서 import 문자열 `'react-native-device-info'`를 `'react-native-nitro-device-info/compat'`으로 바꿔도 같은 결과를 얻습니다.
+수동으로 작업한다면 프로젝트 전체에서 import 문자열 `'react-native-device-info'`를 `'@nitro-device-info/react-native/compat'`으로 바꿔도 같은 결과를 얻습니다.
 
 ### 3. 이전 의존성 제거 {#3-remove-the-old-dependency}
 
@@ -91,7 +91,7 @@ npm uninstall react-native-device-info
 **구조**
 
 - **react-native-device-info**: 설치한 릴리스에 따라 API와 구현이 다릅니다.
-- **react-native-nitro-device-info**: Nitro HybridObject(JSI)를 사용합니다.
+- **@nitro-device-info/react-native**: Nitro HybridObject(JSI)를 사용합니다.
 
 **속성과 메서드**: 대부분의 RNDI 메서드는 직접 읽는 속성으로 바뀝니다.
 
@@ -122,7 +122,7 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 ### 기기 정보 {#device-information}
 
-| react-native-device-info | `react-native-nitro-device-info` | 참고 |
+| react-native-device-info | `@nitro-device-info/react-native` | 참고 |
 | --- | --- | --- |
 | `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | 속성으로 변경 |
 | `DeviceInfo.getBrand()` | `DeviceInfoModule.brand` | 속성으로 변경 |
@@ -135,7 +135,7 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 ### 시스템 리소스 {#system-resources}
 
-| react-native-device-info | `react-native-nitro-device-info` | 참고 |
+| react-native-device-info | `@nitro-device-info/react-native` | 참고 |
 | --- | --- | --- |
 | `await DeviceInfo.getTotalMemory()` | `DeviceInfoModule.totalMemory` | 동기 속성으로 변경 |
 | `await DeviceInfo.getUsedMemory()` | `DeviceInfoModule.getUsedMemory()` | 동기 메서드로 변경 |
@@ -144,7 +144,7 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 ### 배터리 정보 {#battery-information}
 
-| react-native-device-info | `react-native-nitro-device-info` | 참고 |
+| react-native-device-info | `@nitro-device-info/react-native` | 참고 |
 | --- | --- | --- |
 | `await DeviceInfo.getBatteryLevel()` | `DeviceInfoModule.getBatteryLevel()` | 동기 메서드로 변경 |
 | `await DeviceInfo.getPowerState()` | `DeviceInfoModule.getPowerState()` | 동기 메서드로 변경 |
@@ -152,7 +152,7 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 ### 앱 메타데이터 {#application-metadata}
 
-| react-native-device-info | `react-native-nitro-device-info` | 참고 |
+| react-native-device-info | `@nitro-device-info/react-native` | 참고 |
 | --- | --- | --- |
 | `DeviceInfo.getVersion()` | `DeviceInfoModule.version` | 속성으로 변경 |
 | `DeviceInfo.getBuildNumber()` | `DeviceInfoModule.buildNumber` | 속성으로 변경 |
@@ -162,7 +162,7 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 ### 네트워크와 연결 {#network--connectivity}
 
-| react-native-device-info | `react-native-nitro-device-info` | 참고 |
+| react-native-device-info | `@nitro-device-info/react-native` | 참고 |
 | --- | --- | --- |
 | `await DeviceInfo.getIpAddress()` | `await DeviceInfoModule.getIpAddress()` | 비동기 유지(I/O) |
 | `await DeviceInfo.getMacAddress()` | `await DeviceInfoModule.getMacAddress()` | 비동기 유지(I/O) |
@@ -180,10 +180,10 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 npm uninstall react-native-device-info
 
 # Install new library
-npm install react-native-nitro-device-info react-native-nitro-modules
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 
 # iOS
-cd ios && pod install && cd ..
+npx react-native spm --yes
 ```
 
 #### 2. import 수정 {#2-update-imports}
@@ -195,7 +195,7 @@ cd ios && pod install && cd ..
 import DeviceInfo from 'react-native-device-info';
 
 // After
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 ```
 
 #### 3. 모듈 이름 수정 {#3-update-module-name}
@@ -305,11 +305,11 @@ function DeviceInfoScreen() {
 }
 ```
 
-### 변경 후(`react-native-nitro-device-info`) {#after-react-native-nitro-device-info}
+### 변경 후(`@nitro-device-info/react-native`) {#after-react-native-nitro-device-info}
 
 ```typescript
 import React, { useEffect, useState } from 'react';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function DeviceInfoScreen() {
   const [ipAddress, setIpAddress] = useState('');
@@ -377,7 +377,7 @@ function getDeviceInfo() {
 전체 타입 정의와 IntelliSense를 제공합니다.
 
 ```typescript
-import type { PowerState, BatteryState } from 'react-native-nitro-device-info';
+import type { PowerState, BatteryState } from '@nitro-device-info/react-native';
 
 const powerState: PowerState = DeviceInfoModule.getPowerState();
 // TypeScript knows: powerState.batteryLevel, powerState.batteryState, powerState.lowPowerMode
@@ -396,7 +396,7 @@ const powerState: PowerState = DeviceInfoModule.getPowerState();
 import { useBatteryLevel, useDeviceName } from 'react-native-device-info';
 
 // After (rewritten to the compat subpath — usage identical)
-import { useBatteryLevel, useDeviceName } from 'react-native-nitro-device-info/compat';
+import { useBatteryLevel, useDeviceName } from '@nitro-device-info/react-native/compat';
 
 function BatteryWidget() {
   const batteryLevel = useBatteryLevel();        // number | null
@@ -462,11 +462,11 @@ yarn install
 
 ## expo-device에서 마이그레이션 {#migrating-from-expo-device}
 
-`expo-device`의 여러 API에 대응하는 API를 `react-native-nitro-device-info`에서 제공합니다.
+`expo-device`의 여러 API에 대응하는 API를 `@nitro-device-info/react-native`에서 제공합니다.
 
 ### 주요 차이 {#key-differences-1}
 
-| 항목 | expo-device | react-native-nitro-device-info |
+| 항목 | expo-device | @nitro-device-info/react-native |
 | --- | --- | --- |
 | 구조 | Expo Module API | Nitro Modules(JSI) |
 | 동기/비동기 | 혼합(일부 비동기) | 대부분 동기 |
@@ -475,7 +475,7 @@ yarn install
 
 ### API 대응표 {#api-migration-reference}
 
-| expo-device | react-native-nitro-device-info | 참고 |
+| expo-device | @nitro-device-info/react-native | 참고 |
 | --- | --- | --- |
 | `Device.brand` | `DeviceInfoModule.brand` | 동일 |
 | `Device.manufacturer` | `DeviceInfoModule.manufacturer` | 동일 |
@@ -523,10 +523,10 @@ async function getDeviceInfo() {
 }
 ```
 
-**변경 후**(`react-native-nitro-device-info`):
+**변경 후**(`@nitro-device-info/react-native`):
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getDeviceInfo() {
   // All synchronous - no async/await needed!
@@ -558,7 +558,7 @@ function getDeviceInfo() {
 iOS의 `getUptime()`은 앱 이벤트 시간 측정에만 지원합니다. 경과 시간 측정, 타이머, 또는 `startupTime`으로 앱 이벤트 uptime을 절대 타임스탬프로 변환하는 용도입니다. 원시 가동 시간과 부팅 타임스탬프는 일반 기기 정보 데이터에 포함하지 마세요. 선언한 목적과 전송 제한은 [iOS privacy info manifest](../guide/getting-started.md#ios-privacy-manifest)를 참고하세요.
 
 - **expo-device**: 깊은 절전을 제외한 가동 시간을 밀리초로 반환
-- **react-native-nitro-device-info**: 깊은 절전을 제외한 가동 시간을 밀리초로 반환
+- **@nitro-device-info/react-native**: 깊은 절전을 제외한 가동 시간을 밀리초로 반환
   - iOS: `systemUptime` 사용
   - Android: `uptimeMillis()` 사용
   - 두 플랫폼 모두 expo-device와 같은 활성 시간 반환
@@ -570,7 +570,7 @@ iOS의 `getUptime()`은 앱 이벤트 시간 측정에만 지원합니다. 경�
 #### 루팅·탈옥 탐지 {#rootjailbreak-detection}
 
 - **expo-device**: `isRootedExperimentalAsync()` — 실험적 기본 검사
-- **react-native-nitro-device-info**: `isDeviceCompromised()` — 종합 검사
+- **@nitro-device-info/react-native**: `isDeviceCompromised()` — 종합 검사
   - Android: su 바이너리, 루팅 앱, 시스템 속성, test-keys 검사
   - iOS: Cydia, 탈옥 파일, 샌드박스 탈출, 의심 경로 검사
 
@@ -578,11 +578,11 @@ iOS의 `getUptime()`은 앱 이벤트 시간 측정에만 지원합니다. 경�
 
 ## react-native-carrier-info에서 마이그레이션 {#migrating-from-react-native-carrier-info}
 
-통신사 정보에 `react-native-carrier-info`를 사용하고 있다면 `react-native-nitro-device-info`로 통합할 수 있습니다.
+통신사 정보에 `react-native-carrier-info`를 사용하고 있다면 `@nitro-device-info/react-native`로 통합할 수 있습니다.
 
 ### API 대응표 {#api-migration-reference-1}
 
-| react-native-carrier-info | react-native-nitro-device-info | 참고 |
+| react-native-carrier-info | @nitro-device-info/react-native | 참고 |
 | --- | --- | --- |
 | `await CarrierInfo.allowsVOIP()` | `DeviceInfoModule.carrierAllowsVOIP` | 동기 속성으로 변경 |
 | `await CarrierInfo.carrierName()` | `DeviceInfoModule.getCarrierSync()` | 동기 메서드로 변경 |
@@ -610,10 +610,10 @@ async function getCarrierDetails() {
 }
 ```
 
-**변경 후**(`react-native-nitro-device-info`):
+**변경 후**(`@nitro-device-info/react-native`):
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getCarrierDetails() {
   // All synchronous - no async/await needed!

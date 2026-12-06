@@ -2,7 +2,7 @@
 
 Enable AI coding assistants like Claude, Cursor, and Copilot to access accurate @nitro-device-info documentation through the MCP (Model Context Protocol) server.
 
-> **Status:** the 2.x MCP server (`@nitro-device-info/mcp-server`) is not on npm yet. Until its first release, build it from the `v2` branch as described in the package README. Projects on 1.x keep using `@react-native-nitro-device-info/mcp-server`.
+> **Status:** the 2.x MCP server (`@nitro-device-info/mcp-server`) is a prerelease. Install it with the `next` tag. Projects on 1.x keep using `@react-native-nitro-device-info/mcp-server`.
 
 ## Check the documentation version and entry point
 
@@ -34,7 +34,7 @@ Run the `init` command in your React Native project to automatically configure M
 
 ```bash
 cd your-react-native-project
-npx @nitro-device-info/mcp-server init
+npx @nitro-device-info/mcp-server@next init
 ```
 
 This creates:
@@ -50,13 +50,13 @@ Then restart your IDE and start asking questions!
 No installation required. Configure your AI tool to run:
 
 ```bash
-npx @nitro-device-info/mcp-server
+npx @nitro-device-info/mcp-server@next
 ```
 
 ### Global Installation
 
 ```bash
-npm install -g @nitro-device-info/mcp-server
+npm install -g @nitro-device-info/mcp-server@next
 ```
 
 Then run:
@@ -78,7 +78,7 @@ nitro-device-info-mcp
   "mcpServers": {
     "nitro-device-info": {
       "command": "npx",
-      "args": ["@nitro-device-info/mcp-server"]
+      "args": ["@nitro-device-info/mcp-server@next"]
     }
   }
 }
@@ -95,7 +95,7 @@ Create `.cursor/mcp.json` in your project root:
   "mcpServers": {
     "nitro-device-info": {
       "command": "npx",
-      "args": ["@nitro-device-info/mcp-server"]
+      "args": ["@nitro-device-info/mcp-server@next"]
     }
   }
 }
@@ -108,7 +108,7 @@ For any MCP-compatible client using stdio transport:
 ```json
 {
   "command": "npx",
-  "args": ["@nitro-device-info/mcp-server"],
+  "args": ["@nitro-device-info/mcp-server@next"],
   "transport": "stdio"
 }
 ```
@@ -176,7 +176,7 @@ After configuration, verify the MCP server is working:
 
 3. Test server directly:
    ```bash
-   npx @nitro-device-info/mcp-server --help
+   npx @nitro-device-info/mcp-server@next --help
    ```
 
 4. Check Claude Desktop logs (macOS):

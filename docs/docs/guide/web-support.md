@@ -4,7 +4,7 @@
 
 Web entry points were introduced in v1.8.0. Each [API reference section](/api/#availability-badges) distinguishes browser-derived values from fixed fallbacks.
 
-`react-native-nitro-device-info` is built on [Nitro](https://nitro.margelo.com/),
+`@nitro-device-info/react-native` is built on [Nitro](https://nitro.margelo.com/),
 a JSI/native technology. A browser has no native module, so the goal on web is
 narrower than on native: **the package must be import-safe and return honest
 fallback values** — not reproduce every device API.
@@ -21,7 +21,7 @@ change**.
 
 ```ts
 // Same import on every platform.
-import { DeviceInfoModule, createDeviceInfo } from 'react-native-nitro-device-info';
+import { DeviceInfoModule, createDeviceInfo } from '@nitro-device-info/react-native';
 ```
 
 Selection happens through two complementary mechanisms, so it works across the

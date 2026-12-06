@@ -9,7 +9,8 @@ mkdirSync(data, { recursive: true });
 for (const [source, destination] of [
   ['packages/core/src/DeviceInfo.nitro.ts', 'DeviceInfo.nitro.ts'],
   ['docs/docs', 'docs'],
-  ['README.md', 'README.md'],
+  // The root README describes 1.x; the package README describes 2.x.
+  ['packages/react-native/README.md', 'README.md'],
 ]) {
   cpSync(path.join(repo, source), path.join(data, destination), {
     recursive: true,

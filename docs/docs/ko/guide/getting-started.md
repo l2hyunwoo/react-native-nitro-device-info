@@ -5,14 +5,14 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 # 시작하기 {#getting-started}
 
-React Native 프로젝트에 `react-native-nitro-device-info`를 설치하고 설정합니다.
+React Native 프로젝트에 `@nitro-device-info/react-native`를 설치하고 설정합니다.
 
 ## 사전 요구 사항 {#prerequisites}
 
 설치 전에 프로젝트가 다음 조건을 충족하는지 확인하세요.
 
-- **React Native**: 설치한 Nitro 런타임이 지원하는 버전을 사용하세요. 레포지터리 예제는 React Native 0.85.3을 사용하며, 이 값이 최소 지원 버전을 뜻하지는 않습니다.
-- **iOS**: 배포 대상 15.1 이상
+- **React Native**: 0.88.0 이상
+- **iOS**: 배포 대상 16.0 이상
 - **Android**: minSdkVersion 24 이상(Android 7.0 Nougat)
 - **Node.js**: React Native toolchain 요구 사항을 따르세요. 레포지터리 개발에는 Node.js 22를 사용합니다.
 
@@ -24,28 +24,30 @@ React Native 프로젝트에 `react-native-nitro-device-info`를 설치하고 �
 
 ```bash
 # npm
-npm install react-native-nitro-device-info react-native-nitro-modules
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 
 # yarn
-yarn add react-native-nitro-device-info react-native-nitro-modules
+yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 
 # pnpm
-pnpm add react-native-nitro-device-info react-native-nitro-modules
+pnpm add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 ```
 
-> **필수**: JSI 바인딩에 필요한 peer dependencies는 `react-native-nitro-modules` >=0.35.0 <1.0.0입니다.
+NitroUI 앱에는 `@nitro-device-info/nitro-ui@next`를 설치하세요(`bun add @nitro-device-info/nitro-ui@next`). [2.x 안내](/guide/v2)를 참고하세요.
+
+> **필수**: `react-native-nitro-modules`와 `nitro-core`는 정확히 `1.0.0-alpha.nightly.137.gd4793c40b8b8`을 설치하세요. Nitro v1 nightly 버전끼리는 호환되지 않습니다.
 
 ## 플랫폼 설정 {#platform-setup}
 
 ### iOS 설정 {#ios-configuration}
 
-패키지를 설치한 뒤 CocoaPods 의존성을 설치하세요.
+Nitro v1은 iOS를 Swift Package Manager로 빌드합니다. 패키지를 설치한 뒤 앱 디렉터리에서 Swift 패키지를 설정하세요.
 
 ```sh
-cd ios && pod install && cd ..
+npx react-native spm --yes
 ```
 
-Pod 설치 후 iOS 앱을 다시 빌드하세요. Metro만 재시작하면 네이티브 코드가 설치되지 않습니다.
+패키지를 설정한 뒤 iOS 앱을 다시 빌드하세요. Metro만 재시작하면 네이티브 코드가 설치되지 않습니다.
 
 ### iOS privacy info manifest {#ios-privacy-manifest}
 
@@ -82,7 +84,7 @@ Android 앱을 다시 빌드하면 Gradle의 autolinking으로 라이브러리�
 앱에 다음 코드를 추가하세요.
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 console.log('Device ID:', DeviceInfoModule.deviceId);
 console.log('Brand:', DeviceInfoModule.brand);

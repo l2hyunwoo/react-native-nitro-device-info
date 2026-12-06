@@ -46,7 +46,7 @@ sourceCommit: fe4734e26c07bb1ad819c34784ba0e69391db281
 
 ```bash
 yarn add react-native-nitro-device-integrity react-native-nitro-modules
-cd ios && pod install
+npx react-native spm --yes
 ```
 
 패키지의 네이티브 최소 버전은 iOS 14.0 이상과 Android API 24 이상입니다. Nitro와 React Native 의존성에 따라 높아질 수 있습니다. Play Integrity에는 Google Play Services가 필요합니다. DeviceCheck는 iOS 11부터 있지만 이 패키지는 iOS 11 설치를 지원하지 않습니다.

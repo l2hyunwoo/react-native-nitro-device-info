@@ -106,7 +106,7 @@ verifyDeviceIntegrity(): Promise<boolean>
 ### 기본 검사 {#basic-check}
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function SecurityCheck() {
   const isCompromised = DeviceInfoModule.isDeviceCompromised();
@@ -122,7 +122,7 @@ function SecurityCheck() {
 ### 금융 앱 보호 {#financial-app-protection}
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 async function performTransaction(amount: number) {
   // Use async API for enhanced verification
@@ -140,7 +140,7 @@ async function performTransaction(amount: number) {
 ### 조건에 따른 기능 접근 {#conditional-feature-access}
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function DeviceAuthenticationLogin() {
   const isSecure = !DeviceInfoModule.isDeviceCompromised();

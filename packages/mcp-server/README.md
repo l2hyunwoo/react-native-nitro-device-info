@@ -2,7 +2,7 @@
 
 [English](README.md) | [한국어](README-ko.md)
 
-> **Status:** this 2.x server is not on npm yet. Until its first release, build and run it from this repository (see [Development](#development)).
+> **Status:** this 2.x server is a prerelease. Install it with the `next` tag: `@nitro-device-info/mcp-server@next`.
 
 MCP (Model Context Protocol) server for @nitro-device-info that enables AI tools like Claude, Cursor, and Copilot to accurately access library documentation and API information.
 
@@ -20,7 +20,7 @@ MCP (Model Context Protocol) server for @nitro-device-info that enables AI tools
 No installation required. Configure your AI tool to run directly:
 
 ```bash
-npx @nitro-device-info/mcp-server
+npx @nitro-device-info/mcp-server@next
 ```
 
 **Advantages**:
@@ -31,7 +31,7 @@ npx @nitro-device-info/mcp-server
 ### Option 2: Global Install
 
 ```bash
-npm install -g @nitro-device-info/mcp-server
+npm install -g @nitro-device-info/mcp-server@next
 ```
 
 Then run:
@@ -46,7 +46,7 @@ Run the `init` command in your React Native project to automatically configure M
 
 ```bash
 cd your-react-native-project
-npx @nitro-device-info/mcp-server init
+npx @nitro-device-info/mcp-server@next init
 ```
 
 This creates:
@@ -68,7 +68,7 @@ Then restart your IDE and start asking questions!
   "mcpServers": {
     "nitro-device-info": {
       "command": "npx",
-      "args": ["@nitro-device-info/mcp-server"]
+      "args": ["@nitro-device-info/mcp-server@next"]
     }
   }
 }
@@ -89,7 +89,7 @@ Then restart your IDE and start asking questions!
   "mcpServers": {
     "nitro-device-info": {
       "command": "npx",
-      "args": ["@nitro-device-info/mcp-server"]
+      "args": ["@nitro-device-info/mcp-server@next"]
     }
   }
 }
@@ -102,7 +102,7 @@ For any MCP-compatible client using stdio transport:
 ```json
 {
   "command": "npx",
-  "args": ["@nitro-device-info/mcp-server"],
+  "args": ["@nitro-device-info/mcp-server@next"],
   "transport": "stdio"
 }
 ```
@@ -198,7 +198,7 @@ The root API and `/compat` API differ. The API lookup returns native root signat
 
 3. **Test server directly**:
    ```bash
-   npx @nitro-device-info/mcp-server --help
+   npx @nitro-device-info/mcp-server@next --help
    ```
 
 4. **Check Claude Desktop logs** (macOS):

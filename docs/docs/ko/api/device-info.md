@@ -12,7 +12,7 @@ DeviceInfo 모듈의 전체 API 문서입니다. API를 선택하기 전에 [지
 ## import {#import}
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 ```
 
 ---

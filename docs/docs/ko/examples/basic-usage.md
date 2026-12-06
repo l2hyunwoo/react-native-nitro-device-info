@@ -5,14 +5,14 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 # 기본 사용 예제 {#basic-usage-examples}
 
-실제 예제로 `react-native-nitro-device-info` 사용법을 설명합니다.
+실제 예제로 `@nitro-device-info/react-native` 사용법을 설명합니다.
 
 ## 시작하기 {#getting-started}
 
 컴포넌트에서 모듈을 import하세요.
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 ```
 
 ## 간단한 기기 정보 {#simple-device-information}
@@ -22,7 +22,7 @@ import { DeviceInfoModule } from 'react-native-nitro-device-info';
 속성에 직접 접근하면 간단하게 기기 정보를 읽을 수 있습니다.
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function showDeviceInfo() {
   console.log('Device ID:', DeviceInfoModule.deviceId);
@@ -46,7 +46,7 @@ showDeviceInfo();
 ```typescript
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 export default function DeviceInfoCard() {
   return (
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
 ### 기기 유형 확인 {#check-device-type}
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getDeviceCategory(): string {
   if (DeviceInfoModule.isTablet) {
@@ -95,7 +95,7 @@ console.log(getDeviceCategory());
 ### 특정 기능 확인 {#check-for-specific-features}
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 // Check if device has a notch
 if (DeviceInfoModule.getHasNotch()) {
@@ -125,7 +125,7 @@ if (DeviceInfoModule.isEmulator) {
 ```typescript
 import React from 'react';
 import { View, Text } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 export default function BatteryIndicator() {
   const batteryLevel = DeviceInfoModule.getBatteryLevel();
@@ -145,7 +145,7 @@ export default function BatteryIndicator() {
 ### 배터리 잔량 경고 {#battery-level-warning}
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function checkBatteryStatus() {
   const batteryLevel = DeviceInfoModule.getBatteryLevel();
@@ -173,8 +173,8 @@ function checkBatteryStatus() {
 ```typescript
 import React from 'react';
 import { View, Text } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
-import type { PowerState } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import type { PowerState } from '@nitro-device-info/react-native';
 
 export default function PowerStateDisplay() {
   const powerState: PowerState = DeviceInfoModule.getPowerState();
@@ -198,7 +198,7 @@ export default function PowerStateDisplay() {
 ```typescript
 import React from 'react';
 import { View, Text } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 export default function MemoryInfo() {
   const totalMemory = DeviceInfoModule.totalMemory;
@@ -221,7 +221,7 @@ export default function MemoryInfo() {
 ```typescript
 import React from 'react';
 import { View, Text } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 export default function StorageInfo() {
   const totalDisk = DeviceInfoModule.totalDiskCapacity;
@@ -246,7 +246,7 @@ export default function StorageInfo() {
 ```typescript
 import React from 'react';
 import { View, Text } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 export default function AppVersionInfo() {
   const appName = DeviceInfoModule.applicationName;
@@ -268,7 +268,7 @@ export default function AppVersionInfo() {
 ### 읽기 쉬운 버전 문자열 {#readable-version-string}
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 // Get formatted version string
 const version = DeviceInfoModule.readableVersion;
@@ -282,7 +282,7 @@ console.log(`App version: ${version}`); // "1.2.3.42"
 ```typescript
 import React, { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 export default function NetworkInfo() {
   const [ipAddress, setIpAddress] = useState<string>('Loading...');
@@ -306,7 +306,7 @@ export default function NetworkInfo() {
 ```typescript
 import React, { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 export default function CarrierInfo() {
   const [carrier, setCarrier] = useState<string>('Loading...');
@@ -330,7 +330,7 @@ export default function CarrierInfo() {
 ```typescript
 import React, { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 type NetworkState = {
   ipAddress: string;
@@ -381,7 +381,7 @@ export default function CompleteNetworkInfo() {
 ```typescript
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 export default function DeviceInfoScreen() {
   const [ipAddress, setIpAddress] = useState<string>('Loading...');

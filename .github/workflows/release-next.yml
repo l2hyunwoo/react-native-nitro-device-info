@@ -110,7 +110,7 @@ jobs:
         id: unpublished
         if: steps.changesets.outputs.has-changesets == 'false'
         run: |
-          for manifest in packages/react-native/package.json packages/nitro-ui/package.json; do
+          for manifest in packages/react-native/package.json packages/nitro-ui/package.json packages/mcp-server/package.json; do
             read -r name version < <(node -p "const p = require('./$manifest'); [p.name, p.version].join(' ')")
             if [ -z "$(npm view "$name@$version" version 2>/dev/null)" ]; then
               echo "Unpublished: $name@$version"
