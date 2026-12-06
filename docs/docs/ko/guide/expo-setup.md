@@ -1,6 +1,6 @@
 ---
 translationOf: guide/expo-setup.md
-sourceCommit: ca07df5a59fbccfecc35b3969167ac2da4d3fa32
+sourceCommit: 94c44c80b837108aa23e762d2231072a380e0eb8
 ---
 
 # Expo 설정 {#expo-setup}
