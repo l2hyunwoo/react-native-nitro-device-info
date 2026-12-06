@@ -5,11 +5,11 @@ import { pathToFileURL } from 'node:url';
 const [app, serial] = process.argv.slice(2);
 if (
   process.argv.length !== 4 ||
-  !['showcase', 'integrity-demo'].includes(app) ||
+  app !== 'showcase' ||
   !/^emulator-\d+$/.test(serial ?? '')
 ) {
   throw new Error(
-    'Usage: node scripts/test-harness-android-reconnect.mjs <showcase|integrity-demo> <emulator-serial>'
+    'Usage: node scripts/test-harness-android-reconnect.mjs showcase <emulator-serial>'
   );
 }
 
