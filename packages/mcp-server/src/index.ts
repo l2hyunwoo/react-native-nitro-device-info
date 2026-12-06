@@ -6,9 +6,9 @@
  * accurate API documentation for the @nitro-device-info/react-native and @nitro-device-info/nitro-ui packages.
  *
  * Usage:
- *   npx @nitro-device-info/mcp-server         # Start MCP server
- *   npx @nitro-device-info/mcp-server init    # Initialize config files
- *   npx @nitro-device-info/mcp-server --help  # Show help
+ *   npx @nitro-device-info/mcp-server@next         # Start MCP server
+ *   npx @nitro-device-info/mcp-server@next init    # Initialize config files
+ *   npx @nitro-device-info/mcp-server@next --help  # Show help
  */
 
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
@@ -341,9 +341,9 @@ function showHelp(): void {
 MCP server enabling AI tools to access @nitro-device-info/react-native and @nitro-device-info/nitro-ui documentation.
 
 Usage:
-  npx @nitro-device-info/mcp-server          Start the MCP server (stdio)
-  npx @nitro-device-info/mcp-server init     Initialize config files
-  npx @nitro-device-info/mcp-server --help   Show this help message
+  npx @nitro-device-info/mcp-server@next          Start the MCP server (stdio)
+  npx @nitro-device-info/mcp-server@next init     Initialize config files
+  npx @nitro-device-info/mcp-server@next --help   Show this help message
 
 Commands:
   init    Create .cursor/mcp.json and .mcp.json in your project
@@ -352,7 +352,7 @@ Commands:
 Examples:
   # Initialize MCP config in your React Native project
   cd my-react-native-app
-  npx @nitro-device-info/mcp-server init
+  npx @nitro-device-info/mcp-server@next init
 
   # Then restart your IDE and ask:
   "How do I get the device's battery level?"

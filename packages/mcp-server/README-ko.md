@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어**
 
-> **상태:** 이 2.x 서버는 아직 npm에 없습니다. 첫 배포 전까지는 이 저장소에서 빌드해 실행하세요([개발](#개발) 참고).
+> **상태:** 이 2.x 서버는 prerelease입니다. `next` 태그로 설치하세요: `@nitro-device-info/mcp-server@next`.
 
 Claude, Cursor, Copilot 같은 AI 도구가 @nitro-device-info 문서와 API 정보를 조회할 수 있게 하는 MCP(Model Context Protocol) 서버입니다.
 
@@ -20,7 +20,7 @@ Claude, Cursor, Copilot 같은 AI 도구가 @nitro-device-info 문서와 API 정
 설치 없이 AI 도구가 직접 실행하도록 설정하세요.
 
 ```bash
-npx @nitro-device-info/mcp-server
+npx @nitro-device-info/mcp-server@next
 ```
 
 **특징**:
@@ -32,7 +32,7 @@ npx @nitro-device-info/mcp-server
 ### 방법 2: 전역 설치
 
 ```bash
-npm install -g @nitro-device-info/mcp-server
+npm install -g @nitro-device-info/mcp-server@next
 ```
 
 설치 후 실행하세요.
@@ -47,7 +47,7 @@ React Native 프로젝트에서 `init`을 실행하면 Cursor와 Claude Code의 
 
 ```bash
 cd your-react-native-project
-npx @nitro-device-info/mcp-server init
+npx @nitro-device-info/mcp-server@next init
 ```
 
 다음 파일을 만듭니다.
@@ -70,7 +70,7 @@ IDE를 재시작한 뒤 질문하세요.
   "mcpServers": {
     "nitro-device-info": {
       "command": "npx",
-      "args": ["@nitro-device-info/mcp-server"]
+      "args": ["@nitro-device-info/mcp-server@next"]
     }
   }
 }
@@ -92,7 +92,7 @@ IDE를 재시작한 뒤 질문하세요.
   "mcpServers": {
     "nitro-device-info": {
       "command": "npx",
-      "args": ["@nitro-device-info/mcp-server"]
+      "args": ["@nitro-device-info/mcp-server@next"]
     }
   }
 }
@@ -105,7 +105,7 @@ stdio 전송을 사용하는 MCP 클라이언트는 다음과 같이 설정하�
 ```json
 {
   "command": "npx",
-  "args": ["@nitro-device-info/mcp-server"],
+  "args": ["@nitro-device-info/mcp-server@next"],
   "transport": "stdio"
 }
 ```
@@ -201,7 +201,7 @@ console.log(batteryLevel < 0
 
 3. **서버 직접 실행**:
    ```bash
-   npx @nitro-device-info/mcp-server --help
+   npx @nitro-device-info/mcp-server@next --help
    ```
 
 4. **Claude Desktop 로그 확인(macOS)**:

@@ -1,4 +1,6 @@
-# Changelog
+# @nitro-device-info/mcp-server
+
+Entries before 2.x are for the 1.x package `@react-native-nitro-device-info/mcp-server`.
 
 ## 1.1.3
 

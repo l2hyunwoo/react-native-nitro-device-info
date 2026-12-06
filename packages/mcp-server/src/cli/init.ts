@@ -20,7 +20,7 @@ interface McpConfig {
 
 const MCP_SERVER_CONFIG = {
   command: 'npx',
-  args: ['@nitro-device-info/mcp-server'],
+  args: ['@nitro-device-info/mcp-server@next'],
 };
 
 const SERVER_NAME = 'nitro-device-info';
