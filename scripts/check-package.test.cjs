@@ -27,7 +27,6 @@ before(() => {
   );
   for (const directory of [
     'react-native-nitro-device-info',
-    'react-native-nitro-device-integrity',
     'mcp-server',
   ]) {
     const manifest = require(
@@ -68,7 +67,7 @@ function changedArchive(directory, change) {
   return filename;
 }
 
-test('validates all three real npm archives, including isolated Expo plugins and MCP index', () => {
+test('validates both real npm archives, including the isolated Expo plugin and MCP index', () => {
   for (const [directory, filename] of archives) {
     const manifest = require(
       path.join(root, 'packages', directory, 'package.json')
@@ -87,7 +86,7 @@ test('CLI accepts multiple archives and requires at least one', () => {
     [checker, ...archives.values()],
     { encoding: 'utf8' }
   );
-  assert.equal(output.trim().split('\n').length, 3);
+  assert.equal(output.trim().split('\n').length, 2);
   assert.throws(
     () => execFileSync(process.execPath, [checker], { stdio: 'pipe' }),
     /Usage: node scripts\/check-package.cjs/
@@ -103,7 +102,6 @@ test('validates from an unbuilt checkout without installed dependencies', () => 
   );
   for (const directory of [
     'react-native-nitro-device-info',
-    'react-native-nitro-device-integrity',
     'mcp-server',
   ]) {
     const source = path.join(root, 'packages', directory);
@@ -128,26 +126,17 @@ test('validates from an unbuilt checkout without installed dependencies', () => 
       stdio: ['ignore', 'pipe', 'pipe'],
     }
   );
-  assert.equal(output.trim().split('\n').length, 3);
+  assert.equal(output.trim().split('\n').length, 2);
 });
 
 for (const [directory, file] of [
   ['react-native-nitro-device-info', 'ios/DeviceInfo.swift'],
   ['react-native-nitro-device-info', 'ios/PrivacyInfo.xcprivacy'],
-  [
-    'react-native-nitro-device-integrity',
-    'android/src/main/java/com/margelo/nitro/nitrodeviceintegrity/DeviceIntegrity.kt',
-  ],
-  [
-    'react-native-nitro-device-integrity',
-    'nitrogen/generated/ios/NitroDeviceIntegrity+autolinking.rb',
-  ],
   ['react-native-nitro-device-info', 'lib/typescript/src/index.d.ts'],
   ['react-native-nitro-device-info', 'src/DeviceInfo.nitro.ts'],
   ['react-native-nitro-device-info', 'plugin/build/withDeviceInfo.js'],
-  ['react-native-nitro-device-integrity', 'app.plugin.js'],
+  ['react-native-nitro-device-info', 'app.plugin.js'],
   ['mcp-server', 'data/DeviceInfo.nitro.ts'],
-  ['mcp-server', 'data/DeviceIntegrity.nitro.ts'],
   ['mcp-server', 'data/README.md'],
   ['mcp-server', 'data/docs'],
 ]) {
@@ -164,7 +153,7 @@ for (const [directory, file] of [
 
 test('loads the packed Expo plugin instead of a workspace copy', () => {
   const filename = changedArchive(
-    'react-native-nitro-device-integrity',
+    'react-native-nitro-device-info',
     (packageRoot) => {
       fs.writeFileSync(
         path.join(packageRoot, 'app.plugin.js'),
@@ -181,13 +170,13 @@ test('loads the packed Expo plugin instead of a workspace copy', () => {
 test('requires usable packaged MCP specs even when workspace specs are available', () => {
   const filename = changedArchive('mcp-server', (packageRoot) => {
     fs.writeFileSync(
-      path.join(packageRoot, 'data/DeviceIntegrity.nitro.ts'),
-      'export interface DeviceIntegrity {}\n'
+      path.join(packageRoot, 'data/DeviceInfo.nitro.ts'),
+      'export interface DeviceInfo {}\n'
     );
   });
   assert.throws(
     () => checkPackage(filename),
-    /Missing API: requestIntegrityToken/
+    /Missing API: deviceId/
   );
 });
 
@@ -207,7 +196,7 @@ test('requires usable packaged MCP docs even when workspace docs are available',
 for (const field of ['name', 'version']) {
   test(`rejects a package with the wrong ${field}`, () => {
     const filename = changedArchive(
-      'react-native-nitro-device-integrity',
+      'react-native-nitro-device-info',
       (packageRoot) => {
         const target = path.join(packageRoot, 'package.json');
         const manifest = JSON.parse(fs.readFileSync(target, 'utf8'));
