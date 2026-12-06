@@ -2,6 +2,12 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 2.0.0-next.1
+
+### Patch Changes
+
+- 6c961b2: Ship the iOS privacy manifest in the Swift package and document the 2.x installation.
+
 ## 1.9.3
 
 ### Patch Changes
