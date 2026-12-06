@@ -307,6 +307,7 @@ async function publish(
   assert.equal(env.GITHUB_EVENT_NAME, 'push', 'Publish requires a push');
   assert.equal(env.GITHUB_REF, releaseBranch, 'Publish only runs from v2');
   assert.notEqual(env.RELEASE_DRY_RUN, 'true', 'Dry runs never publish');
+  assert.ok(env.RELEASE_TAG_TOKEN, 'Publish requires RELEASE_TAG_TOKEN to create tags');
   assert.equal(
     env.RELEASE_PUBLISH,
     'true',
@@ -380,7 +381,8 @@ async function publish(
           '-f',
           `sha=${plan.sha}`,
         ],
-        { cwd: root }
+        // GITHUB_TOKEN cannot create a tag on v2: its workflow files differ from the default branch.
+        { cwd: root, env: { ...env, GH_TOKEN: env.RELEASE_TAG_TOKEN } }
       );
     }
     if (!releases.has(tag)) {
