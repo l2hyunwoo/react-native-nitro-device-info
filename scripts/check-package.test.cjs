@@ -100,7 +100,7 @@ test('validates from an unbuilt checkout without installed dependencies', () => 
     fs.cpSync(source, path.join(checkout, 'packages', directory), {
       recursive: true,
       filter: (file) =>
-        !/(^|\/)(node_modules|lib|build|nitrogen)(\/|$)/.test(
+        !/(^|\/)(node_modules|lib|build|nitrogen|dist|data)(\/|$)/.test(
           path.relative(source, file)
         ),
     });
