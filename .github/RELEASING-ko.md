@@ -6,8 +6,9 @@
 
 - `@nitro-device-info/react-native`
 - `@nitro-device-info/nitro-ui`
+- `@nitro-device-info/mcp-server`: 버전이 따로 움직입니다([MCP 서버](#mcp-서버) 참고).
 
-두 패키지는 같은 버전을 사용합니다. 2.x는 Changesets prerelease 모드(`.changeset/pre.json`, 태그 `next`)이므로 버전은 `2.0.0-next.N` 형식이고, npm에서는 `next` dist-tag로만 설치됩니다. 1.x 패키지 `react-native-nitro-device-info`는 `main`에서 다른 workflow로 배포합니다.
+앞의 두 패키지는 같은 버전을 사용합니다. 2.x는 Changesets prerelease 모드(`.changeset/pre.json`, 태그 `next`)이므로 버전은 `2.0.0-next.N` 형식이고, npm에서는 `next` dist-tag로만 설치됩니다. 1.x 패키지 `react-native-nitro-device-info`는 `main`에서 다른 workflow로 배포합니다.
 
 changeset 작성 방법은 [기여 안내](../CONTRIBUTING-ko.md#npm-배포)를 참고하세요.
 
@@ -53,10 +54,19 @@ npm publish .release/<archive>.tgz --access public --tag next --ignore-scripts  
 
 ## MCP 서버
 
-`@nitro-device-info/mcp-server`(`packages/mcp-server`)는 `private`이고 아직 `v2`에서 배포하지 않습니다. CI는 이 패키지의 타입 검사·빌드·테스트를 실행합니다. 이 패키지는 버전이 따로 움직이지만, 릴리스 스크립트는 버전을 공유하는 두 패키지만 배포합니다. 배포하려면 다음 작업이 필요합니다.
+`@nitro-device-info/mcp-server`(`packages/mcp-server`)는 버전이 따로 움직입니다. version PR은 changeset이 이 패키지를 지정할 때만 버전을 올리고, React Native 패키지의 버전을 복사하지 않습니다. workflow는 다른 패키지와 함께 이 패키지를 `next` 태그로 배포하고, `@nitro-device-info/mcp-server@<version>` 태그와 `packages/mcp-server/CHANGELOG.md`의 릴리스 노트를 따로 만듭니다.
 
-1. `"private": true`를 지우고, 버전과 changelog를 따로 갖도록 릴리스 스크립트에 추가하거나 별도로 배포합니다.
-2. 위 절차로 첫 버전을 직접 배포한 다음 trusted publisher를 설정합니다.
+이 패키지는 아직 npm에 없으므로, 이 설정이 들어간 `v2`의 깨끗한 checkout에서 `2.0.0-next.0`을 한 번 직접 배포합니다. npm은 11.5.1 이상을 사용합니다.
+
+```sh
+yarn install --immutable
+(cd packages/nitro-ui && bun install --frozen-lockfile)
+yarn workspace @nitro-device-info/mcp-server build
+RELEASE_DRY_RUN=true yarn release:prepare   # 모든 패키지를 pack하고 검사
+npm publish .release/nitro-device-info-mcp-server-2.0.0-next.0.tgz --access public --tag next --ignore-scripts
+```
+
+그다음 repository `react-native-nitro-device-info`, workflow `release-next.yml`, environment `npm`으로 trusted publisher를 설정합니다. 다음 서버 버전(`2.0.0-next.1`)이 workflow가 OIDC로 배포하는 첫 버전입니다. [최초 배포](#최초-배포)에서 설명한 것처럼 npm은 `2.0.0-next.0`에도 `latest`를 붙입니다.
 
 1.x 사용자는 `main`에서 배포하는 `@react-native-nitro-device-info/mcp-server`를 계속 사용합니다.
 
