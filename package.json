@@ -67,7 +67,7 @@
     "react-native": "0.88.0",
     "react-native-builder-bob": "0.41.0",
     "react-native-nitro-modules": "0.37.1",
-    "tar": "7.5.22",
+    "tar": "8.0.2",
     "turbo": "2.9.18",
     "typescript": "5.9.3"
   },
