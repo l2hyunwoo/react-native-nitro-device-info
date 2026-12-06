@@ -164,7 +164,7 @@ jobs:
 
   build-ios:
     name: Build iOS (${{ matrix.linkage }})
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 60
     needs: changes
     if: ${{ needs.changes.outputs.library == 'true' || needs.changes.outputs.deps == 'true' }}
@@ -289,7 +289,7 @@ jobs:
       matrix:
         include:
           - platform: ios
-            runner: macos-15
+            runner: xcode-27
           - platform: android
             runner: ubuntu-26.04
     steps:
