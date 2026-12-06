@@ -51,6 +51,23 @@ jobs:
       - name: Check host copies of packages/core
         run: node scripts/materialize.mjs --check
 
+      - name: Setup Java
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # Same ktlint version as the 1.x Gradle check, run over the shared and host-specific Kotlin.
+      - name: Run ktlint
+        env:
+          KTLINT_VERSION: 1.0.1
+          KTLINT_SHA256: 099091ed4254f79ee77c7ee1d62fd0dccfbbe780ddfba204765b3ab3b5997b95
+        run: |
+          curl -sSfLo "$RUNNER_TEMP/ktlint" "https://github.com/pinterest/ktlint/releases/download/$KTLINT_VERSION/ktlint"
+          echo "$KTLINT_SHA256  $RUNNER_TEMP/ktlint" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/ktlint"
+          "$RUNNER_TEMP/ktlint" 'packages/*/android/src/**/*.kt'
+
   # 2.x keeps the 1.x public API: compare with main on every push and pull request.
   public-api:
     name: Public API
