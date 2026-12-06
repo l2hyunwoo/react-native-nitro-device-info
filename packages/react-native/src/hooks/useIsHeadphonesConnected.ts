@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import { startPolling } from './utils';
 
 /**
  * Monitor headphone connection state (wired or Bluetooth).
@@ -35,14 +36,8 @@ export function useIsHeadphonesConnected(): boolean {
       setIsConnected(prev => prev === connected ? prev : connected);
     };
 
-    updateStatus();
-
     // Poll for changes (headphone events are instant, but polling is fallback)
-    const intervalId = setInterval(updateStatus, 1000);
-
-    return () => {
-      clearInterval(intervalId);
-    };
+    return startPolling(updateStatus, 1000);
   }, []);
 
   return isConnected;

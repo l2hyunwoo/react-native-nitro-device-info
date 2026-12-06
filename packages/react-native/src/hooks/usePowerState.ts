@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import { startPolling } from './utils';
 import type { PowerState } from '../DeviceInfo.nitro';
 
 /**
@@ -52,13 +53,7 @@ export function usePowerState(): Partial<PowerState> {
       });
     };
 
-    updatePowerState();
-
-    const intervalId = setInterval(updatePowerState, 5000);
-
-    return () => {
-      clearInterval(intervalId);
-    };
+    return startPolling(updatePowerState, 5000);
   }, []);
 
   return powerState;

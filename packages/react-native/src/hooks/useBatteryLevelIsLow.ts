@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
-import { isLowBatteryLevel } from './utils';
+import { isLowBatteryLevel, startPolling } from './utils';
 
 /**
  * Monitor for low battery conditions.
@@ -46,14 +46,8 @@ export function useBatteryLevelIsLow(): number | null {
       setBatteryLevelIsLow(prev => prev === newValue ? prev : newValue);
     };
 
-    checkBatteryLevel();
-
     // Poll for changes (no throttle for low battery alerts - important to detect quickly)
-    const intervalId = setInterval(checkBatteryLevel, 2000);
-
-    return () => {
-      clearInterval(intervalId);
-    };
+    return startPolling(checkBatteryLevel, 2000);
   }, []);
 
   return batteryLevelIsLow;
