@@ -79,6 +79,10 @@ android/keystores/debug.keystore
 lib/
 packages/react-native/lib/
 
+# MCP server build output
+packages/mcp-server/dist/
+packages/mcp-server/data/
+
 # Local release archives and manifests
 .release/
 
