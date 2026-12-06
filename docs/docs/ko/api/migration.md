@@ -449,7 +449,7 @@ yarn install
 "Cannot read property" 오류가 발생하면 확인하세요.
 
 1. peer dependencies `react-native-nitro-modules` 설치 여부
-2. iOS의 `pod install` 실행 여부
+2. iOS의 `npx react-native spm --yes` 실행 여부
 3. 정리 후 빌드(`yarn android` / `yarn ios`)
 
 ### 메서드를 찾을 수 없는 경우 {#missing-methods}

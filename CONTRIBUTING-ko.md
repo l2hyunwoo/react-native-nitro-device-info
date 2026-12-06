@@ -39,8 +39,8 @@ device attestation 패키지를 바꿨다면 `yarn nitrogen:integrity`를 사용
 
 네이티브 코드를 편집하려면 다음 프로젝트를 여세요.
 
-- **iOS**: Xcode에서 `example/showcase/ios/NitroDeviceInfoExample.xcworkspace` 또는 `example/benchmark/ios/NitroDeviceInfoBenchmark.xcworkspace`를 엽니다. 라이브러리 소스는 `Pods > Development Pods > react-native-nitro-device-info`에 있습니다.
-- **Android**: Android Studio에서 `example/showcase/android` 또는 `example/benchmark/android`를 엽니다. `Android` 아래의 `react-native-nitro-device-info`에서 소스를 찾을 수 있습니다.
+- **iOS**: `example/showcase`에서 `yarn react-native spm --yes`를 실행한 뒤 Xcode에서 `example/showcase/ios/NitroDeviceInfoExample.xcodeproj`를 엽니다. 라이브러리 소스는 `Package Dependencies > NitroDeviceInfo`에 있습니다.
+- **Android**: Android Studio에서 `example/showcase/android`를 엽니다. `Android` 아래의 `react-native-nitro-device-info`에서 소스를 찾을 수 있습니다.
 
 아래 명령은 레포지터리 루트에서 실행합니다.
 

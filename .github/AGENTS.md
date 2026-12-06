@@ -28,7 +28,7 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
 - CI jobs (triggered on push to main/develop and PRs):
   - **lint**: oxlint + TypeScript typecheck (runs when library, mcp-server, or deps change)
   - **build**: TypeScript build via `yarn prepare`, verifies `lib/module`, `lib/typescript`, `nitrogen/generated` outputs
-  - **build-ios**: CocoaPods install + xcodebuild on `macos-15` (showcase app, Release config, iphonesimulator)
+  - **build-ios**: Swift package setup (`react-native spm`) + xcodebuild on `xcode-27` (showcase app, Debug config, iphonesimulator)
   - **build-android**: ktlint check + Gradle assembleDebug on `ubuntu-26.04` (Java 17 temurin)
   - **validate-package**: build and pack all three public packages; run release/checker tests, archive validation, isolated Expo/MCP smoke checks, and web package regressions
   - **build-integrity**: native iOS/Android example builds; Swift regressions in the iOS job and Gradle JUnit provider regressions in the Android job. Gradle supplies Kotlin; no standalone compiler installation is needed.
@@ -50,7 +50,7 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
 ### Common Patterns
 - Path-based filtering via `dorny/paths-filter@v3` to skip unnecessary CI jobs
 - CI workflow exposes `workflow_call` for reuse from other workflows
-- Caching strategies: Yarn (built-in `actions/setup-node` cache), Gradle (`~/.gradle/caches`), CocoaPods (`~/Library/Caches/CocoaPods`), Xcode DerivedData
+- Caching strategies: Yarn (built-in `actions/setup-node` cache), Gradle (`~/.gradle/caches`), React Native SPM artifacts (`~/Library/Caches/ReactNative/spm-artifacts`), Xcode DerivedData
 - Release workflow: Changesets version PR -> manual full CI -> build/pack/check immutable artifacts -> explicit OIDC publish -> package tag -> GitHub Release with the version changelog entry
 - Concurrency groups on publish workflows to prevent parallel releases
 

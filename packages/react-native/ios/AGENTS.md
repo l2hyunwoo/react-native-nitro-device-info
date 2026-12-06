@@ -11,7 +11,7 @@ iOS native implementation of the DeviceInfo module in Swift. Implements `HybridD
 | File | Description |
 |------|-------------|
 | `DeviceInfo.swift` | Main implementation (~1241 lines). Implements HybridDeviceInfoSpec protocol. |
-| `DeviceInfo.podspec` | CocoaPods specification (at package root, references this directory) |
+| `NitroDeviceInfo.podspec` | Stub podspec at the package root. React Native CLI needs it to discover the library; `Package.swift` builds the native code. |
 
 ## For AI Agents
 
