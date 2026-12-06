@@ -1,13 +1,13 @@
 # Expo Setup
 
-If you use Expo with [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/) (`expo prebuild` / dev client), `react-native-nitro-device-info` ships **config plugins** so you can adopt it without editing `ios/` or `android/` by hand.
+If you use Expo with [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/) (`expo prebuild` / dev client), `@nitro-device-info/react-native` ships **config plugins** so you can adopt it without editing `ios/` or `android/` by hand.
 
 Use an [Expo development build](https://docs.expo.dev/develop/development-builds/introduction/) or EAS Build. Expo Go does not include this native module. Choose React Native and Nitro versions compatible with your Expo SDK.
 
 ## Install
 
 ```bash
-npx expo install react-native-nitro-device-info react-native-nitro-modules
+npx expo install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 ```
 
 Autolinking registers the native module — for most APIs that is all you need, and you can run `npx expo prebuild` without listing any plugin.
@@ -21,7 +21,7 @@ A few APIs read native capabilities that require a permission or an entitlement.
   "expo": {
     "plugins": [
       [
-        "react-native-nitro-device-info",
+        "@nitro-device-info/react-native",
         {
           "enableSerialNumber": true
         }

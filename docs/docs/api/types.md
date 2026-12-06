@@ -1,6 +1,6 @@
 # Type Definitions
 
-Complete TypeScript type definitions for `react-native-nitro-device-info`.
+Complete TypeScript type definitions for `@nitro-device-info/react-native`.
 
 ## Importing Types
 
@@ -11,7 +11,7 @@ import type {
   BatteryState,
   DeviceType,
   NavigationMode,
-} from 'react-native-nitro-device-info';
+} from '@nitro-device-info/react-native';
 ```
 
 ## Core Types
@@ -185,8 +185,8 @@ if (deviceType === 'Tablet') {
 Import the published interface rather than copying its declaration into your app:
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
-import type { DeviceInfo } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import type { DeviceInfo } from '@nitro-device-info/react-native';
 
 const deviceInfo: DeviceInfo = DeviceInfoModule;
 const model: string = deviceInfo.model;
@@ -202,8 +202,8 @@ The complete signature source is [`DeviceInfo.nitro.ts`](https://github.com/l2hy
 ### Type-Safe Power State
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
-import type { PowerState, BatteryState } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import type { PowerState, BatteryState } from '@nitro-device-info/react-native';
 
 function getBatteryStatus(): string {
   const powerState: PowerState = DeviceInfoModule.getPowerState();
@@ -231,8 +231,8 @@ function getBatteryStatus(): string {
 ### Type-Safe Device Type Handling
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
-import type { DeviceType } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import type { DeviceType } from '@nitro-device-info/react-native';
 
 function getLayoutMode(): 'mobile' | 'tablet' | 'desktop' {
   const deviceType: DeviceType = DeviceInfoModule.deviceType;
@@ -255,7 +255,7 @@ function getLayoutMode(): 'mobile' | 'tablet' | 'desktop' {
 You can create your own type aliases for convenience:
 
 ```typescript
-import type { DeviceInfo } from 'react-native-nitro-device-info';
+import type { DeviceInfo } from '@nitro-device-info/react-native';
 
 // Alias for device info
 type DI = DeviceInfo;

@@ -5,14 +5,14 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 # Expo 설정 {#expo-setup}
 
-Expo 프로젝트에서 [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/)(`expo prebuild` / 개발 클라이언트)을 사용한다면 **config plugin**으로 `react-native-nitro-device-info`를 설정할 수 있습니다. `ios/`나 `android/`를 직접 편집하지 않아도 됩니다.
+Expo 프로젝트에서 [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/)(`expo prebuild` / 개발 클라이언트)을 사용한다면 **config plugin**으로 `@nitro-device-info/react-native`를 설정할 수 있습니다. `ios/`나 `android/`를 직접 편집하지 않아도 됩니다.
 
 [Expo 개발 빌드](https://docs.expo.dev/develop/development-builds/introduction/) 또는 EAS Build를 사용하세요. Expo Go에는 이 네이티브 모듈이 없습니다. Expo SDK와 호환되는 React Native 및 Nitro 버전을 선택하세요.
 
 ## 설치 {#install}
 
 ```bash
-npx expo install react-native-nitro-device-info react-native-nitro-modules
+npx expo install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 ```
 
 네이티브 모듈은 autolinking으로 등록됩니다. 대부분의 API는 이 과정만으로 사용할 수 있으므로 `plugins` 배열에 plugin을 추가하지 않고 `npx expo prebuild`를 실행할 수 있습니다.
@@ -26,7 +26,7 @@ npx expo install react-native-nitro-device-info react-native-nitro-modules
   "expo": {
     "plugins": [
       [
-        "react-native-nitro-device-info",
+        "@nitro-device-info/react-native",
         {
           "enableSerialNumber": true
         }

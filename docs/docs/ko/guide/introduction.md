@@ -5,7 +5,7 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 # 소개 {#introduction}
 
-`react-native-nitro-device-info`는 [Nitro Modules](https://nitro.margelo.com/)를 사용해 Swift와 Kotlin으로 구현한 네이티브 코드에서 기기 정보를 읽습니다. 동기 속성, 동기 메서드, Promise 메서드, React 훅을 제공합니다.
+`@nitro-device-info/react-native`는 [Nitro Modules](https://nitro.margelo.com/)를 사용해 Swift와 Kotlin으로 구현한 네이티브 코드에서 기기 정보를 읽습니다. 동기 속성, 동기 메서드, Promise 메서드, React 훅을 제공합니다.
 
 ## 작업에 맞는 문서 찾기 {#start-with-your-task}
 
@@ -26,14 +26,14 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 ```typescript
 // Native API: named singleton, properties, and methods.
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 const model = DeviceInfoModule.model;
 const battery = DeviceInfoModule.getBatteryLevel();
 ```
 
 ```typescript
 // Compatibility API: react-native-device-info-style functions.
-import DeviceInfo from 'react-native-nitro-device-info/compat';
+import DeviceInfo from '@nitro-device-info/react-native/compat';
 
 async function readBattery() {
   return await DeviceInfo.getBatteryLevel();

@@ -12,7 +12,7 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 ## 속성과 메서드, Promise 사용하기 {#read-a-property-call-a-method-await-a-promise}
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 // Properties: no parentheses and no await.
 const model = DeviceInfoModule.model;
@@ -53,7 +53,7 @@ import { Text, View } from 'react-native';
 import {
   DeviceInfoModule,
   useBatteryLevel,
-} from 'react-native-nitro-device-info';
+} from '@nitro-device-info/react-native';
 
 export default function DeviceInfoScreen() {
   const batteryLevel = useBatteryLevel();

@@ -22,7 +22,7 @@ import {
   useIsWiredHeadphonesConnected,
   useIsBluetoothHeadphonesConnected,
   useBrightness,
-} from 'react-native-nitro-device-info';
+} from '@nitro-device-info/react-native';
 ```
 
 ---
@@ -44,7 +44,7 @@ function useBatteryLevel(): number | null
 **예제**:
 
 ```tsx
-import { useBatteryLevel } from 'react-native-nitro-device-info';
+import { useBatteryLevel } from '@nitro-device-info/react-native';
 
 function BatteryIndicator() {
   const batteryLevel = useBatteryLevel();
@@ -79,7 +79,7 @@ function useBatteryLevelIsLow(): number | null
 **예제**:
 
 ```tsx
-import { useBatteryLevelIsLow } from 'react-native-nitro-device-info';
+import { useBatteryLevelIsLow } from '@nitro-device-info/react-native';
 
 function LowBatteryWarning() {
   const lowBattery = useBatteryLevelIsLow();
@@ -119,7 +119,7 @@ Android에서 `lowPowerMode`는 항상 `false`입니다.
 **예제**:
 
 ```tsx
-import { usePowerState } from 'react-native-nitro-device-info';
+import { usePowerState } from '@nitro-device-info/react-native';
 
 function PowerStatus() {
   const powerState = usePowerState();
@@ -156,7 +156,7 @@ function useIsHeadphonesConnected(): boolean
 **예제**:
 
 ```tsx
-import { useIsHeadphonesConnected } from 'react-native-nitro-device-info';
+import { useIsHeadphonesConnected } from '@nitro-device-info/react-native';
 
 function AudioOutput() {
   const headphonesConnected = useIsHeadphonesConnected();
@@ -186,7 +186,7 @@ function useIsWiredHeadphonesConnected(): boolean
 **예제**:
 
 ```tsx
-import { useIsWiredHeadphonesConnected } from 'react-native-nitro-device-info';
+import { useIsWiredHeadphonesConnected } from '@nitro-device-info/react-native';
 
 function WiredAudioStatus() {
   const wiredConnected = useIsWiredHeadphonesConnected();
@@ -217,7 +217,7 @@ function useIsBluetoothHeadphonesConnected(): boolean
 **예제**:
 
 ```tsx
-import { useIsBluetoothHeadphonesConnected } from 'react-native-nitro-device-info';
+import { useIsBluetoothHeadphonesConnected } from '@nitro-device-info/react-native';
 
 function BluetoothAudioStatus() {
   const bluetoothConnected = useIsBluetoothHeadphonesConnected();
@@ -253,7 +253,7 @@ function useBrightness(): number | null
 **예제**:
 
 ```tsx
-import { useBrightness } from 'react-native-nitro-device-info';
+import { useBrightness } from '@nitro-device-info/react-native';
 import { Platform } from 'react-native';
 
 function BrightnessIndicator() {
@@ -339,7 +339,7 @@ function BrightnessControl() {
 import { useBatteryLevel } from 'react-native-device-info';
 
 // After (compatibility entry point)
-import { useBatteryLevel } from 'react-native-nitro-device-info/compat';
+import { useBatteryLevel } from '@nitro-device-info/react-native/compat';
 
 // Usage remains identical
 const batteryLevel = useBatteryLevel();

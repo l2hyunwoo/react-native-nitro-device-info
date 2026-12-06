@@ -12,7 +12,7 @@
 The native implementation determines whether a value is cached or queried from the operating system.
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 const model = DeviceInfoModule.model; // Synchronous property.
 const battery = DeviceInfoModule.getBatteryLevel(); // Synchronous method.

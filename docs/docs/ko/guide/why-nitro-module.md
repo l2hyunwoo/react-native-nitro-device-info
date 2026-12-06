@@ -17,7 +17,7 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 값을 캐시할지 운영체제에서 조회할지는 네이티브 구현이 결정합니다.
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 const model = DeviceInfoModule.model; // Synchronous property.
 const battery = DeviceInfoModule.getBatteryLevel(); // Synchronous method.

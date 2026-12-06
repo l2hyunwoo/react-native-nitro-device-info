@@ -1,6 +1,6 @@
 # Advanced Usage Examples
 
-Advanced patterns and techniques for using `react-native-nitro-device-info`.
+Advanced patterns and techniques for using `@nitro-device-info/react-native`.
 
 ## Platform-Specific Code
 
@@ -8,7 +8,7 @@ Advanced patterns and techniques for using `react-native-nitro-device-info`.
 
 ```typescript
 import { Platform } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getDeviceDetails() {
   if (Platform.OS === 'ios') {
@@ -33,7 +33,7 @@ function getDeviceDetails() {
 
 ```typescript
 import { Platform } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getAndroidDetails() {
   if (Platform.OS !== 'android') {
@@ -76,7 +76,7 @@ function getAndroidDetails() {
 
 ```typescript
 import { Platform } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 async function getIOSDetails() {
   if (Platform.OS !== 'ios') {
@@ -106,7 +106,7 @@ async function getIOSDetails() {
 ### Caching Expensive Operations
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 class DeviceInfoCache {
   private static cache: Map<string, any> = new Map();
@@ -150,7 +150,7 @@ class DeviceInfoCache {
 ### Batch Async Calls
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 async function fetchAllNetworkInfo() {
   // Fetch multiple async values in parallel
@@ -176,7 +176,7 @@ async function fetchAllNetworkInfo() {
 ### Use Synchronous Variants
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 // Prefer synchronous cached variants for better performance
 function getNetworkInfoFast() {
@@ -212,7 +212,7 @@ import {
   useIsWiredHeadphonesConnected,
   useIsBluetoothHeadphonesConnected,
   useBrightness,
-} from 'react-native-nitro-device-info';
+} from '@nitro-device-info/react-native';
 
 function DeviceMonitor() {
   // Battery monitoring
@@ -249,7 +249,7 @@ For use cases not covered by the built-in hooks, you can create custom hooks:
 
 ```typescript
 import { useEffect, useState } from 'react';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 type DeviceInfo = {
   deviceId: string;
@@ -306,8 +306,8 @@ For custom polling intervals or additional logic, you can extend the built-in ho
 
 ```typescript
 import { useEffect, useState } from 'react';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
-import type { PowerState } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import type { PowerState } from '@nitro-device-info/react-native';
 
 // Custom hook with configurable polling interval
 export function useBatteryMonitor(intervalMs: number = 5000) {
@@ -344,7 +344,7 @@ function BatteryMonitor() {
 
 ```typescript
 import { useEffect, useState } from 'react';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 type MemoryInfo = {
   totalMemory: number;
@@ -401,7 +401,7 @@ function MemoryMonitor() {
 ```typescript
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function AdaptiveLayout({ children }: { children: React.ReactNode }) {
   const isTablet = DeviceInfoModule.isTablet;
@@ -439,7 +439,7 @@ const styles = StyleSheet.create({
 ```typescript
 import React from 'react';
 import { View, Text } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function FeatureAwareUI() {
   const hasNotch = DeviceInfoModule.getHasNotch();
@@ -467,7 +467,7 @@ function FeatureAwareUI() {
 ### Graceful Async Error Handling
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 async function getDeviceInfoSafely() {
   const deviceInfo = {
@@ -510,8 +510,8 @@ async function getDeviceInfoSafely() {
 ### TypeScript Type Guards
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
-import type { BatteryState } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import type { BatteryState } from '@nitro-device-info/react-native';
 
 function getBatteryStatusMessage(state: BatteryState): string {
   switch (state) {
@@ -543,7 +543,7 @@ function checkBattery() {
 
 ```typescript
 import { Platform } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getAndroidCapabilities() {
   if (Platform.OS !== 'android') {
@@ -565,7 +565,7 @@ function getAndroidCapabilities() {
 ### Location Providers
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getLocationCapabilities() {
   const providers = DeviceInfoModule.getAvailableLocationProviders();
@@ -583,8 +583,8 @@ function getLocationCapabilities() {
 ```typescript
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, Platform } from 'react-native';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
-import type { PowerState } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
+import type { PowerState } from '@nitro-device-info/react-native';
 
 export default function AdvancedDeviceInfo() {
   const [asyncData, setAsyncData] = useState({

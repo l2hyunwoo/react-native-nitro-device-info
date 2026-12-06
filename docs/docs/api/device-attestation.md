@@ -48,7 +48,7 @@ before deciding whether to accept a protected action.
 
 ```bash
 yarn add react-native-nitro-device-integrity react-native-nitro-modules
-cd ios && pod install
+npx react-native spm --yes
 ```
 
 The package sets iOS 14.0+ and Android API 24+ as native minimums. Its Nitro and React Native dependencies can raise these minimums. Play Integrity requires Google Play Services. DeviceCheck exists from iOS 11, but this package does not support installing on iOS 11.

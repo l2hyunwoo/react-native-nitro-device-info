@@ -1,12 +1,12 @@
 # Migration Guide
 
-Migrating from `react-native-device-info` to `react-native-nitro-device-info`.
+Migrating from `react-native-device-info` to `@nitro-device-info/react-native`.
 
 ## Overview
 
-`react-native-nitro-device-info` ships a **drop-in compatibility layer** that exposes the exact
+`@nitro-device-info/react-native` ships a **drop-in compatibility layer** that exposes the exact
 `react-native-device-info` (RNDI) 15.x API surface — same function names, same signatures, same default
-`DeviceInfo` object, same hooks. You import from `react-native-nitro-device-info/compat` instead of
+`DeviceInfo` object, same hooks. You import from `@nitro-device-info/react-native/compat` instead of
 `react-native-device-info`, and **your call sites stay unchanged**.
 
 There are two ways to migrate. Pick based on how much you want to change:
@@ -25,23 +25,23 @@ last bit of performance — the two can coexist.
 
 ```bash
 # Install the new library + its peer dependency
-npm install react-native-nitro-device-info react-native-nitro-modules
-# (or: yarn add react-native-nitro-device-info react-native-nitro-modules)
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+# (or: yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8)
 
 # iOS
-cd ios && pod install && cd ..
+npx react-native spm --yes
 ```
 
 ### 2. Run the codemod
 
 The library bundles a codemod that rewrites every `react-native-device-info` import to
-`react-native-nitro-device-info/compat`. It **only rewrites import specifiers** — it never touches
+`@nitro-device-info/react-native/compat`. It **only rewrites import specifiers** — it never touches
 your call sites.
 
 ```bash
-npx react-native-nitro-device-info migrate
+npx -p @nitro-device-info/react-native nitro-device-info migrate
 # or target a specific directory:
-npx react-native-nitro-device-info migrate src
+npx -p @nitro-device-info/react-native nitro-device-info migrate src
 ```
 
 It rewrites ES imports (default, named, namespace), re-exports, and CommonJS `require()`:
@@ -52,12 +52,12 @@ import DeviceInfo from 'react-native-device-info';
 import { getModel, useBatteryLevel } from 'react-native-device-info';
 
 // After (rewritten automatically — call sites unchanged)
-import DeviceInfo from 'react-native-nitro-device-info/compat';
-import { getModel, useBatteryLevel } from 'react-native-nitro-device-info/compat';
+import DeviceInfo from '@nitro-device-info/react-native/compat';
+import { getModel, useBatteryLevel } from '@nitro-device-info/react-native/compat';
 ```
 
 Prefer to do it by hand? A project-wide find-and-replace of the import string
-`'react-native-device-info'` → `'react-native-nitro-device-info/compat'` achieves the same result.
+`'react-native-device-info'` → `'@nitro-device-info/react-native/compat'` achieves the same result.
 
 ### 3. Remove the old dependency
 
@@ -100,7 +100,7 @@ If you want direct property access and synchronous getters instead of the compat
 **Architecture**
 
 - **react-native-device-info**: API and implementation depend on the installed release
-- **react-native-nitro-device-info**: Nitro HybridObject (JSI)
+- **@nitro-device-info/react-native**: Nitro HybridObject (JSI)
 
 **Properties vs methods** — most RNDI methods become direct property accessors:
 
@@ -131,7 +131,7 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 ### Device Information
 
-| react-native-device-info | `react-native-nitro-device-info` | Notes |
+| react-native-device-info | `@nitro-device-info/react-native` | Notes |
 |---------------------------|--------------------------------|-------|
 | `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | Now a property |
 | `DeviceInfo.getBrand()` | `DeviceInfoModule.brand` | Now a property |
@@ -144,7 +144,7 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 ### System Resources
 
-| react-native-device-info | `react-native-nitro-device-info` | Notes |
+| react-native-device-info | `@nitro-device-info/react-native` | Notes |
 |---------------------------|--------------------------------|-------|
 | `await DeviceInfo.getTotalMemory()` | `DeviceInfoModule.totalMemory` | Now sync property |
 | `await DeviceInfo.getUsedMemory()` | `DeviceInfoModule.getUsedMemory()` | Now sync method |
@@ -153,7 +153,7 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 ### Battery Information
 
-| react-native-device-info | `react-native-nitro-device-info` | Notes |
+| react-native-device-info | `@nitro-device-info/react-native` | Notes |
 |---------------------------|--------------------------------|-------|
 | `await DeviceInfo.getBatteryLevel()` | `DeviceInfoModule.getBatteryLevel()` | Now sync method |
 | `await DeviceInfo.getPowerState()` | `DeviceInfoModule.getPowerState()` | Now sync method |
@@ -161,7 +161,7 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 ### Application Metadata
 
-| react-native-device-info | `react-native-nitro-device-info` | Notes |
+| react-native-device-info | `@nitro-device-info/react-native` | Notes |
 |---------------------------|--------------------------------|-------|
 | `DeviceInfo.getVersion()` | `DeviceInfoModule.version` | Now property |
 | `DeviceInfo.getBuildNumber()` | `DeviceInfoModule.buildNumber` | Now property |
@@ -171,7 +171,7 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 ### Network & Connectivity
 
-| react-native-device-info | `react-native-nitro-device-info` | Notes |
+| react-native-device-info | `@nitro-device-info/react-native` | Notes |
 |---------------------------|--------------------------------|-------|
 | `await DeviceInfo.getIpAddress()` | `await DeviceInfoModule.getIpAddress()` | Still async (I/O) |
 | `await DeviceInfo.getMacAddress()` | `await DeviceInfoModule.getMacAddress()` | Still async (I/O) |
@@ -190,10 +190,10 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 npm uninstall react-native-device-info
 
 # Install new library
-npm install react-native-nitro-device-info react-native-nitro-modules
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 
 # iOS
-cd ios && pod install && cd ..
+npx react-native spm --yes
 ```
 
 #### 2. Update Imports
@@ -205,7 +205,7 @@ Find and replace imports across your codebase:
 import DeviceInfo from 'react-native-device-info';
 
 // After
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 ```
 
 #### 3. Update Module Name
@@ -314,11 +314,11 @@ function DeviceInfoScreen() {
 }
 ```
 
-### After (`react-native-nitro-device-info`)
+### After (`@nitro-device-info/react-native`)
 
 ```typescript
 import React, { useEffect, useState } from 'react';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function DeviceInfoScreen() {
   const [ipAddress, setIpAddress] = useState('');
@@ -386,7 +386,7 @@ function getDeviceInfo() {
 Full type definitions with excellent IntelliSense:
 
 ```typescript
-import type { PowerState, BatteryState } from 'react-native-nitro-device-info';
+import type { PowerState, BatteryState } from '@nitro-device-info/react-native';
 
 const powerState: PowerState = DeviceInfoModule.getPowerState();
 // TypeScript knows: powerState.batteryLevel, powerState.batteryState, powerState.lowPowerMode
@@ -407,7 +407,7 @@ you; usage is unchanged:
 import { useBatteryLevel, useDeviceName } from 'react-native-device-info';
 
 // After (rewritten to the compat subpath — usage identical)
-import { useBatteryLevel, useDeviceName } from 'react-native-nitro-device-info/compat';
+import { useBatteryLevel, useDeviceName } from '@nitro-device-info/react-native/compat';
 
 function BatteryWidget() {
   const batteryLevel = useBatteryLevel();        // number | null
@@ -481,11 +481,11 @@ If a method is not available:
 
 ## Migrating from expo-device
 
-If you're migrating from `expo-device`, many APIs have compatible alternatives in `react-native-nitro-device-info`.
+If you're migrating from `expo-device`, many APIs have compatible alternatives in `@nitro-device-info/react-native`.
 
 ### Key Differences
 
-| Aspect | expo-device | react-native-nitro-device-info |
+| Aspect | expo-device | @nitro-device-info/react-native |
 |--------|-------------|-------------------------------|
 | Architecture | Expo Module API | Nitro Modules (JSI) |
 | Sync/Async | Mixed (some async) | Mostly synchronous |
@@ -494,7 +494,7 @@ If you're migrating from `expo-device`, many APIs have compatible alternatives i
 
 ### API Migration Reference
 
-| expo-device | react-native-nitro-device-info | Notes |
+| expo-device | @nitro-device-info/react-native | Notes |
 |-------------|-------------------------------|-------|
 | `Device.brand` | `DeviceInfoModule.brand` | Same |
 | `Device.manufacturer` | `DeviceInfoModule.manufacturer` | Same |
@@ -541,9 +541,9 @@ async function getDeviceInfo() {
 }
 ```
 
-**After** (`react-native-nitro-device-info`):
+**After** (`@nitro-device-info/react-native`):
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getDeviceInfo() {
   // All synchronous - no async/await needed!
@@ -575,7 +575,7 @@ These `expo-device` APIs do not have direct equivalents:
 On iOS, `getUptime()` is supported only for app-event timing: measuring elapsed time, enabling timers, or converting app-event uptime to an absolute timestamp with `startupTime`. Keep raw uptime and boot timestamps out of generic device-info payloads. See [iOS Privacy Manifest](../guide/getting-started.md#ios-privacy-manifest) for the declared purposes and transmission limits.
 
 - **expo-device**: Returns uptime in milliseconds (excludes deep sleep)
-- **react-native-nitro-device-info**: Returns uptime in milliseconds (excludes deep sleep)
+- **@nitro-device-info/react-native**: Returns uptime in milliseconds (excludes deep sleep)
   - iOS: Uses `systemUptime`
   - Android: Uses `uptimeMillis()`
   - Both platforms return consistent "active time" matching expo-device behavior
@@ -587,7 +587,7 @@ Both libraries use the same Facebook algorithm for calculating device year class
 #### Root/Jailbreak Detection
 
 - **expo-device**: `isRootedExperimentalAsync()` - Experimental, basic checks
-- **react-native-nitro-device-info**: `isDeviceCompromised()` - Comprehensive detection
+- **@nitro-device-info/react-native**: `isDeviceCompromised()` - Comprehensive detection
   - Android: Checks su binaries, root apps, system properties, test-keys
   - iOS: Checks Cydia, jailbreak files, sandbox escape, suspicious paths
 
@@ -595,11 +595,11 @@ Both libraries use the same Facebook algorithm for calculating device year class
 
 ## Migrating from react-native-carrier-info
 
-If you're using `react-native-carrier-info` for carrier information, you can consolidate into `react-native-nitro-device-info`.
+If you're using `react-native-carrier-info` for carrier information, you can consolidate into `@nitro-device-info/react-native`.
 
 ### API Migration Reference
 
-| react-native-carrier-info | react-native-nitro-device-info | Notes |
+| react-native-carrier-info | @nitro-device-info/react-native | Notes |
 |---------------------------|-------------------------------|-------|
 | `await CarrierInfo.allowsVOIP()` | `DeviceInfoModule.carrierAllowsVOIP` | Now sync property |
 | `await CarrierInfo.carrierName()` | `DeviceInfoModule.getCarrierSync()` | Now sync method |
@@ -626,9 +626,9 @@ async function getCarrierDetails() {
 }
 ```
 
-**After** (`react-native-nitro-device-info`):
+**After** (`@nitro-device-info/react-native`):
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getCarrierDetails() {
   // All synchronous - no async/await needed!

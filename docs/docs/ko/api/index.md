@@ -11,10 +11,10 @@ sourceCommit: fe4734e26c07bb1ad819c34784ba0e69391db281
 
 | import | 용도 | 예시 |
 | --- | --- | --- |
-| `react-native-nitro-device-info`의 `{ DeviceInfoModule }` | 네이티브 속성과 메서드 | `DeviceInfoModule.model` |
-| `react-native-nitro-device-info/compat`의 `DeviceInfo` | `react-native-device-info` 15.x 형식의 함수 | `DeviceInfo.getModel()` |
-| `react-native-nitro-device-info`의 `{ useBatteryLevel }` | 값을 반환하는 React 훅 | `number \| null` |
-| `react-native-nitro-device-info/compat`의 `{ useIsHeadphonesConnected }` | 호환 훅 결과 | `{ loading, result }` |
+| `@nitro-device-info/react-native`의 `{ DeviceInfoModule }` | 네이티브 속성과 메서드 | `DeviceInfoModule.model` |
+| `@nitro-device-info/react-native/compat`의 `DeviceInfo` | `react-native-device-info` 15.x 형식의 함수 | `DeviceInfo.getModel()` |
+| `@nitro-device-info/react-native`의 `{ useBatteryLevel }` | 값을 반환하는 React 훅 | `number \| null` |
+| `@nitro-device-info/react-native/compat`의 `{ useIsHeadphonesConnected }` | 호환 훅 결과 | `{ loading, result }` |
 | `react-native-nitro-device-integrity`의 `{ DeviceIntegrityModule }` | 백엔드에서 검증하는 device attestation | [device attestation](/api/device-attestation) 참고 |
 
 루트의 `DeviceInfo`는 TypeScript 타입이며 런타임에 사용하는 기본 객체가 아닙니다. 호환성 주의 사항은 [마이그레이션](/api/migration)을 참고하세요.
@@ -77,7 +77,7 @@ iOS의 카메라 감지와 기기 인증 구현은 v1.9.0부터 사용할 수 �
 ## 속성·메서드·훅은 어떻게 사용하나요? {#call-and-return-contracts}
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 const model: string = DeviceInfoModule.model;
 const battery: number = DeviceInfoModule.getBatteryLevel();
