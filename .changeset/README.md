@@ -1,8 +1,7 @@
 # Changesets
 
-Run `yarn changeset` for changes to a published package. Select only affected packages and describe the user-visible change.
+2.x is in prerelease mode (`pre.json`, tag `next`). Run `yarn changeset` for user-visible changes and select only `@nitro-device-info/react-native` with a bump.
 
-The three public packages use independent versions. Examples and the private root are excluded from releases.
-MCP embeds both libraries' `.nitro.ts` specifications, `docs/docs/`, and the English root README at build time. Include an MCP changeset when those packaged contents change.
+`@nitro-device-info/nitro-ui` is a Bun package outside the Yarn workspace, so Changesets does not see it. `yarn version-packages` copies the React Native package version to it, and both packages are released together with the same version and changelog. Examples and the private root are excluded from releases.
 
-See [contribution guidelines](../CONTRIBUTING.md#publishing-to-npm) for package selection and the [maintainer release guide](../.github/RELEASING.md) for publication. [한국어 기여 안내](../CONTRIBUTING-ko.md#npm-배포)와 [릴리스 안내](../.github/RELEASING-ko.md)도 제공합니다.
+See [contribution guidelines](../CONTRIBUTING.md#publishing-to-npm) and the [maintainer release guide](../.github/RELEASING.md). [한국어 기여 안내](../CONTRIBUTING-ko.md#npm-배포)와 [릴리스 안내](../.github/RELEASING-ko.md)도 제공합니다.

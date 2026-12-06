@@ -1,29 +1,70 @@
-name: Release
+# 2.x prereleases. The 1.x release workflow (release.yml on main) is separate.
+name: Release (next)
 
 on:
   push:
-    branches: [main]
-  workflow_dispatch:
-    inputs:
-      publish:
-        description: 'Publish verified packages to npm (leave disabled for a dry run)'
-        type: boolean
-        required: true
-        default: false
-      verify_oidc:
-        description: 'Only verify npm OIDC token exchange for all packages; never publish'
-        type: boolean
-        required: true
-        default: false
+    branches: [v2]
+  # A pull request runs a dry run: it versions pending changesets locally, then builds,
+  # packs and validates the archives and prints the planned publish commands.
+  pull_request:
+    branches: [v2]
 
 permissions:
   contents: read
 
 concurrency:
-  group: release
-  cancel-in-progress: false
+  group: release-next-${{ github.event_name == 'push' && 'publish' || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  BUN_VERSION: 1.4.4
 
 jobs:
+  dry-run:
+    name: Dry Run
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install npm with trusted publishing support
+        run: npm install --global npm@11.5.1
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      # `changeset version` fails when nothing is pending.
+      - name: Apply pending changesets
+        run: |
+          if find .changeset -maxdepth 1 -name '*.md' ! -name README.md | grep -q .; then
+            yarn version-packages
+          else
+            echo 'No pending changesets'
+          fi
+
+      - name: Build, pack, and validate archives without publishing
+        env:
+          RELEASE_DRY_RUN: 'true'
+        run: yarn release:prepare
+
+      - name: Test release scripts
+        run: yarn test:release
+
   version:
     name: Create Release PR
     if: github.event_name == 'push'
@@ -56,8 +97,8 @@ jobs:
         with:
           github-token: ${{ github.token }}
           version-script: yarn version-packages
-          commit-message: 'chore(release): version packages'
-          pr-title: 'chore(release): version packages'
+          commit-message: 'chore(release): version packages (next)'
+          pr-title: 'chore(release): version packages (next)'
           create-github-releases: false
           push-git-tags: false
 
@@ -68,9 +109,8 @@ jobs:
         id: unpublished
         if: steps.changesets.outputs.has-changesets == 'false'
         run: |
-          for manifest in packages/*/package.json; do
-            read -r name version private < <(node -p "const p = require('./$manifest'); [p.name, p.version, p.private === true].join(' ')")
-            [ "$private" = true ] && continue
+          for manifest in packages/react-native/package.json packages/nitro-ui/package.json; do
+            read -r name version < <(node -p "const p = require('./$manifest'); [p.name, p.version].join(' ')")
             if [ -z "$(npm view "$name@$version" version 2>/dev/null)" ]; then
               echo "Unpublished: $name@$version"
               echo 'release=true' >> "$GITHUB_OUTPUT"
@@ -81,17 +121,13 @@ jobs:
     name: Validate Release
     needs: version
     # Merging the version PR leaves no changesets and unpublished versions, which releases automatically.
-    if: ${{ !cancelled() && (needs.version.outputs.release == 'true' || (github.event_name == 'workflow_dispatch' && !inputs.verify_oidc)) }}
+    if: needs.version.outputs.release == 'true'
     uses: ./.github/workflows/ci.yml
-    with:
-      full_validation: true
     permissions:
       contents: read
-      pull-requests: read
 
   prepare:
     name: Prepare Release Archives
-    if: ${{ !cancelled() && needs.validate.result == 'success' }}
     needs: validate
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -110,6 +146,11 @@ jobs:
           node-version: '22'
           package-manager-cache: false
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
       - name: Install npm with trusted publishing support
         run: npm install --global npm@11.5.1
 
@@ -123,48 +164,17 @@ jobs:
         id: upload
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: release-${{ github.sha }}-${{ github.run_attempt }}
+          name: release-next-${{ github.sha }}-${{ github.run_attempt }}
           path: .release/*
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
 
-      - name: Record dry run result
-        if: github.event_name == 'workflow_dispatch' && !inputs.publish
-        run: echo 'Dry run completed. Verified archives are attached to this run; npm publication, tags, and GitHub Releases were skipped.' >> "$GITHUB_STEP_SUMMARY"
-
-  verify-oidc:
-    name: Verify npm OIDC Token Exchange
-    if: github.event_name == 'workflow_dispatch' && inputs.verify_oidc && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    environment: npm
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - name: Checkout verification commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: '22'
-          package-manager-cache: false
-
-      - name: Exchange OIDC tokens without publishing
-        env:
-          RELEASE_PUBLISH: ${{ inputs.publish }}
-        run: node scripts/release.cjs verify-oidc
-
   publish:
     name: Publish Verified Archives
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && (github.event_name == 'push' || inputs.publish) && github.ref == 'refs/heads/main' }}
     needs: prepare
+    if: github.ref == 'refs/heads/v2'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     environment: npm
@@ -194,8 +204,8 @@ jobs:
           path: .release
           merge-multiple: true
 
-      - name: Revalidate and publish archives, then create package releases
+      - name: Revalidate and publish archives with the next tag, then create prereleases
         env:
-          RELEASE_PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+          RELEASE_PUBLISH: 'true'
           GH_TOKEN: ${{ github.token }}
         run: node scripts/release.cjs publish

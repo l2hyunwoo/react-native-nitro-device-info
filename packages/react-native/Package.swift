@@ -9,7 +9,13 @@ let package = Package(
 
 // Nitrogen generates the native targets below when you run `yarn nitrogen`.
 // Swift 5 mode matches the NitroUI package, so the shared Swift source compiles under the same rules.
-addNitrogenTargets(to: package, swiftSources: ["ios"], swiftSettings: [.swiftLanguageMode(.v5)])
+addNitrogenTargets(to: package, swiftSources: ["ios/DeviceInfo.swift"], swiftSettings: [.swiftLanguageMode(.v5)])
+
+// SwiftPM has no build rule for a privacy manifest in a source directory, so ship it as a resource instead.
+if let target = package.targets.first(where: { $0.name == "NitroDeviceInfo" }) {
+  target.exclude.removeAll { $0 == "ios/PrivacyInfo.xcprivacy" }
+  target.resources = [.copy("ios/PrivacyInfo.xcprivacy")]
+}
 
 // nitrogen:begin
 //

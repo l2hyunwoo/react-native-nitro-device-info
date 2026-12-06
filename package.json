@@ -15,7 +15,7 @@
     "test:web": "node --test scripts/web-package-regressions.cjs",
     "test:harness:android:reconnect": "node scripts/test-harness-android-reconnect.mjs",
     "changeset": "changeset",
-    "version-packages": "changeset version && yarn install --mode update-lockfile",
+    "version-packages": "changeset version && node scripts/release.cjs sync && yarn install --mode update-lockfile",
     "release:prepare": "node scripts/release.cjs prepare",
     "release:verify": "node scripts/release.cjs verify",
     "release:publish": "node scripts/release.cjs publish",

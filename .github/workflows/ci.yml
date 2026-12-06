@@ -5,6 +5,8 @@ on:
     branches: [v2]
   pull_request:
     branches: [v2]
+  # The 2.x release workflow runs these checks before it publishes.
+  workflow_call:
 
 permissions:
   contents: read
