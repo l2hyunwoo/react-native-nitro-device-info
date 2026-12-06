@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Platform } from 'react-native';
+import { OS } from '../platform';
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 /**
@@ -37,7 +37,7 @@ export function useBrightness(): number | null {
 
   useEffect(() => {
     // Skip entirely on Android since brightness monitoring is not supported
-    if (Platform.OS === 'android') {
+    if (OS === 'android') {
       setBrightness(-1);
       return;
     }
