@@ -1,0 +1,67 @@
+{
+  "name": "@nitro-device-info/mcp-server",
+  "version": "2.0.0-next.0",
+  "private": true,
+  "description": "MCP server for @nitro-device-info AI tool integration",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "nitro-device-info-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "README.md",
+    "README-ko.md"
+  ],
+  "scripts": {
+    "build": "tsc && node scripts/copy-docs.cjs",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "dev": "tsc --watch",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "inspector": "npx @modelcontextprotocol/inspector node dist/index.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "react-native",
+    "nitro-ui",
+    "nitro-device-info",
+    "ai",
+    "claude",
+    "cursor"
+  ],
+  "author": "HyunWoo Lee <l2hyunwoo@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/l2hyunwoo/react-native-nitro-device-info.git",
+    "directory": "packages/mcp-server"
+  },
+  "bugs": {
+    "url": "https://github.com/l2hyunwoo/react-native-nitro-device-info/issues"
+  },
+  "homepage": "https://github.com/l2hyunwoo/react-native-nitro-device-info/tree/v2/packages/mcp-server#readme",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^25.9.3",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.4.11",
+    "typescript": "^5.9.3"
+  }
+}

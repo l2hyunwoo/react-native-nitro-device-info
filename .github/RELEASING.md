@@ -51,6 +51,15 @@ Then configure the trusted publisher of the package as above. Later versions are
 
 npm also points `latest` at the first published version, even with `--tag next`. npm does not let you remove `latest`, so it stays on the prerelease until a stable version is published.
 
+## MCP server
+
+`@nitro-device-info/mcp-server` (`packages/mcp-server`) is `private` and is not released from `v2` yet. CI type-checks, builds and tests it. It has its own version line, while the release script publishes only the two packages that share one version. Releasing it needs these steps:
+
+1. Remove `"private": true` and add the package to the release script with its own version and changelog, or publish it separately.
+2. Publish its first version by hand as above, then configure its trusted publisher.
+
+1.x users keep `@react-native-nitro-device-info/mcp-server`, which is released from `main`.
+
 ## Recover a partial release
 
 Use **Re-run failed jobs** on the original workflow run. This keeps the original commit and archives. Recovery checks the registry archive hash before it creates a missing tag or GitHub Release. It does not publish an exact version again.

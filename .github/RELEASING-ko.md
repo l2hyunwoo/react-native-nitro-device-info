@@ -51,6 +51,15 @@ npm publish .release/<archive>.tgz --access public --tag next --ignore-scripts  
 
 `--tag next`로 배포해도 npm은 첫 배포 버전에 `latest`도 붙입니다. npm은 `latest`를 지울 수 없게 하므로, 정식 버전을 배포할 때까지 `latest`는 prerelease를 가리킵니다.
 
+## MCP 서버
+
+`@nitro-device-info/mcp-server`(`packages/mcp-server`)는 `private`이고 아직 `v2`에서 배포하지 않습니다. CI는 이 패키지의 타입 검사·빌드·테스트를 실행합니다. 이 패키지는 버전이 따로 움직이지만, 릴리스 스크립트는 버전을 공유하는 두 패키지만 배포합니다. 배포하려면 다음 작업이 필요합니다.
+
+1. `"private": true`를 지우고, 버전과 changelog를 따로 갖도록 릴리스 스크립트에 추가하거나 별도로 배포합니다.
+2. 위 절차로 첫 버전을 직접 배포한 다음 trusted publisher를 설정합니다.
+
+1.x 사용자는 `main`에서 배포하는 `@react-native-nitro-device-info/mcp-server`를 계속 사용합니다.
+
 ## 일부만 배포된 릴리스 복구
 
 원래 workflow 실행에서 **Re-run failed jobs**를 사용합니다. 원래 커밋과 archive가 유지됩니다. 복구는 누락된 태그나 GitHub Release를 만들기 전에 registry archive 해시를 확인하며, 이미 배포된 버전을 다시 배포하지 않습니다.

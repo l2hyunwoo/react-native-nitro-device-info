@@ -5,7 +5,9 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 # AI 연동용 MCP 서버 {#mcp-server-for-ai-integration}
 
-MCP(Model Context Protocol) 서버를 사용하면 Claude, Cursor, Copilot 같은 AI 코딩 도우미가 react-native-nitro-device-info 문서를 조회할 수 있습니다.
+MCP(Model Context Protocol) 서버를 사용하면 Claude, Cursor, Copilot 같은 AI 코딩 도우미가 @nitro-device-info 문서를 조회할 수 있습니다.
+
+> **상태:** 2.x MCP 서버(`@nitro-device-info/mcp-server`)는 아직 npm에 없습니다. 첫 배포 전까지는 패키지 README에 따라 `v2` 브랜치에서 빌드하세요. 1.x 프로젝트는 계속 `@react-native-nitro-device-info/mcp-server`를 사용합니다.
 
 ## 문서 버전과 import 경로 확인 {#check-the-documentation-version-and-entry-point}
 
@@ -24,7 +26,7 @@ AI와 함께 코드를 바꿀 때 다음 정보를 지정하세요.
 
 ## MCP란? {#what-is-mcp}
 
-[MCP(Model Context Protocol)](https://modelcontextprotocol.io/)는 Anthropic의 공개 프로토콜로, AI 도구가 외부 데이터와 도구에 접근할 수 있게 합니다. react-native-nitro-device-info용 MCP 서버는 다음 작업을 지원합니다.
+[MCP(Model Context Protocol)](https://modelcontextprotocol.io/)는 Anthropic의 공개 프로토콜로, AI 도구가 외부 데이터와 도구에 접근할 수 있게 합니다. @nitro-device-info용 MCP 서버는 다음 작업을 지원합니다.
 
 - API 선언과 문서 섹션 조회
 - 올바른 타입을 사용하는 TypeScript 코드 작성
@@ -37,7 +39,7 @@ React Native 프로젝트에서 `init`을 실행하면 Cursor와 Claude Code의 
 
 ```bash
 cd your-react-native-project
-npx @react-native-nitro-device-info/mcp-server init
+npx @nitro-device-info/mcp-server init
 ```
 
 다음 파일을 만듭니다.
@@ -54,13 +56,13 @@ IDE를 재시작한 뒤 질문하세요.
 설치 없이 AI 도구가 다음 명령을 실행하도록 설정하세요.
 
 ```bash
-npx @react-native-nitro-device-info/mcp-server
+npx @nitro-device-info/mcp-server
 ```
 
 ### 전역 설치 {#global-installation}
 
 ```bash
-npm install -g @react-native-nitro-device-info/mcp-server
+npm install -g @nitro-device-info/mcp-server
 ```
 
 설치 후 실행하세요.
@@ -82,7 +84,7 @@ nitro-device-info-mcp
   "mcpServers": {
     "nitro-device-info": {
       "command": "npx",
-      "args": ["@react-native-nitro-device-info/mcp-server"]
+      "args": ["@nitro-device-info/mcp-server"]
     }
   }
 }
@@ -99,7 +101,7 @@ nitro-device-info-mcp
   "mcpServers": {
     "nitro-device-info": {
       "command": "npx",
-      "args": ["@react-native-nitro-device-info/mcp-server"]
+      "args": ["@nitro-device-info/mcp-server"]
     }
   }
 }
@@ -112,7 +114,7 @@ stdio 전송을 지원하는 MCP 클라이언트는 다음과 같이 설정하�
 ```json
 {
   "command": "npx",
-  "args": ["@react-native-nitro-device-info/mcp-server"],
+  "args": ["@nitro-device-info/mcp-server"],
   "transport": "stdio"
 }
 ```
@@ -136,7 +138,7 @@ stdio 전송을 지원하는 MCP 클라이언트는 다음과 같이 설정하�
 AI가 MCP 서버를 조회하고 다음 코드를 제시할 수 있습니다.
 
 ```typescript
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 // Get battery level (0.0 to 1.0)
 const batteryLevel = DeviceInfoModule.getBatteryLevel();
@@ -180,7 +182,7 @@ console.log(batteryLevel < 0
 
 3. 서버를 직접 테스트하세요.
    ```bash
-   npx @react-native-nitro-device-info/mcp-server --help
+   npx @nitro-device-info/mcp-server --help
    ```
 
 4. Claude Desktop 로그를 확인하세요(macOS).

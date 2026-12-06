@@ -66,6 +66,7 @@
   },
   "workspaces": [
     "packages/react-native",
+    "packages/mcp-server",
     "example/showcase"
   ],
   "resolutions": {
