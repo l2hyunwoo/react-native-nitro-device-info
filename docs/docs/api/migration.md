@@ -466,7 +466,7 @@ yarn install
 If you get "Cannot read property" errors:
 
 1. Ensure `react-native-nitro-modules` is installed as peer dependency
-2. Run `pod install` on iOS
+2. Run `npx react-native spm --yes` on iOS
 3. Clean build (`yarn android` / `yarn ios` with clean)
 
 ### Missing Methods

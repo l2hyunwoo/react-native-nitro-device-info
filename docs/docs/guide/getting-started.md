@@ -46,9 +46,7 @@ Rebuild the iOS app after you set up the packages. Restarting Metro alone does n
 
 ### iOS Privacy Manifest
 
-> **v1.9.0**: Privacy manifest bundling is available from `1.9.0` and is not included in `1.8.3`. See [PR #144](https://github.com/l2hyunwoo/react-native-nitro-device-info/pull/144).
-
-The pod packages `ios/PrivacyInfo.xcprivacy` in `NitroDeviceInfo_privacy.bundle`. CocoaPods copies this resource bundle into the app, including when Expo prebuild or EAS Build installs the pod. No privacy-specific config plugin option or manual copy into the app target is needed.
+The Swift package ships `ios/PrivacyInfo.xcprivacy` as a resource of the `NitroDeviceInfo` target. Xcode copies the resource bundle of that target into the app when it builds the package. No privacy-specific config plugin option or manual copy into the app target is needed.
 
 The declarations follow the resource-bundle pattern used by [Expo Device](https://github.com/expo/expo/blob/5729befbfdb34e4be8880c19b3c5eff99bd04795/packages/expo-device/ios/ExpoDevice.podspec#L23), with reasons selected for the APIs this library uses:
 
@@ -64,7 +62,7 @@ On iOS, the supported uses of `getUptime()` and `startupTime` are limited to the
 
 The library declares no collected data or tracking of its own. Your app remains responsible for declarations covering its own data collection, tracking, and other SDKs. Do not use these APIs for device fingerprinting.
 
-After building or archiving the iOS app, verify that the app contains `NitroDeviceInfo_privacy.bundle/PrivacyInfo.xcprivacy`. Existing app-level privacy manifests can remain in place.
+After building or archiving the iOS app, verify that the app contains the library's `PrivacyInfo.xcprivacy`. For example, run `find <YourApp>.app -path '*NitroDeviceInfo*' -name PrivacyInfo.xcprivacy`. Existing app-level privacy manifests can remain in place.
 
 ### Android Configuration
 

@@ -51,9 +51,7 @@ npx react-native spm --yes
 
 ### iOS privacy info manifest {#ios-privacy-manifest}
 
-> **v1.9.0**: privacy info manifest 자동 포함은 v1.9.0부터 지원합니다. `1.8.3`에는 포함되지 않습니다. [PR #144](https://github.com/l2hyunwoo/react-native-nitro-device-info/pull/144)를 참고하세요.
-
-Pod는 `ios/PrivacyInfo.xcprivacy`를 `NitroDeviceInfo_privacy.bundle`에 포함합니다. CocoaPods는 이 리소스 번들을 앱에 복사합니다. Expo prebuild나 EAS Build에서 Pod를 설치할 때도 같습니다. 개인정보 보호 전용 config plugin 옵션을 켜거나 앱 타깃에 직접 복사할 필요는 없습니다.
+Swift 패키지는 `ios/PrivacyInfo.xcprivacy`를 `NitroDeviceInfo` 타깃의 리소스로 제공합니다. Xcode는 패키지를 빌드할 때 이 타깃의 리소스 번들을 앱에 복사합니다. 개인정보 보호 전용 config plugin 옵션을 켜거나 앱 타깃에 직접 복사할 필요는 없습니다.
 
 privacy info manifest는 [Expo Device](https://github.com/expo/expo/blob/5729befbfdb34e4be8880c19b3c5eff99bd04795/packages/expo-device/ios/ExpoDevice.podspec#L23)와 같은 리소스 번들 방식으로 포함하며 이 라이브러리가 사용하는 API에 맞춰 `approved reason`(Apple이 허용한 API 사용 목적)을 선언했습니다.
 
@@ -69,7 +67,7 @@ iOS에서 `getUptime()`과 `startupTime`은 표에 적힌 앱 이벤트 시간 �
 
 라이브러리 자체는 데이터 수집이나 추적을 선언하지 않습니다. 앱의 데이터 수집·추적과 다른 SDK에 필요한 선언은 앱에서 관리해야 합니다. 이 API를 기기 핑거프린팅에 사용하지 마세요.
 
-iOS 앱을 빌드하거나 아카이브한 뒤 `NitroDeviceInfo_privacy.bundle/PrivacyInfo.xcprivacy`가 앱에 포함됐는지 확인하세요. 기존 앱 수준의 privacy info manifest는 그대로 둘 수 있습니다.
+iOS 앱을 빌드하거나 아카이브한 뒤 라이브러리의 `PrivacyInfo.xcprivacy`가 앱에 포함됐는지 확인하세요. 예를 들어 `find <YourApp>.app -path '*NitroDeviceInfo*' -name PrivacyInfo.xcprivacy`를 실행합니다. 기존 앱 수준의 privacy info manifest는 그대로 둘 수 있습니다.
 
 ### Android 설정 {#android-configuration}
 

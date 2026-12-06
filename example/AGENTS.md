@@ -19,7 +19,7 @@ Container directory for React Native example applications demonstrating react-na
 - Each subdirectory is a complete React Native app with independent package.json
 - All apps use workspace:* for library dependency (changes reflect immediately for TS)
 - Native changes require rebuilding the app
-- iOS apps require `pod install` in ios/ directory before first run
+- iOS apps require `yarn react-native spm --yes` in the app directory before first run
 
 ### Common Patterns
 - Library import: `import { DeviceInfo } from 'react-native-nitro-device-info'`

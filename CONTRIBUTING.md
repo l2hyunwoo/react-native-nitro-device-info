@@ -49,9 +49,9 @@ Both apps are configured to use the local version of the library, so any changes
 
 If you want to use Android Studio or Xcode to edit the native code:
 
-- **iOS**: Open `example/showcase/ios/NitroDeviceInfoExample.xcworkspace` or `example/benchmark/ios/NitroDeviceInfoBenchmark.xcworkspace` in Xcode
-  - Find library source files at `Pods > Development Pods > react-native-nitro-device-info`
-- **Android**: Open `example/showcase/android` or `example/benchmark/android` in Android Studio
+- **iOS**: Run `yarn react-native spm --yes` in `example/showcase`, then open `example/showcase/ios/NitroDeviceInfoExample.xcodeproj` in Xcode
+  - Find library source files at `Package Dependencies > NitroDeviceInfo`
+- **Android**: Open `example/showcase/android` in Android Studio
   - Find library source files at `react-native-nitro-device-info` under `Android`
 
 You can use various commands from the root directory to work with the project.
