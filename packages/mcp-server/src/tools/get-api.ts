@@ -135,10 +135,8 @@ function formatApiDocumentation(api: ApiDefinition): string {
   lines.push('## Import');
   lines.push('');
   lines.push('```typescript');
-  const isIntegrity = api.module === 'DeviceIntegrity';
-  const moduleName = isIntegrity ? 'DeviceIntegrityModule' : 'DeviceInfoModule';
-  const packageName = isIntegrity ? 'react-native-nitro-device-integrity' : 'react-native-nitro-device-info';
-  lines.push(`import { ${moduleName} } from '${packageName}';`);
+  const moduleName = 'DeviceInfoModule';
+  lines.push(`import { ${moduleName} } from 'react-native-nitro-device-info';`);
   lines.push('');
   if (api.kind === 'method') {
     if (api.isAsync) {

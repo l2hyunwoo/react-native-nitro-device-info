@@ -33,7 +33,6 @@ describe('documentation corpus', () => {
       fs.mkdirSync(path.join(docs, 'api'), { recursive: true });
       fs.mkdirSync(path.join(root, 'dist'));
       fs.writeFileSync(path.join(root, 'data', 'DeviceInfo.nitro.ts'), SAMPLE_DEVICE_INFO_CONTENT);
-      fs.writeFileSync(path.join(root, 'data', 'DeviceIntegrity.nitro.ts'), SAMPLE_DEVICE_INFO_CONTENT.replace('interface DeviceInfo', 'interface DeviceIntegrity'));
       fs.writeFileSync(path.join(root, 'data', 'README.md'), '# Library\n\nLibrary installation.');
       fs.writeFileSync(path.join(docs, 'index.md'), '# Overview\n\nDevice information.');
       fs.writeFileSync(path.join(docs, 'api', 'index.md'), '# API\n\nBattery information.');

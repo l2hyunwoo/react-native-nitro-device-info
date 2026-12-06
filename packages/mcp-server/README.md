@@ -162,19 +162,11 @@ console.log(batteryLevel < 0
 
 ### Device Attestation
 
-The server also indexes the opt-in
-[`react-native-nitro-device-integrity`](https://www.npmjs.com/package/react-native-nitro-device-integrity)
-package (Play Integrity + App Attest / DeviceCheck), so you can ask:
-
-> "How do I request a Play Integrity token?"
->
-> "What's the difference between attestKey and generateAssertion?"
->
-> "List all device-integrity APIs"
+The server does not index the attestation APIs. They are in a separate package, [`react-native-nitro-device-integrity`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity).
 
 ### Documentation snapshot
 
-The published package includes the core and attestation API specs, site Markdown, and library README under `data/`. The server indexes that bundled snapshot without fetching the website or requiring a sibling source checkout.
+The published package includes the core API spec, site Markdown, and library README under `data/`. The server indexes that bundled snapshot without fetching the website or requiring a sibling source checkout.
 
 Rebuild the MCP package after editing source documentation. Publish a new MCP release to deliver those edits to installed clients; deploying the website alone does not update them. Check the installed library declarations when they differ from this snapshot.
 

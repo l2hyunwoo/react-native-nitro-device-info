@@ -1,8 +1,8 @@
 /**
  * Integration test for index completeness
  *
- * Validates that the indexer can parse the real DeviceInfo.nitro.ts (core) and
- * DeviceIntegrity.nitro.ts (opt-in attestation package), and index all APIs.
+ * Validates that the indexer can parse the real DeviceInfo.nitro.ts and index
+ * all APIs.
  */
 
 import * as fs from 'fs';
@@ -10,7 +10,6 @@ import * as path from 'path';
 import {
   parseDeviceInfoFile,
   getDeviceInfoPath,
-  getDeviceIntegrityPath,
 } from '../../src/indexer/api-parser';
 import { buildIndex } from '../../src/indexer';
 
@@ -28,7 +27,6 @@ function tryResolve(fn: (root: string) => string): string | undefined {
 }
 
 const deviceInfoPath = tryResolve(getDeviceInfoPath);
-const deviceIntegrityPath = tryResolve(getDeviceIntegrityPath);
 
 describe('Index Completeness', () => {
   describe('core DeviceInfo API', () => {
@@ -67,52 +65,13 @@ describe('Index Completeness', () => {
     }
   });
 
-  describe('attestation DeviceIntegrity API', () => {
-    if (deviceIntegrityPath) {
-      it('should index the DeviceIntegrity attestation APIs', () => {
-        const apis = parseDeviceInfoFile(deviceIntegrityPath, 'DeviceIntegrity');
-        const names = apis.map((a) => a.name);
-
-        expect(apis.length).toBeGreaterThanOrEqual(8);
-        for (const expected of [
-          'isSupported',
-          'providerType',
-          'prepareStandardProvider',
-          'requestIntegrityToken',
-          'requestClassicIntegrityToken',
-          'generateKey',
-          'attestKey',
-          'generateAssertion',
-          'getDeviceCheckToken',
-        ]) {
-          expect(names).toContain(expected);
-        }
-      });
-
-      it('should categorize attestation APIs as device-integrity', () => {
-        const apis = parseDeviceInfoFile(deviceIntegrityPath, 'DeviceIntegrity');
-        const integrity = apis.filter(
-          (a) => a.category === 'device-integrity'
-        );
-        expect(integrity.length).toBeGreaterThan(0);
-      });
-    } else {
-      it.skip('DeviceIntegrity.nitro.ts not found - skipping', () => {});
-    }
-  });
-
   describe('combined search index', () => {
     if (deviceInfoPath) {
-      it('should build a valid index covering core + attestation', () => {
+      it('should build a valid index', () => {
         const index = buildIndex(packageRoot);
         expect(index.apis.size).toBeGreaterThanOrEqual(80);
         expect(index.documentCount).toBeGreaterThan(0);
         expect(index.averageDocumentLength).toBeGreaterThan(0);
-
-        if (deviceIntegrityPath) {
-          expect(index.apis.has('requestIntegrityToken')).toBe(true);
-          expect(index.apis.has('attestKey')).toBe(true);
-        }
       });
     } else {
       it.skip('specs not found - skipping', () => {});
