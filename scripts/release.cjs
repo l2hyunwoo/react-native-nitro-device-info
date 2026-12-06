@@ -6,23 +6,28 @@ const path = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
 
 const registryUrl = 'https://registry.npmjs.org';
+const releaseBranch = 'refs/heads/v2';
+// Both packages share one version. Changesets versions the RN package; `sync` copies its
+// version to the NitroUI package, which is a Bun project outside the Yarn workspace.
+const changelogFile = 'packages/react-native/CHANGELOG.md';
 const packages = [
   {
-    name: 'react-native-nitro-device-info',
-    directory: 'packages/react-native-nitro-device-info',
-    build: 'prepare',
+    name: '@nitro-device-info/react-native',
+    directory: 'packages/react-native',
+    build: [['yarn', ['prepare']]],
   },
   {
-    name: 'react-native-nitro-device-integrity',
-    directory: 'packages/react-native-nitro-device-integrity',
-    build: 'prepare',
-  },
-  {
-    name: '@react-native-nitro-device-info/mcp-server',
-    directory: 'packages/mcp-server',
-    build: 'build',
+    name: '@nitro-device-info/nitro-ui',
+    directory: 'packages/nitro-ui',
+    build: [
+      ['bun', ['install', '--frozen-lockfile']],
+      ['bun', ['run', 'specs']],
+    ],
   },
 ];
+
+const prerelease = (version) => version.includes('-');
+const distTag = (version) => (prerelease(version) ? 'next' : 'latest');
 
 function run(command, args, options = {}) {
   return execFileSync(command, args, {
@@ -57,7 +62,7 @@ async function readRegistry(name) {
 }
 
 function publicPackages(root) {
-  return packages.flatMap((entry) => {
+  const selected = packages.flatMap((entry) => {
     const manifest = JSON.parse(
       fs.readFileSync(path.join(root, entry.directory, 'package.json'), 'utf8')
     );
@@ -65,11 +70,60 @@ function publicPackages(root) {
     assert.equal(manifest.name, entry.name, 'Unexpected public package name');
     assert.match(
       manifest.version,
-      /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/,
-      `Expected stable release version for ${manifest.name}`
+      /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-next\.(0|[1-9]\d*))?$/,
+      `Expected a release or next prerelease version for ${manifest.name}`
     );
     return [{ ...entry, name: manifest.name, version: manifest.version }];
   });
+  assert.equal(
+    new Set(selected.map((pkg) => pkg.version)).size,
+    1,
+    'Both packages must have the same version (run `node scripts/release.cjs sync`)'
+  );
+  return selected;
+}
+
+function sync(root) {
+  const [source, ...targets] = packages.map((entry) =>
+    path.join(root, entry.directory, 'package.json')
+  );
+  const { version } = JSON.parse(fs.readFileSync(source, 'utf8'));
+  for (const file of targets) {
+    const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+    manifest.version = version;
+    fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
+  }
+  return version;
+}
+
+function publishArgs(output, pkg) {
+  return [
+    'publish',
+    path.join(output, pkg.filename),
+    '--ignore-scripts',
+    '--provenance',
+    '--access',
+    'public',
+    '--tag',
+    distTag(pkg.version),
+    '--registry',
+    registryUrl,
+  ];
+}
+
+function releaseArgs(root, pkg) {
+  const tag = `${pkg.name}@${pkg.version}`;
+  return [
+    'release',
+    'create',
+    tag,
+    '--verify-tag',
+    '--title',
+    tag,
+    ...(prerelease(pkg.version) ? ['--prerelease'] : []),
+    '--notes',
+    releaseNotes(root, pkg),
+  ];
 }
 
 function filename(pkg) {
@@ -83,7 +137,7 @@ function integrity(file) {
 function sourceSha(root, runner, env) {
   const sha = runner('git', ['rev-parse', 'HEAD'], { cwd: root }).trim();
   assert.match(sha, /^[a-f0-9]{40}$/);
-  if (env.GITHUB_SHA)
+  if (env.GITHUB_SHA && env.RELEASE_DRY_RUN !== 'true')
     assert.equal(
       sha,
       env.GITHUB_SHA,
@@ -101,7 +155,8 @@ async function prepare(
   const dirty = !!runner('git', ['status', '--porcelain'], {
     cwd: root,
   }).trim();
-  if (env.GITHUB_ACTIONS === 'true')
+  // A pull request dry run applies its pending changesets first, so its checkout is dirty.
+  if (env.GITHUB_ACTIONS === 'true' && env.RELEASE_DRY_RUN !== 'true')
     assert.equal(dirty, false, 'Release source checkout must be clean');
   if (dirty)
     console.warn(
@@ -110,7 +165,8 @@ async function prepare(
   const selected = [];
   for (const pkg of publicPackages(root)) {
     const published = await registry(pkg.name);
-    if (published?.versions[pkg.version]) {
+    // A dry run packs every package so pull requests always exercise packaging.
+    if (published?.versions[pkg.version] && env.RELEASE_DRY_RUN !== 'true') {
       console.log(`Already published: ${pkg.name}@${pkg.version}`);
     } else {
       selected.push(pkg);
@@ -119,10 +175,11 @@ async function prepare(
   fs.mkdirSync(output, { recursive: true });
   const plan = { sha, dirty, packages: [] };
   for (const pkg of selected) {
-    runner('yarn', ['workspace', pkg.name, pkg.build], {
-      cwd: root,
-      stdio: 'inherit',
-    });
+    for (const [command, args] of pkg.build)
+      runner(command, args, {
+        cwd: path.join(root, pkg.directory),
+        stdio: 'inherit',
+      });
     const packed = JSON.parse(
       runner(
         'npm',
@@ -147,6 +204,12 @@ async function prepare(
   );
   verify(root, output, { runner, env });
   console.log(JSON.stringify(plan, null, 2));
+  for (const pkg of plan.packages) {
+    console.log(`Planned: npm ${publishArgs(output, pkg).join(' ')}`);
+    console.log(
+      `Planned: gh ${releaseArgs(root, pkg).slice(0, -2).join(' ')} --notes <CHANGELOG ${pkg.version}>`
+    );
+  }
   return plan;
 }
 
@@ -160,7 +223,7 @@ function verify(root, output, { runner = run, env = process.env } = {}) {
     'Release artifact belongs to another commit'
   );
   assert.ok(Array.isArray(plan.packages));
-  if (env.GITHUB_ACTIONS === 'true')
+  if (env.GITHUB_ACTIONS === 'true' && env.RELEASE_DRY_RUN !== 'true')
     assert.equal(
       plan.dirty,
       false,
@@ -211,7 +274,7 @@ function verify(root, output, { runner = run, env = process.env } = {}) {
 }
 
 function releaseNotes(root, pkg) {
-  const file = path.join(root, pkg.directory, 'CHANGELOG.md');
+  const file = path.join(root, changelogFile);
   if (fs.existsSync(file)) {
     const changelog = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
     const heading = `## ${pkg.version}\n`;
@@ -224,125 +287,6 @@ function releaseNotes(root, pkg) {
     }
   }
   return `Published ${pkg.name}@${pkg.version}.`;
-}
-
-async function verifyOidc(
-  root,
-  { env = process.env, request = fetch, log = console.log } = {}
-) {
-  assert.equal(
-    env.GITHUB_ACTIONS,
-    'true',
-    'OIDC verification requires Actions'
-  );
-  assert.equal(env.GITHUB_EVENT_NAME, 'workflow_dispatch');
-  assert.equal(env.GITHUB_REF, 'refs/heads/main');
-  assert.equal(
-    env.RELEASE_PUBLISH,
-    'false',
-    'Disable publish for OIDC verification'
-  );
-  assert.ok(
-    env.ACTIONS_ID_TOKEN_REQUEST_URL && env.ACTIONS_ID_TOKEN_REQUEST_TOKEN
-  );
-  const audience = 'npm:registry.npmjs.org';
-  const url = new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
-  url.searchParams.set('audience', audience);
-  const identity = await request(url, {
-    headers: { Authorization: `Bearer ${env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
-    redirect: 'error',
-    signal: AbortSignal.timeout(30_000),
-  });
-  assert.ok(identity.ok, `GitHub OIDC request failed: HTTP ${identity.status}`);
-  const { value: idToken } = await identity.json().catch(() => {
-    throw new Error('GitHub returned invalid OIDC JSON');
-  });
-  assert.ok(
-    typeof idToken === 'string' && /^\S+$/.test(idToken),
-    'Missing GitHub OIDC token'
-  );
-  log(`::add-mask::${idToken}`);
-  const claims = JSON.parse(
-    Buffer.from(idToken.split('.')[1], 'base64url').toString()
-  );
-  assert.equal(claims.iss, 'https://token.actions.githubusercontent.com');
-  assert.equal(claims.aud, audience);
-  assert.equal(claims.repository, env.GITHUB_REPOSITORY);
-  assert.equal(claims.ref, 'refs/heads/main');
-  assert.equal(claims.environment, 'npm');
-  assert.equal(
-    claims.workflow_ref,
-    `${env.GITHUB_REPOSITORY}/.github/workflows/release.yml@refs/heads/main`
-  );
-  const results = [];
-  for (const pkg of publicPackages(root)) {
-    try {
-      const escapedName = pkg.name.replaceAll('/', '%2f');
-      const response = await request(
-        `${registryUrl}/-/npm/v1/oidc/token/exchange/package/${escapedName}`,
-        {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${idToken}` },
-          redirect: 'error',
-          signal: AbortSignal.timeout(30_000),
-        }
-      );
-      assert.ok(response.ok, `npm exchange failed: HTTP ${response.status}`);
-      const body = await response.json().catch(() => {
-        throw new Error('npm returned invalid exchange JSON');
-      });
-      assert.ok(
-        typeof body.token === 'string' && /^\S+$/.test(body.token),
-        'Missing npm exchange token'
-      );
-      log(`::add-mask::${body.token}`);
-      assert.ok(body.token_type === 'oidc', 'Unexpected npm token type');
-      if (body.expires !== undefined) {
-        log(`${pkg.name}: npm expiry metadata type ${typeof body.expires}`);
-        const expiresAt = new Date(
-          typeof body.expires === 'number' ? body.expires * 1000 : body.expires
-        ).getTime();
-        assert.ok(
-          Number.isFinite(expiresAt),
-          'npm returned unsupported expiry metadata'
-        );
-        assert.ok(
-          expiresAt > Date.now(),
-          `npm exchange token expired at ${new Date(expiresAt).toISOString()}`
-        );
-      }
-      results.push({
-        name: pkg.name,
-        status: response.status,
-        ...(body.expires !== undefined && { expires: body.expires }),
-      });
-      log(`${pkg.name}: OIDC exchange succeeded (HTTP ${response.status})`);
-    } catch (error) {
-      results.push({ name: pkg.name, error: error.message });
-      log(`${pkg.name}: ${error.message}`);
-    }
-  }
-  if (env.GITHUB_STEP_SUMMARY) {
-    fs.appendFileSync(
-      env.GITHUB_STEP_SUMMARY,
-      [
-        '## npm OIDC token exchange',
-        '',
-        ...results.map(
-          (result) =>
-            `- ${result.name}: ${result.error || `HTTP ${result.status}${result.expires ? `, expires ${result.expires}` : ''}`}`
-        ),
-        '',
-        'Only token exchange was requested. No packages, dist-tags, Git tags, or GitHub Releases were changed.',
-        '',
-      ].join('\n')
-    );
-  }
-  assert.ok(
-    results.every((result) => !result.error),
-    'One or more npm OIDC exchanges failed'
-  );
-  return results;
 }
 
 async function publish(
@@ -360,15 +304,9 @@ async function publish(
     'true',
     'Publish only runs in GitHub Actions'
   );
-  assert.ok(
-    ['push', 'workflow_dispatch'].includes(env.GITHUB_EVENT_NAME),
-    'Publish requires a push to main or manual dispatch'
-  );
-  assert.equal(
-    env.GITHUB_REF,
-    'refs/heads/main',
-    'Publish only runs from main'
-  );
+  assert.equal(env.GITHUB_EVENT_NAME, 'push', 'Publish requires a push');
+  assert.equal(env.GITHUB_REF, releaseBranch, 'Publish only runs from v2');
+  assert.notEqual(env.RELEASE_DRY_RUN, 'true', 'Dry runs never publish');
   assert.equal(
     env.RELEASE_PUBLISH,
     'true',
@@ -400,20 +338,7 @@ async function publish(
   for (const pkg of plan.packages) {
     let published = (await registry(pkg.name))?.versions[pkg.version];
     if (!published) {
-      runner(
-        'npm',
-        [
-          'publish',
-          path.join(output, pkg.filename),
-          '--ignore-scripts',
-          '--provenance',
-          '--access',
-          'public',
-          '--registry',
-          registryUrl,
-        ],
-        { cwd: root, stdio: 'inherit' }
-      );
+      runner('npm', publishArgs(output, pkg), { cwd: root, stdio: 'inherit' });
       // npm can take minutes to expose a new version after publish succeeds.
       for (let attempt = 0; attempt < 12; attempt++) {
         if (attempt > 0)
@@ -459,20 +384,7 @@ async function publish(
       );
     }
     if (!releases.has(tag)) {
-      runner(
-        'gh',
-        [
-          'release',
-          'create',
-          tag,
-          '--verify-tag',
-          '--title',
-          tag,
-          '--notes',
-          releaseNotes(root, pkg),
-        ],
-        { cwd: root, stdio: 'inherit' }
-      );
+      runner('gh', releaseArgs(root, pkg), { cwd: root, stdio: 'inherit' });
     }
     console.log(`Released: ${tag}`);
   }
@@ -483,9 +395,8 @@ async function main() {
   const root = path.resolve(__dirname, '..');
   const [command, directory = '.release', ...extra] = process.argv.slice(2);
   assert.ok(
-    ['prepare', 'verify', 'publish', 'verify-oidc'].includes(command) &&
-      !extra.length,
-    'Usage: node scripts/release.cjs <prepare|verify|publish|verify-oidc> [artifact-directory]'
+    ['prepare', 'verify', 'publish', 'sync'].includes(command) && !extra.length,
+    'Usage: node scripts/release.cjs <prepare|verify|publish|sync> [artifact-directory]'
   );
   const output = path.resolve(root, directory);
   assert.ok(
@@ -494,7 +405,7 @@ async function main() {
         Number(process.versions.node.split('.')[1]) >= 14),
     'Node.js 22.14.0+ is required'
   );
-  if (command === 'verify-oidc') return verifyOidc(root);
+  if (command === 'sync') return console.log(`Synced version ${sync(root)}`);
   const npm = run('npm', ['--version']).trim().split('.').map(Number);
   assert.ok(
     npm[0] > 11 ||
@@ -504,7 +415,7 @@ async function main() {
   await { prepare, verify, publish }[command](root, output);
 }
 
-module.exports = { prepare, verify, publish, readRegistry, verifyOidc };
+module.exports = { prepare, verify, publish, readRegistry, sync };
 if (require.main === module)
   main().catch((error) => {
     console.error(error.message);

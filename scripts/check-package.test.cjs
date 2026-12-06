@@ -21,15 +21,10 @@ before(() => {
   }).trim();
   const [major, minor, patch] = npmVersion.split('.').map(Number);
   assert.ok(
-    major > 11 ||
-      (major === 11 && (minor > 5 || (minor === 5 && patch >= 1))),
+    major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1))),
     `Archive tests require npm >=11.5.1 to honor --ignore-scripts during pack; found ${npmVersion}`
   );
-  for (const directory of [
-    'react-native-nitro-device-info',
-    'react-native-nitro-device-integrity',
-    'mcp-server',
-  ]) {
+  for (const directory of ['react-native', 'nitro-ui']) {
     const manifest = require(
       path.join(root, 'packages', directory, 'package.json')
     );
@@ -61,14 +56,13 @@ function changedArchive(directory, change) {
   });
   change(path.join(fixture, 'package'));
   const filename = path.join(fixture, 'changed.tgz');
-  tar.createSync(
-    { file: filename, cwd: fixture, gzip: true, portable: true },
-    ['package']
-  );
+  tar.createSync({ file: filename, cwd: fixture, gzip: true, portable: true }, [
+    'package',
+  ]);
   return filename;
 }
 
-test('validates all three real npm archives, including isolated Expo plugins and MCP index', () => {
+test('validates both real npm archives, including the isolated Expo plugin', () => {
   for (const [directory, filename] of archives) {
     const manifest = require(
       path.join(root, 'packages', directory, 'package.json')
@@ -87,7 +81,7 @@ test('CLI accepts multiple archives and requires at least one', () => {
     [checker, ...archives.values()],
     { encoding: 'utf8' }
   );
-  assert.equal(output.trim().split('\n').length, 3);
+  assert.equal(output.trim().split('\n').length, 2);
   assert.throws(
     () => execFileSync(process.execPath, [checker], { stdio: 'pipe' }),
     /Usage: node scripts\/check-package.cjs/
@@ -101,23 +95,16 @@ test('validates from an unbuilt checkout without installed dependencies', () => 
     path.join(__dirname, 'check-package.cjs'),
     path.join(checkout, 'scripts/check-package.cjs')
   );
-  for (const directory of [
-    'react-native-nitro-device-info',
-    'react-native-nitro-device-integrity',
-    'mcp-server',
-  ]) {
+  for (const directory of ['react-native', 'nitro-ui']) {
     const source = path.join(root, 'packages', directory);
     fs.cpSync(source, path.join(checkout, 'packages', directory), {
       recursive: true,
       filter: (file) =>
-        !/(^|\/)(node_modules|lib|dist|data|build|nitrogen)(\/|$)/.test(
+        !/(^|\/)(node_modules|lib|build|nitrogen)(\/|$)/.test(
           path.relative(source, file)
         ),
     });
   }
-  fs.cpSync(path.join(root, 'docs/docs'), path.join(checkout, 'docs/docs'), {
-    recursive: true,
-  });
   const output = execFileSync(
     process.execPath,
     [path.join(checkout, 'scripts/check-package.cjs'), ...archives.values()],
@@ -128,28 +115,26 @@ test('validates from an unbuilt checkout without installed dependencies', () => 
       stdio: ['ignore', 'pipe', 'pipe'],
     }
   );
-  assert.equal(output.trim().split('\n').length, 3);
+  assert.equal(output.trim().split('\n').length, 2);
 });
 
 for (const [directory, file] of [
-  ['react-native-nitro-device-info', 'ios/DeviceInfo.swift'],
-  ['react-native-nitro-device-info', 'ios/PrivacyInfo.xcprivacy'],
+  ['react-native', 'ios/DeviceInfo.swift'],
+  ['react-native', 'ios/PrivacyInfo.xcprivacy'],
+  ['react-native', 'Package.swift'],
+  ['react-native', 'NitroDeviceInfo.podspec'],
+  ['react-native', 'lib/typescript/src/index.d.ts'],
+  ['react-native', 'src/DeviceInfo.nitro.ts'],
+  ['react-native', 'plugin/build/withDeviceInfo.js'],
+  ['react-native', 'nitrogen/generated/apple/swift/HybridDeviceInfoSpec.swift'],
+  ['nitro-ui', 'Package.swift'],
+  ['nitro-ui', 'android/nitro-ui.gradle'],
   [
-    'react-native-nitro-device-integrity',
-    'android/src/main/java/com/margelo/nitro/nitrodeviceintegrity/DeviceIntegrity.kt',
+    'nitro-ui',
+    'android/src/main/java/com/margelo/nitro/nitrodeviceinfo/DeviceInfo.kt',
   ],
-  [
-    'react-native-nitro-device-integrity',
-    'nitrogen/generated/ios/NitroDeviceIntegrity+autolinking.rb',
-  ],
-  ['react-native-nitro-device-info', 'lib/typescript/src/index.d.ts'],
-  ['react-native-nitro-device-info', 'src/DeviceInfo.nitro.ts'],
-  ['react-native-nitro-device-info', 'plugin/build/withDeviceInfo.js'],
-  ['react-native-nitro-device-integrity', 'app.plugin.js'],
-  ['mcp-server', 'data/DeviceInfo.nitro.ts'],
-  ['mcp-server', 'data/DeviceIntegrity.nitro.ts'],
-  ['mcp-server', 'data/README.md'],
-  ['mcp-server', 'data/docs'],
+  ['nitro-ui', 'nitrogen/generated/android/NitroDeviceInfo+autolinking.gradle'],
+  ['nitro-ui', 'nitrogen/generated/shared/javascript/DeviceInfo.cjs'],
 ]) {
   test(`rejects ${directory} without ${file}`, () => {
     const filename = changedArchive(directory, (packageRoot) =>
@@ -163,58 +148,53 @@ for (const [directory, file] of [
 }
 
 test('loads the packed Expo plugin instead of a workspace copy', () => {
-  const filename = changedArchive(
-    'react-native-nitro-device-integrity',
-    (packageRoot) => {
-      fs.writeFileSync(
-        path.join(packageRoot, 'app.plugin.js'),
-        "module.exports = require('./omitted-plugin.js');\n"
-      );
-    }
-  );
+  const filename = changedArchive('react-native', (packageRoot) => {
+    fs.writeFileSync(
+      path.join(packageRoot, 'app.plugin.js'),
+      "module.exports = require('./omitted-plugin.js');\n"
+    );
+  });
   assert.throws(
     () => checkPackage(filename),
     /Cannot find module '.\/omitted-plugin.js'/
   );
 });
 
-test('requires usable packaged MCP specs even when workspace specs are available', () => {
-  const filename = changedArchive('mcp-server', (packageRoot) => {
-    fs.writeFileSync(
-      path.join(packageRoot, 'data/DeviceIntegrity.nitro.ts'),
-      'export interface DeviceIntegrity {}\n'
-    );
+test('requires the NitroUI activity initializer and its source', () => {
+  const missing = changedArchive('nitro-ui', (packageRoot) => {
+    const target = path.join(packageRoot, 'package.json');
+    const manifest = JSON.parse(fs.readFileSync(target, 'utf8'));
+    delete manifest.nitroUI;
+    fs.writeFileSync(target, JSON.stringify(manifest));
   });
-  assert.throws(
-    () => checkPackage(filename),
-    /Missing API: requestIntegrityToken/
-  );
+  assert.throws(() => checkPackage(missing), /activityInitializer/);
+  const unsourced = changedArchive('nitro-ui', (packageRoot) => {
+    const target = path.join(packageRoot, 'package.json');
+    const manifest = JSON.parse(fs.readFileSync(target, 'utf8'));
+    manifest.nitroUI.android.activityInitializer = 'com.example.Missing';
+    fs.writeFileSync(target, JSON.stringify(manifest));
+  });
+  assert.throws(() => checkPackage(unsourced), /has no source/);
 });
 
-test('requires usable packaged MCP docs even when workspace docs are available', () => {
-  const filename = changedArchive('mcp-server', (packageRoot) => {
-    for (const file of fs.readdirSync(path.join(packageRoot, 'data/docs'), {
-      recursive: true,
-    })) {
-      const target = path.join(packageRoot, 'data/docs', file);
-      if (fs.statSync(target).isFile())
-        fs.writeFileSync(target, 'No searchable headings\n');
-    }
-  });
-  assert.throws(() => checkPackage(filename), /No packaged docs indexed/);
+test('rejects dotfiles such as generated .gitattributes', () => {
+  const filename = changedArchive('nitro-ui', (packageRoot) =>
+    fs.writeFileSync(
+      path.join(packageRoot, 'nitrogen/generated/.gitattributes'),
+      '* linguist-generated\n'
+    )
+  );
+  assert.throws(() => checkPackage(filename), /Prohibited package artifact/);
 });
 
 for (const field of ['name', 'version']) {
   test(`rejects a package with the wrong ${field}`, () => {
-    const filename = changedArchive(
-      'react-native-nitro-device-integrity',
-      (packageRoot) => {
-        const target = path.join(packageRoot, 'package.json');
-        const manifest = JSON.parse(fs.readFileSync(target, 'utf8'));
-        manifest[field] = field === 'name' ? 'unrecognized-package' : '999.0.0';
-        fs.writeFileSync(target, JSON.stringify(manifest));
-      }
-    );
+    const filename = changedArchive('nitro-ui', (packageRoot) => {
+      const target = path.join(packageRoot, 'package.json');
+      const manifest = JSON.parse(fs.readFileSync(target, 'utf8'));
+      manifest[field] = field === 'name' ? 'unrecognized-package' : '999.0.0';
+      fs.writeFileSync(target, JSON.stringify(manifest));
+    });
     assert.throws(
       () => checkPackage(filename),
       /Unknown package|package version differs/
@@ -232,14 +212,11 @@ for (const file of [
   'lib/previous.tgz',
 ]) {
   test(`rejects prohibited artifact ${file}`, () => {
-    const filename = changedArchive(
-      'react-native-nitro-device-info',
-      (packageRoot) => {
-        const target = path.join(packageRoot, file);
-        fs.mkdirSync(path.dirname(target), { recursive: true });
-        fs.writeFileSync(target, 'unwanted');
-      }
-    );
+    const filename = changedArchive('react-native', (packageRoot) => {
+      const target = path.join(packageRoot, file);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, 'unwanted');
+    });
     assert.throws(() => checkPackage(filename), /Prohibited package artifact/);
   });
 }
@@ -274,35 +251,26 @@ for (const entryPath of [
 }
 
 test('rejects symlinks before extraction', () => {
-  const filename = changedArchive(
-    'react-native-nitro-device-info',
-    (packageRoot) => {
-      fs.symlinkSync('/tmp', path.join(packageRoot, 'unsafe-link'));
-    }
-  );
+  const filename = changedArchive('react-native', (packageRoot) => {
+    fs.symlinkSync('/tmp', path.join(packageRoot, 'unsafe-link'));
+  });
   assert.throws(() => checkPackage(filename), /Unsupported archive entry/);
 });
 
 test('rejects hard links before extraction', () => {
-  const filename = changedArchive(
-    'react-native-nitro-device-info',
-    (packageRoot) => {
-      fs.linkSync(
-        path.join(packageRoot, 'package.json'),
-        path.join(packageRoot, 'unsafe-hardlink')
-      );
-    }
-  );
+  const filename = changedArchive('react-native', (packageRoot) => {
+    fs.linkSync(
+      path.join(packageRoot, 'package.json'),
+      path.join(packageRoot, 'unsafe-hardlink')
+    );
+  });
   assert.throws(() => checkPackage(filename), /Unsupported archive entry/);
 });
 
 test('rejects empty prohibited directories', () => {
-  const filename = changedArchive(
-    'react-native-nitro-device-info',
-    (packageRoot) => {
-      fs.mkdirSync(path.join(packageRoot, 'node_modules'));
-    }
-  );
+  const filename = changedArchive('react-native', (packageRoot) => {
+    fs.mkdirSync(path.join(packageRoot, 'node_modules'));
+  });
   assert.throws(
     () => checkPackage(filename),
     /Prohibited package artifact: node_modules/

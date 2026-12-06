@@ -184,19 +184,11 @@ The pre-commit hook lints staged JavaScript and TypeScript files. The commit-msg
 
 ### Publishing to npm
 
-The three public packages use independent versions through [Changesets](.changeset/config.json). Examples and the private root are excluded.
+2.x publishes two packages from the `v2` branch: `@nitro-device-info/react-native` and `@nitro-device-info/nitro-ui`. They share one version and are in [Changesets](.changeset/config.json) prerelease mode with the `next` tag (`2.0.0-next.N`). Examples and the private root are excluded.
 
-Run `yarn changeset` with a change to a published package. Select affected packages, choose the SemVer bump, and describe the user-visible change.
+Run `yarn changeset` with a user-visible change. Select only `@nitro-device-info/react-native`, choose the bump, and describe the change. `@nitro-device-info/nitro-ui` is a Bun package that Changesets does not see; `yarn version-packages` copies the version to it.
 
-| Package | When to add a changeset |
-| --- | --- |
-| `react-native-nitro-device-info` | API, implementation, or packaged content changes |
-| `react-native-nitro-device-integrity` | API, implementation, or packaged content changes after its first publication |
-| `@react-native-nitro-device-info/mcp-server` | MCP code or embedded specifications/documentation changes |
-
-MCP embeds both libraries' `.nitro.ts` specifications, `docs/docs/`, and the English root README during its build. Include an MCP changeset when these inputs change. This build dependency does not require a runtime dependency or matching versions.
-
-The Release workflow creates a version PR on `main`. Maintainers review it and explicitly run publication. See the [maintainer release guide](.github/RELEASING.md) for setup, dry runs, first integrity publication, and recovery.
+The Release (next) workflow creates a version PR on `v2`, and merging it publishes both packages with the `next` dist-tag. See the [maintainer release guide](.github/RELEASING.md) for setup, the first publication, dry runs, and recovery.
 
 ### Scripts
 
@@ -213,7 +205,7 @@ The `package.json` file contains various scripts for common tasks:
 - `yarn test:integrity`: run integrity source regressions.
 - `yarn test:integrity:android`: run Android JUnit regressions through Gradle.
 - `yarn test:integrity:ios`: run Swift hash validation regressions.
-- `yarn test:release`: test release logic and packed artifacts after all three package builds (npm 11.5.1+ required).
+- `yarn test:release`: test release logic and packed artifacts after building both packages (npm 11.5.1+ required).
 - `yarn changeset`: describe the affected packages and version bumps.
 - `yarn version-packages`: apply pending changesets locally for review.
 - `yarn release:prepare` / `yarn release:verify`: prepare and check local release archives without publishing.

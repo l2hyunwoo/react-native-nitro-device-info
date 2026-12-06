@@ -6,11 +6,9 @@ const os = require('node:os');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const workspaces = [
-  'react-native-nitro-device-info',
-  'react-native-nitro-device-integrity',
-  'mcp-server',
-].map((directory) => path.join(root, 'packages', directory));
+const workspaces = ['react-native', 'nitro-ui'].map((directory) =>
+  path.join(root, 'packages', directory)
+);
 
 function filesIn(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -188,56 +186,67 @@ function checkPackage(filename) {
       }
     };
 
-    if (path.basename(workspace) === 'mcp-server') {
-      requireCompiled('src', 'dist', 'dist');
-      requireTree('dist', undefined, true);
-      requireTree('data', undefined, true);
+    const nitro = JSON.parse(
+      fs.readFileSync(path.join(workspace, 'nitro.json'), 'utf8')
+    );
+    const moduleName = nitro.apple.moduleName;
+    const cxxLib = nitro.android.cxxLibName;
+    for (const file of ['nitro.json', 'Package.swift']) requireFile(file);
+    for (const directory of ['src', 'ios'])
+      requireTree(directory, (file) => !file.endsWith('.md'));
+    requireTree('nitrogen/generated', undefined, true);
+    for (const file of [
+      'hybrid-classes.json',
+      `android/${cxxLib}+autolinking.gradle`,
+      `android/${cxxLib}+autolinking.cmake`,
+      `android/${cxxLib}OnLoad.cpp`,
+      `apple/${moduleName}Autolinking.mm`,
+      `shared/c++/${moduleName}CxxModule.cpp`,
+    ])
+      requireFile(`nitrogen/generated/${file}`);
+    const { classes } = JSON.parse(
+      fs.readFileSync(
+        path.join(packageRoot, 'nitrogen/generated/hybrid-classes.json'),
+        'utf8'
+      )
+    );
+    assert.ok(
+      Object.keys(classes).length,
+      `${manifest.name}: no hybrid classes generated`
+    );
+    for (const hybrid of Object.keys(classes)) {
       for (const file of [
-        'DeviceInfo.nitro.ts',
-        'DeviceIntegrity.nitro.ts',
-        'README.md',
+        `shared/javascript/${hybrid}.cjs`,
+        `apple/swift/Hybrid${hybrid}Spec.swift`,
+        `apple/swift/Hybrid${hybrid}Spec_cxx.swift`,
+        `apple/c++/Hybrid${hybrid}SpecSwift.cpp`,
+        `android/c++/JHybrid${hybrid}Spec.cpp`,
+        `android/kotlin/com/margelo/nitro/${nitro.android.namespace.join('/')}/Hybrid${hybrid}Spec.kt`,
       ])
-        requireFile(`data/${file}`);
-      for (const file of filesIn(path.join(root, 'docs/docs'))) {
-        if (/\.mdx?$/.test(file))
-          requireFile(
-            `data/docs/${path.relative(path.join(root, 'docs/docs'), file).split(path.sep).join('/')}`
-          );
-      }
-      execFileSync(
-        process.execPath,
-        [
-          '-e',
-          `
-        const assert = require('node:assert/strict');
-        const path = require('node:path');
-        const packageRoot = process.argv[1];
-        const { buildIndex, validateIndex, getDeviceInfoPath, getDeviceIntegrityPath } = require(path.join(packageRoot, 'dist/indexer/index.js'));
-        const dist = path.join(packageRoot, 'dist');
-        assert.equal(getDeviceInfoPath(dist), path.join(packageRoot, 'data/DeviceInfo.nitro.ts'));
-        assert.equal(getDeviceIntegrityPath(dist), path.join(packageRoot, 'data/DeviceIntegrity.nitro.ts'));
-        const index = buildIndex(dist);
-        const validation = validateIndex(index);
-        assert.ok(validation.valid, validation.errors.join('; '));
-        for (const name of ['deviceId', 'requestIntegrityToken', 'attestKey', 'generateAssertion']) assert.ok(index.apis.has(name), 'Missing API: ' + name);
-        assert.ok(index.chunks.some(chunk => chunk.source.startsWith(path.join(packageRoot, 'data/docs') + path.sep)), 'No packaged docs indexed');
-        assert.ok(index.chunks.some(chunk => chunk.source === path.join(packageRoot, 'data/README.md')), 'No packaged README indexed');
-      `,
-          packageRoot,
-        ],
-        {
-          cwd: temporary,
-          env: { ...process.env, NODE_PATH: '' },
-          stdio: 'pipe',
-        }
+        requireFile(`nitrogen/generated/${file}`);
+    }
+
+    if (path.basename(workspace) === 'nitro-ui') {
+      for (const file of [
+        'android/nitro-ui.gradle',
+        'android/proguard-rules.pro',
+      ])
+        requireFile(file);
+      requireTree('android/src');
+      const initializer = manifest.nitroUI?.android?.activityInitializer;
+      assert.equal(
+        typeof initializer,
+        'string',
+        `${manifest.name}: missing nitroUI.android.activityInitializer`
+      );
+      assert.ok(
+        [...files].some((file) =>
+          file.endsWith(`/${initializer.replaceAll('.', '/')}.kt`)
+        ),
+        `${manifest.name}: activityInitializer ${initializer} has no source`
       );
     } else {
-      const nitro = JSON.parse(
-        fs.readFileSync(path.join(workspace, 'nitro.json'), 'utf8')
-      );
-      const moduleName = nitro.ios.iosModuleName;
       for (const file of [
-        'nitro.json',
         `${moduleName}.podspec`,
         'android/build.gradle',
         'android/CMakeLists.txt',
@@ -245,35 +254,11 @@ function checkPackage(filename) {
         'app.plugin.js',
       ])
         requireFile(file);
-      for (const directory of ['src', 'ios', 'android'])
-        requireTree(directory, (file) => !file.endsWith('.md'));
+      requireTree('android', (file) => !file.endsWith('.md'));
       requireCompiled('src', 'lib/module', 'lib/typescript/src');
       requireCompiled('plugin/src', 'plugin/build');
-      requireFile('lib/module/package.json');
-      requireFile('lib/typescript/package.json');
       requireTree('lib', undefined, true);
       requireTree('plugin/build', undefined, true);
-      requireTree('nitrogen/generated', undefined, true);
-      for (const file of [
-        `nitrogen/generated/ios/${moduleName}+autolinking.rb`,
-        `nitrogen/generated/android/${nitro.android.androidCxxLibName}+autolinking.gradle`,
-        `nitrogen/generated/android/${nitro.android.androidCxxLibName}+autolinking.cmake`,
-      ])
-        requireFile(file);
-      for (const hybrid of Object.keys(nitro.autolinking)) {
-        for (const file of [
-          `shared/c++/Hybrid${hybrid}Spec.cpp`,
-          `shared/c++/Hybrid${hybrid}Spec.hpp`,
-          `ios/swift/Hybrid${hybrid}Spec.swift`,
-          `ios/swift/Hybrid${hybrid}Spec_cxx.swift`,
-          `ios/c++/Hybrid${hybrid}SpecSwift.hpp`,
-          `ios/c++/Hybrid${hybrid}SpecSwift.cpp`,
-          `android/c++/JHybrid${hybrid}Spec.cpp`,
-          `android/c++/JHybrid${hybrid}Spec.hpp`,
-          `android/kotlin/com/margelo/nitro/${nitro.android.androidNamespace.join('/')}/Hybrid${hybrid}Spec.kt`,
-        ])
-          requireFile(`nitrogen/generated/${file}`);
-      }
       for (const file of files) {
         if (
           file === 'app.plugin.js' ||
@@ -312,7 +297,7 @@ function checkPackage(filename) {
         const assert = require('node:assert/strict');
         const plugin = require(process.argv[1]);
         assert.equal(typeof plugin, 'function');
-        const config = plugin({ name: 'package-smoke', slug: 'package-smoke', _internal: { projectRoot: process.cwd() } }, { enableSerialNumber: true, appAttest: true });
+        const config = plugin({ name: 'package-smoke', slug: 'package-smoke', _internal: { projectRoot: process.cwd() } }, { enableSerialNumber: true });
         assert.ok(config.mods && (config.mods.android || config.mods.ios), 'Plugin did not register a native mod');
       `,
           path.join(packageRoot, 'app.plugin.js'),

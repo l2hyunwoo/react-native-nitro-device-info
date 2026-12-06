@@ -8,28 +8,24 @@ const {
   verify,
   publish,
   readRegistry,
-  verifyOidc,
+  sync,
 } = require('./release.cjs');
 
 const sha = '1234567890abcdef1234567890abcdef12345678';
 const env = {
   GITHUB_ACTIONS: 'true',
-  GITHUB_EVENT_NAME: 'workflow_dispatch',
-  GITHUB_REF: 'refs/heads/main',
+  GITHUB_EVENT_NAME: 'push',
+  GITHUB_REF: 'refs/heads/v2',
   GITHUB_REPOSITORY: 'owner/repo',
   GITHUB_SHA: sha,
   RELEASE_PUBLISH: 'true',
 };
 const entries = [
-  ['react-native-nitro-device-info', 'react-native-nitro-device-info'],
-  [
-    'react-native-nitro-device-integrity',
-    'react-native-nitro-device-integrity',
-  ],
-  ['mcp-server', '@react-native-nitro-device-info/mcp-server'],
+  ['react-native', '@nitro-device-info/react-native'],
+  ['nitro-ui', '@nitro-device-info/nitro-ui'],
 ];
 
-function fixture(t) {
+function fixture(t, version = '1.0.0') {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nitro-release-test-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const output = path.join(root, '.release');
@@ -38,11 +34,11 @@ function fixture(t) {
     fs.mkdirSync(target, { recursive: true });
     fs.writeFileSync(
       path.join(target, 'package.json'),
-      JSON.stringify({ name, version: '1.0.0' })
+      JSON.stringify({ name, version })
     );
     fs.writeFileSync(
       path.join(target, 'CHANGELOG.md'),
-      '# Changelog\n\n## 1.0.0\n\n- Fix one issue.\n\n## 0.9.0\n\n- Previous release.\n'
+      `# Changelog\n\n## ${version}\n\n- Fix one issue.\n\n## 0.9.0\n\n- Previous release.\n`
     );
   }
   const calls = [];
@@ -56,7 +52,7 @@ function fixture(t) {
     calls.push([command, args]);
     if (command === 'git')
       return args[0] === 'status' ? (dirty ? ' M package.json' : '') : sha;
-    if (command === 'yarn') return '';
+    if (command === 'yarn' || command === 'bun') return '';
     if (command === 'tar') return fs.readFileSync(args[1], 'utf8');
     if (command === process.execPath) return '';
     if (command === 'npm' && args[0] === 'pack') {
@@ -76,7 +72,7 @@ function fixture(t) {
       );
       if (pkg.name === failure) throw new Error('Injected npm failure');
       versions.set(pkg.name, {
-        '1.0.0': { dist: { integrity: pkg.integrity } },
+        [version]: { dist: { integrity: pkg.integrity } },
       });
       return '';
     }
@@ -102,7 +98,7 @@ function fixture(t) {
       assert.equal(tags.get(args[2]), sha, 'Tag must precede GitHub Release');
       const name = args[2].slice(0, args[2].lastIndexOf('@'));
       assert.ok(
-        versions.get(name)?.['1.0.0'],
+        versions.get(name)?.[version],
         'Registry success must precede GitHub Release'
       );
       assert.equal(args.at(-1), '- Fix one issue.');
@@ -137,21 +133,16 @@ function fixture(t) {
 test('plans independent unpublished public versions and validates their archives', async (t) => {
   const f = fixture(t);
   f.versions.set(entries[0][1], { '1.0.0': {} });
-  const privatePath = path.join(
-    f.root,
-    'packages',
-    entries[1][0],
-    'package.json'
-  );
-  const privateManifest = JSON.parse(fs.readFileSync(privatePath, 'utf8'));
-  fs.writeFileSync(
-    privatePath,
-    JSON.stringify({ ...privateManifest, private: true })
-  );
   const plan = await prepare(f.root, f.output, f);
   assert.deepEqual(
     plan.packages.map((pkg) => pkg.name),
-    [entries[2][1]]
+    [entries[1][1]]
+  );
+  assert.ok(
+    f.calls.some(
+      ([command, args]) => command === 'bun' && args.join(' ') === 'run specs'
+    ),
+    'NitroUI runs nitrogen before packing'
   );
   assert.equal(plan.sha, sha);
   assert.ok(
@@ -236,7 +227,7 @@ test('publish refuses pull requests and disabled publish input', async (t) => {
       ...f,
       env: { ...env, GITHUB_EVENT_NAME: 'pull_request' },
     }),
-    /push to main or manual dispatch/
+    /requires a push/
   );
   await assert.rejects(
     publish(f.root, f.output, {
@@ -250,7 +241,14 @@ test('publish refuses pull requests and disabled publish input', async (t) => {
       ...f,
       env: { ...env, GITHUB_REF: 'refs/heads/develop' },
     }),
-    /from main/
+    /from v2/
+  );
+  await assert.rejects(
+    publish(f.root, f.output, {
+      ...f,
+      env: { ...env, RELEASE_DRY_RUN: 'true' },
+    }),
+    /Dry runs never publish/
   );
   assert.equal(f.calls.length, 0);
 });
@@ -266,13 +264,13 @@ test('partial failure reruns skip exact archives and finish package tags/release
   assert.deepEqual([...f.releases], [`${entries[0][1]}@1.0.0`]);
   f.failPublish(undefined);
   await publish(f.root, f.output, { ...f, env });
-  assert.equal(f.tags.size, 3);
-  assert.equal(f.releases.size, 3);
+  assert.equal(f.tags.size, 2);
+  assert.equal(f.releases.size, 2);
   const first = f.calls.filter(
     ([command, args]) =>
       command === 'npm' &&
       args[0] === 'publish' &&
-      args[1].endsWith('react-native-nitro-device-info-1.0.0.tgz')
+      args[1].endsWith('nitro-device-info-react-native-1.0.0.tgz')
   );
   assert.equal(
     first.length,
@@ -299,12 +297,12 @@ test('failure after registry success recovers the missing tag without republishi
   assert.equal(f.tags.size, 0);
   f.failTag(false);
   await publish(f.root, f.output, { ...f, env });
-  assert.equal(f.releases.size, 3);
+  assert.equal(f.releases.size, 2);
   assert.equal(
     f.calls.filter(
       ([command, args]) => command === 'npm' && args[0] === 'publish'
     ).length,
-    3
+    2
   );
 });
 
@@ -328,7 +326,7 @@ test('polls until the published version is visible before creating release metad
     },
   });
   assert.deepEqual(waits, [1_000, 2_000]);
-  assert.equal(f.releases.size, 3);
+  assert.equal(f.releases.size, 2);
 });
 
 test('bounds registry polling and recovers later without republishing the archive', async (t) => {
@@ -361,12 +359,12 @@ test('bounds registry polling and recovers later without republishing the archiv
   assert.equal(f.tags.size, 0);
   assert.equal(f.releases.size, 0);
   await publish(f.root, f.output, { ...f, env });
-  assert.equal(f.releases.size, 3);
+  assert.equal(f.releases.size, 2);
   assert.equal(
     f.calls.filter(
       ([command, args]) => command === 'npm' && args[0] === 'publish'
     ).length,
-    3
+    2
   );
 });
 
@@ -457,7 +455,7 @@ test('pending changesets allow a dry run and block publication before versioning
   fs.mkdirSync(path.join(f.root, '.changeset'));
   fs.writeFileSync(
     path.join(f.root, '.changeset', 'pending.md'),
-    '---\nreact-native-nitro-device-info: patch\n---\nA change.\n'
+    '---\n"@nitro-device-info/react-native": patch\n---\nA change.\n'
   );
   await prepare(f.root, f.output, f);
   await assert.rejects(
@@ -473,218 +471,66 @@ test('pending changesets allow a dry run and block publication before versioning
   assert.equal(f.tags.size, 0);
 });
 
-function oidcFixture(t, overrides = {}) {
+test('prereleases publish to next and create prerelease GitHub Releases', async (t) => {
+  const f = fixture(t, '2.0.0-next.3');
+  await prepare(f.root, f.output, f);
+  await publish(f.root, f.output, { ...f, env });
+  const npm = f.calls.filter(
+    ([command, args]) => command === 'npm' && args[0] === 'publish'
+  );
+  const gh = f.calls.filter(
+    ([command, args]) => command === 'gh' && args[0] === 'release'
+  );
+  assert.equal(npm.length, 2);
+  assert.equal(gh.length, 2);
+  for (const [, args] of npm)
+    assert.equal(args[args.indexOf('--tag') + 1], 'next');
+  for (const [, args] of gh) assert.ok(args.includes('--prerelease'));
+});
+
+test('stable versions publish to latest without the prerelease flag', async (t) => {
   const f = fixture(t);
-  const summary = path.join(f.root, 'summary.md');
-  const oidcEnv = {
+  await prepare(f.root, f.output, f);
+  await publish(f.root, f.output, { ...f, env });
+  for (const [command, args] of f.calls) {
+    if (command === 'npm' && args[0] === 'publish')
+      assert.equal(args[args.indexOf('--tag') + 1], 'latest');
+    if (command === 'gh' && args[0] === 'release')
+      assert.ok(!args.includes('--prerelease'));
+  }
+});
+
+test('packages with different versions are rejected and sync aligns them', async (t) => {
+  const f = fixture(t, '2.0.0-next.1');
+  const ui = path.join(f.root, 'packages', entries[1][0], 'package.json');
+  fs.writeFileSync(
+    ui,
+    JSON.stringify({ name: entries[1][1], version: '2.0.0-next.0' })
+  );
+  await assert.rejects(prepare(f.root, f.output, f), /same version/);
+  assert.equal(sync(f.root), '2.0.0-next.1');
+  assert.equal(JSON.parse(fs.readFileSync(ui, 'utf8')).version, '2.0.0-next.1');
+  await prepare(f.root, f.output, f);
+});
+
+test('other prerelease channels are rejected', async (t) => {
+  const f = fixture(t, '2.0.0-beta.0');
+  await assert.rejects(prepare(f.root, f.output, f), /next prerelease/);
+});
+
+test('a dry run on Actions packs a dirty checkout without matching the commit', async (t) => {
+  const f = fixture(t);
+  f.setDirty(true);
+  const dryEnv = {
     ...env,
-    RELEASE_PUBLISH: 'false',
-    ACTIONS_ID_TOKEN_REQUEST_URL:
-      'https://pipelines.actions.githubusercontent.com/oidc?api-version=2',
-    ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'test-request-token',
-    GITHUB_STEP_SUMMARY: summary,
+    RELEASE_DRY_RUN: 'true',
+    GITHUB_SHA: 'f'.repeat(40),
   };
-  const claims = {
-    iss: 'https://token.actions.githubusercontent.com',
-    aud: 'npm:registry.npmjs.org',
-    repository: env.GITHUB_REPOSITORY,
-    ref: env.GITHUB_REF,
-    environment: 'npm',
-    workflow_ref: `${env.GITHUB_REPOSITORY}/.github/workflows/release.yml@refs/heads/main`,
-    ...overrides,
-  };
-  const idToken = `header.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.signature`;
-  const calls = [];
-  const logs = [];
-  const request = async (url, options) => {
-    calls.push([String(url), options]);
-    if (calls.length === 1)
-      return { ok: true, status: 200, json: async () => ({ value: idToken }) };
-    return {
-      ok: true,
-      status: 201,
-      json: async () => ({
-        token_type: 'oidc',
-        token: `test-exchange-token-${calls.length}`,
-        expires: new Date(Date.now() + 3_600_000).toISOString(),
-      }),
-    };
-  };
-  return {
-    ...f,
-    env: oidcEnv,
-    summary,
-    idToken,
-    requests: calls,
-    request,
-    logs,
-    log: (line) => logs.push(line),
-  };
-}
-
-test('OIDC verification exchanges all package tokens without publishing or saving credentials', async (t) => {
-  const f = oidcFixture(t);
-  const results = await verifyOidc(f.root, f);
-  assert.deepEqual(
-    results.map((result) => result.name),
-    entries.map(([, name]) => name)
-  );
-  assert.equal(
-    new URL(f.requests[0][0]).searchParams.get('audience'),
-    'npm:registry.npmjs.org'
-  );
-  assert.equal(
-    f.requests[0][1].headers.Authorization,
-    'Bearer test-request-token'
-  );
-  assert.deepEqual(
-    f.requests.slice(1).map(([url]) => url),
-    entries.map(
-      ([, name]) =>
-        `https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/${name.replaceAll('/', '%2f')}`
+  const plan = await prepare(f.root, f.output, { ...f, env: dryEnv });
+  assert.equal(plan.packages.length, 2);
+  assert.ok(
+    f.calls.every(
+      ([command, args]) => command !== 'npm' || args[0] !== 'publish'
     )
-  );
-  for (const [, options] of f.requests.slice(1)) {
-    assert.equal(options.method, 'POST');
-    assert.equal(options.redirect, 'error');
-    assert.equal(options.headers.Authorization, `Bearer ${f.idToken}`);
-  }
-  assert.equal(
-    f.calls.length,
-    0,
-    'OIDC verification must not run npm or GitHub mutation commands'
-  );
-  const summary = fs.readFileSync(f.summary, 'utf8');
-  assert.ok(!summary.includes(f.idToken));
-  assert.ok(!summary.includes('test-exchange-token'));
-  assert.equal(
-    f.logs.filter((line) => line.startsWith('::add-mask::')).length,
-    4
-  );
-  assert.ok(
-    f.logs
-      .filter((line) => !line.startsWith('::add-mask::'))
-      .every((line) => !line.includes('test-exchange-token'))
-  );
-});
-
-test('OIDC verification rejects unsafe dispatches before requesting credentials', async (t) => {
-  for (const override of [
-    { RELEASE_PUBLISH: 'true' },
-    { GITHUB_ACTIONS: 'false' },
-    { GITHUB_EVENT_NAME: 'push' },
-    { GITHUB_REF: 'refs/heads/feature/test' },
-  ]) {
-    const f = oidcFixture(t);
-    await assert.rejects(
-      verifyOidc(f.root, { ...f, env: { ...f.env, ...override } })
-    );
-    assert.equal(f.requests.length, 0);
-  }
-});
-
-test('OIDC claims must identify the protected release workflow before npm exchange', async (t) => {
-  for (const override of [
-    { aud: 'sigstore' },
-    { environment: 'other' },
-    { repository: 'other/repo' },
-    { workflow_ref: 'owner/repo/.github/workflows/other.yml@refs/heads/main' },
-  ]) {
-    const f = oidcFixture(t, override);
-    await assert.rejects(verifyOidc(f.root, f));
-    assert.equal(f.requests.length, 1);
-  }
-});
-
-test('a failed package exchange still checks the other packages and fails the job', async (t) => {
-  const f = oidcFixture(t);
-  const request = async (url, options) => {
-    const response = await f.request(url, options);
-    if (String(url).endsWith('/react-native-nitro-device-integrity'))
-      return {
-        ok: false,
-        status: 401,
-        json: () => assert.fail('Never print an error response body'),
-      };
-    return response;
-  };
-  await assert.rejects(
-    verifyOidc(f.root, { ...f, request }),
-    /One or more npm OIDC exchanges failed/
-  );
-  assert.equal(f.requests.length, 4);
-  assert.match(
-    fs.readFileSync(f.summary, 'utf8'),
-    /npm exchange failed: HTTP 401/
-  );
-  assert.ok(
-    f.logs.some((line) =>
-      line.includes(
-        '@react-native-nitro-device-info/mcp-server: OIDC exchange succeeded'
-      )
-    )
-  );
-});
-
-test('an empty or expired npm credential cannot pass OIDC verification', async (t) => {
-  for (const body of [
-    { token_type: 'oidc', token: '', expires: '2099-01-01T00:00:00Z' },
-    {
-      token_type: 'oidc',
-      token: 'test-expired-token',
-      expires: '2000-01-01T00:00:00Z',
-    },
-    { token_type: 'oidc', token: 'test-expired-token', expires: 946684800 },
-    { token_type: 'oidc', token: 'test-invalid-token', expires: 'invalid' },
-  ]) {
-    const f = oidcFixture(t);
-    const request = async (url, options) => {
-      const response = await f.request(url, options);
-      return f.requests.length === 1
-        ? response
-        : { ok: true, status: 201, json: async () => body };
-    };
-    await assert.rejects(
-      verifyOidc(f.root, { ...f, request }),
-      /One or more npm OIDC exchanges failed/
-    );
-  }
-});
-
-test('a successful npm exchange does not require optional expiry metadata', async (t) => {
-  const f = oidcFixture(t);
-  const request = async (url, options) => {
-    const response = await f.request(url, options);
-    if (f.requests.length === 1) return response;
-    const body = await response.json();
-    delete body.expires;
-    return { ok: true, status: 201, json: async () => body };
-  };
-  const results = await verifyOidc(f.root, { ...f, request });
-  assert.equal(results.length, 3);
-  assert.ok(
-    results.every((result) => result.status === 201 && !('expires' in result))
-  );
-  const summary = fs.readFileSync(f.summary, 'utf8');
-  assert.ok(!summary.includes('undefined'));
-  assert.ok(!summary.includes('test-exchange-token'));
-});
-
-test('npm expiry metadata accepts Unix seconds', async (t) => {
-  const f = oidcFixture(t);
-  const expires = Math.floor(Date.now() / 1000) + 900;
-  const request = async (url, options) => {
-    const response = await f.request(url, options);
-    if (f.requests.length === 1) return response;
-    return {
-      ok: true,
-      status: 201,
-      json: async () => ({ ...(await response.json()), expires }),
-    };
-  };
-  const results = await verifyOidc(f.root, { ...f, request });
-  assert.ok(results.every((result) => result.expires === expires));
-  assert.ok(
-    f.logs.some((line) => line.includes('expiry metadata type number'))
   );
 });

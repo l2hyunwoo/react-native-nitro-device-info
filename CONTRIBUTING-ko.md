@@ -146,19 +146,11 @@ pre-commit 훅은 stage한 JavaScript·TypeScript를 린트하고 commit-msg 훅
 
 ### npm 배포
 
-공개 패키지 3개는 [Changesets](.changeset/config.json)로 버전을 독립적으로 관리합니다. 예제와 private 루트는 배포 대상에서 제외합니다.
+2.x는 `v2` 브랜치에서 `@nitro-device-info/react-native`와 `@nitro-device-info/nitro-ui` 두 패키지를 배포합니다. 두 패키지는 같은 버전을 사용하며 [Changesets](.changeset/config.json) prerelease 모드(`next` 태그, `2.0.0-next.N`)로 관리합니다. 예제와 private 루트는 배포 대상에서 제외합니다.
 
-배포된 패키지를 변경할 때 `yarn changeset`을 실행하세요. 영향을 받는 패키지와 SemVer 변경 수준을 선택하고 사용자가 확인할 수 있는 변경 내용을 작성합니다.
+사용자가 확인할 수 있는 변경에는 `yarn changeset`을 실행하세요. `@nitro-device-info/react-native`만 선택하고 변경 수준과 내용을 작성합니다. `@nitro-device-info/nitro-ui`는 Changesets가 인식하지 않는 Bun 패키지이며 `yarn version-packages`가 버전을 복사합니다.
 
-| 패키지 | changeset을 추가하는 경우 |
-| --- | --- |
-| `react-native-nitro-device-info` | API·구현·패키지 내용 변경 |
-| `react-native-nitro-device-integrity` | 최초 배포 이후 API·구현·패키지 내용 변경 |
-| `@react-native-nitro-device-info/mcp-server` | MCP 코드 또는 포함된 명세·문서 변경 |
-
-MCP는 빌드할 때 두 라이브러리의 `.nitro.ts` 명세, `docs/docs/`, 영어 루트 README를 포함합니다. 이 입력이 바뀌면 MCP changeset도 추가하세요. 빌드 시점에 필요한 관계이므로 런타임 의존성을 추가하거나 버전을 맞출 필요는 없습니다.
-
-Release workflow가 `main`에서 버전 PR을 만들면 관리자가 검토하고 배포를 명시적으로 실행합니다. 설정, dry run, integrity 최초 배포, 실패 복구는 [관리자 릴리스 안내](.github/RELEASING-ko.md)를 참고하세요.
+Release (next) workflow가 `v2`에서 버전 PR을 만들고, 이 PR을 병합하면 두 패키지가 `next` dist-tag로 배포됩니다. 설정, 최초 배포, dry run, 실패 복구는 [관리자 릴리스 안내](.github/RELEASING-ko.md)를 참고하세요.
 
 ### 스크립트
 
@@ -173,7 +165,7 @@ Release workflow가 `main`에서 버전 PR을 만들면 관리자가 검토하�
 - `yarn test:integrity`: integrity 소스 회귀 검사
 - `yarn test:integrity:android`: Gradle로 Android JUnit 회귀 검사
 - `yarn test:integrity:ios`: Swift 해시 검증 회귀 검사
-- `yarn test:release`: 패키지 3개 빌드 후 릴리스 로직과 패킹 결과 검사(npm 11.5.1 이상 필요)
+- `yarn test:release`: 두 패키지 빌드 후 릴리스 로직과 패킹 결과 검사(npm 11.5.1 이상 필요)
 - `yarn changeset`: 영향받는 패키지와 버전 변경 수준 기록
 - `yarn version-packages`: 대기 중인 changeset을 로컬에 적용해 검토
 - `yarn release:prepare` / `yarn release:verify`: 배포 없이 로컬 릴리스 archive 준비·검사
