@@ -1,0 +1,57 @@
+{
+  "name": "@nitro-device-info/nitro-ui",
+  "version": "2.0.0-next.0",
+  "description": "Get device information in NitroUI apps, built with Nitro",
+  "license": "MIT",
+  "type": "module",
+  "module": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "files": [
+    "src",
+    "ios",
+    "android/src",
+    "android/nitro-ui.gradle",
+    "android/proguard-rules.pro",
+    "nitrogen",
+    "nitro.json",
+    "Package.swift"
+  ],
+  "dependencies": {
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8"
+  },
+  "peerDependencies": {
+    "nitro-ui-core": ">=0.3.0 <0.4.0",
+    "react": "*"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8"
+  },
+  "scripts": {
+    "specs": "nitrogen"
+  },
+  "nitroUI": {
+    "android": {
+      "activityInitializer": "com.margelo.nitro.nitrodeviceinfo.HostContext"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/l2hyunwoo/react-native-nitro-device-info.git",
+    "directory": "packages/nitro-ui"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "next"
+  }
+}
