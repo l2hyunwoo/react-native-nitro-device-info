@@ -2,6 +2,12 @@
 
 Entries before 2.x are for the 1.x package `@react-native-nitro-device-info/mcp-server`.
 
+## 2.0.0-next.2
+
+### Patch Changes
+
+- 70318ed: Bundle 2.x docs that describe the iOS privacy manifest and setup through Swift Package Manager instead of CocoaPods.
+
 ## 2.0.0-next.1
 
 ### Patch Changes

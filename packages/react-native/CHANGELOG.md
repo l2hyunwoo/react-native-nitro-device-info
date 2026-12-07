@@ -2,6 +2,12 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 2.0.0-next.3
+
+### Patch Changes
+
+- 72a1018: NitroUI: ship the iOS privacy manifest (`PrivacyInfo.xcprivacy`) with the NitroUI package, as the React Native package already does.
+
 ## 2.0.0-next.2
 
 ### Patch Changes
