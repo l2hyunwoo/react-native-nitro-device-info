@@ -1045,7 +1045,7 @@ const apiLevel = DeviceInfoModule.apiLevel;
 
 ### `apiLevelFull: number` {#apilevelfull-number}
 
-<span class="rp-badge rp-badge--tip">v1.10.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--warning">미배포</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 마이너 버전을 포함한 Android API 수준(`Build.VERSION.SDK_INT_FULL`)을 읽습니다.
 

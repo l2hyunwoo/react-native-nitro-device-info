@@ -1040,7 +1040,7 @@ const apiLevel = DeviceInfoModule.apiLevel;
 
 ### `apiLevelFull: number`
 
-<span class="rp-badge rp-badge--tip">Since v1.10.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--warning">Unreleased</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Get Android API level with the minor version (`Build.VERSION.SDK_INT_FULL`).
 
