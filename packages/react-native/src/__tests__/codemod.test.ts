@@ -179,10 +179,12 @@ describe('the list of APIs that 2.x changes', () => {
     (file) => {
       const guide = fs.readFileSync(path.join(root, file), 'utf8');
       const table = guide
-        .slice(guide.indexOf('{#values-that-changed}'))
+        .slice(
+          guide.indexOf('{#values-that-changed}'),
+          guide.indexOf('{#android-model-values}')
+        )
         .split('\n')
-        .filter((line) => line.startsWith('|'))
-        .slice(2, 13);
+        .filter((line) => line.startsWith('|'));
       const names = table.flatMap((row) =>
         [...row.split('|')[2]!.matchAll(/`(\w+)`/g)].map((match) => match[1]!)
       );

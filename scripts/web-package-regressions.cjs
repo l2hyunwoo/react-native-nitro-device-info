@@ -129,7 +129,7 @@ for (const entry of [name, `${name}/compat`]) {
       assert.equal(states[3], false);
       assert.equal(states[4], false);
       assert.equal(states[5], false);
-      assert.equal(states[6], -1);
+      assert.equal(states[6], entry.endsWith('/compat') ? -1 : null);
       battery.level = 0.1;
       for (const listener of listeners) listener();
       assert.equal(states[0], 0.1);
@@ -149,7 +149,7 @@ for (const entry of [name, `${name}/compat`]) {
 
 test('web entry remains import-safe without browser globals', async () => {
   const { api, effects, states } = await loadWeb(bundle(name));
-  assert.equal(api.DeviceInfoModule.getBatteryLevel(), -1);
+  assert.equal(api.DeviceInfoModule.getBatteryLevel(), undefined);
   api.useBatteryLevel();
   const cleanup = effects[0]();
   assert.equal(states[0], null);
