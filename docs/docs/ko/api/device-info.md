@@ -1045,6 +1045,27 @@ const apiLevel = DeviceInfoModule.apiLevel;
 
 **플랫폼**: Android 전용
 
+### `apiLevelFull: number` {#apilevelfull-number}
+
+<span class="rp-badge rp-badge--warning">미배포</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+마이너 버전을 포함한 Android API 수준(`Build.VERSION.SDK_INT_FULL`)을 읽습니다.
+
+값은 메이저 버전에 100000을 곱하고 마이너 버전을 더한 수입니다. Android 16부터 마이너 SDK 릴리스가 있으며, `apiLevel`은 이들 모두에서 같습니다. 마이너 릴리스에 추가된 API를 확인할 때 이 값을 사용합니다. Android 16(API 36) 미만에서는 `apiLevel * 100000`입니다.
+
+```typescript
+const apiLevelFull = DeviceInfoModule.apiLevelFull;
+// Android 15 → 3500000
+// Android 16 → 3600000
+// Android 16 QPR2 (36.1) → 3600001
+// iOS → -1
+
+// Android 16 QPR2에 추가된 API (Build.VERSION_CODES_FULL.BAKLAVA_1)
+const hasBaklava1Apis = apiLevelFull >= 3600001;
+```
+
+**플랫폼**: Android 전용
+
 ### `navigationMode: NavigationMode` {#navigationmode-navigationmode}
 
 <span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>

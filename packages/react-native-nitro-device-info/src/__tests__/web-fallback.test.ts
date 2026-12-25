@@ -22,6 +22,7 @@ describe('web fallback: DeviceInfo.web', () => {
   it('returns honest constants for platform-only values', () => {
     expect(webDeviceInfo.deviceId).toBe('unknown');
     expect(webDeviceInfo.apiLevel).toBe(-1);
+    expect(webDeviceInfo.apiLevelFull).toBe(-1);
     expect(webDeviceInfo.androidId).toBe('unknown');
     expect(webDeviceInfo.isDeviceCompromised()).toBe(false);
     expect(webDeviceInfo.isTablet).toBe(false);
