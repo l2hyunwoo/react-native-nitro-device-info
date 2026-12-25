@@ -98,7 +98,7 @@ jobs:
               - '!.oxlintrc.json'
               - '!jest.config.js'
               - '!lefthook.yml'
-              - '!.github/workflows/{docs-deploy,docs-validation,release}.yml'
+              - '!.github/workflows/{docs-deploy,docs-validation,release,rerun-unacquired-jobs}.yml'
               - '!packages/react-native-nitro-device-info/android/**'
               - '!example/showcase/android/**'
             android:
@@ -115,7 +115,7 @@ jobs:
               - '!.oxlintrc.json'
               - '!jest.config.js'
               - '!lefthook.yml'
-              - '!.github/workflows/{docs-deploy,docs-validation,release}.yml'
+              - '!.github/workflows/{docs-deploy,docs-validation,release,rerun-unacquired-jobs}.yml'
               - '!packages/react-native-nitro-device-info/ios/**'
               - '!packages/react-native-nitro-device-info/*.podspec'
               - '!example/showcase/ios/**'

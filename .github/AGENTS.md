@@ -12,6 +12,7 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
 |------|-------------|
 | `workflows/ci.yml` | Main CI: lint, typecheck, build, build-ios, build-android, validate-package, mcp-server (path-based change detection) |
 | `workflows/release.yml` | Changesets version PRs on main push; manual dry run or verified archive publication for all public packages |
+| `workflows/rerun-unacquired-jobs.yml` | Reruns CI jobs that no hosted runner picked up, at most twice per run and only for the latest commit. Runs from the default branch and covers every branch |
 | `RELEASING.md` / `RELEASING-ko.md` | Maintainer setup, publication, and recovery |
 | `workflows/docs-deploy.yml` | Docs deployment to GitHub Pages on push to main (`docs/**` path filter) |
 | `workflows/docs-validation.yml` | Docs build validation on PRs (`docs/**` path filter) |
