@@ -15,7 +15,7 @@
 
 ## 2.x prerelease
 
-이 브랜치는 Nitro v1 기반 2.x를 두 호스트용으로 빌드합니다: [`@nitro-device-info/react-native`](packages/react-native/README-ko.md), [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). `next` 태그로 설치하세요. 2.x는 iOS 16.0 이상이 필요하고 iOS를 Swift Package Manager로 빌드합니다. 이 README의 나머지 내용은 1.x 기준입니다. 설치 방법과 Nitro·NitroUI 버전 표는 [2.x 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md)를 참고하세요.
+이 브랜치는 Nitro v1 기반 2.x를 두 호스트용으로 빌드합니다: [`@nitro-device-info/react-native`](packages/react-native/README-ko.md), [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). `next` 태그로 설치하세요. 2.x는 iOS 16.0 이상이 필요하고 iOS를 Swift Package Manager로 빌드합니다. Android에서 React Native 0.89를 쓰려면 [임시 Gradle 설정](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md#react-native-089-on-android) 하나가 필요합니다. 이 README의 나머지 내용은 1.x 기준입니다. 설치 방법과 Nitro·NitroUI 버전 표는 [2.x 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md)를 참고하세요.
 
 ## 기능
 
