@@ -65,6 +65,32 @@ describe('migrate CLI', () => {
     );
   });
 
+  it('rewrites Expo imports only with --expo', () => {
+    const source = [
+      "import * as Device from 'expo-device';",
+      'export { applicationId } from "expo-application";',
+      "const { osName } = require('expo-device');",
+      "import { getModel } from 'react-native-device-info';",
+      "import Constants from 'expo-constants';",
+    ].join('\n');
+    const compat = source.replace(
+      'react-native-device-info',
+      '@nitro-device-info/react-native/compat'
+    );
+    fs.writeFileSync(path.join(project, 'expo.ts'), source);
+
+    migrate();
+    expect(read('expo.ts')).toBe(compat);
+
+    expect(migrate('--expo')).toMatch(/Specifiers rewritten: +3\n/);
+    expect(read('expo.ts')).toBe(
+      compat.replace(
+        /expo-(device|application)/g,
+        '@nitro-device-info/react-native/compat/expo'
+      )
+    );
+  });
+
   it('skips dependencies, broken links, and all files on a dry run', () => {
     const source = "import 'react-native-device-info';\n";
     fs.mkdirSync(path.join(project, 'node_modules'));

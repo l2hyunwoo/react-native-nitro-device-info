@@ -13,6 +13,7 @@ sourceCommit: fe4734e26c07bb1ad819c34784ba0e69391db281
 | --- | --- | --- |
 | `@nitro-device-info/react-native`의 `{ DeviceInfoModule }` | 네이티브 속성과 메서드 | `DeviceInfoModule.model` |
 | `@nitro-device-info/react-native/compat`의 `DeviceInfo` | `react-native-device-info` 15.x 형식의 함수 | `DeviceInfo.getModel()` |
+| `@nitro-device-info/react-native/compat/expo`의 `* as Device` | `expo-device`, `expo-application`과 같은 이름과 타입 | `Device.modelName` |
 | `@nitro-device-info/react-native`의 `{ useBatteryLevel }` | 값을 반환하는 React 훅 | `number \| null` |
 | `@nitro-device-info/react-native/compat`의 `{ useIsHeadphonesConnected }` | 호환 훅 결과 | `{ loading, result }` |
 | `@nitro-device-integrity/react-native`의 `{ DeviceIntegrityModule }` | 백엔드에서 검증하는 device attestation | [device attestation](/api/device-attestation) 참고 |
