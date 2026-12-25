@@ -13,6 +13,7 @@ import {
   usePowerState,
   type DeviceInfo,
 } from '@nitro-device-info/react-native';
+import * as Expo from '@nitro-device-info/react-native/compat/expo';
 import type { HybridObject } from 'nitro-core';
 
 type Member = Exclude<keyof DeviceInfo, keyof HybridObject>;
@@ -156,6 +157,26 @@ const EXPECTED_ERRORS: Partial<
   },
 };
 
+// The /compat/expo methods that must fail on each platform, with the error code.
+const EXPO_ERRORS: Record<
+  string,
+  Partial<Record<keyof typeof Expo, string>>
+> = {
+  ios: {
+    getAndroidId: 'ERR_UNAVAILABLE',
+    getInstallReferrerAsync: 'ERR_UNAVAILABLE',
+    getLastUpdateTimeAsync: 'ERR_UNAVAILABLE',
+    getMaxMemoryAsync: 'ERR_UNAVAILABLE',
+    isSideLoadingEnabledAsync: 'ERR_UNAVAILABLE',
+  },
+  android: {
+    getAppleStoreEnvironmentAsync: 'ERR_UNAVAILABLE',
+    getIosApplicationReleaseTypeAsync: 'ERR_UNAVAILABLE',
+    getIosIdForVendorAsync: 'ERR_UNAVAILABLE',
+    getIosPushNotificationServiceEnvironmentAsync: 'ERR_UNAVAILABLE',
+  },
+};
+
 type HookProbe = { use: () => unknown; valid: (v: unknown) => boolean };
 const isNumberOrNull = (v: unknown) => v === null || typeof v === 'number';
 const isBoolean = (v: unknown) => typeof v === 'boolean';
@@ -270,6 +291,36 @@ async function callMember(name: Member) {
   }
 }
 
+// Reads every /compat/expo constant and calls every method. A constant fails when
+// it exposes a core sentinel instead of Expo's null.
+async function callExpo(name: keyof typeof Expo) {
+  const item = `compat/expo:${name}`;
+  const start = performance.now();
+  const member: unknown = Expo[name];
+  if (typeof member !== 'function') {
+    const ok = !['unknown', '', -1, undefined].includes(member as string);
+    report(item, 'sync', ok, performance.now() - start, { value: member });
+    return;
+  }
+  const expected = EXPO_ERRORS[Platform.OS]?.[name];
+  try {
+    const value = await member('android.hardware.camera');
+    report(item, 'async', !expected, performance.now() - start, { value });
+  } catch (e) {
+    const code = (e as { code?: unknown }).code;
+    // An emulator without a signed-in Play Store has no install referrer.
+    const ok = expected
+      ? code === expected
+      : Platform.OS === 'android' &&
+        code === 'ERR_APPLICATION_INSTALL_REFERRER';
+    report(item, 'async', ok, performance.now() - start, {
+      error: errorMessage(e),
+      code,
+      ...(ok ? { expectedError: true } : {}),
+    });
+  }
+}
+
 class Boundary extends Component<
   { children: ReactNode; onError: (e: unknown) => void },
   { failed: boolean }
@@ -367,6 +418,10 @@ export default function SmokeApp() {
     (async () => {
       for (const name of Object.keys(MEMBERS).sort() as Member[]) {
         await callMember(name);
+      }
+      for (const name of Object.keys(Expo).sort() as (keyof typeof Expo)[]) {
+        if (name === 'DeviceType' || name === 'ApplicationReleaseType') continue;
+        await callExpo(name);
       }
       setPhase('hooks');
     })();

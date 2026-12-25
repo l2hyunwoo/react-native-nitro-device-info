@@ -7,6 +7,12 @@ on:
     branches: [v2]
   # The 2.x release workflow runs these checks before it publishes.
   workflow_call:
+    inputs:
+      full_validation:
+        description: Run every check for a release
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: read
@@ -26,19 +32,21 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
-      ios: ${{ github.event_name != 'pull_request' || steps.filter.outputs.ios == 'true' }}
-      android: ${{ github.event_name != 'pull_request' || steps.filter.outputs.android == 'true' }}
-      nitro_ui: ${{ github.event_name != 'pull_request' || steps.filter.outputs.nitro_ui == 'true' }}
+      ios: ${{ inputs.full_validation || github.event_name != 'pull_request' || steps.filter.outputs.ios == 'true' }}
+      android: ${{ inputs.full_validation || github.event_name != 'pull_request' || steps.filter.outputs.android == 'true' }}
+      nitro_ui: ${{ inputs.full_validation || github.event_name != 'pull_request' || steps.filter.outputs.nitro_ui == 'true' }}
+      validated_by_release: ${{ steps.release.outputs.validated == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       # Each filter lists what cannot affect the jobs, so an unknown path runs them.
       - name: Filter paths
         id: filter
-        if: ${{ github.event_name == 'pull_request' }}
+        if: ${{ !inputs.full_validation && github.event_name == 'pull_request' }}
         uses: dorny/paths-filter@7b450fff21473bca461d4b92ce414b9d0420d706 # v4.0.2
         with:
           predicate-quantifier: every
@@ -104,6 +112,18 @@ jobs:
               - '!.yarn/**'
               - '!.yarnrc.yml'
               - '!packages/mcp-server/**'
+
+      # The Release workflow validates a new version commit, iOS included, before it publishes.
+      # On any error, build iOS here too.
+      - name: Check whether Release validates this commit
+        id: release
+        if: ${{ !inputs.full_validation && github.event_name == 'push' && github.ref == 'refs/heads/v2' }}
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          validated=$(node scripts/release.cjs validated-by-release "$BEFORE") || validated=false
+          echo "Validated by Release: $validated"
+          echo "validated=$validated" >> "$GITHUB_OUTPUT"
 
   lint:
     name: Lint
@@ -214,7 +234,7 @@ jobs:
 
       # The hooks import the package by name, which resolves to the built types.
       - name: Check public DeviceType union
-        run: yarn tsc --noEmit --strict --skipLibCheck --module esnext --moduleResolution bundler --target es2022 --jsx react-jsx packages/react-native/src/__tests__/device-type.typetest.ts
+        run: yarn tsc --noEmit --strict --skipLibCheck --module esnext --moduleResolution bundler --target es2022 --jsx react-jsx packages/react-native/src/__tests__/device-type.typetest.ts packages/react-native/src/__tests__/compat-expo.typetest.ts
 
       - name: Run library tests
         run: yarn workspace @nitro-device-info/react-native test --runInBand
@@ -251,12 +271,13 @@ jobs:
       - name: Run MCP server tests
         run: yarn workspace @nitro-device-info/mcp-server test
 
+  # One job builds both hosts because macOS runners are scarce.
   build-ios:
     name: Build iOS
     needs: changes
-    if: ${{ needs.changes.outputs.ios == 'true' }}
+    if: ${{ (needs.changes.outputs.ios == 'true' || needs.changes.outputs.nitro_ui == 'true') && needs.changes.outputs.validated_by_release != 'true' }}
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -265,9 +286,11 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
-          cache: 'yarn'
+          # A NitroUI-only run does not install with Yarn, so it has no cache to save.
+          cache: ${{ needs.changes.outputs.ios == 'true' && 'yarn' || '' }}
 
       - name: Cache React Native SwiftPM artifacts
+        if: ${{ needs.changes.outputs.ios == 'true' }}
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/Library/Caches/ReactNative/spm-artifacts
@@ -276,23 +299,49 @@ jobs:
             ${{ runner.os }}-rn-spm-
 
       - name: Install dependencies
+        if: ${{ needs.changes.outputs.ios == 'true' }}
         run: yarn install --immutable
 
       - name: Build library
+        if: ${{ needs.changes.outputs.ios == 'true' }}
         run: yarn prepare
 
       # Nitro v1 builds iOS through Swift Package Manager (react-native spm), not CocoaPods.
       - name: Set up Swift packages
+        if: ${{ needs.changes.outputs.ios == 'true' }}
         working-directory: example/showcase
         run: yarn react-native spm --yes
 
       - name: Build iOS app
+        if: ${{ needs.changes.outputs.ios == 'true' }}
         working-directory: example/showcase/ios
         run: |
           set -o pipefail
           xcodebuild -project NitroDeviceInfoExample.xcodeproj -scheme NitroDeviceInfoExample \
             -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/ci -quiet CODE_SIGNING_ALLOWED=NO build
+
+      - name: Setup Bun
+        if: ${{ !cancelled() && needs.changes.outputs.nitro_ui == 'true' }}
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # The example copies the package through `file:`, so generate its nitrogen code first.
+      - name: Install the NitroUI package
+        if: ${{ !cancelled() && needs.changes.outputs.nitro_ui == 'true' }}
+        working-directory: packages/nitro-ui
+        run: bun install --frozen-lockfile && bun run specs
+
+      - name: Install the NitroUI example
+        if: ${{ !cancelled() && needs.changes.outputs.nitro_ui == 'true' }}
+        working-directory: example-nitro-ui
+        run: bun install --frozen-lockfile
+
+      - name: Build the NitroUI example
+        if: ${{ !cancelled() && needs.changes.outputs.nitro_ui == 'true' }}
+        working-directory: example-nitro-ui
+        run: bun run nitro-ui ios --build-only
 
   build-android:
     name: Build Android
@@ -336,19 +385,11 @@ jobs:
         working-directory: example/showcase/android
         run: ./gradlew :app:assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon --console=plain
 
-  build-nitro-ui:
-    name: Build NitroUI (${{ matrix.platform }})
+  build-nitro-ui-android:
+    name: Build NitroUI (android)
     needs: changes
     if: ${{ needs.changes.outputs.nitro_ui == 'true' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: android
-            runner: ubuntu-26.04
-          - platform: ios
-            runner: xcode-27
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
       - name: Checkout
@@ -360,14 +401,12 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
 
       - name: Setup Java
-        if: matrix.platform == 'android'
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Cache Gradle
-        if: matrix.platform == 'android'
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
@@ -388,23 +427,22 @@ jobs:
 
       - name: Build the NitroUI example
         working-directory: example-nitro-ui
-        run: |
-          if [[ "${{ matrix.platform }}" == android ]]; then
-            bun run nitro-ui android --build-only --abi x86_64
-          else
-            bun run nitro-ui ios --build-only
-          fi
+        run: bun run nitro-ui android --build-only --abi x86_64
 
   # The only check to mark as required: a skipped job reports success, so this job reads the results itself.
   # Keep always(): with !cancelled() a cancelled run would skip this job and count as passed.
   ci-gate:
     name: CI gate
     if: ${{ always() }}
-    needs: [changes, lint, public-api, test, mcp-server, build-ios, build-android, build-nitro-ui]
+    needs: [changes, lint, public-api, test, mcp-server, build-ios, build-android, build-nitro-ui-android]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - name: Require every job to pass or be out of scope
         env:
           NEEDS: ${{ toJSON(needs) }}
-        run: jq -e '.changes.result == "success" and all(.[]; .result == "success" or .result == "skipped")' <<< "$NEEDS"
+          # A release publishes after this job, so nothing may be skipped there.
+          FULL: ${{ inputs.full_validation == true }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e --argjson full "$FULL" '.changes.result == "success" and all(.[]; .result == "success" or (.result == "skipped" and ($full | not)))' <<< "$NEEDS"

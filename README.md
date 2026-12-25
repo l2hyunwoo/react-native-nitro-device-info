@@ -15,14 +15,14 @@ A high-performance device information library for React Native, built on [Nitro 
 
 ## 2.x prerelease
 
-This branch builds 2.x on Nitro v1 for two hosts: [`@nitro-device-info/react-native`](packages/react-native/README.md) and [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). Install them with the `next` tag. 2.x needs iOS 16.0+ and builds iOS with Swift Package Manager. The rest of this README describes 1.x. See the [2.x guide](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md) for installation and the Nitro and NitroUI version table.
+This branch builds 2.x on Nitro v1 for two hosts: [`@nitro-device-info/react-native`](packages/react-native/README.md) and [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). Install them with the `next` tag. 2.x needs iOS 16.0+ and builds iOS with Swift Package Manager. On Android, React Native 0.89 needs [one temporary Gradle setting](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md#react-native-089-on-android). The rest of this README describes 1.x. See the [2.x guide](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md) for installation and the Nitro and NitroUI version table.
 
 ## Features
 
 - 🚀 **Zero-overhead JSI bindings** - Direct JavaScript-to-native communication
 - 📱 **100+ device properties** - Comprehensive device information
 - 📦 **TypeScript-first** - Full type definitions included
-- 🔄 **Drop-in compatible** - Bundled compat layer + codemod for `react-native-device-info`; familiar `expo-device` APIs too
+- 🔄 **Drop-in compatible** - Bundled compat layers + codemod for `react-native-device-info`, `expo-device`, and `expo-application`
 
 ## Installation
 
@@ -201,9 +201,9 @@ Android headphone detection distinguishes wired/USB headsets (USB on API 26+) fr
 > **Need server-verifiable attestation?** The local checks above are bypassable.
 > For hardware-backed, server-verified attestation (Play Integrity on Android,
 > App Attest / DeviceCheck on iOS), use the opt-in
-> [`react-native-nitro-device-integrity`](packages/react-native-nitro-device-integrity)
+> [`@nitro-device-integrity/react-native`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/v2)
 > package. It issues tokens your backend verifies — see its
-> [README](packages/react-native-nitro-device-integrity/README.md).
+> [README](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/v2/README.md).
 
 ## API Reference
 
@@ -294,6 +294,16 @@ documented placeholder values. Want maximum performance? The native API (`Device
 direct property access and synchronous getters. See the
 [Migration Guide](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/migration) for the
 full mapping, caveats, and the optional native-API path.
+
+## Migration from expo-device and expo-application
+
+`react-native-nitro-device-info/compat/expo` exports the same names and types as `expo-device` and `expo-application`. Rewrite the imports with one command:
+
+```bash
+npx react-native-nitro-device-info migrate --expo
+```
+
+A few values differ from Expo. Review the [differences](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/migration#expo-differences) first.
 
 ## Acknowledgement
 

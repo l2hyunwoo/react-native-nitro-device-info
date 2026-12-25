@@ -16,7 +16,10 @@ import {
   usePowerState,
 } from '@nitro-device-info/nitro-ui';
 
-const SERVER = 'http://localhost:8135';
+// The dev server port plus 54, so apps that other checkouts left running on this machine do not
+// connect to the script. Also in scripts/listeners-e2e.mjs.
+const DEV_PORT = Number(DevBundles.getServerURL().match(/:(\d+)/)![1]);
+const SERVER = `http://localhost:${DEV_PORT + 54}`;
 
 const post = (type: string, name: string, value: unknown) =>
   fetch(`${SERVER}/event`, {
@@ -132,7 +135,7 @@ function ListenersApp() {
           await post('done', id, value);
           if (name === 'reload') {
             // Otherwise a Debug build can open the dev launcher instead of this screen.
-            DevBundles.openAfterRestart(DevBundles.getServerURL(), false);
+            DevBundles.openAfterRestart(DevBundles.getServerURL());
             return Application.reloadRuntime();
           }
         } catch (e) {

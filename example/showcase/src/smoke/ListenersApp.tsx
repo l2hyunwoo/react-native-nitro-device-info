@@ -2,7 +2,7 @@
 // started with NITRO_SMOKE=listeners (see metro.config.js). The script sends commands
 // over HTTP, changes the system state from outside, and times the events posted back.
 import { useEffect, useState } from 'react';
-import { DevSettings, Text } from 'react-native';
+import { DevSettings, Text, TurboModuleRegistry } from 'react-native';
 import {
   createDeviceInfo,
   DeviceInfoModule,
@@ -15,7 +15,13 @@ import {
   usePowerState,
 } from '@nitro-device-info/react-native';
 
-const SERVER = 'http://localhost:8135';
+// The Metro port plus 54, so apps that other checkouts left running on this machine do not
+// connect to the script. Also in scripts/listeners-e2e.mjs.
+const { scriptURL } = (
+  TurboModuleRegistry.getEnforcing('SourceCode') as any
+).getConstants() as { scriptURL: string };
+const METRO_PORT = Number(scriptURL.match(/^https?:\/\/[^/]+:(\d+)\//)![1]);
+const SERVER = `http://localhost:${METRO_PORT + 54}`;
 
 const post = (type: string, name: string, value: unknown) =>
   fetch(`${SERVER}/event`, {

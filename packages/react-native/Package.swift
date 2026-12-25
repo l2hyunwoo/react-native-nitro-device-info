@@ -2,6 +2,14 @@
 
 import PackageDescription
 
+// Written by scripts/materialize.mjs. SwiftPM caches the evaluated manifest until this file changes,
+// so listing the directory here would miss files that a package upgrade adds.
+let iosSources: [String] = [
+  "ios/DeviceInfo.swift",
+  "ios/EventSource.swift",
+  "ios/InstallEnvironmentResolver.swift",
+]
+
 let package = Package(
   name: "NitroDeviceInfo",
   platforms: [.iOS(.v16)]
@@ -9,7 +17,7 @@ let package = Package(
 
 // Nitrogen generates the native targets below when you run `yarn nitrogen`.
 // Swift 5 mode matches the NitroUI package, so the shared Swift source compiles under the same rules.
-addNitrogenTargets(to: package, swiftSources: ["ios/DeviceInfo.swift", "ios/EventSource.swift", "ios/InstallEnvironmentResolver.swift"], swiftSettings: [.swiftLanguageMode(.v5)])
+addNitrogenTargets(to: package, swiftSources: iosSources, swiftSettings: [.swiftLanguageMode(.v5)])
 
 // SwiftPM has no build rule for a privacy manifest in a source directory, so ship it as a resource instead.
 if let target = package.targets.first(where: { $0.name == "NitroDeviceInfo" }) {

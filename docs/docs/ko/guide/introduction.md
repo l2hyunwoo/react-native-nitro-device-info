@@ -57,6 +57,6 @@ React Native와 Nitro 버전에 따라 더 높은 플랫폼 버전이 필요할 
 
 [로컬 무결성 검사](/api/device-integrity)는 루팅 또는 탈옥 징후를 탐지합니다. 우회할 수 있는 검사이므로 기기의 신뢰성을 증명하지 않습니다.
 
-백엔드에서 검증할 토큰이 필요하면 별도 선택 패키지인 [`react-native-nitro-device-integrity`](/api/device-attestation)를 사용하세요.
+백엔드에서 검증할 토큰이 필요하면 별도 선택 패키지인 [`@nitro-device-integrity/react-native`](/api/device-attestation)를 사용하세요.
 
 구조와 성능 측정 방법은 [Nitro Module을 사용하는 이유](/guide/why-nitro-module)에서 설명합니다.

@@ -47,6 +47,7 @@ final class DeviceInfo: HybridDeviceInfoSpec {
   )
 
   private lazy var locationEnabledEvents = EventSource(
+    readMayBlock: true,
     read: { [weak self] in self?.getIsLocationEnabled() },
     observe: observeLocationServices()
   )
@@ -1002,7 +1003,13 @@ final class DeviceInfo: HybridDeviceInfoSpec {
 
   var radioVersion: String { "unknown" }
 
-  var buildId: String { "unknown" }
+  var buildId: String {
+    var size = 0
+    guard sysctlbyname("kern.osversion", nil, &size, nil, 0) == 0, size > 0 else { return "unknown" }
+    var buffer = [CChar](repeating: 0, count: size)
+    guard sysctlbyname("kern.osversion", &buffer, &size, nil, 0) == 0 else { return "unknown" }
+    return String(cString: buffer)
+  }
 
   // MARK: - iOS Platform
 

@@ -47,10 +47,14 @@ trap cleanup EXIT
 die() { echo "smoke: $*" >&2; exit 1; }
 
 expected=$(node "$root/scripts/compare-public-api.mjs" | node -e '
-  const api = JSON.parse(require("fs").readFileSync(0, "utf8"))["."];
+  const entries = JSON.parse(require("fs").readFileSync(0, "utf8"));
+  const api = entries["."];
   const members = Object.keys(api.DeviceInfo.interface.members).length;
   const hooks = Object.keys(api).filter((n) => /^use[A-Z]/.test(n)).length;
-  console.log(members + hooks);')
+  // /compat/expo is RN-only; its types and enums have no value to read.
+  const expo = process.argv[1] !== "rn" ? 0
+    : Object.values(entries["./compat/expo"]).filter((e) => e.value !== undefined).length;
+  console.log(members + hooks + expo);' "$host")
 echo "smoke: expecting $expected items"
 
 if [[ $host == rn ]]; then
