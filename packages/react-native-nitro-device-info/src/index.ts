@@ -8,6 +8,7 @@ import type {
   NavigationMode,
   InstallEnvironment,
 } from './DeviceInfo.nitro';
+import { withNotice } from './deprecations';
 
 export type DeviceType = NitroDeviceType;
 
@@ -81,7 +82,10 @@ export const DeviceInfoModule: DeviceInfo = new Proxy({} as DeviceInfo, {
     // lose its `this`.
     const instance = getNativeInstance();
     const value = instance[prop as keyof DeviceInfo];
-    return typeof value === 'function' ? value.bind(instance) : value;
+    const result = typeof value === 'function' ? value.bind(instance) : value;
+    return typeof __DEV__ !== 'undefined' && __DEV__
+      ? withNotice(prop, result)
+      : result;
   },
   has(_target, prop) {
     return Reflect.has(getNativeInstance(), prop);
