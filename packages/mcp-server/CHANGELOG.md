@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+### Patch Changes
+
+- 06b01a8: Update the bundled documentation: iOS needs CocoaPods, and new React Native 0.89 apps must switch from Swift Package Manager.
+
 ## 1.2.1
 
 ### Patch Changes

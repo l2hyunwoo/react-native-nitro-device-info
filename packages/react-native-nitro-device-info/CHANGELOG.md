@@ -2,6 +2,13 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 1.10.1
+
+### Patch Changes
+
+- 69902d9: On iOS, `addLocationEnabledListener()` no longer blocks JavaScript until the system location services answer. Until then, other events also arrive on time, and removing listeners does not wait.
+- 06b01a8: Rebuild the native bindings with Nitro 0.37.2 and verify support for React Native 0.89 with CocoaPods. The `react-native-nitro-modules` requirement stays at `>=0.35.0 <1.0.0`. Swift Package Manager is not supported, because `react-native-nitro-modules` 0.x has no `Package.swift`.
+
 ## 1.10.0
 
 ### Minor Changes
