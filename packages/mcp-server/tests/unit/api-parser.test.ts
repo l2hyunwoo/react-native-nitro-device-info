@@ -117,6 +117,19 @@ export interface DeviceInfo extends HybridObject<{}> {
       expect(api.category).toBe('system-resources');
     });
 
+    it.each([
+      'getFoldPosture(): Promise<FoldPosture>;',
+      'addFoldPostureListener(listener: (posture: FoldPosture) => void): () => void;',
+      'getIsTabletSized(): boolean;',
+    ])('should categorize foldable APIs by name: %s', (member) => {
+      const [api] = parseDeviceInfoContent(`
+export interface DeviceInfo extends HybridObject<{}> {
+  /** A value of the device. */
+  ${member}
+}`);
+      expect(api.category).toBe('device-capabilities');
+    });
+
     it('should categorize device-info APIs', () => {
       const api = apis.find(a => a.name === 'deviceId');
       expect(api).toBeDefined();
