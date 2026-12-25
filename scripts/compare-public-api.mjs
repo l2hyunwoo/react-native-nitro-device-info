@@ -21,6 +21,7 @@ const ts = createRequire(path.join(repoRoot, 'package.json'))('typescript');
 const ENTRIES = {
   '.': 'src/index.ts',
   './compat': 'src/compat/index.ts',
+  './compat/expo': 'src/compat/expo.ts',
   'web (browser condition / .web.ts)': 'src/index.web.ts',
 };
 
@@ -28,9 +29,32 @@ const typeFlags =
   ts.TypeFormatFlags.NoTruncation |
   ts.TypeFormatFlags.UseSingleQuotesForStringLiteralType;
 
+// Keeps the entries the package publishes, so one that only one side has shows as a difference.
+// An export this script does not know is an error: it would otherwise never be compared.
+function publishedEntries(pkgDir, knownEntries) {
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8')
+  );
+  const published = Object.keys(manifest.exports).filter(
+    (entry) => entry !== './package.json'
+  );
+  const unknown = published.filter((entry) => !(entry in knownEntries));
+  if (unknown.length) {
+    throw new Error(
+      `${manifest.name}: ${unknown.join(', ')} is exported but not compared; add it to ENTRIES`
+    );
+  }
+  return Object.fromEntries(
+    Object.entries(knownEntries).filter(
+      ([entry]) => !entry.startsWith('.') || published.includes(entry)
+    )
+  );
+}
+
 // configDir supplies tsconfig.build.json; the NitroUI package has none and uses the RN one.
-function extract(root, pkgRel, entries = ENTRIES, configDir = pkgRel) {
+function extract(root, pkgRel, knownEntries = ENTRIES, configDir = pkgRel) {
   const pkgDir = path.join(root, pkgRel);
+  const entries = publishedEntries(pkgDir, knownEntries);
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'public-api-dts-'));
   try {
     const config = ts.getParsedCommandLineOfConfigFile(
@@ -113,14 +137,21 @@ function describe(checker, exported, file) {
     typeOnly && sym.flags & ts.SymbolFlags.Class
       ? sym.declarations.find(ts.isClassDeclaration)
       : undefined;
-  if (!specClass && sym.flags & (ts.SymbolFlags.Class | ts.SymbolFlags.Enum)) {
-    // shortcut: classes and enums are not serialized structurally; add it when the package exports one.
-    throw new Error(
-      `${exported.getName()}: exported class/enum is not supported`
-    );
+  if (!specClass && sym.flags & ts.SymbolFlags.Class) {
+    // shortcut: classes are not serialized structurally; add it when the package exports one.
+    throw new Error(`${exported.getName()}: exported class is not supported`);
   }
   const out = {};
   if (typeOnly) out.typeOnly = true;
+  if (sym.flags & ts.SymbolFlags.Enum) {
+    out.enum = Object.fromEntries(
+      [...sym.exports.values()].map((m) => [
+        m.getName(),
+        checker.getConstantValue(m.valueDeclaration),
+      ])
+    );
+    return out;
+  }
   if (!specClass && sym.flags & ts.SymbolFlags.Value) {
     out.value = checker.typeToString(
       checker.getTypeOfSymbolAtLocation(sym, file),
