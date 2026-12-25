@@ -688,12 +688,14 @@ async function checkEvents() {
   await sleep(600);
   await platform.checkResources(() => command('resources'));
   for (const [label, trigger, expected, prepare] of ALL_EVENTS ? platform.changes : []) {
+    // The event of a change that `prepare` makes can arrive before the trigger.
+    const from = Date.now();
     await prepare?.();
     const start = Date.now();
     trigger();
     const triggerMs = Date.now() - start;
     for (const [name, match] of Object.entries(expected)) {
-      const event = await waitFor((e) => e.name === name && match(e.value), start, 5000);
+      const event = await waitFor((e) => e.name === name && match(e.value), from, 5000);
       const ms = event && event.at - start;
       check(`${label} -> ${name}`, ms < LIMIT_MS, event ? `${ms}ms` : 'no event');
     }
