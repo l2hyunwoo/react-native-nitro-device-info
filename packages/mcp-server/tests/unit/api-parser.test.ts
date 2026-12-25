@@ -129,6 +129,9 @@ export interface DeviceInfo extends HybridObject<{}> {
       ['readonly socModel: string;', 'android-platform'],
       ['getIsDeveloperOptionsEnabled(): boolean;', 'android-platform'],
       ['getWebViewVersion(): string;', 'network'],
+      ['getFoldPosture(): Promise<FoldPosture>;', 'device-capabilities'],
+      ['addFoldPostureListener(listener: (posture: FoldPosture) => void): () => void;', 'device-capabilities'],
+      ['getIsTabletSized(): boolean;', 'device-capabilities'],
     ])('should categorize by name: %s', (member, category) => {
       const [api] = parseDeviceInfoContent(`
 export interface DeviceInfo extends HybridObject<{}> {
