@@ -164,7 +164,7 @@ console.log(batteryLevel < 0
 
 ### Device Attestation
 
-The server does not index the attestation APIs. They are in a separate package, [`react-native-nitro-device-integrity`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity).
+The server does not index the attestation APIs. They are in a separate package, [`@nitro-device-integrity/react-native`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/v2).
 
 ### Documentation snapshot
 

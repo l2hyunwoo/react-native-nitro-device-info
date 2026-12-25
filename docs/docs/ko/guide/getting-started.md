@@ -24,31 +24,31 @@ React Native 프로젝트에 `@nitro-device-info/react-native`를 설치하고 �
 
 ```bash
 # npm
-npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 
 # yarn
-yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 
 # pnpm
-pnpm add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+pnpm add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
 
 NitroUI 앱에는 `@nitro-device-info/nitro-ui@next`를 설치하세요(`bun add @nitro-device-info/nitro-ui@next`). [2.x 안내](/guide/v2)를 참고하세요.
 
-> **필수**: `react-native-nitro-modules`와 `nitro-core`는 정확히 `1.0.0-alpha.nightly.137.gd4793c40b8b8`을 설치하세요. Nitro v1 nightly 버전끼리는 호환되지 않습니다.
+> **필수**: `react-native-nitro-modules`와 `nitro-core`는 정확히 `1.0.0-nightly.145.g8bde43445887`을 설치하세요. Nitro v1 nightly 버전끼리는 호환되지 않습니다.
 
 ## 플랫폼 설정 {#platform-setup}
 
 ### iOS 설정 {#ios-configuration}
 
-Nitro v1은 iOS를 Swift Package Manager로 빌드합니다. 패키지를 설치한 뒤 앱 디렉터리에서 Swift 패키지를 설정하세요.
+Nitro v1은 iOS를 Swift Package Manager로 빌드합니다. iOS deployment target을 먼저 16.0 이상으로 설정한 뒤 앱 디렉터리에서 Swift 패키지를 설정하세요.
 
 ```sh
 # CocoaPods를 쓰는 앱: 변경 사항을 커밋한 뒤 전환
 npx react-native spm add --deintegrate --yes
 
 # 이미 Swift Package Manager를 쓰는 앱
-npx react-native spm --yes
+npx react-native spm update
 ```
 
 전환할 때 바뀌는 내용은 [2.x 안내](/guide/v2#react-native)를 참고하세요.
@@ -76,6 +76,8 @@ iOS에서 `getUptime()`과 `startupTime`은 표에 적힌 앱 이벤트 시간 �
 iOS 앱을 빌드하거나 아카이브한 뒤 라이브러리의 `PrivacyInfo.xcprivacy`가 앱에 포함됐는지 확인하세요. 예를 들어 `find <YourApp>.app -path '*NitroDeviceInfo*' -name PrivacyInfo.xcprivacy`를 실행합니다. 기존 앱 수준의 privacy info manifest는 그대로 둘 수 있습니다.
 
 ### Android 설정 {#android-configuration}
+
+**React Native 0.89:** [2.x 안내](/guide/v2#react-native-089-on-android)의 임시 C++ 플래그를 `android/build.gradle`에 추가하세요. 없으면 `react-native-nitro-modules`가 빌드되지 않습니다.
 
 Android 앱을 다시 빌드하면 Gradle의 autolinking으로 라이브러리를 등록합니다. 권한이 필요한 API에는 추가 설정이 필요할 수 있습니다. [Expo 설정](/guide/expo-setup)을 참고하세요.
 

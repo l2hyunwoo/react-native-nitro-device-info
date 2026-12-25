@@ -13,7 +13,8 @@
  *     NITRO_SMOKE=listeners react-native start --port <METRO_PORT>
  *   nitro-ui (in example-nitro-ui, after `nitro-ui prepare`):
  *     NITRO_DEV_SERVER_URL=http://localhost:<METRO_PORT> bun node_modules/nitro-ui-bundler/src/dev.ts \
- *       src/listeners.tsx --ios-project ios/NitroUI.xcodeproj --ios-scheme NitroUI --react-compiler true
+ *       src/listeners.tsx --ios-project ios/NitroUI.xcodeproj --ios-scheme NitroUI --react-compiler true \
+ *       --root . --plugins '[]'
  *
  * Environment:
  *   ANDROID_SERIAL  emulator serial (android only, required; needs a google_apis image for adb root)
@@ -474,8 +475,8 @@ function android() {
 function ios() {
   const udid = required('IOS_UDID');
   const simctl = (...args) => run('xcrun', ['simctl', ...args]);
-  const pid = () =>
-    simctl('spawn', udid, 'launchctl', 'list').split('\n').find((line) => line.includes(APP)).split('\t')[0];
+  const pid = (name = APP) =>
+    simctl('spawn', udid, 'launchctl', 'list').split('\n').find((line) => line.includes(name)).split('\t')[0];
   const lldb = (expression) =>
     run('xcrun', ['lldb', '--batch', '-p', pid(), '-o', 'expr -l objc -- @import UIKit', '-o', `expr -l objc -O -- ${expression}`, '-o', 'detach']);
   const setLocation = (on) => {
@@ -549,6 +550,16 @@ function ios() {
       location(false),
       location(true),
     ],
+    /** Stops the process that answers location calls, like a device where it is slow. Returns a function that continues it. */
+    suspendLocationServices() {
+      const locationd = Number(pid('com.apple.locationd'));
+      process.kill(locationd, 'SIGSTOP');
+      return () => process.kill(locationd, 'SIGCONT');
+    },
+    leaveAndReturn() {
+      simctl('launch', udid, 'com.apple.Preferences');
+      simctl('launch', udid, APP);
+    },
     pid,
     observers,
     registrations() {
@@ -591,6 +602,34 @@ function ios() {
     },
     expected: 10,
   };
+}
+
+/** Location services can take seconds to answer. Expects low power mode to be on and everything to be subscribed. */
+async function checkSuspendedLocationServices() {
+  const isQuick = (done) => Promise.race([done.then(() => true), sleep(LIMIT_MS)]);
+  await command('unsubscribe');
+  const from = Date.now();
+  const resume = platform.suspendLocationServices();
+  let subscribed;
+  let unsubscribed;
+  try {
+    subscribed = command('subscribe');
+    check('subscribing does not wait for location services', await isQuick(subscribed));
+    platform.leaveAndReturn();
+    await sleep(500);
+    platform.lowPower(false);
+    check('other events do not wait for location services',
+      await waitFor((e) => e.type === 'event' && e.name === 'lowPower' && e.value === false, from, LIMIT_MS));
+    unsubscribed = command('unsubscribe');
+    check('unsubscribing does not wait for location services', await isQuick(unsubscribed));
+  } finally {
+    resume();
+  }
+  await Promise.all([subscribed, unsubscribed]);
+  platform.lowPower(true);
+  await command('subscribe');
+  await sleep(1000);
+  check('no location event without a change', !events.some((e) => e.at >= from && e.type === 'event' && e.name === 'location'));
 }
 
 /** Checks charging, the refresh rate, and values without an event against what system tools report. */
@@ -719,6 +758,7 @@ async function checkEvents() {
   console.log('getters', JSON.stringify(await command('read')));
   const during = platform.registrations();
   check('one registration per event with hooks and listeners', during.registered === platform.expected && during.thermalListeners === platform.expectedThermalListeners, JSON.stringify(during));
+  if (platform.suspendLocationServices && ALL_EVENTS) await checkSuspendedLocationServices();
 
   await command('unsubscribe');
   await command('unmountHooks');

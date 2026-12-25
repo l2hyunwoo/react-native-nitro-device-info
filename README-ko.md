@@ -15,14 +15,14 @@
 
 ## 2.x prerelease
 
-이 브랜치는 Nitro v1 기반 2.x를 두 호스트용으로 빌드합니다: [`@nitro-device-info/react-native`](packages/react-native/README-ko.md), [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). `next` 태그로 설치하세요. 2.x는 iOS 16.0 이상이 필요하고 iOS를 Swift Package Manager로 빌드합니다. 이 README의 나머지 내용은 1.x 기준입니다. 설치 방법과 Nitro·NitroUI 버전 표는 [2.x 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md)를 참고하세요.
+이 브랜치는 Nitro v1 기반 2.x를 두 호스트용으로 빌드합니다: [`@nitro-device-info/react-native`](packages/react-native/README-ko.md), [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). `next` 태그로 설치하세요. 2.x는 iOS 16.0 이상이 필요하고 iOS를 Swift Package Manager로 빌드합니다. Android에서 React Native 0.89를 쓰려면 [임시 Gradle 설정](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md#react-native-089-on-android) 하나가 필요합니다. 이 README의 나머지 내용은 1.x 기준입니다. 설치 방법과 Nitro·NitroUI 버전 표는 [2.x 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md)를 참고하세요.
 
 ## 기능
 
 - 🚀 **JSI 바인딩**: JavaScript와 네이티브 코드의 직접 통신
 - 📱 **100개 이상의 기기 속성**: 기기 정보와 시스템 상태 조회
 - 📦 **TypeScript 지원**: 전체 타입 정의 포함
-- 🔄 **호환 계층**: `react-native-device-info`용 `/compat`과 codemod, `expo-device` 사용자가 익숙하게 쓸 수 있는 API 제공
+- 🔄 **호환 계층**: `react-native-device-info`용 `/compat`, `expo-device`·`expo-application`용 `/compat/expo`, codemod 제공
 
 ## 설치
 
@@ -197,7 +197,7 @@ Android MAC 주소 getter는 5초 캐시를 공유하며 접근이 제한되거�
 
 Android 헤드폰 감지는 유선·USB 헤드셋(API 26 이상 USB 지원)과 Bluetooth를 구별합니다. 비동기·동기 getter가 같은 감지를 사용합니다.
 
-> **서버에서 검증하는 device attestation이 필요한가요?** 위 로컬 검사는 우회할 수 있습니다. 하드웨어 기반의 서버 검증(Play Integrity / App Attest / DeviceCheck)에는 선택 패키지 [`react-native-nitro-device-integrity`](packages/react-native-nitro-device-integrity/README-ko.md)를 사용하세요. 패키지가 발급한 토큰은 백엔드에서 검증해야 합니다.
+> **서버에서 검증하는 device attestation이 필요한가요?** 위 로컬 검사는 우회할 수 있습니다. 하드웨어 기반의 서버 검증(Play Integrity / App Attest / DeviceCheck)에는 선택 패키지 [`@nitro-device-integrity/react-native`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/v2/README-ko.md)를 사용하세요. 패키지가 발급한 토큰은 백엔드에서 검증해야 합니다.
 
 ## API 레퍼런스
 
@@ -283,6 +283,16 @@ import { getModel, useBatteryLevel } from 'react-native-nitro-device-info/compat
 ```
 
 호환 계층은 RNDI 15.x를 대상으로 합니다. 일부 사용 중단 예정·미지원 API는 문서에 명시한 fallback 값을 반환합니다. 네이티브 API(`DeviceInfoModule`)에서는 속성을 직접 읽거나 동기 getter를 호출할 수 있습니다. 전체 대응표, 주의 사항, 네이티브 API를 직접 사용하는 방법은 [마이그레이션 가이드](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/migration)를 참고하세요.
+
+## expo-device·expo-application에서 마이그레이션
+
+`react-native-nitro-device-info/compat/expo`는 `expo-device`, `expo-application`과 같은 이름과 타입을 export합니다. 명령 하나로 import 경로를 바꿀 수 있습니다.
+
+```bash
+npx react-native-nitro-device-info migrate --expo
+```
+
+일부 값은 Expo와 다릅니다. 먼저 [차이점](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/migration#expo-differences)을 확인하세요.
 
 ## 소개된 매체
 

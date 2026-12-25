@@ -52,6 +52,6 @@ Unsupported or unavailable values can be `"unknown"`, `-1`, `false`, or an empty
 
 [Local integrity checks](/api/device-integrity) detect root or jailbreak indicators. They are bypassable and do not prove that a device is trustworthy.
 
-For tokens that your backend verifies, use the separate, optional [`react-native-nitro-device-integrity` package](/api/device-attestation).
+For tokens that your backend verifies, use the separate, optional [`@nitro-device-integrity/react-native` package](/api/device-attestation).
 
 For the architecture and measurement guidance, read [Why Nitro Module](/guide/why-nitro-module).
