@@ -47,7 +47,7 @@ Monorepo for `react-native-nitro-device-info` (version in the library package.js
 
 | Directory | Purpose |
 |-----------|---------|
-| `packages/react-native-nitro-device-info/` | Main library (see `packages/react-native-nitro-device-info/AGENTS.md`) |
+| `packages/react-native-nitro-device-info/` | Main library (see `packages/AGENTS.md`) |
 | `packages/mcp-server/` | MCP server for AI tools (see `packages/mcp-server/AGENTS.md`) |
 | `example/showcase/` | Demo app displaying all properties (see `example/showcase/AGENTS.md`) |
 | `example/benchmark/` | Performance benchmark app (see `example/benchmark/AGENTS.md`) |

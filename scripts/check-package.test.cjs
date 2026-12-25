@@ -136,6 +136,8 @@ for (const [directory, file] of [
   ['react-native-nitro-device-info', 'src/DeviceInfo.nitro.ts'],
   ['react-native-nitro-device-info', 'plugin/build/withDeviceInfo.js'],
   ['react-native-nitro-device-info', 'app.plugin.js'],
+  ['react-native-nitro-device-info', 'AGENTS.md'],
+  ['react-native-nitro-device-info', 'docs/api/device-info.md'],
   ['mcp-server', 'data/DeviceInfo.nitro.ts'],
   ['mcp-server', 'data/README.md'],
   ['mcp-server', 'data/docs'],
@@ -150,6 +152,18 @@ for (const [directory, file] of [
     );
   });
 }
+
+test('rejects contributor AGENTS.md files', () => {
+  const filename = changedArchive(
+    'react-native-nitro-device-info',
+    (packageRoot) =>
+      fs.writeFileSync(path.join(packageRoot, 'ios/AGENTS.md'), 'notes\n')
+  );
+  assert.throws(
+    () => checkPackage(filename),
+    /Contributor AGENTS.md files must not be published/
+  );
+});
 
 test('loads the packed Expo plugin instead of a workspace copy', () => {
   const filename = changedArchive(
