@@ -40,6 +40,7 @@ const CATEGORY_KEYWORDS: Record<string, ApiCategory> = {
   storage: 'system-resources',
   uptime: 'system-resources',
   startup: 'system-resources',
+  thermal: 'system-resources',
 
   // Battery & Power
   battery: 'battery-power',
