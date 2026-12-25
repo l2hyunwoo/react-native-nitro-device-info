@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -17,6 +18,7 @@ import android.os.Debug
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.StatFs
 import android.os.SystemClock
 import android.provider.Settings
@@ -59,6 +61,34 @@ private data class BuildInfoCache(
 @SuppressLint("HardwareIds")
 @DoNotStrip
 class DeviceInfo : HybridDeviceInfoSpec() {
+    // Event Sources
+
+    private val events = DeviceEvents(this)
+
+    private val powerEvents =
+        events.source(
+            { getPowerState() },
+            observeBroadcasts(Intent.ACTION_BATTERY_CHANGED, PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+        )
+
+    private val lowPowerModeEvents =
+        events.source(
+            { isLowPowerMode() },
+            observeBroadcasts(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+        )
+
+    private val headphonesEvents =
+        events.source(
+            { HeadphonesState(getIsWiredHeadphonesConnected(), getIsBluetoothHeadphonesConnected()) },
+            observeAudioDevices(),
+        )
+
+    private val locationEnabledEvents =
+        events.source(
+            { getIsLocationEnabled() },
+            observeBroadcasts(LocationManager.MODE_CHANGED_ACTION),
+        )
+
     // Private Properties & Caches
 
     private val context: Context
@@ -358,23 +388,26 @@ class DeviceInfo : HybridDeviceInfoSpec() {
     }
 
     override fun getPowerState(): PowerState {
-        val level = getBatteryLevel()
-        val isCharging = batteryManager.isCharging
-
+        // BatteryManager.isCharging can lag behind the status, so it is only the fallback for
+        // devices that do not report BATTERY_PROPERTY_STATUS (added in API 26).
         val batteryState =
-            when {
-                batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS) ==
-                    BatteryManager.BATTERY_STATUS_FULL -> BatteryState.FULL
-                isCharging -> BatteryState.CHARGING
-                else -> BatteryState.UNPLUGGED
+            when (batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS)) {
+                BatteryManager.BATTERY_STATUS_FULL -> BatteryState.FULL
+                BatteryManager.BATTERY_STATUS_CHARGING -> BatteryState.CHARGING
+                BatteryManager.BATTERY_STATUS_DISCHARGING,
+                BatteryManager.BATTERY_STATUS_NOT_CHARGING,
+                -> BatteryState.UNPLUGGED
+                else -> if (batteryManager.isCharging) BatteryState.CHARGING else BatteryState.UNPLUGGED
             }
 
         return PowerState(
-            batteryLevel = level,
+            batteryLevel = getBatteryLevel(),
             batteryState = batteryState,
-            lowPowerMode = false,
+            lowPowerMode = isLowPowerMode(),
         )
     }
+
+    private fun isLowPowerMode(): Boolean = context.getSystemService<PowerManager>()?.isPowerSaveMode == true
 
     override fun getIsBatteryCharging(): Boolean {
         return batteryManager.isCharging
@@ -799,8 +832,15 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     override fun getInstallReferrer(): Promise<String> {
         return Promise.async {
+            // The library is absent when the app sets NitroDeviceInfo_enableInstallReferrer=false.
+            val referrerClient =
+                try {
+                    InstallReferrerClient.newBuilder(context).build()
+                } catch (e: NoClassDefFoundError) {
+                    return@async "unknown"
+                }
+
             return@async suspendCancellableCoroutine { continuation ->
-                val referrerClient = InstallReferrerClient.newBuilder(context).build()
                 val handler = Handler(Looper.getMainLooper())
 
                 val timeoutRunnable =
@@ -909,6 +949,42 @@ class DeviceInfo : HybridDeviceInfoSpec() {
             isDeviceCompromised()
         }
     }
+
+    // Event Listeners
+
+    override fun addPowerStateListener(listener: (state: PowerState) -> Unit): () -> Unit = listen(powerEvents, listener)
+
+    override fun addLowPowerModeListener(listener: (enabled: Boolean) -> Unit): () -> Unit = listen(lowPowerModeEvents, listener)
+
+    override fun addHeadphonesListener(listener: (state: HeadphonesState) -> Unit): () -> Unit = listen(headphonesEvents, listener)
+
+    /** `getBrightness()` is always -1 on Android, so there is never a change to report. */
+    override fun addBrightnessListener(listener: (brightness: Double) -> Unit): () -> Unit = {}
+
+    override fun addLocationEnabledListener(listener: (enabled: Boolean) -> Unit): () -> Unit = listen(locationEnabledEvents, listener)
+
+    override fun dispose() {
+        events.removeAll()
+        super.dispose()
+    }
+
+    protected fun finalize() {
+        events.removeAll()
+    }
+
+    private fun <T> listen(
+        source: DeviceEvents.Source<T>,
+        listener: (T) -> Unit,
+    ): () -> Unit {
+        val token = source.add(listener)
+        return { stopListening(source, token) }
+    }
+
+    /** A member, so the returned lambda keeps this instance alive for as long as JS can call it. */
+    private fun stopListening(
+        source: DeviceEvents.Source<*>,
+        token: Any,
+    ) = source.remove(token)
 
     // Windows Platform (Unsupported)
 

@@ -307,33 +307,35 @@ function MyComponent() {
 
 #### 커스텀 배터리 관찰 훅 {#custom-battery-monitoring-hook}
 
-다른 폴링 간격이나 추가 로직이 필요하면 내장 훅을 확장할 수 있습니다.
+직접 만든 로직이 필요하면 네이티브 이벤트 리스너를 구독하세요.
 
 ```typescript
 import { useEffect, useState } from 'react';
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
 import type { PowerState } from 'react-native-nitro-device-info';
 
-// Custom hook with configurable polling interval
-export function useBatteryMonitor(intervalMs: number = 5000) {
+// Custom hook that also logs each change
+export function useBatteryMonitor() {
   const [powerState, setPowerState] = useState<PowerState>(
     DeviceInfoModule.getPowerState()
   );
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setPowerState(DeviceInfoModule.getPowerState());
-    }, intervalMs);
+    const unsubscribe = DeviceInfoModule.addPowerStateListener((state) => {
+      console.log('Power state changed', state);
+      setPowerState(state);
+    });
+    setPowerState(DeviceInfoModule.getPowerState());
 
-    return () => clearInterval(interval);
-  }, [intervalMs]);
+    return unsubscribe;
+  }, []);
 
   return powerState;
 }
 
 // Usage
 function BatteryMonitor() {
-  const powerState = useBatteryMonitor(5000); // Update every 5 seconds
+  const powerState = useBatteryMonitor();
 
   return (
     <View>

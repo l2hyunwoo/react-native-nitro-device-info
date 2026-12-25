@@ -66,37 +66,62 @@ function safeScreen(): WebScreen | undefined {
 interface BatteryManagerLike {
   level: number;
   charging: boolean;
+  addEventListener?: (type: string, listener: () => void) => void;
+  removeEventListener?: (type: string, listener: () => void) => void;
 }
 
 /**
  * Cached BatteryManager. `navigator.getBattery()` is async and not universally
  * supported, so we request it once at module load. Its live properties provide
- * current readings to the synchronous getters without event listeners.
+ * current readings to the synchronous getters.
  * It never rejects outward: failure leaves the cache `null` and getters fall back.
  */
 let batteryCache: BatteryManagerLike | null = null;
 
-function primeBatteryCache(): void {
-  const nav = safeNavigator();
-  const getBattery = nav?.getBattery;
-  if (typeof getBattery !== 'function' || nav === undefined) {
-    return;
-  }
+/** Settles once `batteryCache` holds its final value. */
+const batteryReady: Promise<void> = primeBatteryCache();
+
+async function primeBatteryCache(): Promise<void> {
   try {
-    getBattery
-      .call(nav)
-      .then((battery) => {
-        batteryCache = battery;
-      })
-      .catch(() => {
-        // Permission-gated or unsupported: keep the fallback, never reject.
-      });
+    batteryCache = (await safeNavigator()?.getBattery?.()) ?? null;
   } catch {
-    // Synchronous throw (some engines): keep the fallback.
+    // Unsupported or permission-gated: keep the fallback, never reject.
   }
 }
 
-primeBatteryCache();
+/** The browser exposes no event for this value, so the listener is never called. */
+const neverChanges = () => () => {};
+
+function addPowerStateListener(
+  listener: (state: PowerState) => void
+): () => void {
+  const emit = () => listener(webDeviceInfo.getPowerState());
+  let battery: BatteryManagerLike | null = null;
+  let removed = false;
+
+  const connect = () => {
+    battery = batteryCache;
+    battery?.addEventListener?.('levelchange', emit);
+    battery?.addEventListener?.('chargingchange', emit);
+  };
+
+  if (batteryCache !== null) {
+    connect();
+  } else {
+    batteryReady.then(() => {
+      if (removed || batteryCache === null) return;
+      connect();
+      // The getters switched from the fallback to a real reading.
+      emit();
+    });
+  }
+
+  return () => {
+    removed = true;
+    battery?.removeEventListener?.('levelchange', emit);
+    battery?.removeEventListener?.('chargingchange', emit);
+  };
+}
 
 /**
  * Map the current browser battery reading to the native `BatteryState` enum.
@@ -304,6 +329,13 @@ const webDeviceInfo: DeviceInfo = {
   // Device integrity / security
   isDeviceCompromised: () => false,
   verifyDeviceIntegrity: () => Promise.resolve(false),
+
+  // Event listeners
+  addPowerStateListener,
+  addLowPowerModeListener: neverChanges,
+  addHeadphonesListener: neverChanges,
+  addBrightnessListener: neverChanges,
+  addLocationEnabledListener: neverChanges,
 
   // Windows platform (unsupported)
   isMouseConnected: false,

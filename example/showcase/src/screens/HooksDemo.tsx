@@ -8,6 +8,7 @@ import {
   SafeAreaView,
 } from 'react-native';
 import {
+  DeviceInfoModule,
   useBatteryLevel,
   useBatteryLevelIsLow,
   usePowerState,
@@ -104,6 +105,18 @@ function ProgressBar({ value }: { value: number }) {
   );
 }
 
+function useLocationEnabled(): boolean | null {
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = DeviceInfoModule.addLocationEnabledListener(setEnabled);
+    setEnabled(DeviceInfoModule.getIsLocationEnabled());
+    return unsubscribe;
+  }, []);
+
+  return enabled;
+}
+
 export default function HooksDemo() {
   const batteryLevel = useBatteryLevel();
   const lowBattery = useBatteryLevelIsLow();
@@ -114,6 +127,7 @@ export default function HooksDemo() {
   const bluetoothHeadphones = useIsBluetoothHeadphonesConnected();
 
   const brightness = useBrightness();
+  const locationEnabled = useLocationEnabled();
 
   const batteryTs = useTimestampedValue(batteryLevel);
   const powerStateTs = useTimestampedValue(powerState);
@@ -185,13 +199,21 @@ export default function HooksDemo() {
           )}
         </Card>
 
+        {/* Event Listener Section */}
+        <Card title="📍 Location Services (event listener)">
+          <Row
+            label="Enabled"
+            value={locationEnabled === null ? 'Loading...' : locationEnabled ? 'Yes' : 'No'}
+          />
+        </Card>
+
         {/* Info Section */}
         <View style={styles.infoSection}>
           <Text style={styles.infoText}>
             Values update automatically as device state changes.
           </Text>
           <Text style={styles.infoText}>
-            Try plugging in headphones or changing brightness to see updates.
+            Try plugging in headphones, or turning on low power mode or location services.
           </Text>
         </View>
       </ScrollView>

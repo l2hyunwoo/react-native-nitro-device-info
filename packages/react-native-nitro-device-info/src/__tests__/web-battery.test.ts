@@ -73,6 +73,59 @@ describe('web battery readings', () => {
     expect(getBattery.mock.contexts[0]).toBe(nav);
   });
 
+  function fakeBattery() {
+    const listeners: [string, () => void][] = [];
+    return {
+      level: 0.8,
+      charging: false,
+      listeners,
+      addEventListener: (type: string, fn: () => void) => {
+        listeners.push([type, fn]);
+      },
+      removeEventListener: (type: string, fn: () => void) => {
+        const i = listeners.findIndex(([t, f]) => t === type && f === fn);
+        if (i >= 0) listeners.splice(i, 1);
+      },
+    };
+  }
+
+  it('reports the first reading and later changes until unsubscribed', async () => {
+    const battery = fakeBattery();
+    const device = load({ getBattery: () => Promise.resolve(battery) });
+    const early = jest.fn();
+    const removeEarly = device.addPowerStateListener(early);
+    await new Promise(resolve => setImmediate(resolve));
+    expect(early).toHaveBeenCalledTimes(1);
+    expect(early.mock.calls[0][0].batteryLevel).toBe(0.8);
+
+    const late = jest.fn();
+    const removeLate = device.addPowerStateListener(late);
+    expect(late).not.toHaveBeenCalled();
+
+    battery.level = 0.1;
+    battery.listeners
+      .filter(([type]) => type === 'levelchange')
+      .forEach(([, fn]) => fn());
+    expect(early.mock.calls[1][0].batteryLevel).toBe(0.1);
+    expect(late.mock.calls[0][0].batteryLevel).toBe(0.1);
+
+    removeEarly();
+    removeEarly();
+    expect(battery.listeners).toHaveLength(2);
+    removeLate();
+    expect(battery.listeners).toHaveLength(0);
+  });
+
+  it('does not connect when unsubscribed before the battery is ready', async () => {
+    const battery = fakeBattery();
+    const device = load({ getBattery: () => Promise.resolve(battery) });
+    const listener = jest.fn();
+    device.addPowerStateListener(listener)();
+    await new Promise(resolve => setImmediate(resolve));
+    expect(listener).not.toHaveBeenCalled();
+    expect(battery.listeners).toHaveLength(0);
+  });
+
   it.each([undefined, {}, { getBattery: false }])(
     'uses fallback values for an unavailable API (%p)',
     async nav => {

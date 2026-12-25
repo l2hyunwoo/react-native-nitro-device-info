@@ -51,7 +51,7 @@ function bundle(entry, platform = 'browser', conditions = []) {
 async function loadWeb(result, battery, nitro) {
   const effects = [];
   const states = [];
-  const timers = new Map();
+  const timers = [];
   const module = { exports: {} };
   vm.runInNewContext(result.outputFiles[0].text, {
     module,
@@ -59,12 +59,7 @@ async function loadWeb(result, battery, nitro) {
     ...(battery && {
       navigator: { getBattery: () => Promise.resolve(battery) },
     }),
-    setInterval(callback) {
-      const id = timers.size + 1;
-      timers.set(id, callback);
-      return id;
-    },
-    clearInterval: (id) => timers.delete(id),
+    setInterval: (callback) => timers.push(callback),
     require(id) {
       if (id === 'react-native') return { Platform: { OS: 'web' } };
       if (nitro && id === 'react-native-nitro-modules') return nitro;
@@ -85,7 +80,7 @@ async function loadWeb(result, battery, nitro) {
       };
     },
   });
-  await Promise.resolve();
+  await new Promise(setImmediate);
   return { api: module.exports, effects, states, timers };
 }
 
@@ -100,7 +95,13 @@ for (const entry of [name, `${name}/compat`]) {
         false,
         'internal imports must not select the native entry'
       );
-      const battery = { level: 0.5, charging: false };
+      const listeners = new Set();
+      const battery = {
+        level: 0.5,
+        charging: false,
+        addEventListener: (_type, listener) => listeners.add(listener),
+        removeEventListener: (_type, listener) => listeners.delete(listener),
+      };
       const { api, effects, states, timers } = await loadWeb(result, battery);
       for (const hook of [
         'useBatteryLevel',
@@ -121,7 +122,7 @@ for (const entry of [name, `${name}/compat`]) {
       assert.equal(states[5], false);
       assert.equal(states[6], -1);
       battery.level = 0.1;
-      for (const tick of timers.values()) tick();
+      for (const listener of listeners) listener();
       assert.equal(states[0], 0.1);
       assert.equal(states[1], 0.1);
       assert.equal(states[2].batteryLevel, 0.1);
@@ -129,9 +130,10 @@ for (const entry of [name, `${name}/compat`]) {
         assert.equal(await api.getBatteryLevel(), 0.1);
         assert.equal(api.getBatteryLevelSync(), 0.1);
       }
-      assert.equal(timers.size, 7);
+      assert.equal(timers.length, 0, 'hooks must not poll');
+      assert.equal(listeners.size, 3);
       for (const cleanup of cleanups) cleanup();
-      assert.equal(timers.size, 0);
+      assert.equal(listeners.size, 0);
     });
   }
 }

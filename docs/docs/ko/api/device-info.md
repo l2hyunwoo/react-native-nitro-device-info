@@ -500,9 +500,9 @@ console.log(batteryLevel < 0
 
 ### `getPowerState(): PowerState` {#getpowerstate-powerstate}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android API 24+: 제한적 지원</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
-Android에서 `lowPowerMode`는 항상 `false`입니다. 배터리 잔량과 충전 상태는 실제 값을 읽습니다.
+Android에서는 절전 모드가 켜져 있으면 `lowPowerMode`가 `true`입니다. 이전 릴리스에서는 항상 `false`를 반환했습니다.
 
 전체 전원 상태를 읽습니다.
 
@@ -512,7 +512,7 @@ console.log(powerState.batteryLevel < 0
   ? 'Battery: unavailable'
   : `Battery: ${(powerState.batteryLevel * 100).toFixed(0)}%`);
 console.log(`Status: ${powerState.batteryState}`);
-console.log(`Low Power Mode: ${powerState.lowPowerMode}`); // iOS only
+console.log(`Low Power Mode: ${powerState.lowPowerMode}`);
 ```
 
 **PowerState** 인터페이스:
@@ -521,7 +521,7 @@ console.log(`Low Power Mode: ${powerState.lowPowerMode}`); // iOS only
 interface PowerState {
   batteryLevel: number; // 0.0 to 1.0, or -1 if unavailable
   batteryState: BatteryState; // 'unknown' | 'unplugged' | 'charging' | 'full'
-  lowPowerMode: boolean; // iOS only
+  lowPowerMode: boolean; // iOS Low Power Mode or Android Battery Saver
 }
 ```
 
@@ -941,6 +941,66 @@ const providers = DeviceInfoModule.getAvailableLocationProviders();
 
 ---
 
+## 이벤트 리스너(API 5개) {#event-listeners-5-apis}
+
+getter를 폴링하는 대신 네이티브 이벤트를 받습니다. React 컴포넌트에서는 [훅](/api/hooks)을 사용하세요.
+
+```typescript
+const unsubscribe = DeviceInfoModule.addPowerStateListener((state) => {
+  console.log(state.batteryLevel, state.batteryState, state.lowPowerMode);
+});
+const current = DeviceInfoModule.getPowerState();
+
+unsubscribe();
+```
+
+모든 리스너는 같은 규칙을 따릅니다.
+
+- 리스너는 JavaScript 스레드에서, 값이 바뀐 경우에만 실행됩니다.
+- 구독할 때 현재 값을 전달하지 않습니다. 먼저 구독한 다음 getter를 읽으세요.
+- 같은 함수를 전달해도 호출할 때마다 별도로 구독합니다.
+- 반환된 함수는 해당 구독을 제거하며 여러 번 호출해도 안전합니다. 이미 대기 중인 호출은 구독 해제 후에도 도착할 수 있습니다.
+- 리스너가 하나 이상 있을 때만 시스템 옵저버를 등록합니다. JavaScript를 다시 로드하면 모든 리스너를 제거합니다.
+- 리스너에서 발생한 오류는 처리되지 않은 일반 JavaScript 오류처럼 보고됩니다. 이때 React Native는 대기 중인 JavaScript 작업을 버리므로 다른 리스너 호출도 누락될 수 있습니다. 구독은 모두 유지되어 다음 변경을 받습니다.
+
+### `addPowerStateListener(listener: (state: PowerState) => void): () => void` {#addpowerstatelistener}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+
+배터리 잔량, 충전 상태, 저전력 모드가 바뀌면 호출됩니다. `getPowerState()`와 같은 값을 받습니다. iOS는 배터리 잔량 변화를 최대 1분에 한 번 알립니다. 웹에서는 Battery Status API가 필요합니다.
+
+### `addLowPowerModeListener(listener: (enabled: boolean) => void): () => void` {#addlowpowermodelistener}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+iOS 저전력 모드나 Android 절전 모드를 켜거나 끄면 호출됩니다. 웹에서는 호출되지 않습니다.
+
+### `addHeadphonesListener(listener: (state: HeadphonesState) => void): () => void` {#addheadphoneslistener}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+유선 또는 Bluetooth 헤드폰을 연결하거나 해제하면 호출됩니다. 웹에서는 호출되지 않습니다.
+
+```typescript
+const unsubscribe = DeviceInfoModule.addHeadphonesListener(({ wired, bluetooth }) => {
+  console.log(wired, bluetooth);
+});
+```
+
+### `addBrightnessListener(listener: (brightness: number) => void): () => void` {#addbrightnesslistener}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+화면 밝기가 바뀌면 호출됩니다. `getBrightness()`와 같은 값을 받습니다. Android와 웹에서는 호출되지 않습니다.
+
+### `addLocationEnabledListener(listener: (enabled: boolean) => void): () => void` {#addlocationenabledlistener}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+시스템 위치 서비스를 켜거나 끄면 호출됩니다. 앱의 위치 권한과는 다릅니다. iOS에서는 설정에서 앱으로 돌아올 때 변경 사항이 도착할 수 있습니다. 웹에서는 호출되지 않습니다.
+
+---
+
 ## 언어와 지역(API 1개) {#localization-1-api}
 
 언어와 지역 설정입니다.
@@ -1341,6 +1401,14 @@ const referrer = await DeviceInfoModule.getInstallReferrer();
 ```
 
 **플랫폼**: Android 전용(Google Play Services 필요)
+
+이 메서드는 Google Install Referrer 라이브러리를 사용합니다. 이 라이브러리는 앱에 `BIND_GET_INSTALL_REFERRER_SERVICE` 권한을 추가합니다. referrer가 필요 없다면 `android/gradle.properties`에서 제외하세요.
+
+```properties
+NitroDeviceInfo_enableInstallReferrer=false
+```
+
+이 경우 `getInstallReferrer()`는 `"unknown"`으로 resolve합니다.
 
 ### `isSideLoadingEnabled(): boolean` {#issideloadingenabled-boolean}
 

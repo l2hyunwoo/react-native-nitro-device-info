@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { useNativeEvent } from './useNativeEvent';
 
 /**
  * Monitor wired headphone connection state.
@@ -28,23 +28,12 @@ import { DeviceInfoModule } from 'react-native-nitro-device-info';
  * @platform iOS, Android
  */
 export function useIsWiredHeadphonesConnected(): boolean {
-  const [isConnected, setIsConnected] = useState<boolean>(false);
-
-  useEffect(() => {
-    const updateStatus = () => {
-      const connected = DeviceInfoModule.getIsWiredHeadphonesConnected();
-      setIsConnected(prev => prev === connected ? prev : connected);
-    };
-
-    updateStatus();
-
-    // Poll for changes (headphone events are instant, but polling is fallback)
-    const intervalId = setInterval(updateStatus, 1000);
-
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, []);
-
-  return isConnected;
+  return useNativeEvent(
+    false,
+    () => DeviceInfoModule.getIsWiredHeadphonesConnected(),
+    (onChange) =>
+      DeviceInfoModule.addHeadphonesListener((state) =>
+        onChange(state.wired)
+      )
+  );
 }

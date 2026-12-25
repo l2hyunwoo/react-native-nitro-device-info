@@ -13,6 +13,56 @@ import WebKit
 
 class DeviceInfo: HybridDeviceInfoSpec {
 
+  // MARK: - Event Sources
+
+  private lazy var powerEvents = EventSource<PowerState>(
+    read: { [weak self] in self?.getPowerState() },
+    isEqual: { a, b in
+      guard a.batteryLevel == b.batteryLevel else { return false }
+      guard a.batteryState == b.batteryState else { return false }
+      return a.lowPowerMode == b.lowPowerMode
+    },
+    observe: observeNotifications(
+      UIDevice.batteryLevelDidChangeNotification,
+      UIDevice.batteryStateDidChangeNotification,
+      .NSProcessInfoPowerStateDidChange
+    )
+  )
+
+  private lazy var lowPowerModeEvents = EventSource(
+    read: { ProcessInfo.processInfo.isLowPowerModeEnabled },
+    isEqual: ==,
+    observe: observeNotifications(.NSProcessInfoPowerStateDidChange)
+  )
+
+  private lazy var headphonesEvents = EventSource<HeadphonesState>(
+    read: { [weak self] in
+      self.map {
+        HeadphonesState(
+          wired: $0.getIsWiredHeadphonesConnected(),
+          bluetooth: $0.getIsBluetoothHeadphonesConnected()
+        )
+      }
+    },
+    isEqual: { a, b in
+      guard a.wired == b.wired else { return false }
+      return a.bluetooth == b.bluetooth
+    },
+    observe: observeNotifications(AVAudioSession.routeChangeNotification)
+  )
+
+  private lazy var brightnessEvents = EventSource(
+    read: { [weak self] in self?.getBrightness() },
+    isEqual: ==,
+    observe: observeNotifications(UIScreen.brightnessDidChangeNotification)
+  )
+
+  private lazy var locationEnabledEvents = EventSource(
+    read: { [weak self] in self?.getIsLocationEnabled() },
+    isEqual: ==,
+    observe: observeLocationServices()
+  )
+
   // MARK: - Private Properties & Caches
 
   private lazy var cachedDeviceModelIdentifier: String = {
@@ -1074,6 +1124,42 @@ class DeviceInfo: HybridDeviceInfoSpec {
                self.checkSshPorts()
       #endif
     }
+  }
+
+  // MARK: - Event Listeners
+
+  func addPowerStateListener(listener: @escaping (PowerState) -> Void) throws -> () -> Void {
+    return listen(to: powerEvents, listener)
+  }
+
+  func addLowPowerModeListener(listener: @escaping (Bool) -> Void) throws -> () -> Void {
+    return listen(to: lowPowerModeEvents, listener)
+  }
+
+  func addHeadphonesListener(listener: @escaping (HeadphonesState) -> Void) throws -> () -> Void {
+    return listen(to: headphonesEvents, listener)
+  }
+
+  func addBrightnessListener(listener: @escaping (Double) -> Void) throws -> () -> Void {
+    return listen(to: brightnessEvents, listener)
+  }
+
+  func addLocationEnabledListener(listener: @escaping (Bool) -> Void) throws -> () -> Void {
+    return listen(to: locationEnabledEvents, listener)
+  }
+
+  func dispose() {
+    powerEvents.removeAll()
+    lowPowerModeEvents.removeAll()
+    headphonesEvents.removeAll()
+    brightnessEvents.removeAll()
+    locationEnabledEvents.removeAll()
+  }
+
+  /// The returned closure keeps this instance alive, so the subscription lasts as long as JS can end it.
+  private func listen<Value>(to source: EventSource<Value>, _ listener: @escaping (Value) -> Void) -> () -> Void {
+    let token = source.add(listener)
+    return { withExtendedLifetime(self) { source.remove(token) } }
   }
 
   // MARK: - Windows Platform (Unsupported)

@@ -30,11 +30,11 @@ Synchronous work still runs on the calling thread. A getter can query the operat
 
 Do not infer call behavior from a name or from another device-info library. Use the [API Reference](/api/) to check whether a member is a property, a synchronous method, or a Promise-based method.
 
-## React hooks use polling
+## React hooks listen to native events
 
-The supplied hooks read native getters at intervals and clear their timers on unmount. They do not subscribe to native device events.
+The supplied hooks subscribe to native device events and unsubscribe on unmount. They do not poll.
 
-For example, `useBatteryLevel()` polls every five seconds. It does not provide an immediate notification for each battery change. See the [React Hooks Guide](/guide/react-hooks) for all intervals.
+The library registers a system observer only while something is listening. When the last listener is removed, the observer is removed too. See the [React Hooks Guide](/guide/react-hooks) for what updates each hook.
 
 ## Migration uses a separate entry point
 

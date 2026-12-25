@@ -65,7 +65,7 @@ export default function DeviceInfoScreen() {
 }
 ```
 
-`useBatteryLevel()` reads after mount and polls every five seconds. It returns `null` before the first reading or when the battery level is unavailable. See [React Hooks](/guide/react-hooks) for update intervals and other return types.
+`useBatteryLevel()` reads after mount and updates when the system reports a change. It returns `null` before the first reading or when the battery level is unavailable. See [React Hooks](/guide/react-hooks) for update sources and other return types.
 
 ## Check units and unsupported values
 

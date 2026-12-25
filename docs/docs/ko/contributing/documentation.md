@@ -34,7 +34,7 @@ yarn preview
 | --- | --- | --- |
 | 설치와 설정 | `guide/getting-started.md`, `guide/expo-setup.md` | 요구 사항, 명령, 동작 확인 |
 | 첫 사용 예제 | `guide/quick-start.md` | 설치부터 사용까지의 짧은 절차 |
-| 상태 변화에 반응하는 사용법 | `guide/react-hooks.md` | 폴링 간격, 초기값, 컴포넌트 패턴 |
+| 상태 변화에 반응하는 사용법 | `guide/react-hooks.md` | 갱신 시점, 초기값, 컴포넌트 패턴 |
 | 정확한 API 동작 | `api/` | 시그니처, 단위, 플랫폼 동작, 오류 |
 | 마이그레이션 | `api/migration.md` | import 경로, 대응 관계, 호환성 예외 |
 | 작업별 코드 | `examples/` | 가이드에 이어 사용할 예제 |
