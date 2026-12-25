@@ -189,6 +189,22 @@ export const PROPERTY_CONFIGS: Omit<DeviceProperty, 'value' | 'errorState'>[] = 
     isSync: true,
   },
   {
+    key: 'getAvailableMemory',
+    label: 'Available Memory',
+    category: PropertyCategory.SYSTEM_RESOURCES,
+    type: PropertyType.BYTES,
+    platform: PlatformAvailability.ALL,
+    isSync: true,
+  },
+  {
+    key: 'getThermalState',
+    label: 'Thermal State',
+    category: PropertyCategory.SYSTEM_RESOURCES,
+    type: PropertyType.STRING,
+    platform: PlatformAvailability.ALL,
+    isSync: true,
+  },
+  {
     key: 'totalDiskCapacity',
     label: 'Total Disk Capacity',
     category: PropertyCategory.SYSTEM_RESOURCES,

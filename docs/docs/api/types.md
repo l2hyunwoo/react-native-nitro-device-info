@@ -9,6 +9,8 @@ import type {
   DeviceInfo,
   PowerState,
   HeadphonesState,
+  ThermalState,
+  MemoryPressureLevel,
   BatteryState,
   DeviceType,
   NavigationMode,
@@ -72,6 +74,22 @@ interface HeadphonesState {
   /** Whether Bluetooth headphones are connected */
   bluetooth: boolean;
 }
+```
+
+### ThermalState
+
+How hot the device is. See [`getThermalState()`](./device-info.md#getthermalstate-thermalstate) for each value.
+
+```typescript
+type ThermalState = 'nominal' | 'fair' | 'serious' | 'critical' | 'unknown';
+```
+
+### MemoryPressureLevel
+
+How urgently the system asks the app to free memory, passed to [`addMemoryPressureListener()`](./device-info.md#addmemorypressurelistenerlistener-level-memorypressurelevel--void---void).
+
+```typescript
+type MemoryPressureLevel = 'moderate' | 'critical';
 ```
 
 ### BatteryState

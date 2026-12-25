@@ -59,7 +59,8 @@ import { DeviceInfoModule, createDeviceInfo } from '@nitro-device-info/react-nat
 
 - 모든 Android `Build.*` 필드(`androidId`, `serialNumber`, `fingerprint`, `board`, `bootloader`, `apiLevel`, `securityPatch`, …)
 - 통신사 / MCC / MNC 정보
-- 디스크 용량과 사용 메모리
+- 디스크 용량, 사용 메모리, 사용 가능한 메모리
+- 발열 상태(`"unknown"`)와 thermal headroom(`-1`)
 - 헤드폰, 위치, 노치, Dynamic Island 검사
 - 비행기 모드: 브라우저에서 상태를 판단할 수 없으므로 `getIsAirplaneMode()`는 `false`
 - 무결성 검사: `isDeviceCompromised()`는 `false`
