@@ -1,6 +1,6 @@
 ---
 translationOf: contributing/documentation.md
-sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
+sourceCommit: 5ca9b9ee3d58a958de9c0c3a4649e4cae065df77
 ---
 
 # 문서 기여 {#contributing-to-documentation}
@@ -79,6 +79,10 @@ Rspress는 사이트 빌드 중 페이지 Markdown, `llms.txt`, `llms-full.txt`�
 MCP 서버는 빌드 중 별도의 문서 스냅샷을 포함합니다. 사이트 배포만으로 이미 배포한 MCP 패키지가 갱신되지는 않습니다. 문서 모음을 바꾸면 패키지를 다시 빌드하고 테스트하세요.
 
 각 섹션에 API 이름, import 경로, 플랫폼 fallback 값, 호환성 주의 사항을 명확하게 적으세요. 검색 결과에는 페이지 전체가 아니라 섹션 하나만 포함될 수 있습니다.
+
+라이브러리 패키지의 `docs/`에는 영어 `guide/`, `api/`, `examples/` 페이지가 들어 있습니다. `yarn prepare`가 링크를 상대 경로로 바꾸고 배지 마크업을 뺀 뒤 복사합니다. 수정은 `docs/docs/`에서만 하세요.
+
+`yarn docs:versions`는 문서에 적힌 버전과 peer 범위를 `package.json`과 비교하며 CI에서 실행됩니다. 값을 갱신하려면 `yarn docs:versions --write`를 실행하세요.
 
 ## 배포 {#deployment}
 

@@ -318,6 +318,7 @@ const webDeviceInfo: DeviceInfo = {
 
   // Installation & distribution
   installerPackageName: 'unknown',
+  getInstallEnvironment: () => Promise.resolve('unknown'),
   getInstallReferrer: () => Promise.resolve('unknown'),
   isSideLoadingEnabled: () => false,
 

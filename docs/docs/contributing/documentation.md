@@ -75,6 +75,10 @@ The MCP server bundles a separate documentation snapshot during its build. Websi
 
 Keep API names, import paths, platform fallbacks, and compatibility caveats explicit in each relevant section. Search results may contain a single section without the rest of the page.
 
+The library package includes the English `guide/`, `api/`, and `examples/` pages in `docs/`. `yarn prepare` copies them with relative links and without badge markup. Edit only the pages in `docs/docs/`.
+
+`yarn docs:versions` compares the versions and peer ranges in the docs with `package.json`. CI runs it. Run `yarn docs:versions --write` to update them.
+
 ## Deployment
 
 Pull requests that change `docs/**` run the documentation validation workflow. It builds the site and uploads an artifact for review.

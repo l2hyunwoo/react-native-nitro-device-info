@@ -60,6 +60,30 @@ export type BatteryState = 'unknown' | 'unplugged' | 'charging' | 'full';
 export type NavigationMode = 'gesture' | 'buttons' | 'twobuttons' | 'unknown';
 
 /**
+ * How the running app was installed or signed
+ *
+ * - `appStore`: App Store release
+ * - `testFlight`: TestFlight build, or a build under App Review
+ * - `development`: development-signed build
+ * - `adHoc`: ad hoc build
+ * - `enterprise`: enterprise (in-house) build
+ * - `xcode`: run from Xcode with a StoreKit configuration file
+ * - `simulator`: iOS Simulator
+ * - `unknown`: not determined, or not iOS
+ *
+ * @platform iOS (returns 'unknown' on Android)
+ */
+export type InstallEnvironment =
+  | 'appStore'
+  | 'testFlight'
+  | 'development'
+  | 'adHoc'
+  | 'enterprise'
+  | 'xcode'
+  | 'simulator'
+  | 'unknown';
+
+/**
  * Main DeviceInfo HybridObject providing comprehensive device information
  *
  * This interface exposes device information methods through Nitro's
@@ -99,7 +123,7 @@ export interface DeviceInfo
    * @returns Model identifier
    * @example
    * iOS: "iPhone14,2" (iPhone 13 Pro)
-   * Android: "SM-G998B" (Samsung Galaxy S21)
+   * Android: "SM-S921B" (Galaxy S24), from `Build.MODEL`
    */
   readonly deviceId: string;
 
@@ -116,12 +140,13 @@ export interface DeviceInfo
   /**
    * Get device model name
    *
-   * Returns the user-friendly model name.
+   * Returns the user-friendly model name on iOS and the device code name
+   * (`Build.DEVICE`) on Android. Use `deviceId` for `Build.MODEL`.
    *
    * @returns Model name
    * @example
    * iOS: "iPhone 13 Pro", "iPad Pro 11-inch (M5)"
-   * Android: "Galaxy S21", "Pixel 7"
+   * Android: "panther" (Pixel 7)
    */
   readonly model: string;
 
@@ -1155,9 +1180,9 @@ export interface DeviceInfo
 
   /**
    * Returns the build ID string.
-   * Returns "unknown" on iOS.
+   * Android: `Build.ID`. iOS: the OS build version, e.g. "23F77" (the host macOS build on a simulator).
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform iOS, Android
    */
   readonly buildId: string;
 
@@ -1190,6 +1215,32 @@ export interface DeviceInfo
    * @platform iOS, Android
    */
   readonly installerPackageName: string;
+
+  /**
+   * Get how the running app was installed: App Store, TestFlight, or another build type.
+   *
+   * iOS 16+ reads StoreKit's `AppTransaction.environment` and the embedded
+   * provisioning profile. iOS 15, or a missing or unverified transaction, falls
+   * back to the App Store receipt name. Never rejects.
+   *
+   * @remarks
+   * StoreKit may need the network, and may show an App Store sign-in prompt when
+   * no account is signed in, mostly in development builds. Call it when you need
+   * the value, not on every launch.
+   *
+   * On Android, use `installerPackageName`.
+   *
+   * @example
+   * ```typescript
+   * const environment = await DeviceInfoModule.getInstallEnvironment();
+   * if (environment === 'testFlight') {
+   *   showBetaFeedbackButton();
+   * }
+   * ```
+   *
+   * @platform iOS (returns "unknown" on Android)
+   */
+  getInstallEnvironment(): Promise<InstallEnvironment>;
 
   /**
    * Get the install referrer information (Android Play Store).

@@ -12,6 +12,7 @@ import type {
   BatteryState,
   DeviceType,
   NavigationMode,
+  InstallEnvironment,
 } from 'react-native-nitro-device-info';
 ```
 
@@ -107,6 +108,22 @@ switch (powerState.batteryState) {
     console.log('Battery state unknown');
     break;
 }
+```
+
+### InstallEnvironment
+
+How the running app was installed. See [`getInstallEnvironment()`](./device-info.md#getinstallenvironment-promiseinstallenvironment) for each value.
+
+```typescript
+type InstallEnvironment =
+  | 'appStore'
+  | 'testFlight'
+  | 'development'
+  | 'adHoc'
+  | 'enterprise'
+  | 'xcode'
+  | 'simulator'
+  | 'unknown';
 ```
 
 ### NavigationMode

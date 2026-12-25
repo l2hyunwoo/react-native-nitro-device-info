@@ -67,6 +67,26 @@ describe('compat: property getters expose core readonly values as functions', ()
     expect(compat.getDeviceId()).toBe('iPhone14,2');
   });
 
+  it('getModel / getDeviceId use Build.MODEL and Build.BOARD on Android', () => {
+    jest.isolateModules(() => {
+      jest.doMock('../platform', () => ({ OS: 'android' }));
+      jest.doMock('react-native-nitro-device-info', () => ({
+        DeviceInfoModule: {
+          deviceId: 'Pixel 7',
+          model: 'panther',
+          board: 'pantherboard',
+        },
+      }));
+      const android = require('../compat') as typeof compat;
+      expect(android.getModel()).toBe('Pixel 7');
+      expect(android.getDeviceId()).toBe('pantherboard');
+      expect(android.default.getModel()).toBe('Pixel 7');
+      expect(android.default.getDeviceId()).toBe('pantherboard');
+    });
+    jest.dontMock('../platform');
+    jest.dontMock('react-native-nitro-device-info');
+  });
+
   it('getVersion / getBuildNumber / getBundleId / getReadableVersion', () => {
     expect(compat.getVersion()).toBe('1.2.3');
     expect(compat.getBuildNumber()).toBe('42');

@@ -242,13 +242,37 @@ function checkPackage(filename) {
         'app.plugin.js',
       ])
         requireFile(file);
+      // Contributor notes stay in the repository. Only the guide for app developers is published.
+      requireFile('AGENTS.md');
+      assert.deepEqual(
+        [...files].filter((file) => file.endsWith('AGENTS.md')),
+        ['AGENTS.md'],
+        'Contributor AGENTS.md files must not be published'
+      );
+      const docs = path.join(root, 'docs/docs');
+      const pages = ['guide', 'api', 'examples'].flatMap((directory) =>
+        filesIn(path.join(docs, directory)).map(
+          (file) => `docs/${path.relative(docs, file).split(path.sep).join('/')}`
+        )
+      );
+      pages.forEach(requireFile);
+      for (const file of files) {
+        if (!file.startsWith('docs/')) continue;
+        assert.ok(pages.includes(file), `Unexpected packaged doc: ${file}`);
+        assert.ok(
+          !fs
+            .readFileSync(path.join(packageRoot, file), 'utf8')
+            .includes('rp-badge'),
+          `Badge markup in packaged doc: ${file}`
+        );
+      }
       for (const directory of ['src', 'ios', 'android'])
         requireTree(directory, (file) => !file.endsWith('.md'));
       requireCompiled('src', 'lib/module', 'lib/typescript/src');
       requireCompiled('plugin/src', 'plugin/build');
       requireFile('lib/module/package.json');
       requireFile('lib/typescript/package.json');
-      requireTree('lib', undefined, true);
+      requireTree('lib', (file) => !file.endsWith('.md'), true);
       requireTree('plugin/build', undefined, true);
       requireTree('nitrogen/generated', undefined, true);
       for (const file of [
@@ -283,6 +307,25 @@ function checkPackage(filename) {
           );
         }
       }
+      const app = path.join(temporary, 'app.js');
+      fs.writeFileSync(
+        app,
+        "require('react-native-device-info');\nrequire('expo-device');\n"
+      );
+      execFileSync(
+        process.execPath,
+        [path.join(packageRoot, manifest.bin), 'migrate', app, '--expo'],
+        {
+          cwd: temporary,
+          env: { ...process.env, NODE_PATH: '' },
+          stdio: 'pipe',
+        }
+      );
+      assert.equal(
+        fs.readFileSync(app, 'utf8'),
+        "require('react-native-nitro-device-info/compat');\nrequire('react-native-nitro-device-info/compat/expo');\n",
+        'The packed migrate command did not rewrite the imports'
+      );
       let expo;
       try {
         expo = path.dirname(

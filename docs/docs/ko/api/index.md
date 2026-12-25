@@ -70,7 +70,7 @@ iOS의 카메라 감지와 기기 인증 구현은 v1.9.0부터 사용할 수 �
 | 위치 서비스 확인 | `isLocationEnabled()`, `getIsLocationEnabled()`, `getAvailableLocationProviders()` | [위치 서비스](/api/device-info#location-services-3-apis) |
 | Android 기능 확인 | `apiLevel`, `getHasGms()`, `getHasHms()`, `hasSystemFeature(feature)` | [Android 플랫폼](/api/device-info#android-platform-20-apis) |
 | Apple DeviceCheck 요청 또는 Keychain에 ID 기록 | `getDeviceToken()`, `syncUniqueId()` | [iOS 플랫폼](/api/device-info#ios-platform-2-apis) |
-| 설치 정보 읽기 | `installerPackageName`, `getInstallReferrer()`, `isSideLoadingEnabled()` | [설치와 배포](/api/device-info#installation--distribution-3-apis) |
+| 설치 정보 읽기 | `installerPackageName`, `getInstallEnvironment()`, `getInstallReferrer()`, `isSideLoadingEnabled()` | [설치와 배포](/api/device-info#installation--distribution-4-apis) |
 
 나머지 멤버는 [전체 DeviceInfo 레퍼런스](/api/device-info)를 참고하세요.
 
@@ -102,6 +102,6 @@ async function readIpAddress(): Promise<string> {
 
 ## 타입과 소스 {#types-and-source}
 
-`DeviceInfo`, `PowerState`, `BatteryState`, `DeviceType`, `NavigationMode`는 `import type`으로 import하세요. [타입 정의](/api/types)를 참고하세요.
+`DeviceInfo`, `PowerState`, `BatteryState`, `DeviceType`, `NavigationMode`, `InstallEnvironment`는 `import type`으로 import하세요. [타입 정의](/api/types)를 참고하세요.
 
 현재 웹사이트는 레포지터리의 `main` 브랜치를 기준으로 작성합니다. 이전 릴리스를 설치했다면 해당 릴리스의 선언을 확인하세요. API 시그니처의 원본은 [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts)이며 네이티브 구현이 플랫폼 동작을 정의합니다.

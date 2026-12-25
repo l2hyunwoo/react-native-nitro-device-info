@@ -90,6 +90,23 @@ for you (e.g. `getAvailableLocationProviders()` returns RNDI's `{ gps: true, net
 `getFreeDiskStorage(storageType?)` accepts and ignores the iOS storage-type argument, and the async
 accessory hooks return RNDI's `{ loading, result }` shape).
 
+### Android `getModel()` and `getDeviceId()` {#android-model-values}
+
+After version 1.9.4, the compat layer returns the same Android values as RNDI. Versions up to 1.9.4 returned other values. iOS values did not change.
+
+| Function | RNDI and compat after 1.9.4 | Compat up to 1.9.4 |
+|----------|-----------------------------|--------------------|
+| `getModel()` | `Build.MODEL` (`"Pixel 7"`) | `Build.DEVICE` (`"panther"`) |
+| `getDeviceId()` | `Build.BOARD` | `Build.MODEL` (`"Pixel 7"`) |
+
+If your app stored or reported values from an earlier compat version, expect different values after the update. `DeviceInfoModule.model` and `DeviceInfoModule.deviceId` keep their values in 1.x.
+
+### iOS `getUniqueId()` {#ios-unique-id}
+
+RNDI saves the first ID in the Keychain and `NSUserDefaults`, then returns the saved ID. This library returns the current `identifierForVendor` on every read and does not read the ID that RNDI saved. The two can differ after you migrate. The value can also change when the user removes all apps from your vendor and installs one again.
+
+If your app uses this ID to recognize a returning device, read the ID with RNDI and save it yourself before you remove RNDI.
+
 ## Native Migration (optional, for maximum performance)
 
 If you want direct property access and synchronous getters instead of the compat shims, import
@@ -133,9 +150,9 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 | react-native-device-info | `react-native-nitro-device-info` | Notes |
 |---------------------------|--------------------------------|-------|
-| `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | Now a property |
+| `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | Now a property. On Android use `board` |
 | `DeviceInfo.getBrand()` | `DeviceInfoModule.brand` | Now a property |
-| `DeviceInfo.getModel()` | `DeviceInfoModule.model` | Now a property |
+| `DeviceInfo.getModel()` | `DeviceInfoModule.model` | Now a property. On Android use `deviceId` |
 | `DeviceInfo.getSystemName()` | `DeviceInfoModule.systemName` | Now a property |
 | `DeviceInfo.getSystemVersion()` | `DeviceInfoModule.systemVersion` | Now a property |
 | `await DeviceInfo.getUniqueId()` | `DeviceInfoModule.uniqueId` | Now sync property |
@@ -479,9 +496,50 @@ If a method is not available:
 
 ---
 
-## Migrating from expo-device
+## Migrating from expo-device and expo-application {#migrating-from-expo-device}
 
-If you're migrating from `expo-device`, many APIs have compatible alternatives in `react-native-nitro-device-info`.
+`react-native-nitro-device-info/compat/expo` exports the same names and types as `expo-device` and `expo-application`, so call sites stay unchanged. The two packages share no export name, so one entry point covers both.
+
+### Drop-in path (recommended) {#expo-drop-in}
+
+```bash
+npx react-native-nitro-device-info migrate --expo
+```
+
+```typescript
+// Before
+import * as Device from 'expo-device';
+import * as Application from 'expo-application';
+
+// After (rewritten automatically — call sites unchanged)
+import * as Device from 'react-native-nitro-device-info/compat/expo';
+import * as Application from 'react-native-nitro-device-info/compat/expo';
+```
+
+`--expo` also rewrites `react-native-device-info` imports, as the command does without it. The `expo` package is not required. Test the APIs your app uses, then remove the old packages.
+
+As in Expo, unavailable values are `null`, and a method that the platform does not support fails with the code `ERR_UNAVAILABLE`.
+
+### Differences from Expo {#expo-differences}
+
+| API | Difference |
+| --- | --- |
+| `deviceYearClass` | Estimated from RAM. The number can differ from Expo's. |
+| `modelId`, `modelName` | On an iOS simulator, the simulated device instead of `arm64`. |
+| `deviceType` | An iPad app running on a Mac is `TABLET`, not `DESKTOP`. |
+| `applicationName` | On iOS, uses `CFBundleName` when `CFBundleDisplayName` is missing. Expo returns `null`. |
+| `isRootedExperimentalAsync()` | Runs the broader checks of `isDeviceCompromised()`. |
+| `isSideLoadingEnabledAsync()` | Resolves to `false` without the `REQUEST_INSTALL_PACKAGES` permission. Expo rejects. |
+| `getInstallReferrerAsync()` | Every failure rejects with the code `ERR_APPLICATION_INSTALL_REFERRER`. |
+| `getAppleStoreEnvironmentAsync()` | Falls back to the provisioning profile or receipt when StoreKit has no verified transaction. Expo returns `null`. |
+| `getIosPushNotificationServiceEnvironmentAsync()` | Derived from the signing type. It does not show whether the app has the push entitlement. |
+| Web | No user agent parsing: `manufacturer`, `modelName`, and `osVersion` are `null`, and `deviceType` is `UNKNOWN`. |
+
+Use [`getInstallEnvironment()`](./device-info.md#getinstallenvironment-promiseinstallenvironment) to tell TestFlight from a development build. Expo reports both as `sandbox`.
+
+### Native path (optional) {#expo-native-path}
+
+Most APIs also have an equivalent on `DeviceInfoModule`.
 
 ### Key Differences
 
@@ -498,8 +556,8 @@ If you're migrating from `expo-device`, many APIs have compatible alternatives i
 |-------------|-------------------------------|-------|
 | `Device.brand` | `DeviceInfoModule.brand` | Same |
 | `Device.manufacturer` | `DeviceInfoModule.manufacturer` | Same |
-| `Device.modelName` | `DeviceInfoModule.model` | Different property name |
-| `Device.modelId` | `DeviceInfoModule.deviceId` | Different property name |
+| `Device.modelName` | `DeviceInfoModule.model` | On Android use `deviceId` |
+| `Device.modelId` | `DeviceInfoModule.deviceId` | iOS only |
 | `Device.designName` | `DeviceInfoModule.device` | Android only |
 | `Device.productName` | `DeviceInfoModule.product` | Android only |
 | `Device.deviceYearClass` | `DeviceInfoModule.deviceYearClass` | Same |
@@ -507,8 +565,8 @@ If you're migrating from `expo-device`, many APIs have compatible alternatives i
 | `Device.supportedCpuArchitectures` | `DeviceInfoModule.supportedAbis` | Android only |
 | `Device.osName` | `DeviceInfoModule.systemName` | Different property name |
 | `Device.osVersion` | `DeviceInfoModule.systemVersion` | Different property name |
-| `Device.osBuildId` | `DeviceInfoModule.display` | Android only |
-| `Device.osInternalBuildId` | `DeviceInfoModule.fingerprint` | Android only |
+| `Device.osBuildId` | `DeviceInfoModule.display` | On iOS use `buildId` |
+| `Device.osInternalBuildId` | `DeviceInfoModule.buildId` | Different property name |
 | `Device.osBuildFingerprint` | `DeviceInfoModule.fingerprint` | Android only |
 | `Device.platformApiLevel` | `DeviceInfoModule.apiLevel` | Android only |
 | `Device.deviceName` | `DeviceInfoModule.deviceName` | Same |
@@ -566,7 +624,7 @@ These `expo-device` APIs do not have direct equivalents:
 | expo-device API | Alternative |
 |-----------------|-------------|
 | `Device.isDevice` | Use `!DeviceInfoModule.isEmulator` |
-| `Device.getPlatformFeaturesAsync()` | Not available |
+| `Device.getPlatformFeaturesAsync()` | `DeviceInfoModule.systemAvailableFeatures` |
 
 ### Platform-Specific Considerations
 
@@ -582,7 +640,7 @@ On iOS, `getUptime()` is supported only for app-event timing: measuring elapsed 
 
 #### Device Year Class
 
-Both libraries use the same Facebook algorithm for calculating device year class based on RAM and CPU specifications. The year class represents an estimated year that the device's hardware was considered high-end.
+This library estimates the year class mainly from RAM. On iOS, `expo-device` looks it up by device model, so the numbers can differ. The year class represents an estimated year that the device's hardware was considered high-end.
 
 #### Root/Jailbreak Detection
 

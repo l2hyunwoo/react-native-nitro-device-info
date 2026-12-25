@@ -16,11 +16,18 @@
       "types": "./lib/typescript/src/compat/index.d.ts",
       "default": "./lib/module/compat/index.js"
     },
+    "./compat/expo": {
+      "source": "./src/compat/expo.ts",
+      "types": "./lib/typescript/src/compat/expo.d.ts",
+      "default": "./lib/module/compat/expo.js"
+    },
     "./package.json": "./package.json"
   },
   "bin": "./bin/migrate.js",
   "files": [
     "README-ko.md",
+    "/AGENTS.md",
+    "docs",
     "src",
     "lib",
     "bin",
@@ -33,6 +40,7 @@
     "react-native.config.js",
     "app.plugin.js",
     "plugin/build/**",
+    "!**/AGENTS.md",
     "!ios/build",
     "!android/build",
     "!android/gradle",
@@ -45,12 +53,12 @@
     "!**/.*"
   ],
   "scripts": {
-    "prepare": "bob build && yarn build:plugin",
+    "prepare": "bob build && yarn build:plugin && node scripts/copy-docs.cjs",
     "build:plugin": "tsc --project plugin/tsconfig.json",
     "nitrogen": "nitrogen",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "clean": "del-cli lib nitrogen/generated android/build ios/build plugin/build"
+    "clean": "del-cli lib nitrogen/generated android/build ios/build plugin/build docs"
   },
   "keywords": [
     "react-native",
@@ -80,10 +88,10 @@
   "devDependencies": {
     "@expo/config-plugins": "~56.0.9",
     "@react-native/jest-preset": "0.88.0",
-    "@types/jscodeshift": "17.3.0",
     "del-cli": "7.0.0",
+    "expo-application": "58.1.2",
+    "expo-device": "58.0.5",
     "jest": "29.7.0",
-    "jscodeshift": "17.3.0",
     "nitrogen": "0.37.1",
     "react-native-builder-bob": "0.41.0",
     "typescript": "5.9.3"

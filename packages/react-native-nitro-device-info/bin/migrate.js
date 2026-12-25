@@ -4,19 +4,32 @@
 /**
  * CLI: `npx react-native-nitro-device-info migrate [path]`
  *
- * Stage 1 migration — rewrites `react-native-device-info` import specifiers to
- * `react-native-nitro-device-info/compat` across the target path. Call sites are
- * left untouched. Wraps the jscodeshift `rewrite-imports` transform.
+ * Rewrites `react-native-device-info` module specifiers to
+ * `react-native-nitro-device-info/compat` across the target path. `--expo` also
+ * rewrites `expo-device` and `expo-application`. Call sites are left untouched.
+ * Uses only Node.js built-ins, so it runs from the published package.
  */
 
 const path = require('path');
 const fs = require('fs');
-const { run: jscodeshift } = require('jscodeshift/src/Runner');
+
+const TARGETS = {
+  'react-native-device-info': 'react-native-nitro-device-info/compat',
+};
+const EXPO_TARGETS = {
+  'expo-device': 'react-native-nitro-device-info/compat/expo',
+  'expo-application': 'react-native-nitro-device-info/compat/expo',
+};
+// shortcut: text match, so import statements quoted in comments and strings are rewritten too;
+// parse the source if that becomes a problem.
+const SPECIFIER =
+  /(\bfrom\s*|\bimport\s*|\brequire\s*\(\s*)(['"])(react-native-device-info|expo-device|expo-application)\2/g;
+const IGNORED_DIRS = new Set(['node_modules', '.git', 'lib', 'build', 'dist']);
 
 function printUsage() {
   console.log(
     [
-      'Usage: npx react-native-nitro-device-info migrate [path] [--dry] [--extensions=js,jsx,ts,tsx]',
+      'Usage: npx react-native-nitro-device-info migrate [path] [--expo] [--dry] [--extensions=js,jsx,ts,tsx]',
       '',
       'Rewrites `react-native-device-info` imports to',
       '`react-native-nitro-device-info/compat`. Call sites are not modified.',
@@ -25,6 +38,8 @@ function printUsage() {
       '  path                 File or directory to migrate (default: current directory).',
       '',
       'Options:',
+      '  --expo               Also rewrite `expo-device` and `expo-application` imports to',
+      '                       `react-native-nitro-device-info/compat/expo`.',
       '  --dry                Preview changes without writing files.',
       '  --extensions=LIST    Comma-separated file extensions (default: js,jsx,ts,tsx).',
       '  -h, --help           Show this help.',
@@ -32,58 +47,23 @@ function printUsage() {
   );
 }
 
-function resolveTransformPath() {
-  // Prefer the built JS output; fall back to the TS source (jscodeshift can
-  // transpile TS transforms via its babel setup).
-  const candidates = [
-    path.resolve(__dirname, '../lib/module/codemod/rewrite-imports.js'),
-    path.resolve(__dirname, '../lib/commonjs/codemod/rewrite-imports.js'),
-    path.resolve(__dirname, '../src/codemod/rewrite-imports.ts'),
-  ];
-  return candidates.find(candidate => fs.existsSync(candidate));
+/** Source files under `entry`, without following symbolic links. */
+function sourceFiles(entry, extensions) {
+  if (!fs.statSync(entry).isDirectory()) {
+    return extensions.has(path.extname(entry)) ? [entry] : [];
+  }
+  return fs.readdirSync(entry, { withFileTypes: true }).flatMap(child => {
+    const file = path.join(entry, child.name);
+    if (child.isDirectory()) {
+      return IGNORED_DIRS.has(child.name) ? [] : sourceFiles(file, extensions);
+    }
+    return child.isFile() && extensions.has(path.extname(child.name))
+      ? [file]
+      : [];
+  });
 }
 
-const SOURCE_MODULE = 'react-native-device-info';
-const IGNORED_DIRS = new Set(['node_modules', '.git', 'lib', 'build', 'dist']);
-// jscodeshift ignore globs derived from IGNORED_DIRS so the pre-count and the
-// actual rewrite skip exactly the same directories.
-const IGNORE_PATTERNS = [...IGNORED_DIRS].map(dir => `**/${dir}/**`);
-
-/** Count `'react-native-device-info'` / `"react-native-device-info"` module references. */
-function countSpecifiers(target, extensions) {
-  const pattern = new RegExp(
-    `(['"])${SOURCE_MODULE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\1`,
-    'g'
-  );
-  const exts = new Set(extensions.map(ext => '.' + ext.replace(/^\./, '')));
-  let total = 0;
-
-  const visit = entry => {
-    const stat = fs.statSync(entry);
-    if (stat.isDirectory()) {
-      if (IGNORED_DIRS.has(path.basename(entry))) {
-        return;
-      }
-      for (const child of fs.readdirSync(entry)) {
-        visit(path.join(entry, child));
-      }
-      return;
-    }
-    if (!exts.has(path.extname(entry))) {
-      return;
-    }
-    const source = fs.readFileSync(entry, 'utf8');
-    const matches = source.match(pattern);
-    if (matches) {
-      total += matches.length;
-    }
-  };
-
-  visit(target);
-  return total;
-}
-
-async function main() {
+function main() {
   const argv = process.argv.slice(2);
 
   // Drop the leading `migrate` subcommand if present.
@@ -95,10 +75,16 @@ async function main() {
   }
 
   const dry = args.includes('--dry');
+  const targets = args.includes('--expo')
+    ? { ...TARGETS, ...EXPO_TARGETS }
+    : TARGETS;
+  const sources = Object.keys(targets);
   const extensionsArg = args.find(arg => arg.startsWith('--extensions='));
-  const extensions = extensionsArg
-    ? extensionsArg.split('=')[1]
-    : 'js,jsx,ts,tsx';
+  const extensions = new Set(
+    (extensionsArg ? extensionsArg.split('=')[1] : 'js,jsx,ts,tsx')
+      .split(',')
+      .map(ext => '.' + ext.replace(/^\./, ''))
+  );
 
   const positional = args.filter(arg => !arg.startsWith('-'));
   const target = path.resolve(positional[0] || process.cwd());
@@ -109,47 +95,52 @@ async function main() {
     return;
   }
 
-  const transformPath = resolveTransformPath();
-  if (!transformPath) {
-    console.error(
-      'Error: could not locate the rewrite-imports transform. Reinstall react-native-nitro-device-info.'
-    );
-    process.exitCode = 1;
-    return;
-  }
-
   console.log(
-    `Rewriting react-native-device-info imports under: ${target}${dry ? ' (dry run)' : ''}`
+    `Rewriting ${sources.join(', ')} imports under: ${target}${dry ? ' (dry run)' : ''}`
   );
 
-  // Count source-module references up front: this equals the number of
-  // specifiers the transform will rewrite, and is reliable regardless of how
-  // jscodeshift aggregates its own worker stats.
-  const specifiers = countSpecifiers(target, extensions.split(','));
-
-  const result = await jscodeshift(transformPath, [target], {
-    dry,
-    silent: true,
-    extensions,
-    parser: 'tsx',
-    babel: true,
-    verbose: 0,
-    ignorePattern: IGNORE_PATTERNS,
-  });
+  let changed = 0;
+  let unchanged = 0;
+  let specifiers = 0;
+  let errors = 0;
+  for (const file of sourceFiles(target, extensions)) {
+    try {
+      let count = 0;
+      const output = fs
+        .readFileSync(file, 'utf8')
+        .replace(SPECIFIER, (match, prefix, quote, source) => {
+          if (!targets[source]) return match;
+          count += 1;
+          return `${prefix}${quote}${targets[source]}${quote}`;
+        });
+      if (count === 0) {
+        unchanged += 1;
+        continue;
+      }
+      if (!dry) {
+        fs.writeFileSync(file, output);
+      }
+      changed += 1;
+      specifiers += count;
+    } catch (error) {
+      console.error(`Error: ${file}: ${error.message}`);
+      errors += 1;
+    }
+  }
 
   console.log('');
   console.log('Migration summary');
   console.log('-----------------');
-  console.log(`  Files changed:        ${result.ok}`);
+  console.log(`  Files changed:        ${changed}`);
   console.log(`  Specifiers rewritten: ${specifiers}`);
-  console.log(`  Files unchanged:      ${result.nochange}`);
-  if (result.error) {
-    console.log(`  Files with errors:    ${result.error}`);
+  console.log(`  Files unchanged:      ${unchanged}`);
+  if (errors) {
+    console.log(`  Files with errors:    ${errors}`);
   }
   console.log('');
   console.log('Next steps:');
   console.log(
-    '  1. Remove the old dependency:  npm uninstall react-native-device-info'
+    `  1. Remove the old dependencies you no longer use:  npm uninstall ${sources.join(' ')}`
   );
   console.log(
     '  2. Review documented caveats (stubs and async-only sync variants) in the'
@@ -161,12 +152,9 @@ async function main() {
     '     getAppSetId, getUserAgentSync, getInstallReferrerSync.'
   );
 
-  if (result.error) {
+  if (errors) {
     process.exitCode = 1;
   }
 }
 
-main().catch(err => {
-  console.error(err);
-  process.exitCode = 1;
-});
+main();

@@ -1,6 +1,6 @@
 ---
 translationOf: api/migration.md
-sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
+sourceCommit: 311f650ce3195dc675349725f80b127f0123cdbf
 ---
 
 # 마이그레이션 가이드 {#migration-guide}
@@ -82,6 +82,23 @@ npm uninstall react-native-device-info
 
 다른 API는 이 라이브러리의 네이티브 구현에 위임합니다. 플랫폼별 fallback 값을 반환하거나 RNDI와 다르게 동작할 수 있습니다. 일부 결과 형태는 자동 변환합니다. 예를 들어 `getAvailableLocationProviders()`는 RNDI의 `{ gps: true, network: true }` 맵을 반환합니다. `getFreeDiskStorage(storageType?)`는 iOS 저장 공간 타입 인자를 받지만 무시합니다. 비동기 오디오 기기 훅은 RNDI의 `{ loading, result }` 형태를 반환합니다.
 
+### Android `getModel()`과 `getDeviceId()` {#android-model-values}
+
+1.9.4보다 높은 버전의 호환 계층은 Android에서 RNDI와 같은 값을 반환합니다. 1.9.4까지는 다른 값을 반환했습니다. iOS 값은 바뀌지 않았습니다.
+
+| 함수 | RNDI, 1.9.4보다 높은 버전 | 1.9.4까지 |
+| --- | --- | --- |
+| `getModel()` | `Build.MODEL`(`"Pixel 7"`) | `Build.DEVICE`(`"panther"`) |
+| `getDeviceId()` | `Build.BOARD` | `Build.MODEL`(`"Pixel 7"`) |
+
+이전 호환 계층의 값을 앱에 저장했거나 서버로 보냈다면 업데이트 후 값이 달라집니다. `DeviceInfoModule.model`과 `DeviceInfoModule.deviceId`의 값은 1.x에서 바뀌지 않습니다.
+
+### iOS `getUniqueId()` {#ios-unique-id}
+
+RNDI는 처음 읽은 ID를 Keychain과 `NSUserDefaults`에 저장하고 이후에는 저장한 ID를 반환합니다. 이 라이브러리는 읽을 때마다 현재 `identifierForVendor`를 반환하며 RNDI가 저장한 ID는 읽지 않습니다. 그래서 이전 후 값이 달라질 수 있습니다. 사용자가 같은 공급업체의 앱을 모두 삭제하고 다시 설치해도 값이 바뀔 수 있습니다.
+
+이 ID로 재방문 기기를 구분한다면 RNDI를 제거하기 전에 RNDI로 ID를 읽어 직접 저장하세요.
+
 ## 네이티브 API로 전환하기(선택사항) {#native-migration-optional-for-maximum-performance}
 
 호환 계층 대신 속성을 직접 읽고 동기 getter를 사용하려면 패키지 루트에서 `DeviceInfoModule`을 import하고 아래 표에 따라 호출 코드를 바꾸세요.
@@ -124,9 +141,9 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 | react-native-device-info | `react-native-nitro-device-info` | 참고 |
 | --- | --- | --- |
-| `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | 속성으로 변경 |
+| `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | 속성으로 변경. Android에서는 `board` 사용 |
 | `DeviceInfo.getBrand()` | `DeviceInfoModule.brand` | 속성으로 변경 |
-| `DeviceInfo.getModel()` | `DeviceInfoModule.model` | 속성으로 변경 |
+| `DeviceInfo.getModel()` | `DeviceInfoModule.model` | 속성으로 변경. Android에서는 `deviceId` 사용 |
 | `DeviceInfo.getSystemName()` | `DeviceInfoModule.systemName` | 속성으로 변경 |
 | `DeviceInfo.getSystemVersion()` | `DeviceInfoModule.systemVersion` | 속성으로 변경 |
 | `await DeviceInfo.getUniqueId()` | `DeviceInfoModule.uniqueId` | 동기 속성으로 변경 |
@@ -460,9 +477,50 @@ yarn install
 
 ---
 
-## expo-device에서 마이그레이션 {#migrating-from-expo-device}
+## expo-device와 expo-application에서 마이그레이션 {#migrating-from-expo-device}
 
-`expo-device`의 여러 API에 대응하는 API를 `react-native-nitro-device-info`에서 제공합니다.
+`react-native-nitro-device-info/compat/expo`는 `expo-device`, `expo-application`과 같은 이름과 타입을 export하므로 호출 코드를 바꾸지 않아도 됩니다. 두 패키지는 export 이름이 겹치지 않아 진입점 하나로 모두 대체합니다.
+
+### import만 바꾸기(권장) {#expo-drop-in}
+
+```bash
+npx react-native-nitro-device-info migrate --expo
+```
+
+```typescript
+// Before
+import * as Device from 'expo-device';
+import * as Application from 'expo-application';
+
+// After (rewritten automatically — call sites unchanged)
+import * as Device from 'react-native-nitro-device-info/compat/expo';
+import * as Application from 'react-native-nitro-device-info/compat/expo';
+```
+
+`--expo`를 붙여도 `react-native-device-info` import는 옵션이 없을 때처럼 함께 바뀝니다. `expo` 패키지는 필요하지 않습니다. 앱에서 쓰는 API를 테스트한 뒤 이전 패키지를 제거하세요.
+
+Expo와 마찬가지로 읽을 수 없는 값은 `null`이고, 플랫폼이 지원하지 않는 메서드는 `ERR_UNAVAILABLE` 코드로 실패합니다.
+
+### Expo와 다른 점 {#expo-differences}
+
+| API | 차이 |
+| --- | --- |
+| `deviceYearClass` | RAM으로 추정하므로 Expo의 값과 다를 수 있습니다. |
+| `modelId`, `modelName` | iOS 시뮬레이터에서 `arm64` 대신 시뮬레이션 중인 기기를 반환합니다. |
+| `deviceType` | Mac에서 실행한 iPad 앱은 `DESKTOP`이 아니라 `TABLET`입니다. |
+| `applicationName` | iOS에서 `CFBundleDisplayName`이 없으면 `CFBundleName`을 사용합니다. Expo는 `null`을 반환합니다. |
+| `isRootedExperimentalAsync()` | 검사 범위가 더 넓은 `isDeviceCompromised()`를 실행합니다. |
+| `isSideLoadingEnabledAsync()` | `REQUEST_INSTALL_PACKAGES` 권한이 없으면 `false`를 반환합니다. Expo는 거부합니다. |
+| `getInstallReferrerAsync()` | 실패하면 항상 `ERR_APPLICATION_INSTALL_REFERRER` 코드로 거부합니다. |
+| `getAppleStoreEnvironmentAsync()` | StoreKit에 검증된 거래가 없으면 프로비저닝 프로필이나 영수증으로 판단합니다. Expo는 `null`을 반환합니다. |
+| `getIosPushNotificationServiceEnvironmentAsync()` | 서명 종류로 판단합니다. 앱에 푸시 권한(entitlement)이 있는지는 알 수 없습니다. |
+| 웹 | 사용자 에이전트를 분석하지 않습니다. `manufacturer`, `modelName`, `osVersion`은 `null`이고 `deviceType`은 `UNKNOWN`입니다. |
+
+TestFlight와 개발 빌드를 구분하려면 [`getInstallEnvironment()`](./device-info.md#getinstallenvironment-promiseinstallenvironment)를 사용하세요. Expo는 둘 다 `sandbox`로 표시합니다.
+
+### 네이티브 API로 전환하기(선택사항) {#expo-native-path}
+
+대부분의 API는 `DeviceInfoModule`에도 대응하는 API가 있습니다.
 
 ### 주요 차이 {#key-differences-1}
 
@@ -479,8 +537,8 @@ yarn install
 | --- | --- | --- |
 | `Device.brand` | `DeviceInfoModule.brand` | 동일 |
 | `Device.manufacturer` | `DeviceInfoModule.manufacturer` | 동일 |
-| `Device.modelName` | `DeviceInfoModule.model` | 속성 이름 다름 |
-| `Device.modelId` | `DeviceInfoModule.deviceId` | 속성 이름 다름 |
+| `Device.modelName` | `DeviceInfoModule.model` | Android에서는 `deviceId` 사용 |
+| `Device.modelId` | `DeviceInfoModule.deviceId` | iOS 전용 |
 | `Device.designName` | `DeviceInfoModule.device` | Android 전용 |
 | `Device.productName` | `DeviceInfoModule.product` | Android 전용 |
 | `Device.deviceYearClass` | `DeviceInfoModule.deviceYearClass` | 동일 |
@@ -488,8 +546,8 @@ yarn install
 | `Device.supportedCpuArchitectures` | `DeviceInfoModule.supportedAbis` | Android 전용 |
 | `Device.osName` | `DeviceInfoModule.systemName` | 속성 이름 다름 |
 | `Device.osVersion` | `DeviceInfoModule.systemVersion` | 속성 이름 다름 |
-| `Device.osBuildId` | `DeviceInfoModule.display` | Android 전용 |
-| `Device.osInternalBuildId` | `DeviceInfoModule.fingerprint` | Android 전용 |
+| `Device.osBuildId` | `DeviceInfoModule.display` | iOS에서는 `buildId` 사용 |
+| `Device.osInternalBuildId` | `DeviceInfoModule.buildId` | 속성 이름 다름 |
 | `Device.osBuildFingerprint` | `DeviceInfoModule.fingerprint` | Android 전용 |
 | `Device.platformApiLevel` | `DeviceInfoModule.apiLevel` | Android 전용 |
 | `Device.deviceName` | `DeviceInfoModule.deviceName` | 동일 |
@@ -549,7 +607,7 @@ function getDeviceInfo() {
 | expo-device API | 대안 |
 | --- | --- |
 | `Device.isDevice` | `!DeviceInfoModule.isEmulator` 사용 |
-| `Device.getPlatformFeaturesAsync()` | 미지원 |
+| `Device.getPlatformFeaturesAsync()` | `DeviceInfoModule.systemAvailableFeatures` |
 
 ### 플랫폼별 주의 사항 {#platform-specific-considerations}
 
@@ -565,7 +623,7 @@ iOS의 `getUptime()`은 앱 이벤트 시간 측정에만 지원합니다. 경�
 
 #### year class {#device-year-class}
 
-두 라이브러리는 RAM과 CPU 사양으로 year class를 계산하는 같은 Facebook 알고리즘을 사용합니다. year class는 하드웨어가 고급 사양으로 평가됐을 것으로 추정하는 연도입니다.
+이 라이브러리는 주로 RAM으로 year class를 추정합니다. iOS의 `expo-device`는 기기 모델별 표에서 찾으므로 값이 다를 수 있습니다. year class는 하드웨어가 고급 사양으로 평가됐을 것으로 추정하는 연도입니다.
 
 #### 루팅·탈옥 탐지 {#rootjailbreak-detection}
 

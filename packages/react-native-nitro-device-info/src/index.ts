@@ -6,6 +6,7 @@ import type {
   NitroDeviceType,
   BatteryState,
   NavigationMode,
+  InstallEnvironment,
 } from './DeviceInfo.nitro';
 
 export type DeviceType = NitroDeviceType;
@@ -93,6 +94,7 @@ export type {
   HeadphonesState,
   BatteryState,
   NavigationMode,
+  InstallEnvironment,
 };
 
 // Re-export React hooks for runtime monitoring

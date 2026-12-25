@@ -79,6 +79,9 @@ android/keystores/debug.keystore
 lib/
 packages/react-native-nitro-device-info/lib/
 
+# Website docs copied into the npm package
+packages/react-native-nitro-device-info/docs/
+
 # MCP server build output
 packages/mcp-server/dist/
 packages/mcp-server/data/
