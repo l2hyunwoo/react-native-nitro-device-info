@@ -2,6 +2,28 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 1.10.0
+
+### Minor Changes
+
+- 6defc15: Add `apiLevelFull`: the Android API level with the minor version (`Build.VERSION.SDK_INT_FULL`, for example `3600001` for Android 16 QPR2). `apiLevel` is the same for every minor SDK release, so it cannot tell whether an API added in one is available. Below Android 16 the value is `apiLevel * 100000`. Returns `-1` on iOS and web.
+- e96892d: Add `react-native-nitro-device-info/compat/expo`, a drop-in replacement for `expo-device` and `expo-application`. `migrate --expo` rewrites their imports.
+- e96892d: Add `getInstallEnvironment()`, which tells App Store, TestFlight, development, ad hoc, and enterprise builds apart on iOS. `buildId` now returns the OS build version on iOS instead of `"unknown"`.
+- 0d08f03: Add native event listeners and stop polling in the hooks.
+
+  - New methods: `addPowerStateListener`, `addLowPowerModeListener`, `addHeadphonesListener`, `addBrightnessListener` (iOS), and `addLocationEnabledListener`. Each one returns an unsubscribe function.
+  - All seven hooks now use native events instead of timers. Their return values did not change.
+  - Android: `lowPowerMode` in `getPowerState()` and `usePowerState()` now reports Battery Saver. It was always `false` before.
+
+- 0d08f03: Android: set `NitroDeviceInfo_enableInstallReferrer=false` in `gradle.properties` to leave out the Install Referrer library and its permission. `getInstallReferrer()` then resolves to `"unknown"`.
+
+### Patch Changes
+
+- e96892d: **Values change on Android:** `getModel()` from `react-native-nitro-device-info/compat` now returns `Build.MODEL` instead of `Build.DEVICE`, and `getDeviceId()` returns `Build.BOARD` instead of `Build.MODEL`. These are the values that `react-native-device-info` returns. iOS values and the `model` and `deviceId` properties of `DeviceInfoModule` stay the same. If your app stored or reported the earlier compat values, plan for the change.
+- e96892d: Fix `npx react-native-nitro-device-info migrate`, which failed with `Cannot find module 'jscodeshift/src/Runner'`. The command now has no dependencies and keeps the quote style of each import.
+- 6645d36: Android: fix minified (R8) release builds of apps without Google Play services. They failed with `Missing class com.google.android.gms.common.GoogleApiAvailability`. In these apps, `getHasGms()` returns `false`.
+- a6a613c: The package now includes the English documentation in `docs/` and a short `AGENTS.md` that points to it. Contributor-only `AGENTS.md` files are no longer published.
+
 ## 1.9.4
 
 ### Patch Changes
