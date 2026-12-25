@@ -13,8 +13,15 @@ let cxxSettings: [CXXSetting] = [
   .define("NDEBUG", .when(configuration: .release)),
   .disableWarning("nullability-extension"),
 ]
-// Swift files only: a privacy manifest inside a source directory conflicts with its resource rule.
-let swiftSources = swiftFiles(in: "ios") + ["\(generated)/apple/swift"]
+// Written by scripts/materialize.mjs. SwiftPM caches the evaluated manifest until this file changes,
+// so listing the directory here would miss files that a package upgrade adds.
+let iosSources: [String] = [
+  "ios/DeviceInfo.swift",
+  "ios/EventSource.swift",
+  "ios/InstallEnvironmentResolver.swift",
+]
+// Files, not the directory: a privacy manifest inside a source directory conflicts with its resource rule.
+let swiftSources = iosSources + ["\(generated)/apple/swift"]
 let privacyManifest = "ios/PrivacyInfo.xcprivacy"
 let bridgeSources = ["c++", "NitroDeviceInfo-Swift-Cxx-Bridge.cpp", "NitroDeviceInfoAutolinking.cpp"]
 // Handwritten C++ in cpp/ is shared with Android and compiles with the generated shared C++.
@@ -99,12 +106,6 @@ let package = Package(
   ],
   cxxLanguageStandard: .cxx20
 )
-
-func swiftFiles(in path: String) -> [String] {
-  let directory = URL(fileURLWithPath: Context.packageDirectory).appendingPathComponent(path).path
-  return ((try? FileManager.default.contentsOfDirectory(atPath: directory)) ?? [])
-    .filter { $0.hasSuffix(".swift") }.sorted().map { "\(path)/\($0)" }
-}
 
 func exists(_ path: String) -> Bool {
   FileManager.default.fileExists(
