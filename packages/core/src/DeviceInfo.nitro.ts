@@ -92,7 +92,7 @@ export declare class DeviceInfo extends HybridObject {
    * @returns Model identifier
    * @example
    * iOS: "iPhone14,2" (iPhone 13 Pro)
-   * Android: "SM-G998B" (Samsung Galaxy S21)
+   * Android: "panther" (Pixel 7), from `Build.BOARD`
    */
   readonly deviceId: string;
 
@@ -109,12 +109,12 @@ export declare class DeviceInfo extends HybridObject {
   /**
    * Get device model name
    *
-   * Returns the user-friendly model name.
+   * Returns the user-friendly model name on iOS and `Build.MODEL` on Android.
    *
    * @returns Model name
    * @example
    * iOS: "iPhone 13 Pro", "iPad Pro 11-inch (M5)"
-   * Android: "Galaxy S21", "Pixel 7"
+   * Android: "SM-S921B" (Galaxy S24), "Pixel 7"
    */
   readonly model: string;
 
