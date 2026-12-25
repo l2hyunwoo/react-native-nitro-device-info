@@ -24,6 +24,11 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     )
   )
 
+  private lazy var chargingStateEvents = EventSource<ChargingState>(
+    read: { [weak self] in self?.getChargingState() },
+    observe: observeNotifications(UIDevice.batteryStateDidChangeNotification)
+  )
+
   private lazy var lowPowerModeEvents = EventSource(
     read: { ProcessInfo.processInfo.isLowPowerModeEnabled },
     observe: observeNotifications(.NSProcessInfoPowerStateDidChange)
@@ -517,6 +522,14 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     return false
   }
 
+  func getRefreshRate() -> Double {
+    return -1
+  }
+
+  func getMaxRefreshRate() -> Double {
+    return Double(UIScreen.main.maximumFramesPerSecond)
+  }
+
   // MARK: - System Resources
 
   public var totalMemory: Double {
@@ -641,6 +654,24 @@ final class DeviceInfo: HybridDeviceInfoSpec {
   func isLowBatteryLevel(threshold: Double) -> Bool {
     let level = getBatteryLevel()
     return level >= 0 && level <= 1 && level < threshold
+  }
+
+  func getChargingState() -> ChargingState {
+    _ = batteryMonitoringInitializer
+    switch UIDevice.current.batteryState {
+    case .charging:
+      return ChargingState(status: .charging, powerSource: .external)
+    case .full:
+      return ChargingState(status: .full, powerSource: .external)
+    case .unplugged:
+      return ChargingState(status: .discharging, powerSource: .battery)
+    default:
+      return ChargingState(status: .unknown, powerSource: .unknown)
+    }
+  }
+
+  func getBatteryCycleCount() -> Double {
+    return -1
   }
 
   // MARK: - Application Metadata
@@ -784,6 +815,11 @@ final class DeviceInfo: HybridDeviceInfoSpec {
         }
       }
     }
+  }
+
+  /// The user agent has a frozen WebKit version, so read the one of the framework.
+  func getWebViewVersion() -> String {
+    return Bundle(for: WKWebView.self).object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
   }
 
   func getIsAirplaneMode() -> Bool {
@@ -965,6 +1001,16 @@ final class DeviceInfo: HybridDeviceInfoSpec {
   }
 
   // Android Build Information
+
+  var mediaPerformanceClass: Double { -1 }
+
+  var socManufacturer: String { "unknown" }
+
+  var socModel: String { "unknown" }
+
+  func getIsDeveloperOptionsEnabled() -> Bool {
+    return false
+  }
 
   var serialNumber: String { "unknown" }
 
@@ -1150,6 +1196,15 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     return listen(to: powerEvents, listener)
   }
 
+  func addChargingStateListener(listener: any Callback<ChargingState, Void>) throws -> any Callback<(), Void> {
+    return listen(to: chargingStateEvents, listener)
+  }
+
+  /// `getRefreshRate()` is always -1 on iOS, so there is never a change to report.
+  func addRefreshRateListener(listener: any Callback<Double, Void>) throws -> any Callback<(), Void> {
+    return .native {}
+  }
+
   func addLowPowerModeListener(listener: any Callback<Bool, Void>) throws -> any Callback<(), Void> {
     return listen(to: lowPowerModeEvents, listener)
   }
@@ -1176,6 +1231,7 @@ final class DeviceInfo: HybridDeviceInfoSpec {
 
   func dispose() {
     powerEvents.removeAll()
+    chargingStateEvents.removeAll()
     lowPowerModeEvents.removeAll()
     headphonesEvents.removeAll()
     brightnessEvents.removeAll()
