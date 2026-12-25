@@ -15,6 +15,7 @@ import { createDeviceInfo } from './DeviceInfo.web';
 import type {
   DeviceInfo,
   PowerState,
+  HeadphonesState,
   NitroDeviceType,
   BatteryState,
   NavigationMode,
@@ -30,7 +31,13 @@ export { createDeviceInfo };
  */
 export const DeviceInfoModule: DeviceInfo = createDeviceInfo();
 
-export type { DeviceInfo, PowerState, BatteryState, NavigationMode };
+export type {
+  DeviceInfo,
+  PowerState,
+  HeadphonesState,
+  BatteryState,
+  NavigationMode,
+};
 
 // Re-export React hooks. They read from `DeviceInfoModule` (this module's web
 // fallback when bundled for web), so they run unchanged in the browser.

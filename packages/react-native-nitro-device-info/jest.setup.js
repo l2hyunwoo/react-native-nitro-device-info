@@ -110,6 +110,13 @@ const fakeDeviceInfo = {
   isSideLoadingEnabled: () => false,
   isDeviceCompromised: () => false,
 
+  // listeners
+  addPowerStateListener: () => () => {},
+  addLowPowerModeListener: () => () => {},
+  addHeadphonesListener: () => () => {},
+  addBrightnessListener: () => () => {},
+  addLocationEnabledListener: () => () => {},
+
   // async methods
   getFirstInstallTime: () => Promise.resolve(1698249600000),
   getLastUpdateTime: () => Promise.resolve(1698336000000),

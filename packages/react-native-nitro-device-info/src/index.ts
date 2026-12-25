@@ -2,6 +2,7 @@ import { NitroModules } from 'react-native-nitro-modules';
 import type {
   DeviceInfo,
   PowerState,
+  HeadphonesState,
   NitroDeviceType,
   BatteryState,
   NavigationMode,
@@ -86,7 +87,13 @@ export const DeviceInfoModule: DeviceInfo = new Proxy({} as DeviceInfo, {
   },
 });
 
-export type { DeviceInfo, PowerState, BatteryState, NavigationMode };
+export type {
+  DeviceInfo,
+  PowerState,
+  HeadphonesState,
+  BatteryState,
+  NavigationMode,
+};
 
 // Re-export React hooks for runtime monitoring
 export {
