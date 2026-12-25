@@ -497,6 +497,8 @@ export interface DeviceInfo
    * The system can lower it to save power. Returns -1 on iOS, which has no API for
    * the current rate. Use `getMaxRefreshRate()` there.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Refresh rate in Hz, rounded to two decimals, or -1 if unavailable
    * @example 120
    * @platform Android
@@ -505,6 +507,8 @@ export interface DeviceInfo
 
   /**
    * Get the highest refresh rate that the main display supports
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns Refresh rate in Hz, rounded to two decimals, or -1 if unavailable
    * @example 120
@@ -562,6 +566,8 @@ export interface DeviceInfo
    *   (`os_proc_available_memory()`). Returns -1 when no limit applies
    *   (e.g. the Simulator) or the app has already exceeded its limit.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Available memory in bytes, or -1 if unavailable
    * @example 2147483648 (2 GB)
    * @platform iOS, Android
@@ -588,6 +594,8 @@ export interface DeviceInfo
    *
    * Call this at most once per second. Android gives no value for faster calls,
    * and this method then returns -1.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @param forecastSeconds How far ahead to forecast, from 0 (now) to 60. Values outside this range use the nearest limit
    * @returns Headroom from 0.0, or -1 if unavailable
@@ -742,6 +750,8 @@ export interface DeviceInfo
    * Get how many full charge cycles the battery has gone through
    *
    * Some devices do not count cycles and report 0, which looks the same as a new battery.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns Number of cycles, or -1 on iOS and below Android 14 (API 34)
    * @example 128
@@ -910,6 +920,8 @@ export interface DeviceInfo
    * Get the version of the web engine that a WebView uses
    *
    * Does not load a WebView. The user can update the Android WebView without a system update.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns Android: version of the WebView package, or "unknown" below Android 8 (API 26)
    * or without a WebView. iOS: version of the WebKit framework
@@ -1282,6 +1294,8 @@ export interface DeviceInfo
    *
    * The value is the API level whose performance class requirements the device meets.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns API level such as 33, 0 if the device declares none, or -1 on iOS and below
    * Android 12 (API 31)
    * @example
@@ -1295,6 +1309,8 @@ export interface DeviceInfo
   /**
    * Get the manufacturer of the main chip (SoC)
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Manufacturer, or "unknown" on iOS and below Android 12 (API 31)
    * @example "Google", "QTI"
    * @platform Android
@@ -1303,6 +1319,8 @@ export interface DeviceInfo
 
   /**
    * Get the model of the main chip (SoC)
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns Model, or "unknown" on iOS and below Android 12 (API 31)
    * @example "Tensor G4", "SM8650"
@@ -1315,6 +1333,8 @@ export interface DeviceInfo
    *
    * Many developers and power users leave them on, so do not treat this as a sign of an
    * unsafe device.
+   *
+   * In 2.x, this is `undefined` on iOS.
    *
    * @returns true if developer options are on, false otherwise and on iOS
    * @platform Android

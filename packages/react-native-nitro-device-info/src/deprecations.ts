@@ -88,6 +88,9 @@ export const NOTICES: ReadonlyMap<string, Notice> = new Map([
     'buildId',
     'getIpAddress',
     'getIpAddressSync',
+    'getWebViewVersion',
+    'socManufacturer',
+    'socModel',
   ]),
   ...each(macAddress, ['getMacAddress', 'getMacAddressSync']),
   ...each(carrier, [
@@ -106,6 +109,12 @@ export const NOTICES: ReadonlyMap<string, Notice> = new Map([
     'getBatteryLevel',
     'deviceYearClass',
     'maxMemory',
+    'getAvailableMemory',
+    'getThermalHeadroom',
+    'getRefreshRate',
+    'getMaxRefreshRate',
+    'getBatteryCycleCount',
+    'mediaPerformanceClass',
   ]),
   ...each(positiveNumber, [
     'totalDiskCapacityOld',
@@ -132,6 +141,7 @@ export const NOTICES: ReadonlyMap<string, Notice> = new Map([
   ),
   ...each(only('ios', isUndefined, 'Read it only on Android.'), [
     'getIsAirplaneMode',
+    'getIsDeveloperOptionsEnabled',
   ]),
   ...each(only('android', isUndefined, 'Read it only on iOS.'), [
     'carrierAllowsVOIP',

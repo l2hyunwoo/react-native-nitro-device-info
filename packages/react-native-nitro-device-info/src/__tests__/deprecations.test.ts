@@ -19,11 +19,11 @@ afterEach(() => {
 });
 
 const TEXT =
-  'serialNumber androidId securityPatch codename incremental board bootloader device display fingerprint hardware host product tags type radioVersion getInstallReferrer baseOs uniqueId syncUniqueId deviceName installerPackageName getUserAgent buildId getIpAddress getIpAddressSync getMacAddress getMacAddressSync getCarrier getCarrierSync carrierIsoCountryCode mobileCountryCode mobileNetworkCode mobileNetworkOperator'.split(
+  'serialNumber androidId securityPatch codename incremental board bootloader device display fingerprint hardware host product tags type radioVersion getInstallReferrer baseOs uniqueId syncUniqueId deviceName installerPackageName getUserAgent buildId getIpAddress getIpAddressSync getMacAddress getMacAddressSync getCarrier getCarrierSync carrierIsoCountryCode mobileCountryCode mobileNetworkCode mobileNetworkOperator getWebViewVersion socManufacturer socModel'.split(
     ' '
   );
 const NUMBERS =
-  'apiLevel apiLevelFull lastUpdateTimeSync getBrightness getBatteryLevel deviceYearClass maxMemory totalDiskCapacityOld getFreeDiskStorageOld getFirstInstallTime firstInstallTimeSync getLastUpdateTime getUsedMemory totalDiskCapacity getFreeDiskStorage'.split(
+  'apiLevel apiLevelFull lastUpdateTimeSync getBrightness getBatteryLevel deviceYearClass maxMemory totalDiskCapacityOld getFreeDiskStorageOld getFirstInstallTime firstInstallTimeSync getLastUpdateTime getUsedMemory totalDiskCapacity getFreeDiskStorage getAvailableMemory getThermalHeadroom getRefreshRate getMaxRefreshRate getBatteryCycleCount mediaPerformanceClass'.split(
     ' '
   );
 const WINDOWS = [
@@ -33,7 +33,11 @@ const WINDOWS = [
   'isTabletMode',
 ];
 const ONLY = {
-  ios: ['previewSdkInt', 'getIsAirplaneMode'],
+  ios: [
+    'previewSdkInt',
+    'getIsAirplaneMode',
+    'getIsDeveloperOptionsEnabled',
+  ],
   android: ['carrierAllowsVOIP', 'getHasNotch', 'model', 'deviceId'],
 };
 const ASYNC = [

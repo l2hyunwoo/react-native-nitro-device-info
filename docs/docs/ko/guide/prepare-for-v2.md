@@ -8,13 +8,13 @@
 
 | 묶음 | API | 1.x에서 값이 없을 때 | 2.x |
 | --- | --- | --- | --- |
-| Android 빌드·앱 문자열 | `serialNumber`, `androidId`, `securityPatch`, `codename`, `incremental`, `board`, `bootloader`, `device`, `display`, `fingerprint`, `hardware`, `host`, `product`, `tags`, `type`, `radioVersion`, `getInstallReferrer`, `baseOs` | `"unknown"` 또는 `""` | `undefined` |
-| 식별자와 이름 | `uniqueId`, `syncUniqueId`, `deviceName`, `installerPackageName`, `getUserAgent`, `buildId` | `"unknown"` 또는 `""` | `undefined` |
+| Android 빌드·앱 문자열 | `serialNumber`, `androidId`, `securityPatch`, `codename`, `incremental`, `board`, `bootloader`, `device`, `display`, `fingerprint`, `hardware`, `host`, `product`, `tags`, `type`, `radioVersion`, `socManufacturer`, `socModel`, `getInstallReferrer`, `baseOs` | `"unknown"` 또는 `""` | `undefined` |
+| 식별자와 이름 | `uniqueId`, `syncUniqueId`, `deviceName`, `installerPackageName`, `getUserAgent`, `getWebViewVersion`, `buildId` | `"unknown"` 또는 `""` | `undefined` |
 | 네트워크 | `getIpAddress`, `getIpAddressSync`, `getMacAddress`, `getMacAddressSync` | `"unknown"`, `""`, `"02:00:00:00:00:00"` | `undefined` |
 | 통신사 | `getCarrier`, `getCarrierSync`, `carrierIsoCountryCode`, `mobileCountryCode`, `mobileNetworkCode`, `mobileNetworkOperator` | `"unknown"` 또는 `""`, iOS에서는 `"--"`나 `"65535"` | `undefined` |
-| 숫자 | `apiLevel`, `apiLevelFull`, `lastUpdateTimeSync`, `getBrightness`, `getBatteryLevel`, `getPowerState`, `deviceYearClass`, `maxMemory` | `-1` (`getPowerState`는 `batteryLevel`) | `undefined` |
+| 숫자 | `apiLevel`, `apiLevelFull`, `lastUpdateTimeSync`, `getBrightness`, `getBatteryLevel`, `getPowerState`, `deviceYearClass`, `maxMemory`, `getAvailableMemory`, `getThermalHeadroom`, `getRefreshRate`, `getMaxRefreshRate`, `getBatteryCycleCount`, `mediaPerformanceClass` | `-1` (`getPowerState`는 `batteryLevel`) | `undefined` |
 | 저장 공간·메모리·설치 시각 | `totalDiskCapacity`, `totalDiskCapacityOld`, `getFreeDiskStorage`, `getFreeDiskStorageOld`, `getUsedMemory`, `getFirstInstallTime`, `firstInstallTimeSync`, `getLastUpdateTime` | `-1`, iOS에서는 `0` | `undefined` |
-| iOS에서 알 수 없는 값 | `previewSdkInt`, `getIsAirplaneMode` | `0`, `false` | iOS에서 `undefined` |
+| iOS에서 알 수 없는 값 | `previewSdkInt`, `getIsAirplaneMode`, `getIsDeveloperOptionsEnabled` | `0`, `false` | iOS에서 `undefined` |
 | Android에서 알 수 없는 값 | `carrierAllowsVOIP`, `getHasNotch` | `true`, `false` | Android에서 `undefined` |
 | Android 모델 | `model`, `deviceId` | `Build.DEVICE`, `Build.MODEL` | `Build.MODEL`, `Build.BOARD` |
 | Windows | `isMouseConnected`, `isKeyboardConnected`, `hostNames`, `isTabletMode` | `false`, `[]` | 제거 |
