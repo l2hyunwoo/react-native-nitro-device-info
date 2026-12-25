@@ -13,7 +13,8 @@
  */
 
 import { useEffect, useState } from 'react';
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule as publicModule } from 'react-native-nitro-device-info';
+import { quiet } from '../deprecations';
 import {
   useBatteryLevel,
   useBatteryLevelIsLow,
@@ -37,6 +38,8 @@ import type {
   LocationProviderInfo,
   PowerState,
 } from './transforms';
+
+const DeviceInfoModule = quiet(publicModule);
 
 // 1. Device identity & model
 
@@ -283,9 +286,7 @@ export const isKeyboardConnectedSync = syncProp(
 // 5. CPU / ABIs
 
 export const supportedAbis = asyncProp(() => DeviceInfoModule.supportedAbis);
-export const supportedAbisSync = syncProp(
-  () => DeviceInfoModule.supportedAbis
-);
+export const supportedAbisSync = syncProp(() => DeviceInfoModule.supportedAbis);
 
 export const supported32BitAbis = asyncProp(
   () => DeviceInfoModule.supported32BitAbis
@@ -435,17 +436,16 @@ export const isLocationEnabledSync = syncProp(() =>
   DeviceInfoModule.getIsLocationEnabled()
 );
 
-export const getAvailableLocationProviders = (): Promise<LocationProviderInfo> =>
-  Promise.resolve(
-    providersArrayToMap(DeviceInfoModule.getAvailableLocationProviders())
-  );
+export const getAvailableLocationProviders =
+  (): Promise<LocationProviderInfo> =>
+    Promise.resolve(
+      providersArrayToMap(DeviceInfoModule.getAvailableLocationProviders())
+    );
 export const getAvailableLocationProvidersSync = (): LocationProviderInfo =>
   providersArrayToMap(DeviceInfoModule.getAvailableLocationProviders());
 
 export const getFontScale = asyncProp(() => DeviceInfoModule.getFontScale());
-export const getFontScaleSync = syncProp(() =>
-  DeviceInfoModule.getFontScale()
-);
+export const getFontScaleSync = syncProp(() => DeviceInfoModule.getFontScale());
 
 export const getBrightness = asyncProp(() => DeviceInfoModule.getBrightness());
 export const getBrightnessSync = syncProp(() =>
@@ -459,12 +459,7 @@ export const getDeviceToken = (): Promise<string> =>
 
 // 12. Hooks
 
-export {
-  useBatteryLevel,
-  useBatteryLevelIsLow,
-  usePowerState,
-  useBrightness,
-};
+export { useBatteryLevel, useBatteryLevelIsLow, usePowerState, useBrightness };
 
 /**
  * RNDI returns `AsyncHookResult<boolean>`; the core hook returns a bare boolean.
@@ -499,7 +494,7 @@ export function useFirstInstallTime(): AsyncHookResult<number> {
   useEffect(() => {
     let mounted = true;
     DeviceInfoModule.getFirstInstallTime()
-      .then(result => {
+      .then((result) => {
         if (mounted) {
           setState({ loading: false, result });
         }
@@ -536,9 +531,7 @@ export function useDeviceName(): AsyncHookResult<string> {
 /**
  * Built in JS over `DeviceInfoModule.hasSystemFeature()` (no core hook exists).
  */
-export function useHasSystemFeature(
-  feature: string
-): AsyncHookResult<boolean> {
+export function useHasSystemFeature(feature: string): AsyncHookResult<boolean> {
   const [state, setState] = useState<AsyncHookResult<boolean>>({
     loading: true,
     result: false,

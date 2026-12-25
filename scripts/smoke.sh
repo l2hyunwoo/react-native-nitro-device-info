@@ -9,6 +9,7 @@
 #
 # Environment:
 #   SMOKE_METRO_PORT   Metro port (default 8082)
+#   SMOKE_CONFIG       debug (default) or release; release embeds the smoke runner instead of using Metro
 #   SMOKE_IOS_UDID     simulator UDID (default: first booted iPhone simulator)
 #   SMOKE_ANDROID_AVD  AVD to use (default nitro_release_verify); booted if not running
 #   SMOKE_LOG_DIR      where logs go (default $TMPDIR/nitro-device-info-smoke)
@@ -22,6 +23,13 @@ platform=$2
 root=$(cd "$(dirname "$0")/.." && pwd)
 app=$root/example/showcase
 bundle_id=nitrodeviceinfo.example
+config=${SMOKE_CONFIG:-debug}
+case $config in
+  debug) configuration=Debug ;;
+  release) configuration=Release ;;
+  *) echo "SMOKE_CONFIG must be debug or release" >&2; exit 2 ;;
+esac
+export NITRO_SMOKE=1
 port=${SMOKE_METRO_PORT:-8082}
 log_dir=${SMOKE_LOG_DIR:-${TMPDIR:-/tmp}/nitro-device-info-smoke}
 mkdir -p "$log_dir"
@@ -30,25 +38,33 @@ result_log=$log_dir/smoke-rn-$platform.log
 pids=()
 restore_js_location=
 cleanup() {
-  for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done
+  for p in ${pids[@]+"${pids[@]}"}; do kill "$p" 2>/dev/null || true; done
   if [[ -n $restore_js_location ]]; then $restore_js_location >/dev/null 2>&1 || true; fi
 }
 trap cleanup EXIT
 die() { echo "smoke: $*" >&2; exit 1; }
 
 expected=$(node "$root/scripts/compare-public-api.mjs" | node -e '
-  const api = JSON.parse(require("fs").readFileSync(0, "utf8"))["."];
+  const entries = JSON.parse(require("fs").readFileSync(0, "utf8"));
+  const api = entries["."];
   const members = Object.keys(api.DeviceInfo.interface.members).length;
   const hooks = Object.keys(api).filter((n) => /^use[A-Z]/.test(n)).length;
-  console.log(members + hooks);')
+  // Types and enums have no value to read; `DeviceInfo` is the default export object.
+  const values = (entry) => Object.entries(entries[entry]).filter(([, e]) => e.value !== undefined);
+  const compat = values("./compat").filter(([n]) => !/^(use[A-Z]|default$|DeviceInfo$)/.test(n)).length;
+  const expo = values("./compat/expo").length;
+  const notices = 1;
+  console.log(members + hooks + compat + expo + notices);')
 echo "smoke: expecting $expected items"
 
-if curl -sf "http://localhost:$port/status" >/dev/null; then
-  die "port $port is already in use; stop that server or set SMOKE_METRO_PORT"
+if [[ $config == debug ]]; then
+  if curl -sf "http://localhost:$port/status" >/dev/null; then
+    die "port $port is already in use; stop that server or set SMOKE_METRO_PORT"
+  fi
+  (cd "$app" && exec npx react-native start --port "$port" --reset-cache) \
+    >"$log_dir/metro-$platform.log" 2>&1 &
+  pids+=($!)
 fi
-(cd "$app" && NITRO_SMOKE=1 exec npx react-native start --port "$port" --reset-cache) \
-  >"$log_dir/metro-$platform.log" 2>&1 &
-pids+=($!)
 
 if [[ $platform == ios ]]; then
   udid=${SMOKE_IOS_UDID:-$(xcrun simctl list devices booted -j | node -e '
@@ -64,12 +80,12 @@ if [[ $platform == ios ]]; then
   fi
   echo "smoke: building iOS (log: $log_dir/build-ios.log)"
   xcodebuild -workspace "$app/ios/NitroDeviceInfoExample.xcworkspace" \
-    -scheme NitroDeviceInfoExample -configuration Debug -sdk iphonesimulator \
+    -scheme NitroDeviceInfoExample -configuration "$configuration" -sdk iphonesimulator \
     -destination "id=$udid" -derivedDataPath "$app/ios/build" \
     RCT_METRO_PORT="$port" build >"$log_dir/build-ios.log" 2>&1 ||
     die "iOS build failed"
   xcrun simctl install "$udid" \
-    "$app/ios/build/Build/Products/Debug-iphonesimulator/NitroDeviceInfoExample.app"
+    "$app/ios/build/Build/Products/$configuration-iphonesimulator/NitroDeviceInfoExample.app"
   xcrun simctl terminate "$udid" "$bundle_id" 2>/dev/null || true
   # The prebuilt React core ignores RCT_METRO_PORT; this user default selects the server.
   # Restore the previous value on exit so normal debug launches use their usual server.
@@ -108,10 +124,13 @@ else
   abi=$(adb -s "$serial" shell getprop ro.product.cpu.abi | tr -d '\r')
   echo "smoke: building Android for $serial/$abi (log: $log_dir/build-android.log)"
   # assemble + `adb -s` install so no other connected device is touched.
-  (cd "$app/android" && ./gradlew app:assembleDebug --console=plain \
+  # Gradle does not track NITRO_SMOKE, so always bundle the release JavaScript again.
+  tasks=(app:assembleDebug)
+  [[ $config == release ]] && tasks=(app:createBundleReleaseJsAndAssets --rerun app:assembleRelease)
+  (cd "$app/android" && ./gradlew "${tasks[@]}" --console=plain \
     -PreactNativeArchitectures="$abi" -PreactNativeDevServerPort="$port") \
     >"$log_dir/build-android.log" 2>&1 || die "Android build failed"
-  adb -s "$serial" install -r "$app/android/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
+  adb -s "$serial" install -r "$app/android/app/build/outputs/apk/$config/app-$config.apk" >/dev/null
   adb -s "$serial" reverse "tcp:$port" "tcp:$port" >/dev/null
   adb -s "$serial" shell am force-stop "$bundle_id"
   adb -s "$serial" logcat -c
@@ -121,8 +140,10 @@ else
   alive() { [[ -n $(adb -s "$serial" shell pidof "$bundle_id" | tr -d '\r') ]]; }
 fi
 
-for _ in $(seq 60); do curl -sf "http://localhost:$port/status" >/dev/null && break; sleep 1; done
-curl -sf "http://localhost:$port/status" >/dev/null || die "Metro did not start (see $log_dir/metro-$platform.log)"
+if [[ $config == debug ]]; then
+  for _ in $(seq 60); do curl -sf "http://localhost:$port/status" >/dev/null && break; sleep 1; done
+  curl -sf "http://localhost:$port/status" >/dev/null || die "Metro did not start (see $log_dir/metro-$platform.log)"
+fi
 
 launch
 echo "smoke: launched; waiting up to 180s for SMOKE DONE"

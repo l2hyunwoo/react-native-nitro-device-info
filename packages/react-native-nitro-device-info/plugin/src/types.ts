@@ -12,8 +12,9 @@ export type DeviceInfoPluginProps = {
    * this runtime permission). Without it, `serialNumber` returns `"unknown"`.
    *
    * `READ_PHONE_STATE` is a sensitive permission — only enable this if you
-   * actually read `serialNumber`, and be ready to justify it in your Play
-   * Data Safety form.
+   * actually read `serialNumber`. The Play Data safety form asks about data, not
+   * permissions: declare the serial number there if your app sends it off the
+   * device or shares it with another app.
    *
    * @default false
    */
