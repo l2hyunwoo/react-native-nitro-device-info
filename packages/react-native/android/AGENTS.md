@@ -50,7 +50,7 @@ Android native implementation of the DeviceInfo module in Kotlin. Extends `Hybri
 ### Common Patterns
 ```kotlin
 // Sync property
-override val deviceId: String get() = Build.MODEL
+override val deviceId: String get() = Build.BOARD
 
 // Runtime getter
 override fun getIsLandscape(): Boolean {
