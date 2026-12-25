@@ -284,10 +284,13 @@ function checkPackage(filename) {
         }
       }
       const app = path.join(temporary, 'app.js');
-      fs.writeFileSync(app, "require('react-native-device-info');\n");
+      fs.writeFileSync(
+        app,
+        "require('react-native-device-info');\nrequire('expo-device');\n"
+      );
       execFileSync(
         process.execPath,
-        [path.join(packageRoot, manifest.bin), 'migrate', app],
+        [path.join(packageRoot, manifest.bin), 'migrate', app, '--expo'],
         {
           cwd: temporary,
           env: { ...process.env, NODE_PATH: '' },
@@ -296,8 +299,8 @@ function checkPackage(filename) {
       );
       assert.equal(
         fs.readFileSync(app, 'utf8'),
-        "require('react-native-nitro-device-info/compat');\n",
-        'The packed migrate command did not rewrite the import'
+        "require('react-native-nitro-device-info/compat');\nrequire('react-native-nitro-device-info/compat/expo');\n",
+        'The packed migrate command did not rewrite the imports'
       );
       let expo;
       try {
