@@ -201,7 +201,7 @@ The value is `unknown` when:
 - The device does not fold.
 - The app is not active yet, for example while it starts.
 - The device has iOS 27.0 or below, or the app was built with an SDK below iOS 27.2 (Xcode 27.2).
-- On Android, the fold does not cross the app window, for example in split screen.
+- On Android, the app window is next to the fold instead of across it, for example in split screen.
 
 On Android, the library uses [Jetpack Window](https://developer.android.com/jetpack/androidx/releases/window). React Native 0.86 and above already includes it, so it adds nothing to the app. With an older React Native, the library adds it.
 

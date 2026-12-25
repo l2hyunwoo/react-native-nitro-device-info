@@ -206,7 +206,7 @@ const posture = await DeviceInfoModule.getFoldPosture();
 - 접히지 않는 기기입니다.
 - 앱이 시작되는 중처럼 아직 활성 상태가 아닙니다.
 - 기기가 iOS 27.0 이하이거나, iOS 27.2(Xcode 27.2)보다 낮은 SDK로 앱을 빌드했습니다.
-- Android에서 접히는 선이 앱 창을 지나지 않습니다. 분할 화면이 그 예입니다.
+- Android 분할 화면처럼 앱 창이 접히는 선의 한쪽에만 있습니다.
 
 Android에서는 [Jetpack Window](https://developer.android.com/jetpack/androidx/releases/window)를 사용합니다. React Native 0.86 이상에는 이미 들어 있어 앱에 추가되는 것이 없습니다. 더 낮은 버전에서는 이 라이브러리가 추가합니다.
 
