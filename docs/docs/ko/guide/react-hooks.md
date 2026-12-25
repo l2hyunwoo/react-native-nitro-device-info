@@ -9,7 +9,7 @@ React Native 앱에서 React 훅으로 기기 속성의 변화를 확인하고 �
 
 ## 개요 {#overview}
 
-React 훅은 마운트 후 기기 getter를 읽고 값을 갱신하려고 일정 간격으로 폴링합니다. 컴포넌트를 마운트 해제하면 타이머를 정리합니다. 네이티브 이벤트를 구독하거나 즉시 알림을 보장하지는 않습니다.
+React 훅은 마운트 후 기기 getter를 읽고, 네이티브 이벤트를 구독해 값을 갱신합니다. 타이머는 사용하지 않습니다. 컴포넌트를 마운트 해제하면 리스너를 제거합니다.
 
 **제공하는 기능**:
 
@@ -33,17 +33,19 @@ yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-n
 npx react-native spm add --deintegrate --yes
 ```
 
-## 갱신 간격과 초기값 {#update-intervals-and-initial-values}
+## 갱신 시점과 초기값 {#update-sources-and-initial-values}
 
-| 패키지 루트의 훅 | 폴링 간격 | 초기값 또는 조회 불가 값 |
+| 패키지 루트의 훅 | 갱신 시점 | 초기값 또는 조회 불가 값 |
 | --- | --- | --- |
-| `useBatteryLevel()` | 5초 | `null` |
-| `useBatteryLevelIsLow()` | 2초 | `null`. 배터리가 부족하지 않을 때도 반환합니다. |
-| `usePowerState()` | 5초 | 처음에는 `{}`. `batteryLevel`은 `-1`일 수 있습니다. |
-| 헤드폰 훅 | 1초 | 처음에는 `false` |
-| `useBrightness()` | 500밀리초 | 처음에는 `null`. Android에서는 `-1` |
+| `useBatteryLevel()` | 시스템이 새 배터리 잔량을 알릴 때 | `null` |
+| `useBatteryLevelIsLow()` | 시스템이 새 배터리 잔량을 알릴 때 | `null`. 배터리가 부족하지 않을 때도 반환합니다. |
+| `usePowerState()` | 배터리 잔량, 충전 상태, 저전력 모드가 바뀔 때 | 처음에는 `{}`. `batteryLevel`은 `-1`일 수 있습니다. |
+| 헤드폰 훅 | 헤드폰을 연결하거나 해제할 때 | 처음에는 `false` |
+| `useBrightness()` | 화면 밝기가 바뀔 때(iOS) | 처음에는 `null`. Android에서는 `-1` |
 
-타이머는 JavaScript 스케줄링에 의존하며 백그라운드에서 지연될 수 있습니다. 상태가 바뀐 순간에 훅의 반환값이 바뀌는 것은 아닙니다.
+이벤트를 보내는 시점은 운영체제가 정합니다. 예를 들어 iOS는 배터리 잔량 변화를 [최대 1분에 한 번](https://developer.apple.com/documentation/uikit/uidevice/batteryleveldidchangenotification) 알립니다. 웹에서는 배터리 훅만 갱신됩니다.
+
+React 밖에서 같은 이벤트를 받으려면 [이벤트 리스너](/api/device-info#event-listeners-5-apis)를 사용하세요.
 
 예제에서는 패키지 루트에서 훅을 import합니다. `/compat`의 헤드폰 훅은 `{ loading, result }`를 반환합니다. [마이그레이션 가이드](/api/migration)를 참고하세요.
 

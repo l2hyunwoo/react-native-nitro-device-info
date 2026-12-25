@@ -1,7 +1,6 @@
-import { useState, useEffect } from 'react';
-import { OS } from '../platform';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
-import { startPolling } from './utils';
+import { OS } from '../platform';
+import { useNativeEvent } from './useNativeEvent';
 
 /**
  * Monitor screen brightness changes (iOS only).
@@ -16,6 +15,7 @@ import { startPolling } from './utils';
  * @example
  * ```tsx
  * import { useBrightness } from '@nitro-device-info/react-native';
+ * import { Platform } from 'react-native';
  *
  * function BrightnessIndicator() {
  *   const brightness = useBrightness();
@@ -33,23 +33,10 @@ import { startPolling } from './utils';
  * ```
  */
 export function useBrightness(): number | null {
-  const [brightness, setBrightness] = useState<number | null>(null);
-
-  useEffect(() => {
-    // Skip entirely on Android since brightness monitoring is not supported
-    if (OS === 'android') {
-      setBrightness(-1);
-      return;
-    }
-
-    const updateBrightness = () => {
-      const currentBrightness = DeviceInfoModule.getBrightness();
-      setBrightness(currentBrightness);
-    };
-
-    // Poll for changes (brightness changes can be frequent with auto-brightness)
-    return startPolling(updateBrightness, 500);
-  }, []);
-
-  return brightness;
+  return useNativeEvent<number | null>(
+    null,
+    // -1 is the documented Android value; the native getter is not needed for it.
+    () => (OS === 'android' ? -1 : DeviceInfoModule.getBrightness()),
+    (onChange) => DeviceInfoModule.addBrightnessListener(onChange)
+  );
 }

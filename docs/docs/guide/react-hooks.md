@@ -4,7 +4,7 @@ This guide shows how to use React hooks for monitoring runtime device properties
 
 ## Overview
 
-React hooks read device getters after mount and poll for updates. They clear their timers when the component unmounts. These hooks do not subscribe to native events or guarantee immediate notifications.
+React hooks read device getters after mount and listen to native events for updates. They use no timers. They remove their listeners when the component unmounts.
 
 **Benefits**:
 - Automatic cleanup on component unmount
@@ -27,17 +27,19 @@ yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-n
 npx react-native spm add --deintegrate --yes
 ```
 
-## Update intervals and initial values
+## Update sources and initial values
 
-| Root hook | Poll interval | Initial or unavailable value |
+| Root hook | Updates when | Initial or unavailable value |
 | --- | --- | --- |
-| `useBatteryLevel()` | 5 seconds | `null` |
-| `useBatteryLevelIsLow()` | 2 seconds | `null`; also returned when the battery is not low |
-| `usePowerState()` | 5 seconds | Initially `{}`; `batteryLevel` can be `-1` |
-| Headphone hooks | 1 second | Initially `false` |
-| `useBrightness()` | 500 milliseconds | Initially `null`; `-1` on Android |
+| `useBatteryLevel()` | The system reports a new battery level | `null` |
+| `useBatteryLevelIsLow()` | The system reports a new battery level | `null`; also returned when the battery is not low |
+| `usePowerState()` | Battery level, charging state, or low power mode changes | Initially `{}`; `batteryLevel` can be `-1` |
+| Headphone hooks | Headphones connect or disconnect | Initially `false` |
+| `useBrightness()` | Screen brightness changes (iOS) | Initially `null`; `-1` on Android |
 
-Timers depend on JavaScript scheduling and can be delayed in the background. A hook does not report a change at the exact moment it occurs.
+The operating system decides when to send an event. For example, iOS reports battery level changes [at most once a minute](https://developer.apple.com/documentation/uikit/uidevice/batteryleveldidchangenotification). On web, only the battery hooks update.
+
+To get the same events outside React, use the [event listeners](/api/device-info#event-listeners-5-apis).
 
 The examples use root imports. Headphone hooks from `/compat` instead return `{ loading, result }`; see the [Migration Guide](/api/migration).
 

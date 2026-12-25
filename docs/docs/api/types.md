@@ -8,6 +8,7 @@ Complete TypeScript type definitions for `@nitro-device-info/react-native`.
 import type {
   DeviceInfo,
   PowerState,
+  HeadphonesState,
   BatteryState,
   DeviceType,
   NavigationMode,
@@ -35,8 +36,7 @@ interface PowerState {
   batteryState: BatteryState;
 
   /**
-   * Whether low power mode is enabled
-   * @platform iOS only - always false on Android
+   * Whether iOS Low Power Mode or Android Battery Saver is on
    */
   lowPowerMode: boolean;
 }
@@ -58,7 +58,21 @@ console.log(`Low Power Mode: ${powerState.lowPowerMode ? 'Yes' : 'No'}`);
 
 - **batteryLevel**: Number from 0.0 (0%) to 1.0 (100%), or `-1` when unavailable
 - **batteryState**: Current charging state (see BatteryState below)
-- **lowPowerMode**: iOS only - indicates if Low Power Mode is enabled
+- **lowPowerMode**: Whether iOS Low Power Mode or Android Battery Saver is on
+
+### HeadphonesState
+
+Connected headphones, passed to `addHeadphonesListener()`.
+
+```typescript
+interface HeadphonesState {
+  /** Whether wired headphones are connected */
+  wired: boolean;
+
+  /** Whether Bluetooth headphones are connected */
+  bluetooth: boolean;
+}
+```
 
 ### BatteryState
 

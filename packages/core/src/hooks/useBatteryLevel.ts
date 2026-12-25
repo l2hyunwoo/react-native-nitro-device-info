@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
-import { startPolling } from './utils';
+import { useNativeEvent } from './useNativeEvent';
 
 /**
- * Monitor battery level changes by polling every five seconds.
+ * Monitor battery level changes.
  *
  * Returns the current battery level as a number between 0.0 and 1.0.
  * The value updates automatically when the battery level changes.
@@ -28,18 +27,16 @@ import { startPolling } from './utils';
  * @platform iOS, Android
  */
 export function useBatteryLevel(): number | null {
-  const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
+  return useNativeEvent<number | null>(
+    null,
+    () => toBatteryLevel(DeviceInfoModule.getBatteryLevel()),
+    (onChange) =>
+      DeviceInfoModule.addPowerStateListener((state) =>
+        onChange(toBatteryLevel(state.batteryLevel))
+      )
+  );
+}
 
-  useEffect(() => {
-    const updateBatteryLevel = () => {
-      const currentLevel = DeviceInfoModule.getBatteryLevel();
-      const nextLevel =
-        currentLevel >= 0 && currentLevel <= 1 ? currentLevel : null;
-      setBatteryLevel(prev => prev === nextLevel ? prev : nextLevel);
-    };
-
-    return startPolling(updateBatteryLevel, 5000);
-  }, []);
-
-  return batteryLevel;
+function toBatteryLevel(level: number): number | null {
+  return level >= 0 && level <= 1 ? level : null;
 }

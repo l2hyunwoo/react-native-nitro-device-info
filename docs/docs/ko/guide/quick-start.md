@@ -70,7 +70,7 @@ export default function DeviceInfoScreen() {
 }
 ```
 
-`useBatteryLevel()`은 마운트 후 값을 읽고 5초마다 폴링합니다. 처음 읽기 전이나 배터리 잔량을 읽을 수 없을 때는 `null`을 반환합니다. 갱신 간격과 훅별 반환 타입은 [React 훅](/guide/react-hooks)에서 확인하세요.
+`useBatteryLevel()`은 마운트 후 값을 읽고, 시스템이 변화를 알리면 갱신합니다. 처음 읽기 전이나 배터리 잔량을 읽을 수 없을 때는 `null`을 반환합니다. 갱신 시점과 훅별 반환 타입은 [React 훅](/guide/react-hooks)에서 확인하세요.
 
 ## 단위와 미지원 값 확인 {#check-units-and-unsupported-values}
 

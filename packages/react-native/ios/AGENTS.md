@@ -11,6 +11,7 @@ iOS native implementation of the DeviceInfo module in Swift. Implements `HybridD
 | File | Description |
 |------|-------------|
 | `DeviceInfo.swift` | Main implementation (~1241 lines). Implements HybridDeviceInfoSpec protocol. |
+| `EventSource.swift` | Shares one system observer between listeners; removes it with the last listener |
 | `NitroDeviceInfo.podspec` | Stub podspec at the package root. React Native CLI needs it to discover the library; `Package.swift` builds the native code. |
 
 ## For AI Agents
@@ -29,6 +30,14 @@ iOS native implementation of the DeviceInfo module in Swift. Implements `HybridD
 - `CryptoKit` - SHA256 hashing for unique IDs
 - `DeviceCheck` - Device token API (async, 500-2000ms)
 - `WebKit` - User agent via WKWebView (100-500ms first call, cached)
+
+**Adding an event listener**:
+1. Add `addXxxListener(listener: (value: T) => void): () => void` to the event listeners section of `packages/core/src/DeviceInfo.nitro.ts`
+2. iOS: add a lazy `EventSource` in `DeviceInfo.swift` with a read closure and an observer from `EventSource.swift`, implement the method with `listen(to:_:)`, and add the source to `dispose()`
+3. Android: add `events.source(read, observe)` in `DeviceInfo.kt` (observers are in `DeviceEvents.kt`) and implement the method with `listen`
+4. Web: add the method to `src/DeviceInfo.web.ts`; mock it in `jest.setup.js`
+5. Edit shared code in `packages/core` only, then run `node scripts/materialize.mjs` and `yarn nitrogen`
+6. Add the member to `SmokeApp.tsx` (`example/showcase/src/smoke`) and `smoke.tsx` (`example-nitro-ui/src`), and a trigger to `ListenersApp.tsx`, `listeners.tsx`, and `scripts/listeners-e2e.mjs`
 
 **Caching Patterns**:
 - IP address: 5-second cache

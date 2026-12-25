@@ -3,6 +3,7 @@ import { DeviceInfo as DeviceInfoHybridObject } from './DeviceInfo.nitro';
 import type {
   DeviceInfo,
   PowerState,
+  HeadphonesState,
   NitroDeviceType,
   BatteryState,
   NavigationMode,
@@ -91,6 +92,7 @@ export const DeviceInfoModule: DeviceInfo = new Proxy({} as DeviceInfo, {
 export type {
   DeviceInfo,
   PowerState,
+  HeadphonesState,
   BatteryState,
   NavigationMode,
   InstallEnvironment,

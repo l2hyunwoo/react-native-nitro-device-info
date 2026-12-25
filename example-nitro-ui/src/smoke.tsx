@@ -26,6 +26,11 @@ const CHUNK = 800;
 // null = property read; array = method call with these fixed arguments.
 // Record<Member, ...> makes TypeScript reject a missing or unknown member.
 const MEMBERS: Record<Member, readonly unknown[] | null> = {
+  addBrightnessListener: [() => {}],
+  addHeadphonesListener: [() => {}],
+  addLocationEnabledListener: [() => {}],
+  addLowPowerModeListener: [() => {}],
+  addPowerStateListener: [() => {}],
   androidId: null,
   apiLevel: null,
   apiLevelFull: null,

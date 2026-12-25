@@ -35,11 +35,11 @@ async function readIpAddress() {
 
 이름이나 다른 기기 정보 라이브러리의 동작만으로 호출 방식을 판단하지 마세요. [API 레퍼런스](/api/)에서 속성, 동기 메서드, Promise 메서드를 구별하세요.
 
-## React 훅은 폴링으로 값을 갱신합니다 {#react-hooks-use-polling}
+## React 훅은 네이티브 이벤트를 구독합니다 {#react-hooks-listen-to-native-events}
 
-제공하는 훅은 일정 간격으로 네이티브 getter를 읽고 컴포넌트를 마운트 해제할 때 타이머를 정리합니다. 네이티브 기기 이벤트를 구독하지 않습니다.
+제공하는 훅은 네이티브 기기 이벤트를 구독하고 컴포넌트를 마운트 해제할 때 구독을 해제합니다. 폴링하지 않습니다.
 
-예를 들어 `useBatteryLevel()`은 5초마다 조회합니다. 배터리가 바뀌는 즉시 알림을 주지는 않습니다. 훅별 폴링 간격은 [React 훅 가이드](/guide/react-hooks)에서 확인하세요.
+구독자가 있을 때만 시스템 옵저버를 등록합니다. 마지막 리스너를 제거하면 옵저버도 함께 제거합니다. 훅별 갱신 시점은 [React 훅 가이드](/guide/react-hooks)에서 확인하세요.
 
 ## 패키지 루트와 `/compat` API의 차이 {#migration-uses-a-separate-entry-point}
 

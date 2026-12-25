@@ -29,7 +29,7 @@ Build output is `doc_build/` inside this directory.
 | --- | --- | --- |
 | Installation and configuration | `guide/getting-started.md`, `guide/expo-setup.md` | Requirements, commands, and verification |
 | First working example | `guide/quick-start.md` | A short path from installation to use |
-| Reactive usage | `guide/react-hooks.md` | Polling intervals, initial values, and component patterns |
+| Reactive usage | `guide/react-hooks.md` | Update sources, initial values, and component patterns |
 | Exact API contracts | `api/` | Signatures, units, platform behavior, and errors |
 | Migration | `api/migration.md` | Entry points, mappings, and compatibility exceptions |
 | Task-specific code | `examples/` | Examples that build on the guides |
