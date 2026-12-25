@@ -6,7 +6,7 @@ This guide will help you install and configure `react-native-nitro-device-info` 
 
 Before installing, ensure your project meets these requirements:
 
-- **React Native**: Use a version supported by your installed Nitro runtime. The repository examples use React Native 0.85.3; this does not establish a minimum supported version.
+- **React Native**: Use a version supported by your installed Nitro runtime. The repository examples use React Native 0.88.0; this does not establish a minimum supported version.
 - **iOS**: Deployment target 15.1 or higher
 - **Android**: minSdkVersion 24 or higher (Android 7.0 Nougat)
 - **Node.js**: Follow your React Native toolchain requirements. Repository development uses Node.js 22.
@@ -28,7 +28,16 @@ yarn add react-native-nitro-device-info react-native-nitro-modules
 pnpm add react-native-nitro-device-info react-native-nitro-modules
 ```
 
-> **Important**: `react-native-nitro-modules` >=0.35.0 <1.0.0 is required as a peer dependency for JSI bindings.
+This page describes these versions:
+
+| Package | Version |
+| --- | --- |
+| `react-native-nitro-device-info` | `1.9.4` |
+| `react-native-nitro-modules` (required peer) | `>=0.35.0 <1.0.0` |
+| `react-native` (peer) | `*` |
+| `react` (peer) | `*` |
+
+`*` means that this package sets no limit. Your Nitro Modules version can require a minimum React Native version.
 
 ## Platform Setup
 
