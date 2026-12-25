@@ -2,6 +2,12 @@
 
 Entries before 2.x are for the 1.x package `@react-native-nitro-device-info/mcp-server`.
 
+## 2.0.0-next.4
+
+### Patch Changes
+
+- 8b7e2b6: Index methods that take a callback, such as the new event listeners.
+
 ## 2.0.0-next.3
 
 ### Patch Changes

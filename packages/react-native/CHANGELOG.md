@@ -2,6 +2,22 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 2.0.0-next.5
+
+### Minor Changes
+
+- 8b7e2b6: Add the native event listeners from 1.x and stop polling in the hooks.
+
+  - New methods: `addPowerStateListener`, `addLowPowerModeListener`, `addHeadphonesListener`, `addBrightnessListener` (iOS), and `addLocationEnabledListener`. Each one returns an unsubscribe function.
+  - All seven hooks now use native events instead of timers. Their return values did not change.
+  - Android: `lowPowerMode` in `getPowerState()` and `usePowerState()` now reports Battery Saver. It was always `false` before.
+
+- 8b7e2b6: Android: set `NitroDeviceInfo_enableInstallReferrer=false` in `gradle.properties` to leave out the Install Referrer library and its permission. `getInstallReferrer()` then resolves to `"unknown"`.
+
+### Patch Changes
+
+- 6686c5f: NitroUI on Android: remove the system observers of all event listeners as soon as JavaScript reloads. Before, they stayed registered until the next garbage collection.
+
 ## 2.0.0-next.4
 
 ### Minor Changes
