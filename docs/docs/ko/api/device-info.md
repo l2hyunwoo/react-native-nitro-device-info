@@ -1,6 +1,6 @@
 ---
 translationOf: api/device-info.md
-sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
+sourceCommit: 033f8f3082afa478ab241e18a741527175a8292d
 ---
 
 # DeviceInfo 모듈 {#deviceinfo-module}
@@ -25,12 +25,12 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
-기기 모델 식별자입니다.
+기기 모델 식별자입니다. 1.x에서 Android 값은 `Build.MODEL`이었습니다. [바뀐 값](/guide/v2#android-model-values)을 참고하세요.
 
 ```typescript
 const deviceId = DeviceInfoModule.deviceId;
 // iOS: "iPhone14,2"
-// Android: "SM-G998B"
+// Android: Build.BOARD (예: Pixel 7은 "panther")
 ```
 
 ### `brand: string` {#brand-string}
@@ -51,10 +51,12 @@ const brand = DeviceInfoModule.brand;
 
 소비자에게 표시하는 기기 모델명입니다. 하드웨어 식별자를 읽기 쉬운 이름으로 변환하고 알 수 없는 기기는 일반 이름으로 표시합니다.
 
+Android에서는 `Build.MODEL`입니다. 1.x에서는 `Build.DEVICE`였습니다. [바뀐 값](/guide/v2#android-model-values)을 참고하세요.
+
 ```typescript
 const model = DeviceInfoModule.model;
 // iOS: "iPhone 18 Pro", "iPhone Duo", "iPad Pro 11-inch (M5)"
-// Android: Device-specific model name (e.g., "Pixel 7 Pro", "Galaxy S24")
+// Android: Build.MODEL (예: "Pixel 7", "SM-S921B")
 ```
 
 ### `systemName: string` {#systemname-string}

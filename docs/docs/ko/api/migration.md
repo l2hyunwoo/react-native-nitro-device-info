@@ -1,6 +1,6 @@
 ---
 translationOf: api/migration.md
-sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
+sourceCommit: 033f8f3082afa478ab241e18a741527175a8292d
 ---
 
 # 마이그레이션 가이드 {#migration-guide}
@@ -29,8 +29,8 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 # (or: yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8)
 
-# iOS
-npx react-native spm --yes
+# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm --yes)
+npx react-native spm add --deintegrate --yes
 ```
 
 ### 2. codemod 실행 {#2-run-the-codemod}
@@ -81,6 +81,12 @@ npm uninstall react-native-device-info
 | `getInstallReferrerSync()` | `'unknown'` 반환 | 설치 리퍼러는 비동기로만 읽을 수 있습니다. `getInstallReferrer()`를 사용하세요. |
 
 다른 API는 이 라이브러리의 네이티브 구현에 위임합니다. 플랫폼별 fallback 값을 반환하거나 RNDI와 다르게 동작할 수 있습니다. 일부 결과 형태는 자동 변환합니다. 예를 들어 `getAvailableLocationProviders()`는 RNDI의 `{ gps: true, network: true }` 맵을 반환합니다. `getFreeDiskStorage(storageType?)`는 iOS 저장 공간 타입 인자를 받지만 무시합니다. 비동기 오디오 기기 훅은 RNDI의 `{ loading, result }` 형태를 반환합니다.
+
+### iOS `getUniqueId()` {#ios-unique-id}
+
+RNDI는 처음 읽은 ID를 Keychain과 `NSUserDefaults`에 저장하고 이후에는 저장한 ID를 반환합니다. 이 라이브러리는 읽을 때마다 현재 `identifierForVendor`를 반환하며 RNDI가 저장한 ID는 읽지 않습니다. 그래서 이전 후 값이 달라질 수 있습니다. 사용자가 같은 공급업체의 앱을 모두 삭제하고 다시 설치해도 값이 바뀔 수 있습니다.
+
+이 ID로 재방문 기기를 구분한다면 RNDI를 제거하기 전에 RNDI로 ID를 읽어 직접 저장하세요.
 
 ## 네이티브 API로 전환하기(선택사항) {#native-migration-optional-for-maximum-performance}
 
@@ -182,8 +188,8 @@ npm uninstall react-native-device-info
 # Install new library
 npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 
-# iOS
-npx react-native spm --yes
+# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm --yes)
+npx react-native spm add --deintegrate --yes
 ```
 
 #### 2. import 수정 {#2-update-imports}
@@ -480,7 +486,7 @@ yarn install
 | `Device.brand` | `DeviceInfoModule.brand` | 동일 |
 | `Device.manufacturer` | `DeviceInfoModule.manufacturer` | 동일 |
 | `Device.modelName` | `DeviceInfoModule.model` | 속성 이름 다름 |
-| `Device.modelId` | `DeviceInfoModule.deviceId` | 속성 이름 다름 |
+| `Device.modelId` | `DeviceInfoModule.deviceId` | iOS 전용 |
 | `Device.designName` | `DeviceInfoModule.device` | Android 전용 |
 | `Device.productName` | `DeviceInfoModule.product` | Android 전용 |
 | `Device.deviceYearClass` | `DeviceInfoModule.deviceYearClass` | 동일 |

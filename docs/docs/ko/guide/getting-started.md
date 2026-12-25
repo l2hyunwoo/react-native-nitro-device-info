@@ -1,6 +1,6 @@
 ---
 translationOf: guide/getting-started.md
-sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
+sourceCommit: 033f8f3082afa478ab241e18a741527175a8292d
 ---
 
 # 시작하기 {#getting-started}
@@ -44,8 +44,14 @@ NitroUI 앱에는 `@nitro-device-info/nitro-ui@next`를 설치하세요(`bun add
 Nitro v1은 iOS를 Swift Package Manager로 빌드합니다. 패키지를 설치한 뒤 앱 디렉터리에서 Swift 패키지를 설정하세요.
 
 ```sh
+# CocoaPods를 쓰는 앱: 변경 사항을 커밋한 뒤 전환
+npx react-native spm add --deintegrate --yes
+
+# 이미 Swift Package Manager를 쓰는 앱
 npx react-native spm --yes
 ```
+
+전환할 때 바뀌는 내용은 [2.x 안내](/guide/v2#react-native)를 참고하세요.
 
 패키지를 설정한 뒤 iOS 앱을 다시 빌드하세요. Metro만 재시작하면 네이티브 코드가 설치되지 않습니다.
 
