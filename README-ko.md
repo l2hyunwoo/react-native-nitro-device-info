@@ -41,6 +41,8 @@ pnpm add react-native-nitro-device-info react-native-nitro-modules
 cd ios && pod install && cd ..
 ```
 
+**iOS에는 CocoaPods가 필요합니다.** 1.x는 Swift Package Manager(SPM)를 지원하지 않습니다. React Native 0.89의 새 앱은 기본으로 SPM을 사용하므로 먼저 [앱을 CocoaPods로 바꾸세요](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/guide/getting-started#ios-configuration).
+
 > **v1.9.0**: privacy info manifest 자동 포함은 v1.9.0부터 지원합니다. `1.8.3`에는 포함되지 않습니다. [PR #144](https://github.com/l2hyunwoo/react-native-nitro-device-info/pull/144)를 참고하세요.
 
 Pod는 `PrivacyInfo.xcprivacy`를 `NitroDeviceInfo_privacy.bundle`에 포함합니다. Expo prebuild / EAS Build에도 같은 번들이 포함됩니다. 개인정보 보호 전용 config plugin 옵션은 필요하지 않습니다. 선언한 `approved reason`(API 사용 목적)과 사용 제한은 [iOS privacy info manifest](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/guide/getting-started#ios-privacy-manifest)를 참고하세요.

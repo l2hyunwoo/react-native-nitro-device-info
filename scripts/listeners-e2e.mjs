@@ -24,9 +24,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const APP = 'nitrodeviceinfo.example';
-const PORT = 8135; // Also in example/showcase/src/smoke/ListenersApp.tsx.
 const METRO_PORT = process.env.METRO_PORT ?? '8081';
-const LIMIT_MS = 1000;
+const PORT = Number(METRO_PORT) + 54; // Also in example/showcase/src/smoke/ListenersApp.tsx.
+const LIMIT_MS = 1000; // After the trigger command has returned: a busy computer can need seconds to run it.
 const RELOADS = 10;
 const ONLY_THERMAL_MEMORY = process.argv.slice(3).join(' ') === '--only thermal-memory';
 
@@ -316,8 +316,8 @@ function android() {
 function ios() {
   const udid = required('IOS_UDID');
   const simctl = (...args) => run('xcrun', ['simctl', ...args]);
-  const pid = () =>
-    simctl('spawn', udid, 'launchctl', 'list').split('\n').find((line) => line.includes(APP)).split('\t')[0];
+  const pid = (name = APP) =>
+    simctl('spawn', udid, 'launchctl', 'list').split('\n').find((line) => line.includes(name)).split('\t')[0];
   const lldb = (expression) =>
     run('xcrun', ['lldb', '--batch', '-p', pid(), '-o', 'expr -l objc -- @import UIKit', '-o', `expr -l objc -O -- ${expression}`, '-o', 'detach']);
   const setLocation = (on) => {
@@ -383,6 +383,16 @@ function ios() {
       location(false),
       location(true),
     ],
+    /** Stops the process that answers location calls, like a device where it is slow. Returns a function that continues it. */
+    suspendLocationServices() {
+      const locationd = Number(pid('com.apple.locationd'));
+      process.kill(locationd, 'SIGSTOP');
+      return () => process.kill(locationd, 'SIGCONT');
+    },
+    leaveAndReturn() {
+      simctl('launch', udid, 'com.apple.Preferences');
+      simctl('launch', udid, APP);
+    },
     registrations() {
       const names = /UIDeviceBattery(Level|State)DidChange|NSProcessInfoPowerStateDidChange|AVAudioSessionRouteChange|UIScreenBrightnessDidChange|UIApplicationDidBecomeActive|NSProcessInfoThermalStateDidChange|UIApplicationDidReceiveMemoryWarning/;
       const observers = lldb('(id)[[NSNotificationCenter defaultCenter] debugDescription]')
@@ -401,6 +411,34 @@ function ios() {
 
 const platform = { android, ios }[process.argv[2]]?.();
 if (!platform) throw new Error('Usage: node scripts/listeners-e2e.mjs <android|ios> [--only thermal-memory]');
+
+/** Location services can take seconds to answer. Expects low power mode to be on and everything to be subscribed. */
+async function checkSuspendedLocationServices() {
+  const isQuick = (done) => Promise.race([done.then(() => true), sleep(LIMIT_MS)]);
+  await command('unsubscribe');
+  const from = Date.now();
+  const resume = platform.suspendLocationServices();
+  let subscribed;
+  let unsubscribed;
+  try {
+    subscribed = command('subscribe');
+    check('subscribing does not wait for location services', await isQuick(subscribed));
+    platform.leaveAndReturn();
+    await sleep(500);
+    platform.lowPower(false);
+    check('other events do not wait for location services',
+      await waitFor((e) => e.type === 'event' && e.name === 'lowPower' && e.value === false, from, LIMIT_MS));
+    unsubscribed = command('unsubscribe');
+    check('unsubscribing does not wait for location services', await isQuick(unsubscribed));
+  } finally {
+    resume();
+  }
+  await Promise.all([subscribed, unsubscribed]);
+  platform.lowPower(true);
+  await command('subscribe');
+  await sleep(1000);
+  check('no location event without a change', !events.some((e) => e.at >= from && e.type === 'event' && e.name === 'location'));
+}
 
 try {
   platform.start();
@@ -433,14 +471,16 @@ try {
   await sleep(600);
   await platform.checkResources(() => command('resources'));
   for (const [label, trigger, expected, prepare] of ONLY_THERMAL_MEMORY ? [] : platform.changes) {
+    // The event of a change that `prepare` makes can arrive before the trigger.
+    const from = Date.now();
     await prepare?.();
     const start = Date.now();
     trigger();
     const triggerMs = Date.now() - start;
     for (const [name, match] of Object.entries(expected)) {
-      const event = await waitFor((e) => e.name === name && match(e.value), start, 5000);
+      const event = await waitFor((e) => e.name === name && match(e.value), from, 5000);
       const ms = event && event.at - start;
-      check(`${label} -> ${name}`, ms < LIMIT_MS, event ? `${ms}ms` : 'no event');
+      check(`${label} -> ${name}`, ms < triggerMs + LIMIT_MS, event ? `${ms}ms` : 'no event');
     }
     console.log(`     the trigger command took ${triggerMs}ms`);
   }
@@ -451,6 +491,7 @@ try {
     check('thermalservice has one more listener',
       during.thermalListeners - before.thermalListeners === platform.expectedThermalListeners);
   }
+  if (platform.suspendLocationServices && !ONLY_THERMAL_MEMORY) await checkSuspendedLocationServices();
 
   await command('unsubscribe');
   await command('unmountHooks');
