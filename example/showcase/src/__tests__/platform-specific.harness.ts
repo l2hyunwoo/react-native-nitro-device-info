@@ -54,6 +54,12 @@ describeAndroid('Android-Specific APIs', () => {
     expect(apiLevel).toBeGreaterThanOrEqual(21);
   });
 
+  test('apiLevelFull has apiLevel as its major version', () => {
+    const { apiLevel, apiLevelFull } = DeviceInfoModule;
+    expect(typeof apiLevelFull).toBe('number');
+    expect(Math.floor(apiLevelFull / 100000)).toBe(apiLevel);
+  });
+
   test('navigationMode returns valid mode', () => {
     const navMode = DeviceInfoModule.navigationMode;
     expect(typeof navMode).toBe('string');
@@ -146,7 +152,13 @@ describeIOS('iOS Platform Fallback Values', () => {
     expect(DeviceInfoModule.getHasGms()).toBe(false);
     expect(DeviceInfoModule.getHasHms()).toBe(false);
     expect(DeviceInfoModule.apiLevel).toBe(-1);
+    expect(DeviceInfoModule.apiLevelFull).toBe(-1);
     expect(DeviceInfoModule.navigationMode).toBe('unknown');
+  });
+
+  test('getInstallEnvironment identifies the simulator', async () => {
+    if (!DeviceInfoModule.isEmulator) return;
+    expect(await DeviceInfoModule.getInstallEnvironment()).toBe('simulator');
   });
 });
 
