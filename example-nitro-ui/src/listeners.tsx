@@ -124,7 +124,7 @@ function ListenersApp() {
           await post('done', id, value);
           if (name === 'reload') {
             // Otherwise a Debug build can open the dev launcher instead of this screen.
-            DevBundles.openAfterRestart(DevBundles.getServerURL(), false);
+            DevBundles.openAfterRestart(DevBundles.getServerURL());
             return Application.reloadRuntime();
           }
         } catch (e) {

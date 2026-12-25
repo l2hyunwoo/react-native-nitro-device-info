@@ -9,7 +9,8 @@
  *     NITRO_SMOKE=listeners react-native start --port <METRO_PORT>
  *   nitro-ui (in example-nitro-ui, after `nitro-ui prepare`):
  *     NITRO_DEV_SERVER_URL=http://localhost:<METRO_PORT> bun node_modules/nitro-ui-bundler/src/dev.ts \
- *       src/listeners.tsx --ios-project ios/NitroUI.xcodeproj --ios-scheme NitroUI --react-compiler true
+ *       src/listeners.tsx --ios-project ios/NitroUI.xcodeproj --ios-scheme NitroUI --react-compiler true \
+ *       --root . --plugins '[]'
  *
  * Environment:
  *   ANDROID_SERIAL  emulator serial (android only, required; needs a google_apis image for adb root)
