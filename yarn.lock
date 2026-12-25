@@ -13361,7 +13361,7 @@ __metadata:
     react-native: "npm:0.88.0"
     react-native-builder-bob: "npm:0.41.0"
     react-native-nitro-modules: "npm:0.37.1"
-    tar: "npm:8.0.3"
+    tar: "npm:8.0.4"
     turbo: "npm:2.9.18"
     typescript: "npm:5.9.3"
   dependenciesMeta:
@@ -14527,10 +14527,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:8.0.3":
-  version: 8.0.3
-  resolution: "tar@npm:8.0.3"
-  checksum: 10c0/6d7653252422b4fd9b0964d2f4880abf605ca180cd9391765cc373d99af2569fe4e8a59c8b8ba85a9ac6fae3c6c905889cbab19c164385ffa6a02b86a2595614
+"tar@npm:8.0.4":
+  version: 8.0.4
+  resolution: "tar@npm:8.0.4"
+  checksum: 10c0/dad19b521ad5bcf749dd6b20e686aa47d67bc8b43ddcce7f7732818d36da733170d8be5611374e96e39b1ed6f4ac82ed4592ff420d69a1e56a19c111740290db
   languageName: node
   linkType: hard
 
