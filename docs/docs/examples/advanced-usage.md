@@ -302,33 +302,35 @@ function MyComponent() {
 
 #### Custom Battery Monitoring Hook
 
-For custom polling intervals or additional logic, you can extend the built-in hooks:
+To add your own logic, subscribe to a native event listener:
 
 ```typescript
 import { useEffect, useState } from 'react';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 import type { PowerState } from '@nitro-device-info/react-native';
 
-// Custom hook with configurable polling interval
-export function useBatteryMonitor(intervalMs: number = 5000) {
+// Custom hook that also logs each change
+export function useBatteryMonitor() {
   const [powerState, setPowerState] = useState<PowerState>(
     DeviceInfoModule.getPowerState()
   );
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setPowerState(DeviceInfoModule.getPowerState());
-    }, intervalMs);
+    const unsubscribe = DeviceInfoModule.addPowerStateListener((state) => {
+      console.log('Power state changed', state);
+      setPowerState(state);
+    });
+    setPowerState(DeviceInfoModule.getPowerState());
 
-    return () => clearInterval(interval);
-  }, [intervalMs]);
+    return unsubscribe;
+  }, []);
 
   return powerState;
 }
 
 // Usage
 function BatteryMonitor() {
-  const powerState = useBatteryMonitor(5000); // Update every 5 seconds
+  const powerState = useBatteryMonitor();
 
   return (
     <View>

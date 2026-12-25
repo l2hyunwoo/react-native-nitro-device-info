@@ -51,6 +51,7 @@ import { DeviceInfoModule, createDeviceInfo } from '@nitro-device-info/react-nat
 | `getUserAgent()` | `navigator.userAgent` |
 | `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()` | Battery Status API(`navigator.getBattery()`)를 한 번 요청합니다. getter는 이때 얻은 BatteryManager 객체에서 현재 값을 읽습니다. API가 없거나 요청이 거부되면 `-1` / `"unknown"` |
 | `isLowBatteryLevel(threshold)` | 브라우저 배터리 잔량과 지정한 임계값을 비교합니다. 잔량을 읽지 못하면 `false` |
+| `addPowerStateListener()` | 브라우저 배터리 이벤트. API가 없거나 거부되면 호출되지 않습니다. 나머지 리스너는 웹에서 호출되지 않습니다. |
 
 오래된 브라우저나 `navigator`/`screen`이 없는 서버처럼 필요한 전역 객체가 없으면 예외 대신 fallback 상수를 반환합니다.
 

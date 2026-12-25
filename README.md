@@ -81,7 +81,7 @@ Then run `npx expo prebuild --clean`. See the [Expo Setup guide](https://l2hyunw
 
 The root export uses native properties and methods. To keep `react-native-device-info` 15.x-style function calls, use `react-native-nitro-device-info/compat`. Review the [migration caveats](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/migration#compat-layer-caveats).
 
-Synchronous calls do not guarantee a particular latency. Battery getters return `-1` when unavailable; battery hooks return `null`. Use [React hooks](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/react-hooks) for changing values.
+Synchronous calls do not guarantee a particular latency. Battery getters return `-1` when unavailable; battery hooks return `null`. Use [React hooks](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/react-hooks) for changing values, or [event listeners](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/device-info#event-listeners-5-apis) outside React. Neither one polls.
 
 
 ### Basic Usage
