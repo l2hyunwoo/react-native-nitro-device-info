@@ -11,7 +11,7 @@ Choose the API entry point before copying an example. The root API and `/compat`
 | `* as Device` from `@nitro-device-info/react-native/compat/expo` | `expo-device` and `expo-application` names and types | `Device.modelName` |
 | `{ useBatteryLevel }` from `@nitro-device-info/react-native` | React hook returning a value | `number \| null` |
 | `{ useIsHeadphonesConnected }` from `@nitro-device-info/react-native/compat` | Compatibility hook result | `{ loading, result }` |
-| `{ DeviceIntegrityModule }` from `react-native-nitro-device-integrity` | Device attestation with backend verification | See [Device Attestation](/api/device-attestation) |
+| `{ DeviceIntegrityModule }` from `@nitro-device-integrity/react-native` | Device attestation with backend verification | See [Device Attestation](/api/device-attestation) |
 
 `DeviceInfo` from the root is a TypeScript type. It is not a default runtime object. See [Migration](/api/migration) for compatibility caveats.
 
@@ -94,7 +94,7 @@ Memory and storage use bytes. Battery and brightness use fractions from `0` to `
 
 An unsupported API may return a placeholder or reject. A `false` result can mean that a platform has no implementation. Check the individual API and the [Web Support guide](/guide/web-support).
 
-[Local device integrity](/api/device-integrity) checks in this package are bypassable heuristics. [Device attestation](/api/device-attestation) requires the separate `react-native-nitro-device-integrity` package and backend verification.
+[Local device integrity](/api/device-integrity) checks in this package are bypassable heuristics. [Device attestation](/api/device-attestation) requires the separate `@nitro-device-integrity/react-native` package and backend verification.
 
 ## Types and source
 

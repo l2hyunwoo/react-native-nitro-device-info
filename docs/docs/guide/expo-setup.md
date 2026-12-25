@@ -7,7 +7,7 @@ Use an [Expo development build](https://docs.expo.dev/develop/development-builds
 ## Install
 
 ```bash
-npx expo install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+npx expo install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
 
 Autolinking registers the native module — for most APIs that is all you need, and you can run `npx expo prebuild` without listing any plugin.
@@ -61,10 +61,10 @@ If your app genuinely qualifies, add the permission yourself with the [`expo-bui
 
 ## Device attestation (App Attest / Play Integrity)
 
-The optional `react-native-nitro-device-integrity` package has its own config plugin.
+The optional `@nitro-device-integrity/react-native` package has its own config plugin. The plugin has not been tested with 2.x.
 
 ```bash
-npx expo install react-native-nitro-device-integrity
+npx expo install @nitro-device-integrity/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
 
 ```json
@@ -72,7 +72,7 @@ npx expo install react-native-nitro-device-integrity
   "expo": {
     "plugins": [
       [
-        "react-native-nitro-device-integrity",
+        "@nitro-device-integrity/react-native",
         {
           "appAttest": true
         }

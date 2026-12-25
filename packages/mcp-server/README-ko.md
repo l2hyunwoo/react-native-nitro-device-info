@@ -167,7 +167,7 @@ console.log(batteryLevel < 0
 
 ### device attestation
 
-서버는 device attestation API를 색인하지 않습니다. 이 API는 별도 패키지 [`react-native-nitro-device-integrity`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity)에서 제공합니다.
+서버는 device attestation API를 색인하지 않습니다. 이 API는 별도 패키지 [`@nitro-device-integrity/react-native`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/v2)에서 제공합니다.
 
 ### 문서 스냅샷
 

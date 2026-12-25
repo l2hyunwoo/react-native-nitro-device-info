@@ -16,7 +16,7 @@ sourceCommit: fe4734e26c07bb1ad819c34784ba0e69391db281
 | `@nitro-device-info/react-native/compat/expo`의 `* as Device` | `expo-device`, `expo-application`과 같은 이름과 타입 | `Device.modelName` |
 | `@nitro-device-info/react-native`의 `{ useBatteryLevel }` | 값을 반환하는 React 훅 | `number \| null` |
 | `@nitro-device-info/react-native/compat`의 `{ useIsHeadphonesConnected }` | 호환 훅 결과 | `{ loading, result }` |
-| `react-native-nitro-device-integrity`의 `{ DeviceIntegrityModule }` | 백엔드에서 검증하는 device attestation | [device attestation](/api/device-attestation) 참고 |
+| `@nitro-device-integrity/react-native`의 `{ DeviceIntegrityModule }` | 백엔드에서 검증하는 device attestation | [device attestation](/api/device-attestation) 참고 |
 
 루트의 `DeviceInfo`는 TypeScript 타입이며 런타임에 사용하는 기본 객체가 아닙니다. 호환성 주의 사항은 [마이그레이션](/api/migration)을 참고하세요.
 
@@ -99,7 +99,7 @@ async function readIpAddress(): Promise<string> {
 
 지원하지 않는 API는 fallback 값을 반환하거나 reject될 수 있습니다. `false`는 플랫폼에 구현이 없다는 뜻일 수도 있습니다. 개별 API와 [웹 지원 가이드](/guide/web-support)를 확인하세요.
 
-이 패키지의 [로컬 기기 무결성 검사](/api/device-integrity)는 특정 징후로 판단하는 검사이며 우회할 수 있습니다. [device attestation](/api/device-attestation)은 별도 `react-native-nitro-device-integrity` 패키지와 백엔드 검증이 필요합니다.
+이 패키지의 [로컬 기기 무결성 검사](/api/device-integrity)는 특정 징후로 판단하는 검사이며 우회할 수 있습니다. [device attestation](/api/device-attestation)은 별도 `@nitro-device-integrity/react-native` 패키지와 백엔드 검증이 필요합니다.
 
 ## 타입과 소스 {#types-and-source}
 

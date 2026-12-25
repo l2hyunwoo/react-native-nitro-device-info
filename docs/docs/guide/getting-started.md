@@ -19,31 +19,31 @@ Install the library and its peer dependency using your preferred package manager
 
 ```bash
 # npm
-npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 
 # yarn
-yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 
 # pnpm
-pnpm add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+pnpm add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
 
 For a NitroUI app, install `@nitro-device-info/nitro-ui@next` instead (`bun add @nitro-device-info/nitro-ui@next`). See the [2.x guide](/guide/v2).
 
-> **Important**: Install exactly `react-native-nitro-modules` and `nitro-core` `1.0.0-alpha.nightly.137.gd4793c40b8b8`. Nitro v1 nightlies are not compatible with each other.
+> **Important**: Install exactly `react-native-nitro-modules` and `nitro-core` `1.0.0-nightly.145.g8bde43445887`. Nitro v1 nightlies are not compatible with each other.
 
 ## Platform Setup
 
 ### iOS Configuration
 
-Nitro v1 builds iOS with Swift Package Manager. After installation, set up the Swift packages from the app directory:
+Nitro v1 builds iOS with Swift Package Manager. Set the iOS deployment target to 16.0 or later first. Then set up the Swift packages from the app directory:
 
 ```sh
 # App that uses CocoaPods: commit your changes, then convert it
 npx react-native spm add --deintegrate --yes
 
 # App that already uses Swift Package Manager
-npx react-native spm --yes
+npx react-native spm update
 ```
 
 See the [2.x guide](/guide/v2#react-native) for what the conversion changes.
@@ -71,6 +71,8 @@ The library declares no collected data or tracking of its own. Your app remains 
 After building or archiving the iOS app, verify that the app contains the library's `PrivacyInfo.xcprivacy`. For example, run `find <YourApp>.app -path '*NitroDeviceInfo*' -name PrivacyInfo.xcprivacy`. Existing app-level privacy manifests can remain in place.
 
 ### Android Configuration
+
+**React Native 0.89:** add the temporary C++ flags from the [2.x guide](/guide/v2#react-native-089-on-android) to `android/build.gradle`. Without them, `react-native-nitro-modules` does not build.
 
 Gradle autolinking registers the library when you rebuild your Android app. Permission-dependent APIs can still require configuration; see [Expo Setup](/guide/expo-setup).
 

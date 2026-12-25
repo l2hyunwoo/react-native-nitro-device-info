@@ -15,7 +15,7 @@
 
 ## 2.x prerelease
 
-이 브랜치는 Nitro v1 기반 2.x를 두 호스트용으로 빌드합니다: [`@nitro-device-info/react-native`](packages/react-native/README-ko.md), [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). `next` 태그로 설치하세요. 2.x는 iOS 16.0 이상이 필요하고 iOS를 Swift Package Manager로 빌드합니다. 이 README의 나머지 내용은 1.x 기준입니다. 설치 방법과 Nitro·NitroUI 버전 표는 [2.x 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md)를 참고하세요.
+이 브랜치는 Nitro v1 기반 2.x를 두 호스트용으로 빌드합니다: [`@nitro-device-info/react-native`](packages/react-native/README-ko.md), [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). `next` 태그로 설치하세요. 2.x는 iOS 16.0 이상이 필요하고 iOS를 Swift Package Manager로 빌드합니다. Android에서 React Native 0.89를 쓰려면 [임시 Gradle 설정](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md#react-native-089-on-android) 하나가 필요합니다. 이 README의 나머지 내용은 1.x 기준입니다. 설치 방법과 Nitro·NitroUI 버전 표는 [2.x 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md)를 참고하세요.
 
 ## 기능
 
@@ -197,7 +197,7 @@ Android MAC 주소 getter는 5초 캐시를 공유하며 접근이 제한되거�
 
 Android 헤드폰 감지는 유선·USB 헤드셋(API 26 이상 USB 지원)과 Bluetooth를 구별합니다. 비동기·동기 getter가 같은 감지를 사용합니다.
 
-> **서버에서 검증하는 device attestation이 필요한가요?** 위 로컬 검사는 우회할 수 있습니다. 하드웨어 기반의 서버 검증(Play Integrity / App Attest / DeviceCheck)에는 선택 패키지 [`react-native-nitro-device-integrity`](packages/react-native-nitro-device-integrity/README-ko.md)를 사용하세요. 패키지가 발급한 토큰은 백엔드에서 검증해야 합니다.
+> **서버에서 검증하는 device attestation이 필요한가요?** 위 로컬 검사는 우회할 수 있습니다. 하드웨어 기반의 서버 검증(Play Integrity / App Attest / DeviceCheck)에는 선택 패키지 [`@nitro-device-integrity/react-native`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/v2/README-ko.md)를 사용하세요. 패키지가 발급한 토큰은 백엔드에서 검증해야 합니다.
 
 ## API 레퍼런스
 

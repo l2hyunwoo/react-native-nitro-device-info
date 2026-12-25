@@ -6,7 +6,7 @@ Device information for NitroUI apps on Nitro v1. It has the same `DeviceInfoModu
 bun add @nitro-device-info/nitro-ui@next
 ```
 
-`nitro-ui prepare` links the package automatically. Rebuild the app after you install it. Requires `nitro-ui-core` `>=0.3.0 <0.4.0` and iOS 16.0 or later.
+`nitro-ui prepare` links the package automatically. Rebuild the app after you install it. Requires `nitro-ui-core` `>=0.8.0 <0.9.0` and iOS 16.0 or later.
 
 On Android, `nitroUI.android.activityInitializer` in this package's `package.json` registers `com.margelo.nitro.nitrodeviceinfo.HostContext`. The NitroUI runtime calls it for each `NitroActivity`, so no app code is necessary.
 

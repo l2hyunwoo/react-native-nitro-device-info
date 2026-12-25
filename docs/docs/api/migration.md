@@ -25,10 +25,10 @@ last bit of performance — the two can coexist.
 
 ```bash
 # Install the new library + its peer dependency
-npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
-# (or: yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8)
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
+# (or: yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887)
 
-# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm --yes)
+# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm update)
 npx react-native spm add --deintegrate --yes
 ```
 
@@ -196,9 +196,9 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 npm uninstall react-native-device-info
 
 # Install new library
-npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 
-# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm --yes)
+# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm update)
 npx react-native spm add --deintegrate --yes
 ```
 
@@ -472,7 +472,7 @@ yarn install
 If you get "Cannot read property" errors:
 
 1. Ensure `react-native-nitro-modules` is installed as peer dependency
-2. Run `npx react-native spm --yes` on iOS
+2. Run `npx react-native spm update` on iOS
 3. Clean build (`yarn android` / `yarn ios` with clean)
 
 ### Missing Methods
