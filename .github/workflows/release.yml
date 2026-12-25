@@ -166,7 +166,7 @@ jobs:
     if: ${{ !cancelled() && needs.prepare.result == 'success' && (github.event_name == 'push' || inputs.publish) && github.ref == 'refs/heads/main' }}
     needs: prepare
     runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     environment: npm
     permissions:
       contents: write
