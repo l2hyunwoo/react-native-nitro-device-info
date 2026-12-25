@@ -15,6 +15,7 @@ private let signalQueue = DispatchQueue(label: "com.nitro.deviceinfo.events", qo
 /// when its JS runtime is destroyed, which is the only teardown signal a HybridObject gets.
 final class EventSource<Value: Equatable> {
   private let read: () -> Value?
+  private let isEqual: (Value, Value) -> Bool
   private let observe: Observe
   private let lock = NSRecursiveLock()
   private var listeners: [(token: UUID, call: (Value) -> Void)] = []
@@ -24,9 +25,11 @@ final class EventSource<Value: Equatable> {
   /// `read` must hold the `DeviceInfo` instance weakly; otherwise neither is ever released.
   init(
     read: @escaping () -> Value?,
+    isEqual: @escaping (Value, Value) -> Bool = (==),
     observe: @escaping Observe
   ) {
     self.read = read
+    self.isEqual = isEqual
     self.observe = observe
   }
 
@@ -73,7 +76,8 @@ final class EventSource<Value: Equatable> {
   private func onSignal() {
     lock.lock()
     defer { lock.unlock() }
-    guard !listeners.isEmpty, let value = read(), value != last else { return }
+    guard !listeners.isEmpty, let value = read() else { return }
+    if let last, isEqual(last, value) { return }
     last = value
     listeners.forEach { $0.call(value) }
   }
@@ -85,6 +89,14 @@ func observeNotifications(_ names: Notification.Name...) -> Observe {
       NotificationCenter.default.addObserver(forName: $0, object: nil, queue: nil) { _ in onSignal() }
     }
     return { observers.forEach { NotificationCenter.default.removeObserver($0) } }
+  }
+}
+
+/// iOS posts the notification only to a process that read `thermalState` before it registered.
+func observeThermalState() -> Observe {
+  return { onSignal in
+    _ = ProcessInfo.processInfo.thermalState
+    return observeNotifications(ProcessInfo.thermalStateDidChangeNotification)(onSignal)
   }
 }
 

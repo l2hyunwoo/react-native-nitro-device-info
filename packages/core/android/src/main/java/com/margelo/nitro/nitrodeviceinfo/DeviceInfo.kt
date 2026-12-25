@@ -93,6 +93,10 @@ class DeviceInfo : HybridDeviceInfoSpec() {
             observeBroadcasts(LocationManager.MODE_CHANGED_ACTION),
         )
 
+    private val thermalStateEvents = events.source({ getThermalState() }, observeThermalStatus())
+
+    private val memoryPressureEvents = events.source(observeMemoryPressure())
+
     // Private Properties & Caches
 
     private val context: Context
@@ -360,6 +364,33 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     override val maxMemory: Double
         get() = Runtime.getRuntime().maxMemory().toDouble()
+
+    override fun getAvailableMemory(): Double {
+        val memInfo = ActivityManager.MemoryInfo()
+        activityManager.getMemoryInfo(memInfo)
+        return memInfo.availMem.toDouble()
+    }
+
+    override fun getThermalState(): ThermalState {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return ThermalState.UNKNOWN
+        return when (context.getSystemService<PowerManager>()?.currentThermalStatus) {
+            PowerManager.THERMAL_STATUS_NONE -> ThermalState.NOMINAL
+            PowerManager.THERMAL_STATUS_LIGHT, PowerManager.THERMAL_STATUS_MODERATE -> ThermalState.FAIR
+            PowerManager.THERMAL_STATUS_SEVERE -> ThermalState.SERIOUS
+            PowerManager.THERMAL_STATUS_CRITICAL,
+            PowerManager.THERMAL_STATUS_EMERGENCY,
+            PowerManager.THERMAL_STATUS_SHUTDOWN,
+            -> ThermalState.CRITICAL
+            else -> ThermalState.UNKNOWN
+        }
+    }
+
+    override fun getThermalHeadroom(forecastSeconds: Double): Double {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return -1.0
+        val seconds = forecastSeconds.coerceIn(0.0, MAX_FORECAST_SECONDS).toInt()
+        val headroom = context.getSystemService<PowerManager>()?.getThermalHeadroom(seconds)
+        return headroom?.takeUnless { it.isNaN() }?.toDouble() ?: -1.0
+    }
 
     override val totalDiskCapacity: Double
         get() {
@@ -983,6 +1014,18 @@ class DeviceInfo : HybridDeviceInfoSpec() {
             listener,
         )
 
+    override fun addThermalStateListener(listener: Callback<(state: ThermalState) -> Unit>): Callback<() -> Unit> =
+        listen(
+            thermalStateEvents,
+            listener,
+        )
+
+    override fun addMemoryPressureListener(listener: Callback<(level: MemoryPressureLevel) -> Unit>): Callback<() -> Unit> =
+        listen(
+            memoryPressureEvents,
+            listener,
+        )
+
     override fun dispose() {
         events.removeAll()
         super.dispose()
@@ -992,7 +1035,7 @@ class DeviceInfo : HybridDeviceInfoSpec() {
         events.removeAll()
     }
 
-    private fun <T> listen(
+    private fun <T : Any> listen(
         source: DeviceEvents.Source<T>,
         listener: Callback<(T) -> Unit>,
     ): Callback<() -> Unit> {
@@ -1265,6 +1308,7 @@ class DeviceInfo : HybridDeviceInfoSpec() {
         private const val MB = 1024L * 1024L
         private const val GB = 1024L * MB
         private const val MHZ_IN_KHZ = 1000
+        private const val MAX_FORECAST_SECONDS = 60.0
 
         // Build.VERSION.SDK_INT_FULL is major * 100000 + minor, and exists from API 36.
         private const val SDK_INT_FULL_MAJOR_UNIT = 100_000

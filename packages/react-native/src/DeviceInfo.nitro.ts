@@ -36,6 +36,34 @@ export interface HeadphonesState {
 }
 
 /**
+ * How hot the device is, from the operating system
+ *
+ * - `nominal`: no thermal limits
+ * - `fair`: slightly hot. Postpone work that can wait
+ * - `serious`: hot enough to slow the device down. Do less work
+ * - `critical`: very hot. Stop everything that is not essential
+ * - `unknown`: not available, for example below Android 10 (API 29)
+ *
+ * Android has more steps: `LIGHT` and `MODERATE` are `fair`, `SEVERE` is `serious`,
+ * and `CRITICAL`, `EMERGENCY`, and `SHUTDOWN` are `critical`.
+ */
+export type ThermalState =
+  | 'nominal'
+  | 'fair'
+  | 'serious'
+  | 'critical'
+  | 'unknown';
+
+/**
+ * How urgently the operating system asks the app to free memory
+ *
+ * - `moderate`: free what is easy to load again
+ * - `critical`: free everything you can. The system may end the app next.
+ *   An iOS memory warning is always `critical`
+ */
+export type MemoryPressureLevel = 'moderate' | 'critical';
+
+/**
  * Device type categories
  */
 // Named with the Nitro prefix because nitrogen emits a header per type name and
@@ -437,6 +465,50 @@ export declare class DeviceInfo extends HybridObject {
    *   (e.g. the Simulator) or the app has already exceeded its limit.
    */
   readonly maxMemory: number;
+
+  /**
+   * Get available memory in bytes
+   *
+   * This value changes constantly.
+   *
+   * - Android: free memory of the whole device (`MemoryInfo.availMem`).
+   * - iOS: memory this app can still use before the system ends it
+   *   (`os_proc_available_memory()`). Returns -1 when no limit applies
+   *   (e.g. the Simulator) or the app has already exceeded its limit.
+   *
+   * @returns Available memory in bytes, or -1 if unavailable
+   * @example 2147483648 (2 GB)
+   * @platform iOS, Android
+   */
+  getAvailableMemory(): number;
+
+  /**
+   * Get the thermal state of the device
+   *
+   * This value changes with load and temperature.
+   *
+   * @returns Thermal state, or "unknown" below Android 10 (API 29)
+   * @platform iOS, Android API 29+
+   */
+  getThermalState(): ThermalState;
+
+  /**
+   * Get how close the device is to severe thermal throttling
+   *
+   * 1.0 is the point where throttling becomes severe (`serious` in
+   * `getThermalState()`). The value can be greater than 1.0. Android needs a few
+   * seconds of samples after the first call before it can forecast. Until then it
+   * returns the current headroom.
+   *
+   * Call this at most once per second. Android gives no value for faster calls,
+   * and this method then returns -1.
+   *
+   * @param forecastSeconds How far ahead to forecast, from 0 (now) to 60. Values outside this range use the nearest limit
+   * @returns Headroom from 0.0, or -1 if unavailable
+   * @example 0.75
+   * @platform Android API 30+ (returns -1 on iOS)
+   */
+  getThermalHeadroom(forecastSeconds: number): number;
 
   /**
    * Get total disk storage capacity in bytes
@@ -1439,6 +1511,32 @@ export declare class DeviceInfo extends HybridObject {
    * @platform iOS, Android
    */
   addLocationEnabledListener(listener: (enabled: boolean) => void): () => void;
+
+  /**
+   * Listen for thermal state changes.
+   *
+   * Never called below Android 10 (API 29).
+   *
+   * @param listener Receives the same value as `getThermalState()`
+   * @returns Function that removes the listener
+   * @platform iOS, Android API 29+
+   */
+  addThermalStateListener(listener: (state: ThermalState) => void): () => void;
+
+  /**
+   * Listen for the operating system asking the app to free memory.
+   *
+   * Unlike the other listeners, it is called for every request, even if the
+   * level is the same as before.
+   *
+   * Since Android 14 (API 34), the system only sends requests to apps in the
+   * background, and always as `moderate`. An app on screen gets none.
+   *
+   * @param listener Receives how urgent the request is
+   * @returns Function that removes the listener
+   * @platform iOS, Android
+   */
+  addMemoryPressureListener(listener: (level: MemoryPressureLevel) => void): () => void;
 
   // WINDOWS PLATFORM (Unsupported)
 
