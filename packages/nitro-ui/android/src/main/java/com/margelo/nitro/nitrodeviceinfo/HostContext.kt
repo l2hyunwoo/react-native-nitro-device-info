@@ -1,6 +1,9 @@
 package com.margelo.nitro.nitrodeviceinfo
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitroui.runtime.NitroActivity
 import com.margelo.nitroui.runtime.NitroActivityInitializer
 
@@ -26,7 +29,19 @@ object HostContext : NitroActivityInitializer {
                         "before JavaScript starts.",
                 )
 
-    /** NitroUI does not announce the end of a runtime to libraries, so the finalizer of [DeviceInfo] cleans up. */
-    @Suppress("UNUSED_PARAMETER")
-    internal fun onRuntimeDestroy(callback: () -> Unit): () -> Unit = {}
+    /**
+     * Runs [callback] when the JavaScript runtime closes. NitroUI holds the resource weakly, so the returned function
+     * keeps it alive.
+     */
+    internal fun onRuntimeDestroy(callback: () -> Unit): () -> Unit {
+        val resource = AutoCloseable { callback() }
+        RuntimeResources.register(resource)
+        return { onMainThread { RuntimeResources.unregister(resource) } }
+    }
+
+    /** [RuntimeResources] is not thread-safe, and a finalizer can call in from its own thread. */
+    private fun onMainThread(action: () -> Unit) {
+        val main = Looper.getMainLooper()
+        if (Looper.myLooper() == main) action() else Handler(main).post(action)
+    }
 }
