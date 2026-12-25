@@ -32,6 +32,7 @@ const MEMBERS: Record<Member, readonly unknown[] | null> = {
   addPowerStateListener: [() => {}],
   androidId: null,
   apiLevel: null,
+  apiLevelFull: null,
   applicationName: null,
   baseOs: null,
   board: null,

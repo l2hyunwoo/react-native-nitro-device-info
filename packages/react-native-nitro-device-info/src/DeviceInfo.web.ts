@@ -284,6 +284,7 @@ const webDeviceInfo: DeviceInfo = {
 
   // Android platform
   apiLevel: -1,
+  apiLevelFull: -1,
   navigationMode: 'unknown',
   getHasGms: () => false,
   getHasHms: () => false,

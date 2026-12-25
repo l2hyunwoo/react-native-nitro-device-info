@@ -48,6 +48,7 @@ const fakeDeviceInfo = {
   supported32BitAbis: [],
   supported64BitAbis: ['arm64'],
   apiLevel: -1,
+  apiLevelFull: -1,
   navigationMode: 'unknown',
   systemAvailableFeatures: [],
   supportedMediaTypeList: [],
