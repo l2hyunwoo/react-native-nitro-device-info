@@ -110,6 +110,7 @@ const CATEGORY_KEYWORDS: Record<string, ApiCategory> = {
   // Installation & Distribution
   installerpackage: 'installation-distribution',
   installreferrer: 'installation-distribution',
+  installenvironment: 'installation-distribution',
   sideload: 'installation-distribution',
 
   // Legacy Compatibility

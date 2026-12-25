@@ -258,6 +258,7 @@ const webDeviceInfo: DeviceInfo = {
 
   // Android platform
   apiLevel: -1,
+  apiLevelFull: -1,
   navigationMode: 'unknown',
   getHasGms: () => false,
   getHasHms: () => false,
@@ -291,6 +292,7 @@ const webDeviceInfo: DeviceInfo = {
 
   // Installation & distribution
   installerPackageName: 'unknown',
+  getInstallEnvironment: () => Promise.resolve('unknown'),
   getInstallReferrer: () => Promise.resolve('unknown'),
   isSideLoadingEnabled: () => false,
 

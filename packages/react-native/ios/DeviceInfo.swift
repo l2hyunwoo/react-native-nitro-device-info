@@ -8,6 +8,7 @@ import CoreTelephony
 import CoreLocation
 import CryptoKit
 import DeviceCheck
+import StoreKit
 import WebKit
 
 final class DeviceInfo: HybridDeviceInfoSpec {
@@ -861,6 +862,10 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     return -1.0
   }
 
+  public var apiLevelFull: Double {
+    return -1.0
+  }
+
   var navigationMode: NavigationMode {
     return .unknown
   }
@@ -997,6 +1002,23 @@ final class DeviceInfo: HybridDeviceInfoSpec {
       }
     }
     return "unknown"
+  }
+
+  func getInstallEnvironment() throws -> any Promise<InstallEnvironment> {
+    return .async {
+      #if targetEnvironment(simulator)
+        let isSimulator = true
+      #else
+        let isSimulator = false
+      #endif
+      return resolveInstallEnvironment(
+        storeEnvironment: await verifiedStoreEnvironment(),
+        isSimulator: isSimulator,
+        profile: Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision")
+          .map { (try? Data(contentsOf: $0)) ?? Data() },
+        receiptName: Bundle.main.appStoreReceiptURL?.lastPathComponent
+      )
+    }
   }
 
   func getInstallReferrer() throws -> any Promise<String> {

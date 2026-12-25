@@ -48,6 +48,7 @@ const fakeDeviceInfo = {
   supported32BitAbis: [],
   supported64BitAbis: ['arm64'],
   apiLevel: -1,
+  apiLevelFull: -1,
   navigationMode: 'unknown',
   systemAvailableFeatures: [],
   supportedMediaTypeList: [],
@@ -111,6 +112,7 @@ const fakeDeviceInfo = {
   isDeviceCompromised: () => false,
 
   // async methods
+  getInstallEnvironment: () => Promise.resolve('testFlight'),
   getFirstInstallTime: () => Promise.resolve(1698249600000),
   getLastUpdateTime: () => Promise.resolve(1698336000000),
   getIpAddress: () => Promise.resolve('192.168.1.100'),

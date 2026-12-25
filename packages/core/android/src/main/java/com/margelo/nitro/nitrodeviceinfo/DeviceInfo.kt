@@ -139,6 +139,24 @@ class DeviceInfo : HybridDeviceInfoSpec() {
         )
     }
 
+    /**
+     * `Build.VERSION.SDK_INT_FULL` exists from API 36. It is read by name so the library
+     * still compiles when the app sets a `compileSdkVersion` below 36.
+     */
+    private val sdkIntFull: Int by lazy {
+        val withoutMinor = Build.VERSION.SDK_INT * SDK_INT_FULL_MAJOR_UNIT
+        if (Build.VERSION.SDK_INT < SDK_INT_FULL_MIN_API) {
+            withoutMinor
+        } else {
+            try {
+                Build.VERSION::class.java.getField("SDK_INT_FULL").getInt(null)
+            } catch (e: ReflectiveOperationException) {
+                Log.w(NAME, "Failed to read SDK_INT_FULL", e)
+                withoutMinor
+            }
+        }
+    }
+
     private val systemFeatures: List<String> by lazy {
         context.packageManager.systemAvailableFeatures.mapNotNull { it.name }.sorted()
     }
@@ -630,6 +648,9 @@ class DeviceInfo : HybridDeviceInfoSpec() {
     override val apiLevel: Double
         get() = Build.VERSION.SDK_INT.toDouble()
 
+    override val apiLevelFull: Double
+        get() = sdkIntFull.toDouble()
+
     override val navigationMode: NavigationMode
         get() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
@@ -775,6 +796,8 @@ class DeviceInfo : HybridDeviceInfoSpec() {
                 "unknown"
             }
         }
+
+    override fun getInstallEnvironment(): Promise<InstallEnvironment> = Promise.resolved(InstallEnvironment.UNKNOWN)
 
     override fun getInstallReferrer(): Promise<String> {
         return Promise.async {
@@ -1148,6 +1171,10 @@ class DeviceInfo : HybridDeviceInfoSpec() {
         private const val MB = 1024L * 1024L
         private const val GB = 1024L * MB
         private const val MHZ_IN_KHZ = 1000
+
+        // Build.VERSION.SDK_INT_FULL is major * 100000 + minor, and exists from API 36.
+        private const val SDK_INT_FULL_MAJOR_UNIT = 100_000
+        private const val SDK_INT_FULL_MIN_API = 36
 
         private val SU_PATHS =
             listOf(
