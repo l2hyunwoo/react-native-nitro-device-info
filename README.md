@@ -41,6 +41,8 @@ pnpm add react-native-nitro-device-info react-native-nitro-modules
 cd ios && pod install && cd ..
 ```
 
+**iOS needs CocoaPods.** 1.x does not support Swift Package Manager (SPM). New React Native 0.89 apps use SPM by default, so [switch the app to CocoaPods](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/getting-started#ios-configuration) first.
+
 > **v1.9.0**: Privacy manifest bundling is available from `1.9.0` and is not included in `1.8.3`. See [PR #144](https://github.com/l2hyunwoo/react-native-nitro-device-info/pull/144).
 
 The pod includes `PrivacyInfo.xcprivacy` in `NitroDeviceInfo_privacy.bundle`, including for Expo prebuild / EAS builds. No privacy-specific config plugin option is needed. See [iOS Privacy Manifest](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/getting-started#ios-privacy-manifest) for the declared API reasons and usage limits.

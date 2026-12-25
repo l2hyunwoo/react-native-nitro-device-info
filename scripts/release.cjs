@@ -67,6 +67,37 @@ function publicPackages(root) {
   });
 }
 
+function pendingChangesets(root) {
+  const directory = path.join(root, '.changeset');
+  return fs.existsSync(directory)
+    ? fs
+        .readdirSync(directory)
+        .filter((file) => file.endsWith('.md') && file !== 'README.md')
+    : [];
+}
+
+// True when the Release workflow runs full validation for a push that moved the branch from `before`.
+// The version must change in this push: a later push can still see it unpublished while an
+// earlier release is waiting to publish, and Release would then not validate the later commit.
+async function validatedByRelease(
+  root,
+  before,
+  { registry = readRegistry, runner = run } = {}
+) {
+  assert.match(before, /^[a-f0-9]{40}$/);
+  if (pendingChangesets(root).length) return false;
+  for (const pkg of publicPackages(root)) {
+    const previous = JSON.parse(
+      runner('git', ['show', `${before}:${pkg.directory}/package.json`], {
+        cwd: root,
+      })
+    );
+    if (previous.version === pkg.version) continue;
+    if (!(await registry(pkg.name))?.versions[pkg.version]) return true;
+  }
+  return false;
+}
+
 function filename(pkg) {
   return `${pkg.name.replace('@', '').replace('/', '-')}-${pkg.version}.tgz`;
 }
@@ -370,14 +401,8 @@ async function publish(
     'Publish requires explicit RELEASE_PUBLISH=true'
   );
   assert.match(env.GITHUB_REPOSITORY || '', /^[\w.-]+\/[\w.-]+$/);
-  const changesets = path.join(root, '.changeset');
-  const pending = fs.existsSync(changesets)
-    ? fs
-        .readdirSync(changesets)
-        .filter((file) => file.endsWith('.md') && file !== 'README.md')
-    : [];
   assert.equal(
-    pending.length,
+    pendingChangesets(root).length,
     0,
     'Merge the Changesets version PR before publishing'
   );
@@ -478,9 +503,14 @@ async function main() {
   const root = path.resolve(__dirname, '..');
   const [command, directory = '.release', ...extra] = process.argv.slice(2);
   assert.ok(
-    ['prepare', 'verify', 'publish', 'verify-oidc'].includes(command) &&
-      !extra.length,
-    'Usage: node scripts/release.cjs <prepare|verify|publish|verify-oidc> [artifact-directory]'
+    [
+      'prepare',
+      'verify',
+      'publish',
+      'verify-oidc',
+      'validated-by-release',
+    ].includes(command) && !extra.length,
+    'Usage: node scripts/release.cjs <prepare|verify|publish|verify-oidc> [artifact-directory], or validated-by-release <previous-sha>'
   );
   const output = path.resolve(root, directory);
   assert.ok(
@@ -490,6 +520,8 @@ async function main() {
     'Node.js 22.14.0+ is required'
   );
   if (command === 'verify-oidc') return verifyOidc(root);
+  if (command === 'validated-by-release')
+    return console.log(await validatedByRelease(root, directory));
   const npm = run('npm', ['--version']).trim().split('.').map(Number);
   assert.ok(
     npm[0] > 11 ||
@@ -499,7 +531,14 @@ async function main() {
   await { prepare, verify, publish }[command](root, output);
 }
 
-module.exports = { prepare, verify, publish, readRegistry, verifyOidc };
+module.exports = {
+  prepare,
+  verify,
+  publish,
+  readRegistry,
+  verifyOidc,
+  validatedByRelease,
+};
 if (require.main === module)
   main().catch((error) => {
     console.error(error.message);

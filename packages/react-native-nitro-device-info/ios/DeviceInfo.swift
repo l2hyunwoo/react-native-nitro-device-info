@@ -67,6 +67,7 @@ class DeviceInfo: HybridDeviceInfoSpec {
   )
 
   private lazy var locationEnabledEvents = EventSource(
+    readMayBlock: true,
     read: { [weak self] in self?.getIsLocationEnabled() },
     isEqual: ==,
     observe: observeLocationServices()
