@@ -401,7 +401,11 @@ function android() {
       // The system setting that limits the refresh rate has no effect on older versions.
       refreshRates: sdk >= 33 ? [30, 60] : [],
       setRefreshRate: (rate) => shell(`settings put system min_refresh_rate ${rate}; settings put system peak_refresh_rate ${rate}`),
-      systemRefreshRate: () => Number(shell('dumpsys display').match(/mActiveRenderFrameRate=([\d.]+)/)[1]),
+      systemRefreshRate() {
+        const display = shell('dumpsys display');
+        // Older versions print only the rate of the physical display.
+        return Number((display.match(/mActiveRenderFrameRate=([\d.]+)/) ?? display.match(/PhysicalDisplayInfo\{.*? ([\d.]+) fps/))[1]);
+      },
       expectedValues() {
         const prop = (name) => shell(`getprop ${name}`).trim();
         const display = shell('dumpsys display').match(/DisplayDeviceInfo\{.*/)[0];
