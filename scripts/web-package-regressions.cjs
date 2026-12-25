@@ -156,13 +156,27 @@ test('web entry remains import-safe without browser globals', async () => {
   cleanup();
 });
 
+for (const conditions of [[], ['source']]) {
+  test(`${name}/compat/expo: import yields null constants (${conditions[0] || 'built'})`, async () => {
+    const { api } = await loadWeb(
+      bundle(`${name}/compat/expo`, 'browser', conditions)
+    );
+    assert.equal(api.isDevice, true);
+    for (const key of ['brand', 'modelName', 'osVersion', 'applicationId'])
+      assert.equal(api[key], null, key);
+    await assert.rejects(api.getAppleStoreEnvironmentAsync(), {
+      code: 'ERR_UNAVAILABLE',
+    });
+  });
+}
+
 for (const [platform, conditions] of [
   ['node', []],
   ['neutral', ['react-native']],
   ['neutral', ['react-native', 'source']],
 ]) {
   test(`native resolution retains native imports (${platform}, ${conditions})`, () => {
-    for (const entry of [name, `${name}/compat`]) {
+    for (const entry of [name, `${name}/compat`, `${name}/compat/expo`]) {
       const inputs = Object.keys(
         bundle(entry, platform, conditions).metafile.inputs
       );

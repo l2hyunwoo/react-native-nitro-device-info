@@ -22,7 +22,7 @@ This branch builds 2.x on Nitro v1 for two hosts: [`@nitro-device-info/react-nat
 - 🚀 **Zero-overhead JSI bindings** - Direct JavaScript-to-native communication
 - 📱 **100+ device properties** - Comprehensive device information
 - 📦 **TypeScript-first** - Full type definitions included
-- 🔄 **Drop-in compatible** - Bundled compat layer + codemod for `react-native-device-info`; familiar `expo-device` APIs too
+- 🔄 **Drop-in compatible** - Bundled compat layers + codemod for `react-native-device-info`, `expo-device`, and `expo-application`
 
 ## Installation
 
@@ -294,6 +294,16 @@ documented placeholder values. Want maximum performance? The native API (`Device
 direct property access and synchronous getters. See the
 [Migration Guide](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/migration) for the
 full mapping, caveats, and the optional native-API path.
+
+## Migration from expo-device and expo-application
+
+`react-native-nitro-device-info/compat/expo` exports the same names and types as `expo-device` and `expo-application`. Rewrite the imports with one command:
+
+```bash
+npx react-native-nitro-device-info migrate --expo
+```
+
+A few values differ from Expo. Review the [differences](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/migration#expo-differences) first.
 
 ## Acknowledgement
 
