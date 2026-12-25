@@ -1,7 +1,8 @@
 // Extracts the public API of the React Native package from its emitted .d.ts
 // files (packages/react-native on v2, packages/react-native-nitro-device-info on
 // 1.x). Prints JSON, or with `--base <git-ref>` compares against the API at that
-// ref and exits 1 on any difference. When packages/nitro-ui exists, its API must
+// ref and exits 1 on any difference that public-api-changes.json does not list, and on
+// any listed difference that does not exist. When packages/nitro-ui exists, its API must
 // also equal the RN package's API minus the RN-only entry points (both modes).
 //
 // Usage: node scripts/compare-public-api.mjs [--base <git-ref>]
@@ -229,31 +230,37 @@ function sortKeys(obj) {
   );
 }
 
+// Returns { [path]: { base?, head? } } for every path whose value differs.
 function diff(base, head, prefix = '') {
-  const lines = [];
+  const changes = {};
   for (const key of [
     ...new Set([...Object.keys(base), ...Object.keys(head)]),
   ].sort()) {
     const p = prefix ? `${prefix} > ${key}` : key;
     const a = base[key];
     const b = head[key];
-    if (a === undefined) lines.push(`+ ${p}: ${JSON.stringify(b)}`);
-    else if (b === undefined) lines.push(`- ${p}: ${JSON.stringify(a)}`);
-    else if (
+    if (
+      a !== undefined &&
+      b !== undefined &&
       typeof a === 'object' &&
       typeof b === 'object' &&
       !Array.isArray(a)
     ) {
-      lines.push(...diff(a, b, p));
+      Object.assign(changes, diff(a, b, p));
     } else if (JSON.stringify(a) !== JSON.stringify(b)) {
-      lines.push(
-        `- ${p}: ${JSON.stringify(a)}`,
-        `+ ${p}: ${JSON.stringify(b)}`
-      );
+      changes[p] = { base: a, head: b };
     }
   }
-  return lines;
+  return changes;
 }
+
+const print = (p, { base, head }) =>
+  [
+    base === undefined ? '' : `- ${p}: ${JSON.stringify(base)}`,
+    head === undefined ? '' : `+ ${p}: ${JSON.stringify(head)}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
 
 function extractAtRef(ref) {
   const git = (...args) =>
@@ -278,12 +285,28 @@ function extractAtRef(ref) {
   }
 }
 
-function report(changes, label) {
-  if (changes.length) {
-    console.error(`Public API differs from ${label}:\n${changes.join('\n')}`);
-    return false;
+function report(changes, label, allowed = {}) {
+  const same = (p) =>
+    p in changes &&
+    p in allowed &&
+    JSON.stringify(sortKeys(changes[p])) === JSON.stringify(sortKeys(allowed[p]));
+  const unexpected = Object.keys(changes).filter((p) => !same(p));
+  const missing = Object.keys(allowed).filter((p) => !same(p));
+  if (unexpected.length) {
+    console.error(
+      `Public API differs from ${label}:\n${unexpected.map((p) => print(p, changes[p])).join('\n')}`
+    );
   }
-  console.error(`Public API matches ${label}.`);
+  if (missing.length) {
+    console.error(
+      `public-api-changes.json lists changes that do not exist:\n${missing.map((p) => print(p, allowed[p])).join('\n')}`
+    );
+  }
+  if (unexpected.length || missing.length) return false;
+  const count = Object.keys(allowed).length;
+  console.error(
+    `Public API matches ${label}${count ? `, with ${count} listed changes` : ''}.`
+  );
   return true;
 }
 
@@ -317,5 +340,11 @@ if (baseIdx === -1) {
   process.exit(hostsMatch ? 0 : 1);
 }
 const ref = args[1];
-const baseMatch = report(diff(extractAtRef(ref), head), ref);
+const baseMatch = report(
+  diff(extractAtRef(ref), head),
+  ref,
+  JSON.parse(
+    fs.readFileSync(path.join(repoRoot, 'scripts/public-api-changes.json'), 'utf8')
+  )
+);
 process.exit(baseMatch && hostsMatch ? 0 : 1);
