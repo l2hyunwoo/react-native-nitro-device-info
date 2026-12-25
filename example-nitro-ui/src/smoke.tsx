@@ -28,6 +28,7 @@ const CHUNK = 800;
 const MEMBERS: Record<Member, readonly unknown[] | null> = {
   addBrightnessListener: [() => {}],
   addChargingStateListener: [() => {}],
+  addFoldPostureListener: [() => {}],
   addHeadphonesListener: [() => {}],
   addLocationEnabledListener: [() => {}],
   addLowPowerModeListener: [() => {}],
@@ -91,6 +92,8 @@ const MEMBERS: Record<Member, readonly unknown[] | null> = {
   getMacAddressSync: [],
   getMaxRefreshRate: [],
   getPowerState: [],
+  getFoldPosture: [],
+  getIsTabletSized: [],
   getRefreshRate: [],
   getThermalHeadroom: [0],
   getThermalState: [],
