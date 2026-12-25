@@ -2,6 +2,7 @@
 // app (example/showcase/src/smoke/ListenersApp.tsx). The dev server serves this file
 // instead of src/index.tsx.
 import { useEffect, useState } from 'react';
+import { DevBundles } from 'nitro-ui-dev';
 import { Application, registerApp, Text, View } from 'nitro-ui-renderer';
 import {
   createDeviceInfo,
@@ -33,8 +34,15 @@ const HOOKS = {
   usePowerState,
 };
 
-function HookProbe({ name }: { name: keyof typeof HOOKS }) {
-  const value = HOOKS[name]();
+// React Compiler recognizes the hook by the `use` prefix of the prop. It treats `HOOKS[name]()` as a plain call.
+function HookProbe({
+  name,
+  useValue,
+}: {
+  name: string;
+  useValue: () => unknown;
+}) {
+  const value = useValue();
   useEffect(() => {
     post('hook', name, value);
   }, [name, value]);
@@ -122,7 +130,11 @@ function ListenersApp() {
           else if (name === 'unmountHooks') setHooks(false);
           else if (name !== 'reload') value = await commands[name]!();
           await post('done', id, value);
-          if (name === 'reload') return Application.reloadRuntime();
+          if (name === 'reload') {
+            // Otherwise a Debug build can open the dev launcher instead of this screen.
+            DevBundles.openAfterRestart(DevBundles.getServerURL(), false);
+            return Application.reloadRuntime();
+          }
         } catch (e) {
           await post('failed', String(e), null);
           await new Promise<void>((resolve) => setTimeout(() => resolve(), 200));
@@ -139,7 +151,7 @@ function ListenersApp() {
       <Text>LISTENERS</Text>
       {hooks &&
         (Object.keys(HOOKS) as (keyof typeof HOOKS)[]).map((name) => (
-          <HookProbe key={name} name={name} />
+          <HookProbe key={name} name={name} useValue={HOOKS[name]} />
         ))}
     </View>
   );

@@ -71,7 +71,10 @@ internal class DeviceEvents(owner: DeviceInfo) {
                     // Connect before reading, so a change in between still raises a signal.
                     stop = observe(context, ::onSignal)
                     last = runCatching { readState() }.onFailure { disconnect() }.getOrThrow()
-                    if (stopWatchingHost == null) stopWatchingHost = HostContext.onRuntimeDestroy(::removeAll)
+                    if (stopWatchingHost == null) {
+                        // An unqualified `::removeAll` is the one of this source.
+                        stopWatchingHost = HostContext.onRuntimeDestroy(this@DeviceEvents::removeAll)
+                    }
                 }
                 Any().also { listeners[it] = listener }
             }

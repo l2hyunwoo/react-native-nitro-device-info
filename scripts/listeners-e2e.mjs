@@ -15,6 +15,7 @@
  *   ANDROID_SERIAL  emulator serial (android only, required; needs a google_apis image for adb root)
  *   IOS_UDID        booted simulator UDID (ios only, required)
  *   METRO_PORT      Metro or NitroUI dev server port (default 8081)
+ *   E2E_PORT        host port of this script (android only, default 8135)
  *
  * Registrations are counted with system tools, not with counters inside the library:
  * dumpsys and a heap dump on Android, lldb and heap on iOS.
@@ -26,8 +27,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const [HOST, PLATFORM] = process.argv.slice(2);
-const APP = { 'rn': 'nitrodeviceinfo.example', 'nitro-ui': 'com.example.nitrodeviceinfoexample' }[HOST];
+const APPS = { 'rn': 'nitrodeviceinfo.example', 'nitro-ui': 'com.example.nitrodeviceinfoexample' };
+const APP = APPS[HOST];
 const PORT = 8135; // Also in ListenersApp.tsx (rn) and listeners.tsx (nitro-ui).
+const HOST_PORT = Number(process.env.E2E_PORT ?? PORT);
 const METRO_PORT = process.env.METRO_PORT ?? '8081';
 const DEV_SERVER = `http://localhost:${METRO_PORT}`;
 const LIMIT_MS = 1000;
@@ -42,7 +45,7 @@ const required = (name) => {
 };
 
 // Device channel: the app long-polls /command and posts to /event. `start()` opens it after stopping
-// the previous app process, which would otherwise take the first command.
+// the apps of both hosts, because an app that still runs would take commands meant for the new one.
 const events = [];
 const commands = [];
 let pendingCommand;
@@ -171,18 +174,25 @@ function android() {
       configuration: [{ type: 100, data: [5] }, { type: 109, data: [2] }],
     });
   };
+  /** Broadcast receivers only: `registrations` also counts the audio callback, but forces a garbage collection. */
+  const observers = () =>
+    shell('dumpsys activity broadcasts')
+      .split(/^\s*\* ReceiverList/m)
+      .filter((block) => block.split('\n')[0].includes(APP))
+      .join()
+      .match(/Action: "[^"]*(BATTERY_CHANGED|POWER_SAVE_MODE_CHANGED|location\.MODE_CHANGED)"/g)?.length ?? 0;
   return {
     start() {
       adb('root');
       adb('wait-for-device');
       enableHeadphones();
-      shell(`am force-stop ${APP}`);
-      server.listen(PORT);
+      for (const app of Object.values(APPS)) shell(`am force-stop ${app}`);
+      server.listen(HOST_PORT);
       adb('reverse', `tcp:${METRO_PORT}`, `tcp:${METRO_PORT}`);
       // React Native would use 10.0.2.2:8081 on an emulator. NitroUI takes the server from the launch intent.
       const prefs = `<map><string name="debug_http_host">localhost:${METRO_PORT}</string></map>`;
       if (HOST === 'rn') shell(`run-as ${APP} sh -c 'mkdir -p shared_prefs; echo "${prefs.replaceAll('"', '\\"')}" > shared_prefs/${APP}_preferences.xml'`);
-      adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
+      adb('reverse', `tcp:${PORT}`, `tcp:${HOST_PORT}`);
       adb('emu', 'power', 'capacity', '80');
       adb('emu', 'power', 'ac', 'off');
       adb('emu', 'power', 'status', 'discharging');
@@ -204,7 +214,9 @@ function android() {
       ['unplugged', () => (adb('emu', 'power', 'ac', 'off'), adb('emu', 'power', 'status', 'discharging')),
         { power: (v) => v.batteryState === 'unplugged', usePowerState: (v) => v.batteryState === 'unplugged' }],
       ['low power mode', () => shell('settings put global low_power 1'),
-        { lowPower: (v) => v === true, power: (v) => v.lowPowerMode, usePowerState: (v) => v.lowPowerMode }],
+        { lowPower: (v) => v === true, power: (v) => v.lowPowerMode, usePowerState: (v) => v.lowPowerMode },
+        // Android ignores Battery Saver until the whole system has seen that the device is unplugged.
+        () => sleep(2000)],
       ['location off', () => shell('cmd location set-location-enabled false'), { location: (v) => v === false }],
       ['location on', () => shell('cmd location set-location-enabled true'), { location: (v) => v === true }],
       ['headphones in', () => plug(1),
@@ -214,12 +226,10 @@ function android() {
       ['headphones out', () => plug(0),
         { headphones: (v) => !v.wired, useIsHeadphonesConnected: (v) => !v, useIsWiredHeadphonesConnected: (v) => !v }],
     ],
+    pid: () => shell(`pidof ${APP}`).trim(),
+    observers,
     registrations() {
-      const receivers = shell('dumpsys activity broadcasts')
-        .split(/^\s*\* ReceiverList/m)
-        .filter((block) => block.split('\n')[0].includes(APP))
-        .join()
-        .match(/Action: "[^"]*(BATTERY_CHANGED|POWER_SAVE_MODE_CHANGED|location\.MODE_CHANGED)"/g);
+      const receivers = observers();
       const dir = mkdtempSync(join(tmpdir(), 'listeners-'));
       const remote = '/data/local/tmp/listeners.hprof';
       // The first pass runs finalizers and the second one collects what they released.
@@ -232,7 +242,7 @@ function android() {
       const count = (pattern) =>
         instances.reduce((sum, [name, n]) => (pattern.test(name) ? sum + n : sum), 0);
       return {
-        registered: (receivers?.length ?? 0) + count(/DeviceEventsKt\$observeAudioDevices.*callback/),
+        registered: receivers + count(/DeviceEventsKt\$observeAudioDevices.*callback/),
         instances: count(/nitrodeviceinfo[./]DeviceInfo$/),
       };
     },
@@ -264,6 +274,14 @@ function ios() {
       await sleep(2000);
     },
   ];
+  // NitroUI itself observes low power mode.
+  const hostObservers = HOST === 'nitro-ui' ? 1 : 0;
+  const observers = () => {
+    const names = /UIDeviceBattery(Level|State)DidChange|NSProcessInfoPowerStateDidChange|AVAudioSessionRouteChange|UIScreenBrightnessDidChange|UIApplicationDidBecomeActive/;
+    return lldb('(id)[[NSNotificationCenter defaultCenter] debugDescription]')
+      .split(/^\{$/m)
+      .filter((observer) => names.test(observer) && observer.includes('<__NSObserver')).length - hostObservers;
+  };
   const lowPower = (on) =>
     simctl('spawn', udid, 'notifyutil', '-s', 'com.apple.system.lowpowermode', on ? '1' : '0', '-p', 'com.apple.system.lowpowermode');
   return {
@@ -272,7 +290,7 @@ function ios() {
       setLocation(true);
       simctl('spawn', udid, 'defaults', 'write', APP, 'RCT_jsLocation', `localhost:${METRO_PORT}`);
       // `terminate` fails when the app is not running.
-      spawnSync('xcrun', ['simctl', 'terminate', udid, APP]);
+      for (const app of Object.values(APPS)) spawnSync('xcrun', ['simctl', 'terminate', udid, app]);
       server.listen(PORT);
       simctl('launch', udid, APP, '-NitroUIDevServerURL', DEV_SERVER);
     },
@@ -287,15 +305,13 @@ function ios() {
       location(false),
       location(true),
     ],
+    pid,
+    observers,
     registrations() {
-      const names = /UIDeviceBattery(Level|State)DidChange|NSProcessInfoPowerStateDidChange|AVAudioSessionRouteChange|UIScreenBrightnessDidChange|UIApplicationDidBecomeActive/;
-      const observers = lldb('(id)[[NSNotificationCenter defaultCenter] debugDescription]')
-        .split(/^\{$/m)
-        .filter((observer) => names.test(observer) && observer.includes('<__NSObserver'));
       const heap = run('heap', [pid()]);
       const count = (pattern) => Number(heap.match(pattern)?.[1] ?? 0);
       return {
-        registered: observers.length,
+        registered: observers(),
         instances: count(/^\s*(\d+)\s.*\bDeviceInfo\s+Swift/m),
       };
     },
@@ -317,12 +333,14 @@ try {
   await command('mountHooks');
   await sleep(500);
   for (const [label, trigger, expected, prepare] of platform.changes) {
+    // The event of a change that `prepare` makes can arrive before the trigger.
+    const from = Date.now();
     await prepare?.();
     const start = Date.now();
     trigger();
     const triggerMs = Date.now() - start;
     for (const [name, match] of Object.entries(expected)) {
-      const event = await waitFor((e) => e.name === name && match(e.value), start, 5000);
+      const event = await waitFor((e) => e.name === name && match(e.value), from, 5000);
       const ms = event && event.at - start;
       check(`${label} -> ${name}`, ms < LIMIT_MS, event ? `${ms}ms` : 'no event');
     }
@@ -357,13 +375,18 @@ try {
   await sleep(500);
 
   const subscribed = platform.registrations();
+  const observing = platform.observers();
+  const pid = platform.pid();
   for (let i = 0; i < RELOADS; i++) {
     const start = Date.now();
     await command('reload');
     if (!(await waitFor((e) => e.type === 'hello', start, 30000))) throw new Error('Reload did not finish');
     await command('subscribe');
   }
-  // Instances of the previous runtimes can still be waiting for garbage collection here.
+  // Nothing forces a garbage collection until `registrations` below, so these checks need cleanup at reload.
+  const observingNow = platform.observers();
+  check(`${RELOADS} reloads leave no old observers before a garbage collection`,
+    observingNow === observing, `${observing} -> ${observingNow}`);
   const changed = Date.now();
   platform.lowPower(true);
   await sleep(1000);
@@ -373,6 +396,18 @@ try {
   check(`${RELOADS} reloads leave one instance and the same registrations`,
     reloaded.instances === 1 && reloaded.registered === subscribed.registered,
     `${JSON.stringify(subscribed)} -> ${JSON.stringify(reloaded)}`);
+
+  // End a runtime that still has listeners, then change the state while nothing is subscribed.
+  const ending = Date.now();
+  await command('reload');
+  if (!(await waitFor((e) => e.type === 'hello', ending, 30000))) throw new Error('Reload did not finish');
+  const left = platform.observers();
+  check('a reload disconnects the listeners of the ended runtime', left === 0, `${left} observers`);
+  const ended = Date.now();
+  platform.lowPower(false);
+  await sleep(1000);
+  check('no events from the ended runtime', !events.some((e) => e.at >= ended && e.type !== 'done'));
+  check('the app process survived every reload', platform.pid() === pid);
 } catch (error) {
   failures++;
   console.error('FAIL', error.message);
