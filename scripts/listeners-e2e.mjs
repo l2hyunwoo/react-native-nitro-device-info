@@ -5,7 +5,8 @@
  * Usage: node scripts/listeners-e2e.mjs <android|ios> [--only thermal-memory|small-info]
  *
  * `--only thermal-memory` leaves out the other events, whose triggers need a recent Android version.
- * `--only small-info` checks charging, the refresh rate, and the values that have no event.
+ * `--only small-info` checks charging, the refresh rate, and the values that have no event. It restarts the
+ * Android system on the emulator twice, to turn garbage collections off and on again.
  *
  * Install the showcase Debug app first, then serve it with
  *   NITRO_SMOKE=listeners react-native start --port <METRO_PORT>
@@ -257,10 +258,28 @@ function android() {
       configuration: [{ type: 100, data: [5] }, { type: 109, data: [2] }],
     });
   };
+  // A finalizer also removes registrations, and React Native collects garbage on every reload of a debug build.
+  // Without collections, only the cleanup at the end of the JS runtime is left.
+  const noCollections = { 'extra-opts': '-XX:+DisableExplicitGC', heapminfree: '64m', heapmaxfree: '128m' };
+  let defaults;
+  const restartAndroid = async (options) => {
+    const set = Object.entries(options).map(([name, value]) => `setprop dalvik.vm.${name} '${value}'`);
+    shell(`stop; ${set.join('; ')}; setprop sys.boot_completed 0; start`);
+    const deadline = Date.now() + 120000;
+    while (shell('getprop sys.boot_completed').trim() !== '1') {
+      if (Date.now() > deadline) throw new Error('Android did not restart');
+      await sleep(1000);
+    }
+    await sleep(10000);
+  };
   return {
-    start() {
+    async start() {
       adb('root');
       adb('wait-for-device');
+      if (ONLY_SMALL_INFO) {
+        defaults = Object.fromEntries(Object.keys(noCollections).map((name) => [name, shell(`getprop dalvik.vm.${name}`).trim()]));
+        await restartAndroid(noCollections);
+      }
       if (ALL_EVENTS) enableHeadphones();
       shell(`am force-stop ${APP}`);
       server.listen(PORT);
@@ -276,12 +295,13 @@ function android() {
       if (hasThermalStatus) thermal(0)();
       shell(`am start -n ${APP}/.MainActivity`);
     },
-    stop() {
+    async stop() {
       jack?.kill();
       adb('emu', 'power', 'ac', 'on');
       adb('emu', 'power', 'status', 'charging');
       if (ALL_EVENTS) shell('settings put global low_power 0; cmd location set-location-enabled true');
       if (hasThermalStatus) shell('cmd thermalservice reset');
+      if (defaults) await restartAndroid(defaults);
     },
     // [label, trigger (may return when the signal is due), listener, the values it must receive, getThermalState() afterwards]
     // The system accepts only a trim level above the previous one, and the ones from HIDDEN up only in the background.
@@ -421,7 +441,7 @@ function android() {
         };
       },
       setDeveloperOptions: (on) => shell(`settings put global development_settings_enabled ${on ? 1 : 0}`),
-      // No collection before the dump: it would also run the finalizer that hides a missing cleanup.
+      // No collection before the dump, for the same reason as `noCollections`.
       held() {
         const dir = mkdtempSync(join(tmpdir(), 'listeners-'));
         const remote = '/data/local/tmp/held.hprof';
@@ -729,7 +749,7 @@ async function checkEvents() {
 }
 
 try {
-  platform.start();
+  await platform.start();
   if (ONLY_SMALL_INFO) platform.smallInfo.start();
   if (!(await waitFor((e) => e.type === 'hello', 0, 60000))) throw new Error('The app did not start');
   await (ONLY_SMALL_INFO ? checkSmallInfo(platform.smallInfo) : checkEvents());
@@ -738,7 +758,7 @@ try {
   console.error('FAIL', error.message);
 } finally {
   if (ONLY_SMALL_INFO) platform.smallInfo.stop();
-  platform.stop();
+  await platform.stop();
   server.closeAllConnections();
   server.close();
 }
