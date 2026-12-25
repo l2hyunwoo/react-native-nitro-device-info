@@ -28,7 +28,7 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
 - CI jobs (triggered on push to main/develop and PRs):
   - **lint**: oxlint + TypeScript typecheck (runs when library, mcp-server, or deps change)
   - **build**: TypeScript build via `yarn prepare`, verifies `lib/module`, `lib/typescript`, `nitrogen/generated` outputs
-  - **build-ios**: Swift package setup (`react-native spm`) + xcodebuild on `xcode-27` (showcase app, Debug config, iphonesimulator)
+  - **build-ios**: Swift package setup (`react-native spm`) + xcodebuild on `xcode-27` (showcase app, Debug config, iphonesimulator), then the NitroUI example. Each host builds only when its files change; a failed React Native build does not stop the NitroUI build
   - **build-android**: ktlint check + Gradle assembleDebug on `ubuntu-26.04` (Java 17 temurin)
   - **validate-package**: build and pack all three public packages; run release/checker tests, archive validation, isolated Expo/MCP smoke checks, and web package regressions
   - **build-integrity**: native iOS/Android example builds; Swift regressions in the iOS job and Gradle JUnit provider regressions in the Android job. Gradle supplies Kotlin; no standalone compiler installation is needed.
