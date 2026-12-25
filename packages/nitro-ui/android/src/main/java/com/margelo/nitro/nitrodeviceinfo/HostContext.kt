@@ -25,4 +25,8 @@ object HostContext : NitroActivityInitializer {
                         "as nitroUI.android.activityInitializer and run `nitro-ui prepare`, or call HostContext.initialize(context) " +
                         "before JavaScript starts.",
                 )
+
+    /** NitroUI does not announce the end of a runtime to libraries, so the finalizer of [DeviceInfo] cleans up. */
+    @Suppress("UNUSED_PARAMETER")
+    internal fun onRuntimeDestroy(callback: () -> Unit): () -> Unit = {}
 }

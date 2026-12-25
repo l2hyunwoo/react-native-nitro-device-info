@@ -15,6 +15,7 @@ import { createDeviceInfo } from './DeviceInfo.web';
 import type {
   DeviceInfo,
   PowerState,
+  HeadphonesState,
   NitroDeviceType,
   BatteryState,
   NavigationMode,
@@ -34,6 +35,7 @@ export const DeviceInfoModule: DeviceInfo = createDeviceInfo();
 export type {
   DeviceInfo,
   PowerState,
+  HeadphonesState,
   BatteryState,
   NavigationMode,
   InstallEnvironment,

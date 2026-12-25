@@ -111,6 +111,13 @@ const fakeDeviceInfo = {
   isSideLoadingEnabled: () => false,
   isDeviceCompromised: () => false,
 
+  // listeners
+  addPowerStateListener: () => () => {},
+  addLowPowerModeListener: () => () => {},
+  addHeadphonesListener: () => () => {},
+  addBrightnessListener: () => () => {},
+  addLocationEnabledListener: () => () => {},
+
   // async methods
   getInstallEnvironment: () => Promise.resolve('testFlight'),
   getFirstInstallTime: () => Promise.resolve(1698249600000),

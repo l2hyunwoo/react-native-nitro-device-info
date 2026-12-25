@@ -13,6 +13,44 @@ import WebKit
 
 final class DeviceInfo: HybridDeviceInfoSpec {
 
+  // MARK: - Event Sources
+
+  private lazy var powerEvents = EventSource<PowerState>(
+    read: { [weak self] in self?.getPowerState() },
+    observe: observeNotifications(
+      UIDevice.batteryLevelDidChangeNotification,
+      UIDevice.batteryStateDidChangeNotification,
+      .NSProcessInfoPowerStateDidChange
+    )
+  )
+
+  private lazy var lowPowerModeEvents = EventSource(
+    read: { ProcessInfo.processInfo.isLowPowerModeEnabled },
+    observe: observeNotifications(.NSProcessInfoPowerStateDidChange)
+  )
+
+  private lazy var headphonesEvents = EventSource<HeadphonesState>(
+    read: { [weak self] in
+      self.map {
+        HeadphonesState(
+          wired: $0.getIsWiredHeadphonesConnected(),
+          bluetooth: $0.getIsBluetoothHeadphonesConnected()
+        )
+      }
+    },
+    observe: observeNotifications(AVAudioSession.routeChangeNotification)
+  )
+
+  private lazy var brightnessEvents = EventSource(
+    read: { [weak self] in self?.getBrightness() },
+    observe: observeNotifications(UIScreen.brightnessDidChangeNotification)
+  )
+
+  private lazy var locationEnabledEvents = EventSource(
+    read: { [weak self] in self?.getIsLocationEnabled() },
+    observe: observeLocationServices()
+  )
+
   // MARK: - Private Properties & Caches
 
   private lazy var cachedDeviceModelIdentifier: String = {
@@ -1068,6 +1106,42 @@ final class DeviceInfo: HybridDeviceInfoSpec {
                self.checkSshPorts()
       #endif
     }
+  }
+
+  // MARK: - Event Listeners
+
+  func addPowerStateListener(listener: any Callback<PowerState, Void>) throws -> any Callback<(), Void> {
+    return listen(to: powerEvents, listener)
+  }
+
+  func addLowPowerModeListener(listener: any Callback<Bool, Void>) throws -> any Callback<(), Void> {
+    return listen(to: lowPowerModeEvents, listener)
+  }
+
+  func addHeadphonesListener(listener: any Callback<HeadphonesState, Void>) throws -> any Callback<(), Void> {
+    return listen(to: headphonesEvents, listener)
+  }
+
+  func addBrightnessListener(listener: any Callback<Double, Void>) throws -> any Callback<(), Void> {
+    return listen(to: brightnessEvents, listener)
+  }
+
+  func addLocationEnabledListener(listener: any Callback<Bool, Void>) throws -> any Callback<(), Void> {
+    return listen(to: locationEnabledEvents, listener)
+  }
+
+  func dispose() {
+    powerEvents.removeAll()
+    lowPowerModeEvents.removeAll()
+    headphonesEvents.removeAll()
+    brightnessEvents.removeAll()
+    locationEnabledEvents.removeAll()
+  }
+
+  /// The returned closure keeps this instance alive, so the subscription lasts as long as JS can end it.
+  private func listen<Value>(to source: EventSource<Value>, _ listener: any Callback<Value, Void>) -> any Callback<(), Void> {
+    let token = source.add { listener.callAndForget($0) }
+    return .native { withExtendedLifetime(self) { source.remove(token) } }
   }
 
   // MARK: - Windows Platform (Unsupported)

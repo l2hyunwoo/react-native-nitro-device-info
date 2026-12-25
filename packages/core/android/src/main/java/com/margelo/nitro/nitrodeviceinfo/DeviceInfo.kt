@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -17,6 +18,7 @@ import android.os.Debug
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.StatFs
 import android.os.SystemClock
 import android.provider.Settings
@@ -30,7 +32,9 @@ import com.android.installreferrer.api.InstallReferrerStateListener
 import com.facebook.proguard.annotations.DoNotStrip
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.callAndForget
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.net.Inet4Address
@@ -61,6 +65,34 @@ private data class BuildInfoCache(
 @DoNotStrip
 @Keep
 class DeviceInfo : HybridDeviceInfoSpec() {
+    // Event Sources
+
+    private val events = DeviceEvents(this)
+
+    private val powerEvents =
+        events.source(
+            { getPowerState() },
+            observeBroadcasts(Intent.ACTION_BATTERY_CHANGED, PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+        )
+
+    private val lowPowerModeEvents =
+        events.source(
+            { isLowPowerMode() },
+            observeBroadcasts(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+        )
+
+    private val headphonesEvents =
+        events.source(
+            { HeadphonesState(getIsWiredHeadphonesConnected(), getIsBluetoothHeadphonesConnected()) },
+            observeAudioDevices(),
+        )
+
+    private val locationEnabledEvents =
+        events.source(
+            { getIsLocationEnabled() },
+            observeBroadcasts(LocationManager.MODE_CHANGED_ACTION),
+        )
+
     // Private Properties & Caches
 
     private val context: Context
@@ -360,23 +392,26 @@ class DeviceInfo : HybridDeviceInfoSpec() {
     }
 
     override fun getPowerState(): PowerState {
-        val level = getBatteryLevel()
-        val isCharging = batteryManager.isCharging
-
+        // BatteryManager.isCharging can lag behind the status, so it is only the fallback for
+        // devices that do not report BATTERY_PROPERTY_STATUS (added in API 26).
         val batteryState =
-            when {
-                batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS) ==
-                    BatteryManager.BATTERY_STATUS_FULL -> BatteryState.FULL
-                isCharging -> BatteryState.CHARGING
-                else -> BatteryState.UNPLUGGED
+            when (batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS)) {
+                BatteryManager.BATTERY_STATUS_FULL -> BatteryState.FULL
+                BatteryManager.BATTERY_STATUS_CHARGING -> BatteryState.CHARGING
+                BatteryManager.BATTERY_STATUS_DISCHARGING,
+                BatteryManager.BATTERY_STATUS_NOT_CHARGING,
+                -> BatteryState.UNPLUGGED
+                else -> if (batteryManager.isCharging) BatteryState.CHARGING else BatteryState.UNPLUGGED
             }
 
         return PowerState(
-            batteryLevel = level,
+            batteryLevel = getBatteryLevel(),
             batteryState = batteryState,
-            lowPowerMode = false,
+            lowPowerMode = isLowPowerMode(),
         )
     }
+
+    private fun isLowPowerMode(): Boolean = context.getSystemService<PowerManager>()?.isPowerSaveMode == true
 
     override fun getIsBatteryCharging(): Boolean {
         return batteryManager.isCharging
@@ -911,6 +946,58 @@ class DeviceInfo : HybridDeviceInfoSpec() {
             isDeviceCompromised()
         }
     }
+
+    // Event Listeners
+
+    override fun addPowerStateListener(listener: Callback<(state: PowerState) -> Unit>): Callback<() -> Unit> =
+        listen(
+            powerEvents,
+            listener,
+        )
+
+    override fun addLowPowerModeListener(listener: Callback<(enabled: Boolean) -> Unit>): Callback<() -> Unit> =
+        listen(
+            lowPowerModeEvents,
+            listener,
+        )
+
+    override fun addHeadphonesListener(listener: Callback<(state: HeadphonesState) -> Unit>): Callback<() -> Unit> =
+        listen(
+            headphonesEvents,
+            listener,
+        )
+
+    /** `getBrightness()` is always -1 on Android, so there is never a change to report. */
+    override fun addBrightnessListener(listener: Callback<(brightness: Double) -> Unit>): Callback<() -> Unit> = Callback.native {}
+
+    override fun addLocationEnabledListener(listener: Callback<(enabled: Boolean) -> Unit>): Callback<() -> Unit> =
+        listen(
+            locationEnabledEvents,
+            listener,
+        )
+
+    override fun dispose() {
+        events.removeAll()
+        super.dispose()
+    }
+
+    protected fun finalize() {
+        events.removeAll()
+    }
+
+    private fun <T> listen(
+        source: DeviceEvents.Source<T>,
+        listener: Callback<(T) -> Unit>,
+    ): Callback<() -> Unit> {
+        val token = source.add { listener.callAndForget(it) }
+        return Callback.native { stopListening(source, token) }
+    }
+
+    /** A member, so the returned lambda keeps this instance alive for as long as JS can call it. */
+    private fun stopListening(
+        source: DeviceEvents.Source<*>,
+        token: Any,
+    ) = source.remove(token)
 
     // Windows Platform (Unsupported)
 

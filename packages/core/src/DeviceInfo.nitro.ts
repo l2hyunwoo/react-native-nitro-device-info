@@ -18,10 +18,21 @@ export interface PowerState {
   batteryState: BatteryState;
 
   /**
-   * Whether low power mode is enabled
-   * @platform ios
+   * Whether iOS Low Power Mode or Android Battery Saver is enabled
+   * @platform iOS, Android
    */
   lowPowerMode: boolean;
+}
+
+/**
+ * Connected headphones by connection type
+ */
+export interface HeadphonesState {
+  /** Same value as `getIsWiredHeadphonesConnected()` */
+  wired: boolean;
+
+  /** Same value as `getIsBluetoothHeadphonesConnected()` */
+  bluetooth: boolean;
 }
 
 /**
@@ -1365,6 +1376,69 @@ export declare class DeviceInfo extends HybridObject {
    * @platform iOS, Android
    */
   verifyDeviceIntegrity(): Promise<boolean>;
+
+  // EVENT LISTENERS
+  //
+  // Every listener below follows the same contract:
+  // - It runs asynchronously on the JS thread, and only when the value changed.
+  // - It does not receive the current value on subscribe. Subscribe first, then read the getter.
+  // - The returned function removes this subscription and is safe to call more than once.
+  //   A call that was already queued on the JS thread can still arrive after it.
+  // - The system observer exists only while at least one listener is subscribed.
+
+  /**
+   * Listen for battery level, charging state, and low power mode changes.
+   *
+   * @param listener Receives the same value as `getPowerState()`
+   * @returns Function that removes the listener
+   * @example
+   * ```typescript
+   * const unsubscribe = DeviceInfoModule.addPowerStateListener((state) => {
+   *   console.log(state.batteryLevel, state.batteryState);
+   * });
+   * unsubscribe();
+   * ```
+   * @platform iOS, Android
+   */
+  addPowerStateListener(listener: (state: PowerState) => void): () => void;
+
+  /**
+   * Listen for iOS Low Power Mode or Android Battery Saver being turned on or off.
+   *
+   * @param listener Receives whether low power mode is enabled
+   * @returns Function that removes the listener
+   * @platform iOS, Android
+   */
+  addLowPowerModeListener(listener: (enabled: boolean) => void): () => void;
+
+  /**
+   * Listen for wired and Bluetooth headphones being connected or disconnected.
+   *
+   * @param listener Receives the connected headphones by connection type
+   * @returns Function that removes the listener
+   * @platform iOS, Android
+   */
+  addHeadphonesListener(listener: (state: HeadphonesState) => void): () => void;
+
+  /**
+   * Listen for screen brightness changes.
+   *
+   * @param listener Receives the same value as `getBrightness()`. Never called on Android.
+   * @returns Function that removes the listener
+   * @platform iOS only (never called on Android)
+   */
+  addBrightnessListener(listener: (brightness: number) => void): () => void;
+
+  /**
+   * Listen for the system location services being turned on or off.
+   *
+   * On iOS the change arrives when the app returns from Settings.
+   *
+   * @param listener Receives the same value as `getIsLocationEnabled()`
+   * @returns Function that removes the listener
+   * @platform iOS, Android
+   */
+  addLocationEnabledListener(listener: (enabled: boolean) => void): () => void;
 
   // WINDOWS PLATFORM (Unsupported)
 
