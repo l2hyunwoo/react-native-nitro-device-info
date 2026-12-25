@@ -302,6 +302,10 @@ npx react-native-nitro-device-info migrate --expo
 
 A few values differ from Expo. Review the [differences](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/migration#expo-differences) first.
 
+## Prepare for 2.x
+
+2.x changes what some APIs return when there is no value. See [Prepare for 2.x](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/prepare-for-v2) for the list and the support plan for 1.x.
+
 ## Acknowledgement
 
 - [This Week in React #256](https://thisweekinreact.com/newsletter/256#react-native)

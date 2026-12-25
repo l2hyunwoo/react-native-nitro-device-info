@@ -292,6 +292,10 @@ npx react-native-nitro-device-info migrate --expo
 
 일부 값은 Expo와 다릅니다. 먼저 [차이점](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/migration#expo-differences)을 확인하세요.
 
+## 2.x 준비하기
+
+2.x에서는 값이 없을 때 일부 API가 반환하는 값이 바뀝니다. 바뀌는 API와 1.x 지원 계획은 [2.x 준비하기](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/guide/prepare-for-v2)를 참고하세요.
+
 ## 소개된 매체
 
 - [This Week in React #256](https://thisweekinreact.com/newsletter/256#react-native)

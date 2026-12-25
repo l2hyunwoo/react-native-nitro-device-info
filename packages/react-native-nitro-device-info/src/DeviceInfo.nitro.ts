@@ -6,6 +6,9 @@ import { type HybridObject } from 'react-native-nitro-modules';
 export interface PowerState {
   /**
    * Battery charge level (0.0 to 1.0), or -1 if unavailable
+   *
+   * In 2.x, this is `undefined` when it is not available.
+   *
    * @example 0.75 represents 75% battery
    */
   batteryLevel: number;
@@ -205,6 +208,8 @@ export interface DeviceInfo
    *
    * Returns the internal device model string.
    *
+   * In 2.x, Android returns `Build.BOARD` instead of `Build.MODEL`.
+   *
    * @returns Model identifier
    * @example
    * iOS: "iPhone14,2" (iPhone 13 Pro)
@@ -227,6 +232,8 @@ export interface DeviceInfo
    *
    * Returns the user-friendly model name on iOS and the device code name
    * (`Build.DEVICE`) on Android. Use `deviceId` for `Build.MODEL`.
+   *
+   * In 2.x, Android returns `Build.MODEL` instead of `Build.DEVICE`.
    *
    * @returns Model name
    * @example
@@ -273,6 +280,8 @@ export interface DeviceInfo
    * - Android: ANDROID_ID
    * Neither value is a permanent device or account identity.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Unique ID string
    * @example "FCDBD8EF-62FC-4ECB-B2F5-92C9E79AC7F9"
    */
@@ -291,6 +300,8 @@ export interface DeviceInfo
   /**
    * Get user-assigned device name.
    * Returns "unknown" on platforms without device naming.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @platform iOS, Android
    */
@@ -373,6 +384,8 @@ export interface DeviceInfo
    * - ≤16 GB: 2023
    * - >16 GB: 2025
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Year class (2008-2025) or -1 if unknown
    * @example
    * ```typescript
@@ -444,6 +457,8 @@ export interface DeviceInfo
    *
    * Detects the presence of a screen notch (iPhone X and later).
    *
+   * In 2.x, this is `undefined` on Android.
+   *
    * @returns true if notch present
    * @example
    * iPhone X, 11, 12, 13 → true
@@ -493,6 +508,8 @@ export interface DeviceInfo
    *
    * This value changes with user adjustment.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Brightness 0.0-1.0 on iOS, -1 on Android
    * @platform iOS only (returns -1 on Android)
    */
@@ -522,6 +539,8 @@ export interface DeviceInfo
    * The system can lower it to save power. Returns -1 on iOS, which has no API for
    * the current rate. Use `getMaxRefreshRate()` there.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Refresh rate in Hz, rounded to two decimals, or -1 if unavailable
    * @example 120
    * @platform Android
@@ -530,6 +549,8 @@ export interface DeviceInfo
 
   /**
    * Get the highest refresh rate that the main display supports
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns Refresh rate in Hz, rounded to two decimals, or -1 if unavailable
    * @example 120
@@ -556,6 +577,8 @@ export interface DeviceInfo
    * iOS: `phys_footprint`, the value jetsam and Xcode's memory gauge use.
    * This value changes constantly with memory allocation.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Used memory in bytes, 0 if error
    * @example 134217728 (128 MB)
    */
@@ -570,6 +593,8 @@ export interface DeviceInfo
    *   (`getUsedMemory()` + `os_proc_available_memory()`).
    *   Returns -1 when `os_proc_available_memory()` returns 0: no limit applies
    *   (e.g. the Simulator) or the app has already exceeded its limit.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    */
   readonly maxMemory: number;
 
@@ -582,6 +607,8 @@ export interface DeviceInfo
    * - iOS: memory this app can still use before the system ends it
    *   (`os_proc_available_memory()`). Returns -1 when no limit applies
    *   (e.g. the Simulator) or the app has already exceeded its limit.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns Available memory in bytes, or -1 if unavailable
    * @example 2147483648 (2 GB)
@@ -610,6 +637,8 @@ export interface DeviceInfo
    * Call this at most once per second. Android gives no value for faster calls,
    * and this method then returns -1.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @param forecastSeconds How far ahead to forecast, from 0 (now) to 60. Values outside this range use the nearest limit
    * @returns Headroom from 0.0, or -1 if unavailable
    * @example 0.75
@@ -622,6 +651,8 @@ export interface DeviceInfo
    *
    * Returns the total internal storage size.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Total storage in bytes
    * @example 128849018880 (120 GB)
    */
@@ -632,6 +663,8 @@ export interface DeviceInfo
    *
    * Returns the currently available free storage space.
    * This value changes with file writes/deletes.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns Free storage in bytes, 0 if error
    * @example 51539607552 (48 GB)
@@ -693,6 +726,8 @@ export interface DeviceInfo
    * Returns battery charge level as a float between 0.0 and 1.0.
    * This value changes as battery drains/charges.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Battery level (0.0 to 1.0), or -1 if unavailable
    * @example 0.75 represents 75% battery
    */
@@ -703,6 +738,8 @@ export interface DeviceInfo
    *
    * Returns an object containing battery level, charging state,
    * and low power mode status. Values change with charging/low-power mode.
+   *
+   * In 2.x, `batteryLevel` is `undefined` when it is not available.
    *
    * @returns PowerState object with battery level, state, and low power mode
    * @example
@@ -755,6 +792,8 @@ export interface DeviceInfo
    * Get how many full charge cycles the battery has gone through
    *
    * Some devices do not count cycles and report 0, which looks the same as a new battery.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns Number of cycles, or -1 on iOS and below Android 14 (API 34)
    * @example 128
@@ -811,6 +850,8 @@ export interface DeviceInfo
    *
    * Returns the timestamp when the app was first installed.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Promise resolving to install time in milliseconds since epoch
    * @example 1698249600000 (2023-10-25T12:00:00Z)
    *
@@ -822,6 +863,8 @@ export interface DeviceInfo
    *
    * Returns the timestamp of the most recent app update.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Promise resolving to update time in milliseconds since epoch
    * @example 1698336000000 (2023-10-26T12:00:00Z)
    *
@@ -832,6 +875,8 @@ export interface DeviceInfo
    * Get first install timestamp (sync variant).
    * Uses cached value from module initialization.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform iOS, Android
    */
   readonly firstInstallTimeSync: number;
@@ -839,6 +884,8 @@ export interface DeviceInfo
   /**
    * Get last update timestamp (sync variant).
    * Returns -1 on iOS.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @platform Android (returns -1 on iOS)
    */
@@ -851,6 +898,8 @@ export interface DeviceInfo
    *
    * Returns the local IP address (WiFi or cellular).
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Promise resolving to IP address string
    * @example "192.168.1.100", "10.0.0.5"
    *
@@ -861,6 +910,8 @@ export interface DeviceInfo
    * Get current IP address (cached for 5 seconds).
    *
    * This value changes with network switch.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns IP address string or "unknown"
    * @platform iOS, Android
@@ -875,6 +926,8 @@ export interface DeviceInfo
    * **Note**: iOS returns hardcoded "02:00:00:00:00:00" since iOS 7
    * due to privacy restrictions.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Promise resolving to MAC address
    * @example
    * iOS: "02:00:00:00:00:00" (always)
@@ -885,6 +938,8 @@ export interface DeviceInfo
 
   /**
    * Get MAC address (cached for 5 seconds).
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns MAC address string or "unknown"
    * @platform iOS: Always returns "02:00:00:00:00:00" (privacy restriction)
@@ -897,6 +952,8 @@ export interface DeviceInfo
    * iOS initializes a WebView and caches the first successful result.
    * Android queries WebSettings asynchronously. Both return a Promise.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform iOS (async), Android, Web
    */
   getUserAgent(): Promise<string>;
@@ -905,6 +962,8 @@ export interface DeviceInfo
    * Get the version of the web engine that a WebView uses
    *
    * Does not load a WebView. The user can update the Android WebView without a system update.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns Android: version of the WebView package, or "unknown" below Android 8 (API 26)
    * or without a WebView. iOS: version of the WebKit framework
@@ -920,6 +979,8 @@ export interface DeviceInfo
    *
    * This value changes when user toggles airplane mode.
    *
+   * In 2.x, this is `undefined` on iOS.
+   *
    * @returns true if airplane mode is on
    * @platform Android only (returns false on iOS)
    */
@@ -932,6 +993,8 @@ export interface DeviceInfo
    *
    * Returns the name of the mobile network carrier.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Promise resolving to carrier name
    * @example "Verizon", "AT&T", "T-Mobile"
    *
@@ -943,6 +1006,8 @@ export interface DeviceInfo
    *
    * This value can change with SIM swap.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Carrier name or "unknown"
    * @platform iOS, Android
    */
@@ -953,6 +1018,8 @@ export interface DeviceInfo
    *
    * Indicates whether the carrier allows making Voice over IP (VoIP) calls
    * on its network. This is determined by the carrier's network policy.
+   *
+   * In 2.x, this is `undefined` on Android.
    *
    * @example
    * ```typescript
@@ -971,6 +1038,8 @@ export interface DeviceInfo
    * The ISO 3166-1 alpha-2 country code for the user's
    * cellular service provider.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @example
    * ```typescript
    * console.log(DeviceInfoModule.carrierIsoCountryCode); // "US"
@@ -985,6 +1054,8 @@ export interface DeviceInfo
    *
    * The Mobile Country Code per ITU-T Recommendation E.212.
    * The MCC is a 3-digit code that identifies the country of the carrier.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @example
    * ```typescript
@@ -1001,6 +1072,8 @@ export interface DeviceInfo
    * The Mobile Network Code that identifies the carrier
    * within a country. The MNC is typically 2-3 digits.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @example
    * ```typescript
    * console.log(DeviceInfoModule.mobileNetworkCode); // "260" (T-Mobile US)
@@ -1015,6 +1088,8 @@ export interface DeviceInfo
    *
    * The combined Mobile Country Code and Mobile Network Code
    * as a single string. Equivalent to `mobileCountryCode + mobileNetworkCode`.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @example
    * ```typescript
@@ -1149,6 +1224,8 @@ export interface DeviceInfo
    *
    * Returns the Android SDK version number.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns API level (or -1 on iOS)
    * @example
    * Android 12 → 31
@@ -1169,6 +1246,8 @@ export interface DeviceInfo
    *
    * Below Android 16 (API 36) there are no minor releases, so this is
    * `apiLevel * 100000`.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns Full API level (or -1 on iOS)
    * @example
@@ -1257,6 +1336,8 @@ export interface DeviceInfo
    *
    * The value is the API level whose performance class requirements the device meets.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns API level such as 33, 0 if the device declares none, or -1 on iOS and below
    * Android 12 (API 31)
    * @example
@@ -1270,6 +1351,8 @@ export interface DeviceInfo
   /**
    * Get the manufacturer of the main chip (SoC)
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @returns Manufacturer, or "unknown" on iOS and below Android 12 (API 31)
    * @example "Google", "QTI"
    * @platform Android
@@ -1278,6 +1361,8 @@ export interface DeviceInfo
 
   /**
    * Get the model of the main chip (SoC)
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns Model, or "unknown" on iOS and below Android 12 (API 31)
    * @example "Tensor G4", "SM8650"
@@ -1290,6 +1375,8 @@ export interface DeviceInfo
    *
    * Many developers and power users leave them on, so do not treat this as a sign of an
    * unsafe device.
+   *
+   * In 2.x, this is `undefined` on iOS.
    *
    * @returns true if developer options are on, false otherwise and on iOS
    * @platform Android
@@ -1305,6 +1392,8 @@ export interface DeviceInfo
    * generally receive "unknown". Cached on first access.
    * Returns "unknown" on iOS/Windows or when permission denied.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform Android (returns "unknown" on iOS)
    */
   readonly serialNumber: string;
@@ -1312,6 +1401,8 @@ export interface DeviceInfo
   /**
    * Returns the Android ID (unique per device/app/user).
    * Returns "unknown" on iOS/Windows.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @platform Android (returns "unknown" on iOS)
    */
@@ -1322,6 +1413,8 @@ export interface DeviceInfo
    * Available on Android API 23+.
    * Returns 0 on iOS or Android <23.
    *
+   * In 2.x, this is `undefined` on iOS.
+   *
    * @platform Android API 23+ (returns 0 on iOS)
    */
   readonly previewSdkInt: number;
@@ -1331,6 +1424,8 @@ export interface DeviceInfo
    * Available on Android API 23+.
    * Returns "unknown" on iOS or Android <23.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform Android API 23+ (returns "unknown" on iOS)
    */
   readonly securityPatch: string;
@@ -1338,6 +1433,8 @@ export interface DeviceInfo
   /**
    * Returns the current development codename (e.g., "REL" for release).
    * Returns "unknown" on iOS.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @platform Android (returns "unknown" on iOS)
    */
@@ -1347,6 +1444,8 @@ export interface DeviceInfo
    * Returns the incremental version string.
    * Returns "unknown" on iOS.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform Android (returns "unknown" on iOS)
    */
   readonly incremental: string;
@@ -1354,6 +1453,8 @@ export interface DeviceInfo
   /**
    * Returns the device board/platform name.
    * Returns "unknown" on iOS.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @platform Android (returns "unknown" on iOS)
    */
@@ -1363,6 +1464,8 @@ export interface DeviceInfo
    * Returns the system bootloader version string.
    * Returns "unknown" on iOS.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform Android (returns "unknown" on iOS)
    */
   readonly bootloader: string;
@@ -1370,6 +1473,8 @@ export interface DeviceInfo
   /**
    * Returns the device board/platform name.
    * Returns "unknown" on iOS.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @platform Android (returns "unknown" on iOS)
    */
@@ -1379,6 +1484,8 @@ export interface DeviceInfo
    * Returns the build display ID string.
    * Returns "unknown" on iOS.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform Android (returns "unknown" on iOS)
    */
   readonly display: string;
@@ -1386,6 +1493,8 @@ export interface DeviceInfo
   /**
    * Returns the build fingerprint (unique build identifier).
    * Returns "unknown" on iOS.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @platform Android (returns "unknown" on iOS)
    */
@@ -1395,6 +1504,8 @@ export interface DeviceInfo
    * Returns the hardware name/identifier.
    * Returns "unknown" on iOS.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform Android (returns "unknown" on iOS)
    */
   readonly hardware: string;
@@ -1402,6 +1513,8 @@ export interface DeviceInfo
   /**
    * Returns the build host machine name.
    * Returns "unknown" on iOS.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @platform Android (returns "unknown" on iOS)
    */
@@ -1411,6 +1524,8 @@ export interface DeviceInfo
    * Returns the product name.
    * Returns "unknown" on iOS.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform Android (returns "unknown" on iOS)
    */
   readonly product: string;
@@ -1419,6 +1534,8 @@ export interface DeviceInfo
    * Returns the build tags (comma-separated).
    * Returns "unknown" on iOS.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform Android (returns "unknown" on iOS)
    */
   readonly tags: string;
@@ -1426,6 +1543,8 @@ export interface DeviceInfo
   /**
    * Returns the build type (e.g., "user", "userdebug", "eng").
    * Returns "unknown" on iOS.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @platform Android (returns "unknown" on iOS)
    */
@@ -1436,6 +1555,8 @@ export interface DeviceInfo
    * Available on Android API 23+.
    * Returns "" on iOS or Android <23.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform Android API 23+ (returns "" on iOS)
    */
   readonly baseOs: string;
@@ -1444,6 +1565,8 @@ export interface DeviceInfo
    * Returns the radio/baseband version.
    * Returns "unknown" on iOS.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform Android (returns "unknown" on iOS)
    */
   readonly radioVersion: string;
@@ -1451,6 +1574,8 @@ export interface DeviceInfo
   /**
    * Returns the build ID string.
    * Android: `Build.ID`. iOS: the OS build version, e.g. "23F77" (the host macOS build on a simulator).
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @platform iOS, Android
    */
@@ -1472,6 +1597,8 @@ export interface DeviceInfo
    * Does not enable iCloud synchronization or restore an earlier IDFV.
    * Returns uniqueId on Android without a Keychain operation.
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform iOS (no-op on Android)
    */
   syncUniqueId(): Promise<string>;
@@ -1481,6 +1608,8 @@ export interface DeviceInfo
   /**
    * Get the package name of the app store that installed this app.
    * Returns "unknown" if sideloaded or can't determine.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @platform iOS, Android
    */
@@ -1516,6 +1645,8 @@ export interface DeviceInfo
    * Get the install referrer information (Android Play Store).
    * Requires Google Play Services.
    * Returns "unknown" on iOS.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @platform Android (returns "unknown" on iOS)
    */
@@ -1561,6 +1692,8 @@ export interface DeviceInfo
    * On Android: uses old StatFs API (pre-Jelly Bean compatibility).
    * On iOS: alias to getTotalDiskCapacity().
    *
+   * In 2.x, this is `undefined` when there is no value.
+   *
    * @platform Android (alias on iOS)
    */
   readonly totalDiskCapacityOld: number;
@@ -1571,6 +1704,8 @@ export interface DeviceInfo
    * On Android: uses old StatFs API (pre-Jelly Bean compatibility).
    * On iOS: alias to getFreeDiskStorage().
    * This value changes with file writes/deletes.
+   *
+   * In 2.x, this is `undefined` when there is no value.
    *
    * @returns Free storage in bytes. Returns -1 on error (Android), 0 on error (iOS).
    * @platform Android (alias on iOS)
@@ -1770,6 +1905,7 @@ export interface DeviceInfo
    * Returns false on iOS/Android.
    *
    * @platform Windows (returns false on iOS/Android)
+   * @deprecated Never supported. 2.x removes it.
    */
   readonly isMouseConnected: boolean;
 
@@ -1778,6 +1914,7 @@ export interface DeviceInfo
    * Returns false on iOS/Android.
    *
    * @platform Windows (returns false on iOS/Android)
+   * @deprecated Never supported. 2.x removes it.
    */
   readonly isKeyboardConnected: boolean;
 
@@ -1786,6 +1923,7 @@ export interface DeviceInfo
    * Returns [] on iOS/Android.
    *
    * @platform Windows (returns [] on iOS/Android)
+   * @deprecated Never supported. 2.x removes it.
    */
   readonly hostNames: string[];
 
@@ -1794,6 +1932,7 @@ export interface DeviceInfo
    * Returns false on iOS/Android.
    *
    * @platform Windows (returns false on iOS/Android)
+   * @deprecated Never supported. 2.x removes it.
    */
   readonly isTabletMode: boolean;
 }

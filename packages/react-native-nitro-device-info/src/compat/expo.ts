@@ -9,10 +9,12 @@
  * Unavailable values are `null`, as in Expo, not the core sentinels.
  */
 
-import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { DeviceInfoModule as publicModule } from 'react-native-nitro-device-info';
+import { quiet } from '../deprecations';
 import type { NitroDeviceType } from '../DeviceInfo.nitro';
 import { OS } from '../platform';
 
+const DeviceInfoModule = quiet(publicModule);
 const isAndroid = OS === 'android';
 const isIOS = OS === 'ios';
 const isNative = isAndroid || isIOS;
@@ -67,7 +69,8 @@ const DEVICE_TYPES: Record<NitroDeviceType, DeviceType> = {
 
 function readDeviceType(): DeviceType {
   // Fire TV does not always report the television UI mode.
-  return isAndroid && DeviceInfoModule.hasSystemFeature('amazon.hardware.fire_tv')
+  return isAndroid &&
+    DeviceInfoModule.hasSystemFeature('amazon.hardware.fire_tv')
     ? DeviceType.TV
     : DEVICE_TYPES[DeviceInfoModule.deviceType];
 }
@@ -305,6 +308,7 @@ export async function getInstallationTimeAsync(): Promise<Date> {
 }
 
 export async function getLastUpdateTimeAsync(): Promise<Date> {
-  if (!isAndroid) throw unavailable('expo-application', 'getLastUpdateTimeAsync');
+  if (!isAndroid)
+    throw unavailable('expo-application', 'getLastUpdateTimeAsync');
   return new Date(await DeviceInfoModule.getLastUpdateTime());
 }

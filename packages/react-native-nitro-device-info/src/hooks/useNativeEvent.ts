@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { quietly } from '../deprecations';
 
 /**
  * State that follows a native event.
@@ -20,7 +21,7 @@ export function useNativeEvent<T>(
   useEffect(() => {
     // Subscribe before reading so a change in between is not lost.
     const unsubscribe = subscribe(setValue);
-    setValue(read());
+    setValue(quietly(read));
     return unsubscribe;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
