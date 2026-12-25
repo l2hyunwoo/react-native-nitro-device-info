@@ -104,6 +104,19 @@ describe('API Parser', () => {
       expect(api!.category).toBe('system-resources');
     });
 
+    it.each([
+      'getThermalHeadroom(forecastSeconds: number): number;',
+      'getThermalState(): ThermalState;',
+      'addThermalStateListener(listener: (state: ThermalState) => void): () => void;',
+    ])('should categorize thermal APIs by name: %s', (member) => {
+      const [api] = parseDeviceInfoContent(`
+export interface DeviceInfo extends HybridObject<{}> {
+  /** A value of the device. */
+  ${member}
+}`);
+      expect(api.category).toBe('system-resources');
+    });
+
     it('should categorize device-info APIs', () => {
       const api = apis.find(a => a.name === 'deviceId');
       expect(api).toBeDefined();
