@@ -88,7 +88,7 @@ export interface DeviceInfo
    * @returns Model identifier
    * @example
    * iOS: "iPhone14,2" (iPhone 13 Pro)
-   * Android: "SM-G998B" (Samsung Galaxy S21)
+   * Android: "SM-S921B" (Galaxy S24), from `Build.MODEL`
    */
   readonly deviceId: string;
 
@@ -105,12 +105,13 @@ export interface DeviceInfo
   /**
    * Get device model name
    *
-   * Returns the user-friendly model name.
+   * Returns the user-friendly model name on iOS and the device code name
+   * (`Build.DEVICE`) on Android. Use `deviceId` for `Build.MODEL`.
    *
    * @returns Model name
    * @example
    * iOS: "iPhone 13 Pro", "iPad Pro 11-inch (M5)"
-   * Android: "Galaxy S21", "Pixel 7"
+   * Android: "panther" (Pixel 7)
    */
   readonly model: string;
 
