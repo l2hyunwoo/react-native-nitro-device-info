@@ -836,8 +836,15 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     override fun getInstallReferrer(): Promise<String> {
         return Promise.async {
+            // The library is absent when the app sets NitroDeviceInfo_enableInstallReferrer=false.
+            val referrerClient =
+                try {
+                    InstallReferrerClient.newBuilder(context).build()
+                } catch (e: NoClassDefFoundError) {
+                    return@async "unknown"
+                }
+
             return@async suspendCancellableCoroutine { continuation ->
-                val referrerClient = InstallReferrerClient.newBuilder(context).build()
                 val handler = Handler(Looper.getMainLooper())
 
                 val timeoutRunnable =
