@@ -40,7 +40,7 @@ final class FoldPostureObserver {
     return current
   }
 
-  /// Signals changes only: the posture at the time of the subscription is the base to compare with.
+  /// Signals the first posture too. `EventSource` takes it as the base to compare with, not as a change.
   func observe(_ onSignal: @escaping () -> Void) -> () -> Void {
     DispatchQueue.main.async { self.start(onSignal) }
     return { DispatchQueue.main.async { self.stop() } }
@@ -51,7 +51,8 @@ final class FoldPostureObserver {
     follow(onSignal)
     DispatchQueue.main.asyncAfter(deadline: .now() + firstPostureTimeout) { [weak self] in
       guard let self, self.stopNotifications != nil, self.posture == nil else { return }
-      _ = self.update(.unknown)
+      self.update(.unknown)
+      onSignal()
     }
     // The window can appear later, or another scene can take over.
     let observeActivation = observeNotifications(UIScene.didActivateNotification)
@@ -67,7 +68,7 @@ final class FoldPostureObserver {
     removeHandler?()
     removeHandler = nil
     window = nil
-    _ = update(nil)
+    update(nil)
   }
 
   @MainActor
@@ -76,19 +77,15 @@ final class FoldPostureObserver {
     removeHandler?()
     window = next
     removeHandler = addHingeHandler(to: next) { [weak self] posture in
-      if self?.update(posture) == true {
-        onSignal()
-      }
+      self?.update(posture)
+      onSignal()
     }
   }
 
-  /// Returns whether a known posture changed.
-  private func update(_ next: FoldPosture?) -> Bool {
+  private func update(_ next: FoldPosture?) {
     lock.lock()
     defer { lock.unlock() }
-    let changed = current != nil && current != next
     current = next
-    return changed
   }
 }
 
