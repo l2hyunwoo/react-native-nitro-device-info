@@ -2,6 +2,13 @@
 
 Entries before 2.x are for the 1.x package `@react-native-nitro-device-info/mcp-server`.
 
+## 2.0.0-next.5
+
+### Patch Changes
+
+- a96f4b4: Update the bundled documentation with the `/compat/expo` migration guide and the iOS `buildId` value.
+- 6204238: Update the bundled documentation with the React Native 0.89 setup, the new Nitro versions, the tested versions, and the 2.x device attestation package.
+
 ## 2.0.0-next.4
 
 ### Patch Changes
