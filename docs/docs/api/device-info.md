@@ -836,7 +836,7 @@ const allowsVOIP = DeviceInfoModule.carrierAllowsVOIP;
 // Android: undefined (no equivalent API)
 ```
 
-**Platform**: iOS only (always `undefined` on Android)
+**Platform**: iOS only (always `undefined` on Android, and on iOS without a carrier)
 
 ### `carrierIsoCountryCode: string | undefined` {#carrierisocountrycode-string}
 

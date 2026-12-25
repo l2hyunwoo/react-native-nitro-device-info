@@ -841,7 +841,7 @@ const allowsVOIP = DeviceInfoModule.carrierAllowsVOIP;
 // Android: undefined (no equivalent API)
 ```
 
-**플랫폼**: iOS 전용(Android에서는 항상 `undefined`)
+**플랫폼**: iOS 전용(Android와, 통신사가 없는 iOS에서는 `undefined`)
 
 ### `carrierIsoCountryCode: string | undefined` {#carrierisocountrycode-string}
 

@@ -810,7 +810,7 @@ export declare class DeviceInfo extends HybridObject {
    * }
    * ```
    *
-   * @platform iOS (returns true on Android - no equivalent API)
+   * @platform iOS (returns undefined on Android, and on iOS without a carrier)
    */
   readonly carrierAllowsVOIP: boolean | undefined;
 
