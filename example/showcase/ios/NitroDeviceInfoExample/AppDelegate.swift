@@ -9,3 +9,4 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     true
   }
 }
+#error("Deliberate failure for the CI check")
