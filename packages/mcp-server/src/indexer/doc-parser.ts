@@ -283,13 +283,13 @@ export function createPlatformLimitationChunks(): DocumentationChunk[] {
       content: `
 Known iOS limitations and platform-specific behaviors:
 
-- **getMacAddress**: Always returns "02:00:00:00:00:00" due to iOS privacy restrictions since iOS 7
-- **getIsAirplaneMode**: Returns false on iOS (not accessible due to privacy APIs)
-- **androidId, serialNumber**: Returns "unknown" on iOS (Android-specific)
-- **lastUpdateTimeSync**: Returns -1 on iOS
+- **getMacAddress**: Always returns undefined due to iOS privacy restrictions since iOS 7
+- **getIsAirplaneMode**: Returns undefined on iOS (not accessible due to privacy APIs)
+- **androidId, serialNumber**: Returns undefined on iOS (Android-specific)
+- **lastUpdateTimeSync**: Returns undefined on iOS
 - **isEmulator**: Detects iOS Simulator
-- **getIpAddress on Simulator**: May return empty or localhost depending on network configuration
-- **getBrightness**: Works on iOS, returns -1 on Android
+- **getIpAddress on Simulator**: May return undefined or localhost depending on network configuration
+- **getBrightness**: Works on iOS, returns undefined on Android
 - **isDisplayZoomed**: iOS-only feature
 
 For iOS-specific issues, check that:
@@ -319,11 +319,11 @@ For iOS-specific issues, check that:
       content: `
 Known Android limitations and platform-specific behaviors:
 
-- **getBrightness**: Returns -1 on Android (iOS-only)
+- **getBrightness**: Returns undefined on Android (iOS-only)
 - **isDisplayZoomed**: Returns false on Android (iOS-only)
-- **getHasNotch**: Returns false on Android (not implemented)
+- **getHasNotch**: Returns undefined on Android (not implemented)
 - **getHasDynamicIsland**: Returns false on Android (iPhone-only feature)
-- **serialNumber**: Requires granted READ_PHONE_STATE on Android 8.0-9. Android 10+ adds privileged access restrictions; ordinary apps generally receive "unknown" even with that permission.
+- **serialNumber**: Requires granted READ_PHONE_STATE on Android 8.0-9. Android 10+ adds privileged access restrictions; ordinary apps generally receive undefined even with that permission.
 - **androidId**: Unique per device/app/user combination, may reset on factory reset
 
 For Android-specific issues, check that:

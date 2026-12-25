@@ -68,10 +68,10 @@ describeAndroid('Android-Specific APIs', () => {
   });
 
   test('identifiers keep their values after build info is read first', () => {
-    expect(DeviceInfoModule.fingerprint.length).toBeGreaterThan(0);
-    expect(DeviceInfoModule.androidId).not.toBe('unknown');
+    expect(DeviceInfoModule.fingerprint?.length).toBeGreaterThan(0);
+    expect(DeviceInfoModule.androidId).toBeDefined();
     expect(DeviceInfoModule.androidId).toBe(DeviceInfoModule.uniqueId);
-    expect(typeof DeviceInfoModule.serialNumber).toBe('string');
+    expect(DeviceInfoModule.serialNumber).toBeUndefined();
   });
 });
 
@@ -119,28 +119,28 @@ describe('Time-Based APIs', () => {
       expect(updateTime).toBeGreaterThan(year2020);
       expect(updateTime).toBeLessThanOrEqual(Date.now() + 60000);
     }
-    // iOS may return -1 or same as install time
+    // iOS may return undefined or same as install time
   });
 
   test('lastUpdateTime is >= firstInstallTime', async () => {
     const installTime = await DeviceInfoModule.getFirstInstallTime();
     const updateTime = await DeviceInfoModule.getLastUpdateTime();
 
-    // Update time should be same or after install time (or -1 on iOS)
-    if (updateTime > 0) {
+    // Update time should be same or after install time (or undefined)
+    if (installTime !== undefined && updateTime !== undefined) {
       expect(updateTime).toBeGreaterThanOrEqual(installTime);
     }
   });
 });
 
 describeIOS('iOS Platform Fallback Values', () => {
-  test('Android-only string properties return "unknown"', () => {
-    expect(DeviceInfoModule.androidId).toBe('unknown');
-    expect(DeviceInfoModule.serialNumber).toBe('unknown');
-    expect(DeviceInfoModule.securityPatch).toBe('unknown');
-    expect(DeviceInfoModule.bootloader).toBe('unknown');
-    expect(DeviceInfoModule.device).toBe('unknown');
-    expect(DeviceInfoModule.hardware).toBe('unknown');
+  test('Android-only string properties return undefined', () => {
+    expect(DeviceInfoModule.androidId).toBeUndefined();
+    expect(DeviceInfoModule.serialNumber).toBeUndefined();
+    expect(DeviceInfoModule.securityPatch).toBeUndefined();
+    expect(DeviceInfoModule.bootloader).toBeUndefined();
+    expect(DeviceInfoModule.device).toBeUndefined();
+    expect(DeviceInfoModule.hardware).toBeUndefined();
   });
 
   test('Android-only array properties return empty array', () => {
@@ -151,8 +151,8 @@ describeIOS('iOS Platform Fallback Values', () => {
   test('Android-only APIs return fallback values', () => {
     expect(DeviceInfoModule.getHasGms()).toBe(false);
     expect(DeviceInfoModule.getHasHms()).toBe(false);
-    expect(DeviceInfoModule.apiLevel).toBe(-1);
-    expect(DeviceInfoModule.apiLevelFull).toBe(-1);
+    expect(DeviceInfoModule.apiLevel).toBeUndefined();
+    expect(DeviceInfoModule.apiLevelFull).toBeUndefined();
     expect(DeviceInfoModule.navigationMode).toBe('unknown');
   });
 
@@ -164,8 +164,8 @@ describeIOS('iOS Platform Fallback Values', () => {
 
 describeAndroid('Android Platform Fallback Values', () => {
   test('iOS-only APIs return fallback values', () => {
-    expect(DeviceInfoModule.getBrightness()).toBe(-1);
-    expect(DeviceInfoModule.getHasNotch()).toBe(false);
+    expect(DeviceInfoModule.getBrightness()).toBeUndefined();
+    expect(DeviceInfoModule.getHasNotch()).toBeUndefined();
     expect(DeviceInfoModule.getHasDynamicIsland()).toBe(false);
   });
 });

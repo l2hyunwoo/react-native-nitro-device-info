@@ -46,7 +46,7 @@ The compatibility layer targets `react-native-device-info` 15.x. Review its [pla
 
 Your React Native and Nitro versions can impose higher platform requirements. Synchronous calls return directly and run on the calling thread. They do not guarantee a particular execution time.
 
-Unsupported or unavailable values can be `"unknown"`, `-1`, `false`, or an empty collection. Check each API's contract before using a result.
+Unsupported or unavailable values are `undefined`, `false`, or an empty collection. Union types such as `DeviceType` have an `"unknown"` member instead. Check each API's contract before using a result.
 
 ## Device information and security
 

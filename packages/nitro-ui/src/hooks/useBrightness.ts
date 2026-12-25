@@ -1,31 +1,25 @@
 import { DeviceInfoModule } from '@nitro-device-info/nitro-ui';
-import { OS } from '../platform';
 import { useNativeEvent } from './useNativeEvent';
 
 /**
  * Monitor screen brightness changes (iOS only).
  *
  * Returns the current screen brightness as a number between 0.0 and 1.0 on iOS.
- * On Android, returns -1 as brightness monitoring is not supported.
+ * On Android, returns null because brightness is not available.
  *
- * @returns Brightness level (0.0-1.0) on iOS, -1 on Android, or null during initial load
+ * @returns Brightness level (0.0-1.0) on iOS, or null during initial load and on Android
  *
- * @platform iOS only (returns -1 on Android)
+ * @platform iOS only (returns null on Android)
  *
  * @example
  * ```tsx
  * import { useBrightness } from '@nitro-device-info/nitro-ui';
- * import { Platform } from 'react-native';
  *
  * function BrightnessIndicator() {
  *   const brightness = useBrightness();
  *
  *   if (brightness === null) {
- *     return <Text>Loading...</Text>;
- *   }
- *
- *   if (brightness < 0) {
- *     return <Text>Brightness monitoring not supported</Text>;
+ *     return <Text>Brightness is not available</Text>;
  *   }
  *
  *   return <Text>Brightness: {Math.round(brightness * 100)}%</Text>;
@@ -35,8 +29,7 @@ import { useNativeEvent } from './useNativeEvent';
 export function useBrightness(): number | null {
   return useNativeEvent<number | null>(
     null,
-    // -1 is the documented Android value; the native getter is not needed for it.
-    () => (OS === 'android' ? -1 : DeviceInfoModule.getBrightness()),
+    () => DeviceInfoModule.getBrightness() ?? null,
     (onChange) => DeviceInfoModule.addBrightnessListener(onChange)
   );
 }

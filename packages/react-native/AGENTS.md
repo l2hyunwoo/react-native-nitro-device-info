@@ -44,7 +44,7 @@ Core library package published as `react-native-nitro-device-info` (version in p
 ### Common Patterns
 - Sync properties: `readonly prop: string` in .nitro.ts
 - Async methods: `getX(): Promise<string>` in .nitro.ts
-- Platform-only APIs return defaults on other platform (`"unknown"`, `-1`, `false`)
+- Platform-only APIs return `undefined`, `false`, or `[]` on the other platform
 
 ## Dependencies
 

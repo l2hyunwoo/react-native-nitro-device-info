@@ -126,7 +126,7 @@ export default function BatteryIndicator() {
   const batteryLevel = DeviceInfoModule.getBatteryLevel();
   const isCharging = DeviceInfoModule.getIsBatteryCharging();
 
-  const batteryText = batteryLevel < 0 ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`;
+  const batteryText = batteryLevel === undefined ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`;
 
   return (
     <View>
@@ -145,7 +145,7 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 function checkBatteryStatus() {
   const batteryLevel = DeviceInfoModule.getBatteryLevel();
 
-  if (batteryLevel < 0) {
+  if (batteryLevel === undefined) {
     console.log('Battery: unavailable');
     return 'unavailable';
   }
@@ -174,7 +174,7 @@ import type { PowerState } from '@nitro-device-info/react-native';
 export default function PowerStateDisplay() {
   const powerState: PowerState = DeviceInfoModule.getPowerState();
 
-  const batteryText = powerState.batteryLevel < 0 ? 'Unavailable' : `${(powerState.batteryLevel * 100).toFixed(0)}%`;
+  const batteryText = powerState.batteryLevel === undefined ? 'Unavailable' : `${(powerState.batteryLevel * 100).toFixed(0)}%`;
 
   return (
     <View>
@@ -200,7 +200,7 @@ export default function MemoryInfo() {
   const usedMemory = DeviceInfoModule.getUsedMemory();
 
   const totalGB = (totalMemory / 1024 / 1024 / 1024).toFixed(1);
-  const usedMB = (usedMemory / 1024 / 1024).toFixed(0);
+  const usedMB = ((usedMemory ?? 0) / 1024 / 1024).toFixed(0);
 
   return (
     <View>
@@ -222,8 +222,8 @@ export default function StorageInfo() {
   const totalDisk = DeviceInfoModule.totalDiskCapacity;
   const freeDisk = DeviceInfoModule.getFreeDiskStorage();
 
-  const totalGB = (totalDisk / 1024 / 1024 / 1024).toFixed(0);
-  const freeGB = (freeDisk / 1024 / 1024 / 1024).toFixed(1);
+  const totalGB = ((totalDisk ?? 0) / 1024 / 1024 / 1024).toFixed(0);
+  const freeGB = ((freeDisk ?? 0) / 1024 / 1024 / 1024).toFixed(1);
 
   return (
     <View>
@@ -411,9 +411,9 @@ export default function DeviceInfoScreen() {
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>System Status</Text>
-        <Text>Battery: {batteryLevel < 0 ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
+        <Text>Battery: {batteryLevel === undefined ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
         <Text>RAM: {(totalMemory / 1024 / 1024 / 1024).toFixed(1)} GB</Text>
-        <Text>Free Storage: {(freeDisk / 1024 / 1024 / 1024).toFixed(1)} GB</Text>
+        <Text>Free Storage: {((freeDisk ?? 0) / 1024 / 1024 / 1024).toFixed(1)} GB</Text>
       </View>
 
       <View style={styles.section}>

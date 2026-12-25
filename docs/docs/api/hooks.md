@@ -105,7 +105,7 @@ function usePowerState(): Partial<PowerState>
 On Android, `lowPowerMode` is `true` while Battery Saver is on.
 
 **Returns**: A `Partial<PowerState>` object. All properties are optional and may be `undefined` during initial load or if unavailable on the platform:
-- `batteryLevel?: number` - Battery charge level (0.0 to 1.0), or `-1` when unavailable
+- `batteryLevel?: number` - Battery charge level (0.0 to 1.0), or `undefined` when unavailable
 - `batteryState?: BatteryState` - Charging status ('unknown', 'unplugged', 'charging', 'full')
 - `lowPowerMode?: boolean` - Whether iOS Low Power Mode or Android Battery Saver is on
 
@@ -120,7 +120,7 @@ function PowerStatus() {
 
   return (
     <View>
-      <Text>Level: {level === undefined || level < 0
+      <Text>Level: {level === undefined
         ? 'Loading or unavailable'
         : Math.round(level * 100) + '%'}</Text>
       <Text>Status: {powerState.batteryState ?? 'unknown'}</Text>
@@ -240,23 +240,18 @@ function useBrightness(): number | null
 
 **Returns**:
 - **iOS**: Brightness level (0.0 to 1.0), or `null` during initial load
-- **Android**: `-1` (not supported)
+- **Android**: `null` (not supported)
 
 **Example**:
 
 ```tsx
 import { useBrightness } from '@nitro-device-info/react-native';
-import { Platform } from 'react-native';
 
 function BrightnessIndicator() {
   const brightness = useBrightness();
 
-  if (Platform.OS === 'android') {
-    return <Text>Brightness monitoring is iOS only</Text>;
-  }
-
   if (brightness === null) {
-    return <Text>Loading...</Text>;
+    return <Text>Brightness is not available</Text>;
   }
 
   return <Text>Brightness: {Math.round(brightness * 100)}%</Text>;
@@ -275,7 +270,7 @@ function BrightnessIndicator() {
 | `useIsHeadphonesConnected` | ✅ | ✅ |
 | `useIsWiredHeadphonesConnected` | ✅ | ✅ |
 | `useIsBluetoothHeadphonesConnected` | ✅ | ✅ |
-| `useBrightness` | ✅ | ❌ (-1) |
+| `useBrightness` | ✅ | ❌ (`null`) |
 
 ---
 
@@ -307,13 +302,11 @@ function Parent() {
 ### Platform-Specific Handling
 
 ```tsx
-import { Platform } from 'react-native';
-
 function BrightnessControl() {
   const brightness = useBrightness();
 
-  if (Platform.OS === 'android') {
-    return null; // Not supported on Android
+  if (brightness === null) {
+    return null; // Not available on Android
   }
 
   return <BrightnessSlider value={brightness} />;

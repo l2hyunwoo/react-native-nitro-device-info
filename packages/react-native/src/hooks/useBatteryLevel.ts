@@ -37,6 +37,6 @@ export function useBatteryLevel(): number | null {
   );
 }
 
-function toBatteryLevel(level: number): number | null {
-  return level >= 0 && level <= 1 ? level : null;
+function toBatteryLevel(level: number | undefined): number | null {
+  return level ?? null;
 }

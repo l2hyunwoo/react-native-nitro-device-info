@@ -51,10 +51,13 @@ expected=$(node "$root/scripts/compare-public-api.mjs" | node -e '
   const api = entries["."];
   const members = Object.keys(api.DeviceInfo.interface.members).length;
   const hooks = Object.keys(api).filter((n) => /^use[A-Z]/.test(n)).length;
-  // /compat/expo is RN-only; its types and enums have no value to read.
-  const expo = process.argv[1] !== "rn" ? 0
-    : Object.values(entries["./compat/expo"]).filter((e) => e.value !== undefined).length;
-  console.log(members + hooks + expo);' "$host")
+  // The compat entries are RN-only. Types and enums have no value to read; `DeviceInfo` is the
+  // default export object. Two /compat hooks differ from the core hooks and are probed too.
+  const values = (entry) => Object.entries(entries[entry]).filter(([, e]) => e.value !== undefined);
+  const compat = process.argv[1] !== "rn" ? 0
+    : values("./compat").filter(([n]) => !/^(use[A-Z]|default$|DeviceInfo$)/.test(n)).length +
+      2 + values("./compat/expo").length;
+  console.log(members + hooks + compat);' "$host")
 echo "smoke: expecting $expected items"
 
 if [[ $host == rn ]]; then

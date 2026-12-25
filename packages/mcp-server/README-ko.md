@@ -156,7 +156,7 @@ const deviceInfo = createDeviceInfo();
 
 // Get battery level (0.0 to 1.0)
 const batteryLevel = deviceInfo.getBatteryLevel();
-console.log(batteryLevel < 0
+console.log(batteryLevel === undefined
   ? 'Battery: unavailable'
   : `Battery: ${Math.round(batteryLevel * 100)}%`);
 ```

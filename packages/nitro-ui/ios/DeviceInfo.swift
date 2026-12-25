@@ -46,7 +46,7 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     observe: observeNotifications(AVAudioSession.routeChangeNotification)
   )
 
-  private lazy var brightnessEvents = EventSource(
+  private lazy var brightnessEvents = EventSource<Double>(
     read: { [weak self] in self?.getBrightness() },
     observe: observeNotifications(UIScreen.brightnessDidChangeNotification)
   )
@@ -83,14 +83,14 @@ final class DeviceInfo: HybridDeviceInfoSpec {
   private let logger = OSLog(subsystem: "com.nitro.deviceinfo", category: "DeviceInfo")
 
   private var cachedUserAgent: String?
-  private var cachedIpAddress: String = "unknown"
+  private var cachedIpAddress: String?
   private var ipAddressCacheTime: TimeInterval = 0
-  private var cachedCarrier: String = "unknown"
+  private var cachedCarrier: String?
   private var carrierCacheTime: TimeInterval = 0
   private let IP_CACHE_DURATION: TimeInterval = 5.0
   private let CARRIER_CACHE_DURATION: TimeInterval = 5.0
 
-  private lazy var cachedFirstInstallTime: Double = {
+  private lazy var cachedFirstInstallTime: Double? = {
     if let documentsURL = FileManager.default.urls(
       for: .documentDirectory,
       in: .userDomainMask
@@ -105,7 +105,7 @@ final class DeviceInfo: HybridDeviceInfoSpec {
       } catch {
       }
     }
-    return 0.0
+    return nil
   }()
 
   private lazy var cachedDeviceYearClass: Double = {
@@ -403,16 +403,17 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     }
   }
 
-  public var uniqueId: String {
-    return UIDevice.current.identifierForVendor?.uuidString ?? ""
+  public var uniqueId: String? {
+    return UIDevice.current.identifierForVendor?.uuidString
   }
 
   public var manufacturer: String {
     return "Apple"
   }
 
-  var deviceName: String {
-    return UIDevice.current.name
+  var deviceName: String? {
+    let name = UIDevice.current.name
+    return name.isEmpty ? nil : name
   }
 
   // MARK: - Device Capabilities
@@ -429,7 +430,7 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     #endif
   }
 
-  var deviceYearClass: Double {
+  var deviceYearClass: Double? {
     return cachedDeviceYearClass
   }
 
@@ -460,7 +461,7 @@ final class DeviceInfo: HybridDeviceInfoSpec {
   // MARK: - Display & Screen
 
   /// Check if device has a display notch (mutually exclusive with Dynamic Island)
-  public func getHasNotch() -> Bool {
+  public func getHasNotch() -> Bool? {
     guard UIDevice.current.userInterfaceIdiom == .phone else {
       return false
     }
@@ -500,7 +501,7 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     return orientation == .landscapeLeft || orientation == .landscapeRight
   }
 
-  func getBrightness() -> Double {
+  func getBrightness() -> Double? {
     return Double(UIScreen.main.brightness)
   }
 
@@ -523,11 +524,11 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     return false
   }
 
-  func getRefreshRate() -> Double {
-    return -1
+  func getRefreshRate() -> Double? {
+    return nil
   }
 
-  func getMaxRefreshRate() -> Double {
+  func getMaxRefreshRate() -> Double? {
     return Double(UIScreen.main.maximumFramesPerSecond)
   }
 
@@ -537,21 +538,21 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     return Double(ProcessInfo.processInfo.physicalMemory)
   }
 
-  public func getUsedMemory() -> Double {
-    return physFootprint() ?? 0.0
+  public func getUsedMemory() -> Double? {
+    return physFootprint()
   }
 
   /// The app's jetsam limit: current footprint plus the headroom left before termination.
   /// `os_proc_available_memory()` returns 0 when no limit applies (e.g. the Simulator) or the app exceeds its limit.
-  var maxMemory: Double {
+  var maxMemory: Double? {
     let available = os_proc_available_memory()
-    guard available > 0, let footprint = physFootprint() else { return -1 }
+    guard available > 0, let footprint = physFootprint() else { return nil }
     return footprint + Double(available)
   }
 
-  func getAvailableMemory() -> Double {
+  func getAvailableMemory() -> Double? {
     let available = os_proc_available_memory()
-    return available > 0 ? Double(available) : -1
+    return available > 0 ? Double(available) : nil
   }
 
   func getThermalState() -> ThermalState {
@@ -569,8 +570,8 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     }
   }
 
-  func getThermalHeadroom(forecastSeconds: Double) -> Double {
-    return -1
+  func getThermalHeadroom(forecastSeconds: Double) -> Double? {
+    return nil
   }
 
   /// `phys_footprint` is the value jetsam and Xcode's memory gauge use; `resident_size` excludes compressed memory.
@@ -587,25 +588,25 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     return kerr == KERN_SUCCESS ? Double(info.phys_footprint) : nil
   }
 
-  public var totalDiskCapacity: Double {
+  public var totalDiskCapacity: Double? {
     do {
       let systemAttributes = try FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory())
-      let space = (systemAttributes[.systemSize] as? NSNumber)?.doubleValue ?? 0
+      let space = (systemAttributes[.systemSize] as? NSNumber)?.doubleValue
       return space
     } catch {
       os_log(.error, log: logger, "Failed to get total disk capacity: %{public}@", error.localizedDescription)
-      return 0.0
+      return nil
     }
   }
 
-  public func getFreeDiskStorage() -> Double {
+  public func getFreeDiskStorage() -> Double? {
     do {
       let systemAttributes = try FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory())
-      let freeSpace = (systemAttributes[.systemFreeSize] as? NSNumber)?.doubleValue ?? 0
+      let freeSpace = (systemAttributes[.systemFreeSize] as? NSNumber)?.doubleValue
       return freeSpace
     } catch {
       os_log(.error, log: logger, "Failed to get free disk storage: %{public}@", error.localizedDescription)
-      return 0.0
+      return nil
     }
   }
 
@@ -623,10 +624,10 @@ final class DeviceInfo: HybridDeviceInfoSpec {
 
   // MARK: - Battery & Power
 
-  public func getBatteryLevel() -> Double {
+  public func getBatteryLevel() -> Double? {
     _ = batteryMonitoringInitializer
     let level = UIDevice.current.batteryLevel
-    return level >= 0 && level <= 1 ? Double(level) : -1
+    return level >= 0 && level <= 1 ? Double(level) : nil
   }
 
   public func getPowerState() -> PowerState {
@@ -653,8 +654,8 @@ final class DeviceInfo: HybridDeviceInfoSpec {
   }
 
   func isLowBatteryLevel(threshold: Double) -> Bool {
-    let level = getBatteryLevel()
-    return level >= 0 && level <= 1 && level < threshold
+    guard let level = getBatteryLevel() else { return false }
+    return level < threshold
   }
 
   func getChargingState() -> ChargingState {
@@ -671,8 +672,8 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     }
   }
 
-  func getBatteryCycleCount() -> Double {
-    return -1
+  func getBatteryCycleCount() -> Double? {
+    return nil
   }
 
   // MARK: - Application Metadata
@@ -698,7 +699,7 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     return "\(version).\(buildNumber)"
   }
 
-  public func getFirstInstallTime() throws -> any Promise<Double> {
+  public func getFirstInstallTime() throws -> any Promise<Double?> {
     return .async {
       if let documentsURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
         do {
@@ -708,11 +709,11 @@ final class DeviceInfo: HybridDeviceInfoSpec {
           }
         } catch {}
       }
-      return 0.0
+      return nil
     }
   }
 
-  public func getLastUpdateTime() throws -> any Promise<Double> {
+  public func getLastUpdateTime() throws -> any Promise<Double?> {
     return .async {
       if let documentsURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
         do {
@@ -722,21 +723,21 @@ final class DeviceInfo: HybridDeviceInfoSpec {
           }
         } catch {}
       }
-      return 0.0
+      return nil
     }
   }
 
-  var firstInstallTimeSync: Double {
+  var firstInstallTimeSync: Double? {
     return cachedFirstInstallTime
   }
 
-  var lastUpdateTimeSync: Double {
-    return -1
+  var lastUpdateTimeSync: Double? {
+    return nil
   }
 
   // MARK: - Network
 
-  public func getIpAddress() throws -> any Promise<String> {
+  public func getIpAddress() throws -> any Promise<String?> {
     return .async {
       var ipv4Address: String?
       var ipv6Address: String?
@@ -771,11 +772,11 @@ final class DeviceInfo: HybridDeviceInfoSpec {
         freeifaddrs(ifaddr)
       }
 
-      return ipv4Address ?? ipv6Address ?? "unknown"
+      return ipv4Address ?? ipv6Address
     }
   }
 
-  func getIpAddressSync() -> String {
+  func getIpAddressSync() -> String? {
     let now = Date().timeIntervalSince1970
     if now - ipAddressCacheTime > IP_CACHE_DURATION {
       cachedIpAddress = queryIpAddressInternal()
@@ -784,25 +785,25 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     return cachedIpAddress
   }
 
-  /// Get MAC address (hardcoded on iOS 7+ due to privacy restrictions)
-  public func getMacAddress() throws -> any Promise<String> {
+  /// iOS does not give apps the MAC address.
+  public func getMacAddress() throws -> any Promise<String?> {
     // Immediate value: resolved avoids the Promise.async Task-schedule delay
     // that can race a pending C++ Promise to destruction.
     return .resolved(with: getMacAddressSync())
   }
 
-  /// Get MAC address (hardcoded on iOS 7+ due to privacy restrictions)
-  func getMacAddressSync() -> String {
-    return "02:00:00:00:00:00"
+  /// iOS does not give apps the MAC address.
+  func getMacAddressSync() -> String? {
+    return nil
   }
 
-  func getUserAgent() throws -> any Promise<String> {
+  func getUserAgent() throws -> any Promise<String?> {
     return .async { [weak self] in
       if let cached = self?.cachedUserAgent {
         return cached
       }
 
-      return await withCheckedContinuation { (continuation: CheckedContinuation<String, Never>) in
+      return await withCheckedContinuation { (continuation: CheckedContinuation<String?, Never>) in
         DispatchQueue.main.async { [weak self] in
           let webView = WKWebView()
           webView.evaluateJavaScript("navigator.userAgent") { result, error in
@@ -810,7 +811,7 @@ final class DeviceInfo: HybridDeviceInfoSpec {
               self?.cachedUserAgent = userAgent
               continuation.resume(returning: userAgent)
             } else {
-              continuation.resume(returning: "unknown")
+              continuation.resume(returning: nil)
             }
           }
         }
@@ -819,61 +820,57 @@ final class DeviceInfo: HybridDeviceInfoSpec {
   }
 
   /// The user agent has a frozen WebKit version, so read the one of the framework.
-  func getWebViewVersion() -> String {
-    return Bundle(for: WKWebView.self).object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
+  func getWebViewVersion() -> String? {
+    return Bundle(for: WKWebView.self).object(forInfoDictionaryKey: "CFBundleVersion") as? String
   }
 
-  func getIsAirplaneMode() -> Bool {
-    return false
+  func getIsAirplaneMode() -> Bool? {
+    return nil
   }
 
   // MARK: - Carrier Information
 
-  public func getCarrier() throws -> any Promise<String> {
+  public func getCarrier() throws -> any Promise<String?> {
     // Delegate to the sync query (5s cache) so async matches sync and Android's
     // real carrier name; resolved avoids the Promise.async Task-schedule delay
     // that can race a pending C++ Promise to destruction.
     return .resolved(with: getCarrierSync())
   }
 
-  func getCarrierSync() -> String {
+  func getCarrierSync() -> String? {
     let now = Date().timeIntervalSince1970
     if now - carrierCacheTime > CARRIER_CACHE_DURATION {
-      let networkInfo = CTTelephonyNetworkInfo()
-      if let providers = networkInfo.serviceSubscriberCellularProviders,
-         let carrier = providers.values.first {
-        cachedCarrier = carrier.carrierName ?? "unknown"
-      } else {
-        cachedCarrier = "unknown"
-      }
+      cachedCarrier = knownCarrierValue(cachedCarrierObject?.carrierName)
       carrierCacheTime = now
     }
     return cachedCarrier
   }
 
-  var carrierAllowsVOIP: Bool {
-    return cachedCarrierObject?.allowsVOIP ?? true
+  var carrierAllowsVOIP: Bool? {
+    return cachedCarrierObject?.allowsVOIP
   }
 
-  var carrierIsoCountryCode: String {
-    return cachedCarrierObject?.isoCountryCode ?? ""
+  var carrierIsoCountryCode: String? {
+    return knownCarrierValue(cachedCarrierObject?.isoCountryCode)
   }
 
-  var mobileCountryCode: String {
-    return cachedCarrierObject?.mobileCountryCode ?? ""
+  var mobileCountryCode: String? {
+    return knownCarrierValue(cachedCarrierObject?.mobileCountryCode)
   }
 
-  var mobileNetworkCode: String {
-    return cachedCarrierObject?.mobileNetworkCode ?? ""
+  var mobileNetworkCode: String? {
+    return knownCarrierValue(cachedCarrierObject?.mobileNetworkCode)
   }
 
-  var mobileNetworkOperator: String {
-    let mcc = mobileCountryCode
-    let mnc = mobileNetworkCode
-    if mcc.isEmpty && mnc.isEmpty {
-      return ""
-    }
+  var mobileNetworkOperator: String? {
+    guard let mcc = mobileCountryCode, let mnc = mobileNetworkCode else { return nil }
     return mcc + mnc
+  }
+
+  /// Since iOS 16.4, `CTCarrier` returns "--" and "65535" in place of the real values.
+  private func knownCarrierValue(_ value: String?) -> String? {
+    guard let value, !value.isEmpty, value != "--", value != "65535" else { return nil }
+    return value
   }
 
   // MARK: - Audio Accessories
@@ -969,12 +966,12 @@ final class DeviceInfo: HybridDeviceInfoSpec {
 
   // MARK: - Android Platform (Cross-Platform Defaults for iOS)
 
-  public var apiLevel: Double {
-    return -1.0
+  public var apiLevel: Double? {
+    return nil
   }
 
-  public var apiLevelFull: Double {
-    return -1.0
+  public var apiLevelFull: Double? {
+    return nil
   }
 
   var navigationMode: NavigationMode {
@@ -1003,57 +1000,57 @@ final class DeviceInfo: HybridDeviceInfoSpec {
 
   // Android Build Information
 
-  var mediaPerformanceClass: Double { -1 }
+  var mediaPerformanceClass: Double? { nil }
 
-  var socManufacturer: String { "unknown" }
+  var socManufacturer: String? { nil }
 
-  var socModel: String { "unknown" }
+  var socModel: String? { nil }
 
-  func getIsDeveloperOptionsEnabled() -> Bool {
-    return false
+  func getIsDeveloperOptionsEnabled() -> Bool? {
+    return nil
   }
 
-  var serialNumber: String { "unknown" }
+  var serialNumber: String? { nil }
 
-  var androidId: String { "unknown" }
+  var androidId: String? { nil }
 
-  var previewSdkInt: Double { 0.0 }
+  var previewSdkInt: Double? { nil }
 
-  var securityPatch: String { "unknown" }
+  var securityPatch: String? { nil }
 
-  var codename: String { "unknown" }
+  var codename: String? { nil }
 
-  var incremental: String { "unknown" }
+  var incremental: String? { nil }
 
-  var board: String { "unknown" }
+  var board: String? { nil }
 
-  var bootloader: String { "unknown" }
+  var bootloader: String? { nil }
 
-  var device: String { "unknown" }
+  var device: String? { nil }
 
-  var display: String { "unknown" }
+  var display: String? { nil }
 
-  var fingerprint: String { "unknown" }
+  var fingerprint: String? { nil }
 
-  var hardware: String { "unknown" }
+  var hardware: String? { nil }
 
-  var host: String { "unknown" }
+  var host: String? { nil }
 
-  var product: String { "unknown" }
+  var product: String? { nil }
 
-  var tags: String { "unknown" }
+  var tags: String? { nil }
 
-  var type: String { "unknown" }
+  var type: String? { nil }
 
-  var baseOs: String { "" }
+  var baseOs: String? { nil }
 
-  var radioVersion: String { "unknown" }
+  var radioVersion: String? { nil }
 
-  var buildId: String {
+  var buildId: String? {
     var size = 0
-    guard sysctlbyname("kern.osversion", nil, &size, nil, 0) == 0, size > 0 else { return "unknown" }
+    guard sysctlbyname("kern.osversion", nil, &size, nil, 0) == 0, size > 0 else { return nil }
     var buffer = [CChar](repeating: 0, count: size)
-    guard sysctlbyname("kern.osversion", &buffer, &size, nil, 0) == 0 else { return "unknown" }
+    guard sysctlbyname("kern.osversion", &buffer, &size, nil, 0) == 0 else { return nil }
     return String(cString: buffer)
   }
 
@@ -1088,9 +1085,9 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     }
   }
 
-  func syncUniqueId() throws -> any Promise<String> {
+  func syncUniqueId() throws -> any Promise<String?> {
     return .async {
-      let uniqueId = self.uniqueId
+      guard let uniqueId = self.uniqueId else { return nil }
 
       let keychainQuery: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
@@ -1119,7 +1116,7 @@ final class DeviceInfo: HybridDeviceInfoSpec {
 
   // MARK: - Installation & Distribution
 
-  var installerPackageName: String {
+  var installerPackageName: String? {
     if let receiptURL = Bundle.main.appStoreReceiptURL {
       let receiptPath = receiptURL.path
       if receiptPath.contains("sandboxReceipt") {
@@ -1128,7 +1125,7 @@ final class DeviceInfo: HybridDeviceInfoSpec {
         return "com.apple.AppStore"
       }
     }
-    return "unknown"
+    return nil
   }
 
   func getInstallEnvironment() throws -> any Promise<InstallEnvironment> {
@@ -1148,10 +1145,8 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     }
   }
 
-  func getInstallReferrer() throws -> any Promise<String> {
-    return .async {
-      return "unknown"
-    }
+  func getInstallReferrer() throws -> any Promise<String?> {
+    return .resolved(with: nil)
   }
 
   func isSideLoadingEnabled() -> Bool {
@@ -1160,11 +1155,11 @@ final class DeviceInfo: HybridDeviceInfoSpec {
 
   // MARK: - Legacy Compatibility
 
-  var totalDiskCapacityOld: Double {
+  var totalDiskCapacityOld: Double? {
     return totalDiskCapacity
   }
 
-  func getFreeDiskStorageOld() -> Double {
+  func getFreeDiskStorageOld() -> Double? {
     return getFreeDiskStorage()
   }
 
@@ -1207,7 +1202,7 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     return listen(to: chargingStateEvents, listener)
   }
 
-  /// `getRefreshRate()` is always -1 on iOS, so there is never a change to report.
+  /// `getRefreshRate()` is always nil on iOS, so there is never a change to report.
   func addRefreshRateListener(listener: any Callback<Double, Void>) throws -> any Callback<(), Void> {
     return .native {}
   }
@@ -1253,24 +1248,6 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     return .native { withExtendedLifetime(self) { source.remove(token) } }
   }
 
-  // MARK: - Windows Platform (Unsupported)
-
-  var isMouseConnected: Bool {
-    return false
-  }
-
-  var isKeyboardConnected: Bool {
-    return false
-  }
-
-  var hostNames: [String] {
-    return []
-  }
-
-  var isTabletMode: Bool {
-    return false
-  }
-
   // MARK: - Helper Methods
 
   private func getDeviceModelIdentifier() -> String {
@@ -1303,13 +1280,13 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     }
   }
 
-  private func queryIpAddressInternal() -> String {
+  private func queryIpAddressInternal() -> String? {
     var ipv4Address: String?
     var ipv6Address: String?
     var ifaddr: UnsafeMutablePointer<ifaddrs>?
 
-    guard getifaddrs(&ifaddr) == 0 else { return "unknown" }
-    guard let firstAddr = ifaddr else { return "unknown" }
+    guard getifaddrs(&ifaddr) == 0 else { return nil }
+    guard let firstAddr = ifaddr else { return nil }
 
     defer { freeifaddrs(ifaddr) }
 
@@ -1342,7 +1319,7 @@ final class DeviceInfo: HybridDeviceInfoSpec {
       }
     }
 
-    return ipv4Address ?? ipv6Address ?? "unknown"
+    return ipv4Address ?? ipv6Address
   }
 
   // MARK: - Jailbreak Detection Helpers

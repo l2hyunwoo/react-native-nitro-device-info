@@ -39,7 +39,7 @@ internal class DeviceEvents(owner: DeviceInfo) {
 
     /** Reports the value of [read] when a signal arrives and the value has changed. */
     fun <T : Any> source(
-        read: DeviceInfo.() -> T,
+        read: DeviceInfo.() -> T?,
         observe: Observe,
     ): Source<T> = Source(read) { context, onSignal -> observe(context) { onSignal(null) } }.also { sources.add(it) }
 
@@ -59,7 +59,7 @@ internal class DeviceEvents(owner: DeviceInfo) {
      * without listeners never owns a system observer.
      */
     inner class Source<T : Any>(
-        private val read: (DeviceInfo.() -> T)?,
+        private val read: (DeviceInfo.() -> T?)?,
         private val observe: ObserveValues<T?>,
     ) {
         private val listeners = LinkedHashMap<Any, (T) -> Unit>()

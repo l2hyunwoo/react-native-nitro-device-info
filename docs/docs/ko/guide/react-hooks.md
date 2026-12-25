@@ -39,9 +39,9 @@ npx react-native spm add --deintegrate --yes
 | --- | --- | --- |
 | `useBatteryLevel()` | 시스템이 새 배터리 잔량을 알릴 때 | `null` |
 | `useBatteryLevelIsLow()` | 시스템이 새 배터리 잔량을 알릴 때 | `null`. 배터리가 부족하지 않을 때도 반환합니다. |
-| `usePowerState()` | 배터리 잔량, 충전 상태, 저전력 모드가 바뀔 때 | 처음에는 `{}`. `batteryLevel`은 `-1`일 수 있습니다. |
+| `usePowerState()` | 배터리 잔량, 충전 상태, 저전력 모드가 바뀔 때 | 처음에는 `{}`. `batteryLevel`은 `undefined`일 수 있습니다. |
 | 헤드폰 훅 | 헤드폰을 연결하거나 해제할 때 | 처음에는 `false` |
-| `useBrightness()` | 화면 밝기가 바뀔 때(iOS) | 처음에는 `null`. Android에서는 `-1` |
+| `useBrightness()` | 화면 밝기가 바뀔 때(iOS) | 처음에는 `null`. Android에서는 항상 `null` |
 
 이벤트를 보내는 시점은 운영체제가 정합니다. 예를 들어 iOS는 배터리 잔량 변화를 [최대 1분에 한 번](https://developer.apple.com/documentation/uikit/uidevice/batteryleveldidchangenotification) 알립니다. 웹에서는 배터리 훅만 갱신됩니다.
 
@@ -144,17 +144,12 @@ function AudioOutputIndicator() {
 
 ```tsx
 import { useBrightness } from '@nitro-device-info/react-native';
-import { Platform } from 'react-native';
 
 function BrightnessDisplay() {
   const brightness = useBrightness();
 
-  if (Platform.OS === 'android') {
-    return <Text>Brightness monitoring is iOS only</Text>;
-  }
-
   if (brightness === null) {
-    return <Text>Loading...</Text>;
+    return <Text>Brightness is not available</Text>;
   }
 
   return (
@@ -231,7 +226,7 @@ export function DeviceMonitorDashboard() {
         <Text style={styles.sectionTitle}>📱 Display</Text>
         <Row
           label="Brightness"
-          value={brightness !== null && brightness >= 0
+          value={brightness !== null
             ? formatPercent(brightness)
             : 'N/A'
           }
@@ -317,7 +312,7 @@ console.log('DeviceInfoModule:', DeviceInfoModule);
 
 훅의 값이 갱신되지 않으면 앱이 포그라운드에 있는지 확인하세요.
 
-### 밝기가 -1인 경우 {#brightness-returns--1}
+### 밝기가 null인 경우 {#brightness-returns--1}
 
 Android에서 예상되는 동작입니다. 밝기를 확인하는 훅은 iOS만 지원합니다.
 

@@ -304,7 +304,7 @@ function DeviceInfoScreen() {
       <Text>Device: {brand} {deviceId}</Text>
       <Text>Unique ID: {uniqueId}</Text>
       <Text>Memory: {totalMemory}</Text>
-      <Text>Battery: {batteryLevel < 0 ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
+      <Text>Battery: {batteryLevel === undefined ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
       <Text>IP: {ipAddress}</Text>
     </View>
   );
@@ -337,7 +337,7 @@ function DeviceInfoScreen() {
       <Text>Device: {brand} {deviceId}</Text>
       <Text>Unique ID: {uniqueId}</Text>
       <Text>Memory: {totalMemory}</Text>
-      <Text>Battery: {batteryLevel < 0 ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
+      <Text>Battery: {batteryLevel === undefined ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
       <Text>IP: {ipAddress}</Text>
     </View>
   );
@@ -686,8 +686,8 @@ function getCarrierDetails() {
 
 - **iOS**: `CTTelephonyNetworkInfo`와 `CTCarrier` API 사용
 - **Android**: `TelephonyManager` API 사용
-- **carrierAllowsVOIP**: iOS에서는 실제 값, Android에서는 대응 API가 없어 항상 `true`
-- **빈 문자열**: SIM 카드가 없으면 모든 속성이 `""` 반환
+- **carrierAllowsVOIP**: iOS에서는 실제 값, Android에서는 대응 API가 없어 항상 `undefined`
+- **SIM 카드가 없을 때**: 모든 속성이 `undefined`
 
 ## 도움이 필요한 경우 {#need-help}
 

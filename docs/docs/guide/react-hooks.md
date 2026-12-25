@@ -33,9 +33,9 @@ npx react-native spm add --deintegrate --yes
 | --- | --- | --- |
 | `useBatteryLevel()` | The system reports a new battery level | `null` |
 | `useBatteryLevelIsLow()` | The system reports a new battery level | `null`; also returned when the battery is not low |
-| `usePowerState()` | Battery level, charging state, or low power mode changes | Initially `{}`; `batteryLevel` can be `-1` |
+| `usePowerState()` | Battery level, charging state, or low power mode changes | Initially `{}`; `batteryLevel` can be `undefined` |
 | Headphone hooks | Headphones connect or disconnect | Initially `false` |
-| `useBrightness()` | Screen brightness changes (iOS) | Initially `null`; `-1` on Android |
+| `useBrightness()` | Screen brightness changes (iOS) | Initially `null`; always `null` on Android |
 
 The operating system decides when to send an event. For example, iOS reports battery level changes [at most once a minute](https://developer.apple.com/documentation/uikit/uidevice/batteryleveldidchangenotification). On web, only the battery hooks update.
 
@@ -138,17 +138,12 @@ Track screen brightness changes:
 
 ```tsx
 import { useBrightness } from '@nitro-device-info/react-native';
-import { Platform } from 'react-native';
 
 function BrightnessDisplay() {
   const brightness = useBrightness();
 
-  if (Platform.OS === 'android') {
-    return <Text>Brightness monitoring is iOS only</Text>;
-  }
-
   if (brightness === null) {
-    return <Text>Loading...</Text>;
+    return <Text>Brightness is not available</Text>;
   }
 
   return (
@@ -225,7 +220,7 @@ export function DeviceMonitorDashboard() {
         <Text style={styles.sectionTitle}>📱 Display</Text>
         <Row
           label="Brightness"
-          value={brightness !== null && brightness >= 0
+          value={brightness !== null
             ? formatPercent(brightness)
             : 'N/A'
           }
@@ -311,7 +306,7 @@ console.log('DeviceInfoModule:', DeviceInfoModule);
 
 Ensure the app is in the foreground to receive updates from hooks.
 
-### Brightness returns -1
+### Brightness returns null
 
 This is expected on Android - brightness monitoring is iOS-only.
 

@@ -7,10 +7,10 @@ export * from '#nitro/DeviceInfo';
  */
 export interface PowerState {
   /**
-   * Battery charge level (0.0 to 1.0), or -1 if unavailable
+   * Battery charge level (0.0 to 1.0), or undefined if unavailable
    * @example 0.75 represents 75% battery
    */
-  batteryLevel: number;
+  batteryLevel: number | undefined;
 
   /**
    * Current battery charging status
@@ -261,7 +261,7 @@ export declare class DeviceInfo extends HybridObject {
   /**
    * Get unique device identifier
    *
-   * Returns the current platform identifier, or an empty string if unavailable:
+   * Returns the current platform identifier, or undefined if unavailable:
    * - iOS: IDFV (Identifier for Vendor)
    * - Android: ANDROID_ID
    * Neither value is a permanent device or account identity.
@@ -269,7 +269,7 @@ export declare class DeviceInfo extends HybridObject {
    * @returns Unique ID string
    * @example "FCDBD8EF-62FC-4ECB-B2F5-92C9E79AC7F9"
    */
-  readonly uniqueId: string;
+  readonly uniqueId: string | undefined;
 
   /**
    * Get device manufacturer name
@@ -283,11 +283,11 @@ export declare class DeviceInfo extends HybridObject {
 
   /**
    * Get user-assigned device name.
-   * Returns "unknown" on platforms without device naming.
+   * Returns undefined when the device has no name.
    *
    * @platform iOS, Android
    */
-  readonly deviceName: string;
+  readonly deviceName: string | undefined;
 
   // DEVICE CAPABILITIES
 
@@ -334,7 +334,7 @@ export declare class DeviceInfo extends HybridObject {
    * - ≤16 GB: 2023
    * - >16 GB: 2025
    *
-   * @returns Year class (2008-2025) or -1 if unknown
+   * @returns Year class (2008-2025) or undefined if unknown
    * @example
    * ```typescript
    * const yearClass = DeviceInfoModule.deviceYearClass;
@@ -349,7 +349,7 @@ export declare class DeviceInfo extends HybridObject {
    *
    * @platform iOS, Android
    */
-  readonly deviceYearClass: number;
+  readonly deviceYearClass: number | undefined;
 
   /**
    * Check if camera is present
@@ -413,7 +413,7 @@ export declare class DeviceInfo extends HybridObject {
    *
    * @platform ios
    */
-  getHasNotch(): boolean;
+  getHasNotch(): boolean | undefined;
 
   /**
    * Check if device has Dynamic Island
@@ -454,10 +454,10 @@ export declare class DeviceInfo extends HybridObject {
    *
    * This value changes with user adjustment.
    *
-   * @returns Brightness 0.0-1.0 on iOS, -1 on Android
-   * @platform iOS only (returns -1 on Android)
+   * @returns Brightness 0.0-1.0 on iOS, undefined on Android
+   * @platform iOS only (returns undefined on Android)
    */
-  getBrightness(): number;
+  getBrightness(): number | undefined;
 
   /**
    * Get current font scale multiplier.
@@ -480,23 +480,23 @@ export declare class DeviceInfo extends HybridObject {
   /**
    * Get the current refresh rate of the main display
    *
-   * The system can lower it to save power. Returns -1 on iOS, which has no API for
+   * The system can lower it to save power. Returns undefined on iOS, which has no API for
    * the current rate. Use `getMaxRefreshRate()` there.
    *
-   * @returns Refresh rate in Hz, rounded to two decimals, or -1 if unavailable
+   * @returns Refresh rate in Hz, rounded to two decimals, or undefined if unavailable
    * @example 120
    * @platform Android
    */
-  getRefreshRate(): number;
+  getRefreshRate(): number | undefined;
 
   /**
    * Get the highest refresh rate that the main display supports
    *
-   * @returns Refresh rate in Hz, rounded to two decimals, or -1 if unavailable
+   * @returns Refresh rate in Hz, rounded to two decimals, or undefined if unavailable
    * @example 120
    * @platform iOS, Android
    */
-  getMaxRefreshRate(): number;
+  getMaxRefreshRate(): number | undefined;
 
   // SYSTEM RESOURCES
 
@@ -517,10 +517,10 @@ export declare class DeviceInfo extends HybridObject {
    * iOS: `phys_footprint`, the value jetsam and Xcode's memory gauge use.
    * This value changes constantly with memory allocation.
    *
-   * @returns Used memory in bytes, 0 if error
+   * @returns Used memory in bytes, or undefined on error
    * @example 134217728 (128 MB)
    */
-  getUsedMemory(): number;
+  getUsedMemory(): number | undefined;
 
   /**
    * Get maximum memory available to app (in bytes).
@@ -529,10 +529,10 @@ export declare class DeviceInfo extends HybridObject {
    *   with `getUsedMemory()`, which is the PSS of the whole process.
    * - iOS: memory limit before jetsam terminates the app
    *   (`getUsedMemory()` + `os_proc_available_memory()`).
-   *   Returns -1 when `os_proc_available_memory()` returns 0: no limit applies
+   *   Returns undefined when `os_proc_available_memory()` returns 0: no limit applies
    *   (e.g. the Simulator) or the app has already exceeded its limit.
    */
-  readonly maxMemory: number;
+  readonly maxMemory: number | undefined;
 
   /**
    * Get available memory in bytes
@@ -541,14 +541,14 @@ export declare class DeviceInfo extends HybridObject {
    *
    * - Android: free memory of the whole device (`MemoryInfo.availMem`).
    * - iOS: memory this app can still use before the system ends it
-   *   (`os_proc_available_memory()`). Returns -1 when no limit applies
+   *   (`os_proc_available_memory()`). Returns undefined when no limit applies
    *   (e.g. the Simulator) or the app has already exceeded its limit.
    *
-   * @returns Available memory in bytes, or -1 if unavailable
+   * @returns Available memory in bytes, or undefined if unavailable
    * @example 2147483648 (2 GB)
    * @platform iOS, Android
    */
-  getAvailableMemory(): number;
+  getAvailableMemory(): number | undefined;
 
   /**
    * Get the thermal state of the device
@@ -569,24 +569,24 @@ export declare class DeviceInfo extends HybridObject {
    * returns the current headroom.
    *
    * Call this at most once per second. Android gives no value for faster calls,
-   * and this method then returns -1.
+   * and this method then returns undefined.
    *
    * @param forecastSeconds How far ahead to forecast, from 0 (now) to 60. Values outside this range use the nearest limit
-   * @returns Headroom from 0.0, or -1 if unavailable
+   * @returns Headroom from 0.0, or undefined if unavailable
    * @example 0.75
-   * @platform Android API 30+ (returns -1 on iOS)
+   * @platform Android API 30+ (returns undefined on iOS)
    */
-  getThermalHeadroom(forecastSeconds: number): number;
+  getThermalHeadroom(forecastSeconds: number): number | undefined;
 
   /**
    * Get total disk storage capacity in bytes
    *
    * Returns the total internal storage size.
    *
-   * @returns Total storage in bytes
+   * @returns Total storage in bytes, or undefined on error
    * @example 128849018880 (120 GB)
    */
-  readonly totalDiskCapacity: number;
+  readonly totalDiskCapacity: number | undefined;
 
   /**
    * Get free disk storage in bytes
@@ -597,7 +597,7 @@ export declare class DeviceInfo extends HybridObject {
    * @returns Free storage in bytes, 0 if error
    * @example 51539607552 (48 GB)
    */
-  getFreeDiskStorage(): number;
+  getFreeDiskStorage(): number | undefined;
 
   /**
    * Get device uptime since boot in milliseconds
@@ -654,10 +654,10 @@ export declare class DeviceInfo extends HybridObject {
    * Returns battery charge level as a float between 0.0 and 1.0.
    * This value changes as battery drains/charges.
    *
-   * @returns Battery level (0.0 to 1.0), or -1 if unavailable
+   * @returns Battery level (0.0 to 1.0), or undefined if unavailable
    * @example 0.75 represents 75% battery
    */
-  getBatteryLevel(): number;
+  getBatteryLevel(): number | undefined;
 
   /**
    * Get comprehensive power state information
@@ -717,11 +717,11 @@ export declare class DeviceInfo extends HybridObject {
    *
    * Some devices do not count cycles and report 0, which looks the same as a new battery.
    *
-   * @returns Number of cycles, or -1 on iOS and below Android 14 (API 34)
+   * @returns Number of cycles, or undefined on iOS and below Android 14 (API 34)
    * @example 128
    * @platform Android
    */
-  getBatteryCycleCount(): number;
+  getBatteryCycleCount(): number | undefined;
 
   // APPLICATION METADATA
 
@@ -776,7 +776,7 @@ export declare class DeviceInfo extends HybridObject {
    * @example 1698249600000 (2023-10-25T12:00:00Z)
    *
    */
-  getFirstInstallTime(): Promise<number>;
+  getFirstInstallTime(): Promise<number | undefined>;
 
   /**
    * Get last update timestamp
@@ -787,7 +787,7 @@ export declare class DeviceInfo extends HybridObject {
    * @example 1698336000000 (2023-10-26T12:00:00Z)
    *
    */
-  getLastUpdateTime(): Promise<number>;
+  getLastUpdateTime(): Promise<number | undefined>;
 
   /**
    * Get first install timestamp (sync variant).
@@ -795,15 +795,15 @@ export declare class DeviceInfo extends HybridObject {
    *
    * @platform iOS, Android
    */
-  readonly firstInstallTimeSync: number;
+  readonly firstInstallTimeSync: number | undefined;
 
   /**
    * Get last update timestamp (sync variant).
-   * Returns -1 on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns -1 on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly lastUpdateTimeSync: number;
+  readonly lastUpdateTimeSync: number | undefined;
 
   // NETWORK
 
@@ -816,42 +816,42 @@ export declare class DeviceInfo extends HybridObject {
    * @example "192.168.1.100", "10.0.0.5"
    *
    */
-  getIpAddress(): Promise<string>;
+  getIpAddress(): Promise<string | undefined>;
 
   /**
    * Get current IP address (cached for 5 seconds).
    *
    * This value changes with network switch.
    *
-   * @returns IP address string or "unknown"
+   * @returns IP address string, or undefined without a network
    * @platform iOS, Android
    */
-  getIpAddressSync(): string;
+  getIpAddressSync(): string | undefined;
 
   /**
    * Get MAC address
    *
    * Returns the device MAC address.
    *
-   * **Note**: iOS returns hardcoded "02:00:00:00:00:00" since iOS 7
+   * **Note**: iOS does not give apps the MAC address
    * due to privacy restrictions.
    *
    * @returns Promise resolving to MAC address
    * @example
-   * iOS: "02:00:00:00:00:00" (always)
-   * Android: "unknown" when restricted, otherwise the available wlan0 MAC
+   * iOS: undefined (always)
+   * Android: undefined when restricted, otherwise the available wlan0 MAC
    *
    */
-  getMacAddress(): Promise<string>;
+  getMacAddress(): Promise<string | undefined>;
 
   /**
    * Get MAC address (cached for 5 seconds).
    *
-   * @returns MAC address string or "unknown"
-   * @platform iOS: Always returns "02:00:00:00:00:00" (privacy restriction)
-   * @platform Android: Available wlan0 MAC, or "unknown" when restricted
+   * @returns MAC address string or undefined
+   * @platform iOS: Always returns undefined (privacy restriction)
+   * @platform Android: Available wlan0 MAC, or undefined when restricted
    */
-  getMacAddressSync(): string;
+  getMacAddressSync(): string | undefined;
 
   /**
    * Get HTTP User-Agent string.
@@ -860,21 +860,21 @@ export declare class DeviceInfo extends HybridObject {
    *
    * @platform iOS (async), Android, Web
    */
-  getUserAgent(): Promise<string>;
+  getUserAgent(): Promise<string | undefined>;
 
   /**
    * Get the version of the web engine that a WebView uses
    *
    * Does not load a WebView. The user can update the Android WebView without a system update.
    *
-   * @returns Android: version of the WebView package, or "unknown" below Android 8 (API 26)
+   * @returns Android: version of the WebView package, or undefined below Android 8 (API 26)
    * or without a WebView. iOS: version of the WebKit framework
    * @example
    * Android: "133.0.6943.137"
    * iOS: "8625.2.8.10.7"
    * @platform iOS, Android
    */
-  getWebViewVersion(): string;
+  getWebViewVersion(): string | undefined;
 
   /**
    * Check if airplane mode is enabled.
@@ -882,9 +882,9 @@ export declare class DeviceInfo extends HybridObject {
    * This value changes when user toggles airplane mode.
    *
    * @returns true if airplane mode is on
-   * @platform Android only (returns false on iOS)
+   * @platform Android only (returns undefined on iOS)
    */
-  getIsAirplaneMode(): boolean;
+  getIsAirplaneMode(): boolean | undefined;
 
   // CARRIER INFORMATION
 
@@ -897,17 +897,17 @@ export declare class DeviceInfo extends HybridObject {
    * @example "Verizon", "AT&T", "T-Mobile"
    *
    */
-  getCarrier(): Promise<string>;
+  getCarrier(): Promise<string | undefined>;
 
   /**
    * Get carrier name (cached for 5 seconds).
    *
    * This value can change with SIM swap.
    *
-   * @returns Carrier name or "unknown"
+   * @returns Carrier name or undefined
    * @platform iOS, Android
    */
-  getCarrierSync(): string;
+  getCarrierSync(): string | undefined;
 
   /**
    * Check if carrier allows VoIP calls on its network
@@ -922,9 +922,9 @@ export declare class DeviceInfo extends HybridObject {
    * }
    * ```
    *
-   * @platform iOS (returns true on Android - no equivalent API)
+   * @platform iOS (returns undefined on Android, and on iOS without a carrier)
    */
-  readonly carrierAllowsVOIP: boolean;
+  readonly carrierAllowsVOIP: boolean | undefined;
 
   /**
    * ISO country code for the carrier
@@ -939,7 +939,7 @@ export declare class DeviceInfo extends HybridObject {
    *
    * @platform iOS, Android
    */
-  readonly carrierIsoCountryCode: string;
+  readonly carrierIsoCountryCode: string | undefined;
 
   /**
    * Mobile Country Code (MCC)
@@ -954,7 +954,7 @@ export declare class DeviceInfo extends HybridObject {
    *
    * @platform iOS, Android
    */
-  readonly mobileCountryCode: string;
+  readonly mobileCountryCode: string | undefined;
 
   /**
    * Mobile Network Code (MNC)
@@ -969,7 +969,7 @@ export declare class DeviceInfo extends HybridObject {
    *
    * @platform iOS, Android
    */
-  readonly mobileNetworkCode: string;
+  readonly mobileNetworkCode: string | undefined;
 
   /**
    * Mobile Network Operator (MCC + MNC combined)
@@ -984,7 +984,7 @@ export declare class DeviceInfo extends HybridObject {
    *
    * @platform iOS, Android
    */
-  readonly mobileNetworkOperator: string;
+  readonly mobileNetworkOperator: string | undefined;
 
   // AUDIO ACCESSORIES
 
@@ -1110,15 +1110,15 @@ export declare class DeviceInfo extends HybridObject {
    *
    * Returns the Android SDK version number.
    *
-   * @returns API level (or -1 on iOS)
+   * @returns API level (undefined on iOS)
    * @example
    * Android 12 → 31
    * Android 13 → 33
-   * iOS → -1
+   * iOS → undefined
    *
    * @platform android
    */
-  readonly apiLevel: number;
+  readonly apiLevel: number | undefined;
 
   /**
    * Get Android API level with the minor version
@@ -1131,16 +1131,16 @@ export declare class DeviceInfo extends HybridObject {
    * Below Android 16 (API 36) there are no minor releases, so this is
    * `apiLevel * 100000`.
    *
-   * @returns Full API level (or -1 on iOS)
+   * @returns Full API level (undefined on iOS)
    * @example
    * Android 15 → 3500000
    * Android 16 → 3600000
    * Android 16 QPR2 (36.1) → 3600001
-   * iOS → -1
+   * iOS → undefined
    *
    * @platform android
    */
-  readonly apiLevelFull: number;
+  readonly apiLevelFull: number | undefined;
 
   /**
    * Get Android navigation mode
@@ -1218,33 +1218,33 @@ export declare class DeviceInfo extends HybridObject {
    *
    * The value is the API level whose performance class requirements the device meets.
    *
-   * @returns API level such as 33, 0 if the device declares none, or -1 on iOS and below
+   * @returns API level such as 33, 0 if the device declares none, or undefined on iOS and below
    * Android 12 (API 31)
    * @example
    * ```typescript
-   * const canDecode4k = DeviceInfoModule.mediaPerformanceClass >= 33;
+   * const canDecode4k = (DeviceInfoModule.mediaPerformanceClass ?? 0) >= 33;
    * ```
    * @platform Android
    */
-  readonly mediaPerformanceClass: number;
+  readonly mediaPerformanceClass: number | undefined;
 
   /**
    * Get the manufacturer of the main chip (SoC)
    *
-   * @returns Manufacturer, or "unknown" on iOS and below Android 12 (API 31)
+   * @returns Manufacturer, or undefined on iOS and below Android 12 (API 31)
    * @example "Google", "QTI"
    * @platform Android
    */
-  readonly socManufacturer: string;
+  readonly socManufacturer: string | undefined;
 
   /**
    * Get the model of the main chip (SoC)
    *
-   * @returns Model, or "unknown" on iOS and below Android 12 (API 31)
+   * @returns Model, or undefined on iOS and below Android 12 (API 31)
    * @example "Tensor G4", "SM8650"
    * @platform Android
    */
-  readonly socModel: string;
+  readonly socModel: string | undefined;
 
   /**
    * Check if the user turned on developer options
@@ -1252,10 +1252,10 @@ export declare class DeviceInfo extends HybridObject {
    * Many developers and power users leave them on, so do not treat this as a sign of an
    * unsafe device.
    *
-   * @returns true if developer options are on, false otherwise and on iOS
+   * @returns true if developer options are on, or undefined on iOS
    * @platform Android
    */
-  getIsDeveloperOptionsEnabled(): boolean;
+  getIsDeveloperOptionsEnabled(): boolean | undefined;
 
   // Android Build Information
 
@@ -1263,151 +1263,151 @@ export declare class DeviceInfo extends HybridObject {
    * Returns the Android device serial number.
    * Requires granted READ_PHONE_STATE on Android 8.0-9.
    * Android 10+ also restricts access to privileged callers; ordinary apps
-   * generally receive "unknown". Cached on first access.
-   * Returns "unknown" on iOS/Windows or when permission denied.
+   * generally receive undefined. Cached on first access.
+   * Returns undefined on iOS or when permission denied.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly serialNumber: string;
+  readonly serialNumber: string | undefined;
 
   /**
    * Returns the Android ID (unique per device/app/user).
-   * Returns "unknown" on iOS/Windows.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly androidId: string;
+  readonly androidId: string | undefined;
 
   /**
    * Returns the preview SDK version (0 for release builds).
    * Available on Android API 23+.
-   * Returns 0 on iOS or Android <23.
+   * Returns undefined on iOS.
    *
-   * @platform Android API 23+ (returns 0 on iOS)
+   * @platform Android API 23+ (returns undefined on iOS)
    */
-  readonly previewSdkInt: number;
+  readonly previewSdkInt: number | undefined;
 
   /**
    * Returns the Android security patch level (YYYY-MM-DD format).
    * Available on Android API 23+.
-   * Returns "unknown" on iOS or Android <23.
+   * Returns undefined on iOS.
    *
-   * @platform Android API 23+ (returns "unknown" on iOS)
+   * @platform Android API 23+ (returns undefined on iOS)
    */
-  readonly securityPatch: string;
+  readonly securityPatch: string | undefined;
 
   /**
    * Returns the current development codename (e.g., "REL" for release).
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly codename: string;
+  readonly codename: string | undefined;
 
   /**
    * Returns the incremental version string.
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly incremental: string;
+  readonly incremental: string | undefined;
 
   /**
    * Returns the device board/platform name.
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly board: string;
+  readonly board: string | undefined;
 
   /**
    * Returns the system bootloader version string.
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly bootloader: string;
+  readonly bootloader: string | undefined;
 
   /**
    * Returns the device board/platform name.
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly device: string;
+  readonly device: string | undefined;
 
   /**
    * Returns the build display ID string.
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly display: string;
+  readonly display: string | undefined;
 
   /**
    * Returns the build fingerprint (unique build identifier).
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly fingerprint: string;
+  readonly fingerprint: string | undefined;
 
   /**
    * Returns the hardware name/identifier.
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly hardware: string;
+  readonly hardware: string | undefined;
 
   /**
    * Returns the build host machine name.
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly host: string;
+  readonly host: string | undefined;
 
   /**
    * Returns the product name.
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly product: string;
+  readonly product: string | undefined;
 
   /**
    * Returns the build tags (comma-separated).
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly tags: string;
+  readonly tags: string | undefined;
 
   /**
    * Returns the build type (e.g., "user", "userdebug", "eng").
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly type: string;
+  readonly type: string | undefined;
 
   /**
    * Returns the base OS build version (may be empty for initial release).
    * Available on Android API 23+.
-   * Returns "" on iOS or Android <23.
+   * Returns undefined on iOS or when the build has no base OS.
    *
-   * @platform Android API 23+ (returns "" on iOS)
+   * @platform Android API 23+ (returns undefined on iOS)
    */
-  readonly baseOs: string;
+  readonly baseOs: string | undefined;
 
   /**
    * Returns the radio/baseband version.
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  readonly radioVersion: string;
+  readonly radioVersion: string | undefined;
 
   /**
    * Returns the build ID string.
@@ -1415,7 +1415,7 @@ export declare class DeviceInfo extends HybridObject {
    *
    * @platform iOS, Android
    */
-  readonly buildId: string;
+  readonly buildId: string | undefined;
 
   // iOS PLATFORM
 
@@ -1435,17 +1435,17 @@ export declare class DeviceInfo extends HybridObject {
    *
    * @platform iOS (no-op on Android)
    */
-  syncUniqueId(): Promise<string>;
+  syncUniqueId(): Promise<string | undefined>;
 
   // INSTALLATION & DISTRIBUTION
 
   /**
    * Get the package name of the app store that installed this app.
-   * Returns "unknown" if sideloaded or can't determine.
+   * Returns undefined if sideloaded or can't determine.
    *
    * @platform iOS, Android
    */
-  readonly installerPackageName: string;
+  readonly installerPackageName: string | undefined;
 
   /**
    * Get how the running app was installed: App Store, TestFlight, or another build type.
@@ -1476,11 +1476,11 @@ export declare class DeviceInfo extends HybridObject {
   /**
    * Get the install referrer information (Android Play Store).
    * Requires Google Play Services.
-   * Returns "unknown" on iOS.
+   * Returns undefined on iOS.
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform Android (returns undefined on iOS)
    */
-  getInstallReferrer(): Promise<string>;
+  getInstallReferrer(): Promise<string | undefined>;
 
   /**
    * Check if sideloading (installing from unknown sources) is enabled
@@ -1524,7 +1524,7 @@ export declare class DeviceInfo extends HybridObject {
    *
    * @platform Android (alias on iOS)
    */
-  readonly totalDiskCapacityOld: number;
+  readonly totalDiskCapacityOld: number | undefined;
 
   /**
    * Get free disk storage using legacy API.
@@ -1533,10 +1533,10 @@ export declare class DeviceInfo extends HybridObject {
    * On iOS: alias to getFreeDiskStorage().
    * This value changes with file writes/deletes.
    *
-   * @returns Free storage in bytes. Returns -1 on error (Android), 0 on error (iOS).
+   * @returns Free storage in bytes. Returns undefined on error.
    * @platform Android (alias on iOS)
    */
-  getFreeDiskStorageOld(): number;
+  getFreeDiskStorageOld(): number | undefined;
 
   // DEVICE INTEGRITY / SECURITY
 
@@ -1711,38 +1711,4 @@ export declare class DeviceInfo extends HybridObject {
    * @platform iOS, Android
    */
   addMemoryPressureListener(listener: (level: MemoryPressureLevel) => void): () => void;
-
-  // WINDOWS PLATFORM (Unsupported)
-
-  /**
-   * Check if a mouse is currently connected.
-   * Returns false on iOS/Android.
-   *
-   * @platform Windows (returns false on iOS/Android)
-   */
-  readonly isMouseConnected: boolean;
-
-  /**
-   * Check if a physical keyboard is currently connected.
-   * Returns false on iOS/Android.
-   *
-   * @platform Windows (returns false on iOS/Android)
-   */
-  readonly isKeyboardConnected: boolean;
-
-  /**
-   * Get list of Windows host names.
-   * Returns [] on iOS/Android.
-   *
-   * @platform Windows (returns [] on iOS/Android)
-   */
-  readonly hostNames: string[];
-
-  /**
-   * Check if Windows tablet mode is active.
-   * Returns false on iOS/Android.
-   *
-   * @platform Windows (returns false on iOS/Android)
-   */
-  readonly isTabletMode: boolean;
 }

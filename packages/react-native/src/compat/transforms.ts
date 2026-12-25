@@ -1,4 +1,11 @@
-import type { PowerState } from '../DeviceInfo.nitro';
+import type { BatteryState } from '../DeviceInfo.nitro';
+
+/** Mirrors RNDI's `PowerState`: `batteryLevel` is `-1` when unavailable. */
+export interface PowerState {
+  batteryLevel: number;
+  batteryState: BatteryState;
+  lowPowerMode: boolean;
+}
 
 /**
  * Map describing which location providers are currently enabled.
@@ -77,5 +84,3 @@ export function providersArrayToMap(providers: string[]): LocationProviderInfo {
 export function toAsyncHookResult<T>(result: T): AsyncHookResult<T> {
   return { loading: false, result };
 }
-
-export type { PowerState };

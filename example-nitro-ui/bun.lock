@@ -23,7 +23,7 @@
   "packages": {
     "@isaacs/nonrecursive-glob-match": ["@isaacs/nonrecursive-glob-match@1.1.0", "", {}, "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw=="],
 
-    "@nitro-device-info/nitro-ui": ["@nitro-device-info/nitro-ui@file:../packages/nitro-ui", { "dependencies": { "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8" }, "devDependencies": { "@types/react": "19.3.0", "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8" }, "peerDependencies": { "nitro-ui-core": ">=0.8.0 <0.9.0", "react": "*" } }],
+    "@nitro-device-info/nitro-ui": ["@nitro-device-info/nitro-ui@file:../packages/nitro-ui", { "dependencies": { "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8" }, "devDependencies": { "@types/react": "19.3.0", "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8" }, "peerDependencies": { "nitro-ui-core": ">=0.8.0 <0.9.0", "react": ">=19.3.0" } }],
 
     "@oxc-project/types": ["@oxc-project/types@0.161.0", "", {}, "sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg=="],
 

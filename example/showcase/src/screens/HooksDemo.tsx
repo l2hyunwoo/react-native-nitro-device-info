@@ -137,7 +137,7 @@ function useRefreshRate(): number | null {
 
   useEffect(() => {
     const unsubscribe = DeviceInfoModule.addRefreshRateListener(setRefreshRate);
-    setRefreshRate(DeviceInfoModule.getRefreshRate());
+    setRefreshRate(DeviceInfoModule.getRefreshRate() ?? null);
     return unsubscribe;
   }, []);
 
@@ -270,7 +270,7 @@ export default function HooksDemo() {
         <Card title="🔌 Charging and Refresh Rate (event listeners)">
           <Row label="Charging Status" value={chargingState?.status ?? 'Loading...'} />
           <Row label="Power Source" value={chargingState?.powerSource ?? 'Loading...'} />
-          <Row label="Refresh Rate" value={refreshRate === -1 ? 'Not supported on iOS' : `${refreshRate} Hz`} />
+          <Row label="Refresh Rate" value={refreshRate === null ? 'Not supported on iOS' : `${refreshRate} Hz`} />
         </Card>
 
         <Card title="🌡️ Thermal and Memory (event listeners)">

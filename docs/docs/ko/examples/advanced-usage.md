@@ -231,7 +231,7 @@ function DeviceMonitor() {
   const bluetooth = useIsBluetoothHeadphonesConnected(); // boolean
 
   // Display monitoring (iOS only)
-  const brightness = useBrightness();             // 0.0 - 1.0 on iOS, -1 on Android
+  const brightness = useBrightness();             // 0.0 - 1.0 on iOS, null on Android
 
   return (
     <View>
@@ -262,7 +262,7 @@ type DeviceInfo = {
   model: string;
   systemVersion: string;
   isTablet: boolean;
-  batteryLevel: number;
+  batteryLevel?: number;
   ipAddress?: string;
 };
 
@@ -339,7 +339,7 @@ function BatteryMonitor() {
 
   return (
     <View>
-      <Text>Battery: {powerState.batteryLevel < 0 ? 'Unavailable' : `${(powerState.batteryLevel * 100).toFixed(0)}%`}</Text>
+      <Text>Battery: {powerState.batteryLevel === undefined ? 'Unavailable' : `${(powerState.batteryLevel * 100).toFixed(0)}%`}</Text>
       <Text>Status: {powerState.batteryState}</Text>
       {powerState.lowPowerMode && <Text>Low Power Mode Active</Text>}
     </View>
@@ -355,7 +355,7 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 type MemoryInfo = {
   totalMemory: number;
-  usedMemory: number;
+  usedMemory?: number;
   usedPercentage: number;
 };
 
@@ -393,7 +393,7 @@ function MemoryMonitor() {
 
   return (
     <View>
-      <Text>Used: {(memory.usedMemory / 1024 / 1024).toFixed(0)} MB</Text>
+      <Text>Used: {((memory.usedMemory ?? 0) / 1024 / 1024).toFixed(0)} MB</Text>
       <Text>Total: {(memory.totalMemory / 1024 / 1024).toFixed(0)} MB</Text>
       <Text>Usage: {memory.usedPercentage.toFixed(1)}%</Text>
     </View>
@@ -657,7 +657,7 @@ export default function AdvancedDeviceInfo() {
       <Section title="Power">
         <Info
           label="Battery"
-          value={powerState.batteryLevel < 0 ? 'Unavailable' : `${(powerState.batteryLevel * 100).toFixed(0)}%`}
+          value={powerState.batteryLevel === undefined ? 'Unavailable' : `${(powerState.batteryLevel * 100).toFixed(0)}%`}
         />
         <Info label="Status" value={powerState.batteryState} />
         {powerState.lowPowerMode && (
@@ -672,7 +672,7 @@ export default function AdvancedDeviceInfo() {
         />
         <Info
           label="Used"
-          value={`${(usedMemory / 1024 / 1024).toFixed(0)} MB`}
+          value={`${((usedMemory ?? 0) / 1024 / 1024).toFixed(0)} MB`}
         />
       </Section>
 

@@ -30,10 +30,10 @@ Complete power and battery state information.
 ```typescript
 interface PowerState {
   /**
-   * Battery charge level (0.0 to 1.0, or -1 when unavailable)
+   * Battery charge level (0.0 to 1.0, or undefined when unavailable)
    * @example 0.75 represents 75% battery
    */
-  batteryLevel: number;
+  batteryLevel: number | undefined;
 
   /**
    * Current battery charging status
@@ -52,7 +52,7 @@ interface PowerState {
 ```typescript
 const powerState: PowerState = DeviceInfoModule.getPowerState();
 
-console.log(powerState.batteryLevel < 0
+console.log(powerState.batteryLevel === undefined
   ? 'Battery: unavailable'
   : `Battery: ${(powerState.batteryLevel * 100).toFixed(0)}%`);
 console.log(`Status: ${powerState.batteryState}`);
@@ -61,7 +61,7 @@ console.log(`Low Power Mode: ${powerState.lowPowerMode ? 'Yes' : 'No'}`);
 
 **Fields**:
 
-- **batteryLevel**: Number from 0.0 (0%) to 1.0 (100%), or `-1` when unavailable
+- **batteryLevel**: Number from 0.0 (0%) to 1.0 (100%), or `undefined` when unavailable
 - **batteryState**: Current charging state (see BatteryState below)
 - **lowPowerMode**: Whether iOS Low Power Mode or Android Battery Saver is on
 
@@ -275,7 +275,7 @@ import type { PowerState, BatteryState } from '@nitro-device-info/react-native';
 function getBatteryStatus(): string {
   const powerState: PowerState = DeviceInfoModule.getPowerState();
 
-  if (powerState.batteryLevel < 0) return 'Battery: unavailable';
+  if (powerState.batteryLevel === undefined) return 'Battery: unavailable';
   const percentage = (powerState.batteryLevel * 100).toFixed(0);
   const state: BatteryState = powerState.batteryState;
 

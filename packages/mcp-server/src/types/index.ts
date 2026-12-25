@@ -149,7 +149,7 @@ export type BatteryState = 'unknown' | 'unplugged' | 'charging' | 'full';
 export type NavigationMode = 'gesture' | 'buttons' | 'twobuttons' | 'unknown';
 
 export interface PowerState {
-  batteryLevel: number;
+  batteryLevel: number | undefined;
   batteryState: BatteryState;
   lowPowerMode: boolean;
 }

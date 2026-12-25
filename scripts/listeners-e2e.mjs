@@ -368,12 +368,12 @@ function android() {
       const lowRam = shell('getprop ro.config.low_ram').trim() === 'true';
       check('isLowRamDevice matches ro.config.low_ram', value.lowRam === lowRam, `${value.lowRam}`);
       if (!hasThermalStatus) {
-        check('no thermal API below API 29', value.thermal === 'unknown' && value.headroom === -1, JSON.stringify(value));
+        check('no thermal API below API 29', value.thermal === 'unknown' && value.headroom === undefined, JSON.stringify(value));
         return;
       }
       // The shell command exists from API 36.
       const headroom = () => Number(shell('cmd thermalservice headroom 0').match(/: ([\d.]+|NaN)/)?.[1]);
-      check('a second headroom call within 500 ms gives -1', value.headroomTooSoon === -1);
+      check('a second headroom call within 500 ms gives no value', value.headroomTooSoon === undefined);
       check('headroom matches thermalservice', Math.abs(value.headroom - headroom()) < 0.05, `${value.headroom} and ${headroom()}`);
     },
     lowPower: (on) => shell(`settings put global low_power ${on ? 1 : 0}`),
@@ -446,13 +446,13 @@ function android() {
         const display = shell('dumpsys display').match(/DisplayDeviceInfo\{.*/)[0];
         const cycles = shell('dumpsys activity broadcasts').match(/CYCLE_COUNT=(\d+)/);
         return {
-          cycleCount: sdk >= 34 ? Number(cycles[1]) : -1,
+          cycleCount: sdk >= 34 ? Number(cycles[1]) : undefined,
           maxRefreshRate: Math.max(...[...display.matchAll(/fps=([\d.]+)/g)].map((m) => Math.round(m[1] * 100) / 100)),
-          performanceClass: sdk >= 31 ? Number(prop('ro.odm.build.media_performance_class') || 0) : -1,
-          socManufacturer: (sdk >= 31 && prop('ro.soc.manufacturer')) || 'unknown',
-          socModel: (sdk >= 31 && prop('ro.soc.model')) || 'unknown',
+          performanceClass: sdk >= 31 ? Number(prop('ro.odm.build.media_performance_class') || 0) : undefined,
+          socManufacturer: (sdk >= 31 && prop('ro.soc.manufacturer')) || undefined,
+          socModel: (sdk >= 31 && prop('ro.soc.model')) || undefined,
           developerOptions: false,
-          webView: sdk >= 26 ? shell('dumpsys webviewupdate').match(/Current WebView package \(name, version\): \(\S+, (\S+)\)/)[1] : 'unknown',
+          webView: sdk >= 26 ? shell('dumpsys webviewupdate').match(/Current WebView package \(name, version\): \(\S+, (\S+)\)/)[1] : undefined,
         };
       },
       setDeveloperOptions: (on) => shell(`settings put global development_settings_enabled ${on ? 1 : 0}`),
@@ -541,7 +541,7 @@ function ios() {
     ],
     async checkResources(read) {
       const value = await read();
-      check('simulator fallbacks', value.available === -1 && value.headroom === -1 && value.lowRam === false, JSON.stringify(value));
+      check('simulator fallbacks', value.available === undefined && value.headroom === undefined && value.lowRam === false, JSON.stringify(value));
     },
     lowPower,
     changes: [
@@ -576,18 +576,18 @@ function ios() {
       initial: { status: 'unknown', powerSource: 'unknown' },
       steps: [],
       refreshRates: [],
-      systemRefreshRate: () => -1,
+      systemRefreshRate: () => undefined,
       expectedValues() {
         const { devices } = JSON.parse(simctl('list', 'devices', '-j'));
         const id = Object.keys(devices).find((runtime) => devices[runtime].some((device) => device.udid === udid));
         const { runtimeRoot } = JSON.parse(simctl('list', 'runtimes', '-j')).runtimes.find((runtime) => runtime.identifier === id);
         return {
-          cycleCount: -1,
+          cycleCount: undefined,
           maxRefreshRate: 60,
-          performanceClass: -1,
-          socManufacturer: 'unknown',
-          socModel: 'unknown',
-          developerOptions: false,
+          performanceClass: undefined,
+          socManufacturer: undefined,
+          socModel: undefined,
+          developerOptions: undefined,
           webView: run('plutil', ['-extract', 'CFBundleVersion', 'raw', join(runtimeRoot, 'System/Library/Frameworks/WebKit.framework/Info.plist')]).trim(),
         };
       },
@@ -646,7 +646,8 @@ async function checkSmallInfo(small) {
   await sleep(500);
   const { charging, refreshRate, ...values } = await command('smallInfo');
   check('getChargingState()', same(charging, small.initial), JSON.stringify(charging));
-  check('getRefreshRate()', Math.abs(refreshRate - small.systemRefreshRate()) < 0.01, `${refreshRate}`);
+  const systemRate = small.systemRefreshRate();
+  check('getRefreshRate()', refreshRate === systemRate || Math.abs(refreshRate - systemRate) < 0.01, `${refreshRate}`);
   for (const [name, expected] of Object.entries(small.expectedValues())) {
     check(name, values[name] === expected, `${values[name]}, expected ${expected}`);
   }

@@ -77,9 +77,9 @@ For the remaining members, see the [complete DeviceInfo reference](/api/device-i
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 const model: string = DeviceInfoModule.model;
-const battery: number = DeviceInfoModule.getBatteryLevel();
+const battery: number | undefined = DeviceInfoModule.getBatteryLevel();
 
-async function readIpAddress(): Promise<string> {
+async function readIpAddress(): Promise<string | undefined> {
   return await DeviceInfoModule.getIpAddress();
 }
 ```
@@ -89,11 +89,32 @@ async function readIpAddress(): Promise<string> {
 - **Promise-based method**: Await inside an async function and handle rejection where the API can fail.
 - **React hook**: Call inside a React component or custom hook. See [Hooks API](/api/hooks) for loading values and update sources.
 
-Memory and storage use bytes. Battery and brightness use fractions from `0` to `1` when available. For example, `getBatteryLevel()` returns `-1` when unavailable, while `useBatteryLevel()` returns `null`.
+Memory and storage use bytes. Battery and brightness use fractions from `0` to `1` when available. For example, `getBatteryLevel()` returns `undefined` when unavailable, while `useBatteryLevel()` returns `null`.
 
 ## Platform and security limits
 
-An unsupported API may return a placeholder or reject. A `false` result can mean that a platform has no implementation. Check the individual API and the [Web Support guide](/guide/web-support).
+An unsupported API returns `undefined`, `false`, or an empty array, or it rejects. A `false` result can mean that a platform has no implementation. Check the individual API and the [Web Support guide](/guide/web-support).
+
+### Google Play Data safety {#data-safety}
+
+The [Data safety form](https://support.google.com/googleplay/android-developer/answer/10787469) asks about data, not permissions. Declare a value if your app, or an SDK in it, sends it off the device or shares it with another app. You are responsible for the answer; this table is a starting point.
+
+| API | Data type to check |
+| --- | --- |
+| `getMacAddress()`, `androidId`, `uniqueId`, `serialNumber` | Device or other IDs |
+| `getIpAddress()` | Approximate location, if you use it to estimate the location |
+| Battery, memory, and storage values | Diagnostics, if you use them to measure performance |
+| `getInstallReferrer()`, carrier values | Not in the list of the form. Decide by how you use them |
+
+### Features that this package does not include {#not-included}
+
+| You need | Use |
+| --- | --- |
+| Root, jailbreak, or mock location checks that a server can verify | [`@nitro-device-integrity/react-native`](/api/device-attestation) |
+| Network type and connection changes | `@react-native-community/netinfo` |
+| Time zone and automatic time settings | `react-native-localize` |
+| Position and size of the display cutout | `react-native-safe-area-context` (safe area insets) |
+| Phone number | Ask the user |
 
 [Local device integrity](/api/device-integrity) checks in this package are bypassable heuristics. [Device attestation](/api/device-attestation) requires the separate `@nitro-device-integrity/react-native` package and backend verification.
 

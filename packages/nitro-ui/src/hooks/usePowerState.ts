@@ -6,7 +6,7 @@ import { useNativeEvent } from './useNativeEvent';
  * Monitor comprehensive power state including battery level, charging status, and low power mode.
  *
  * Returns a Partial<PowerState> object containing:
- * - batteryLevel?: Battery charge level (0.0 to 1.0, or -1 when unavailable)
+ * - batteryLevel?: Battery charge level (0.0 to 1.0, or undefined when unavailable)
  * - batteryState?: Current charging state ('unknown', 'unplugged', 'charging', 'full')
  * - lowPowerMode?: Whether iOS Low Power Mode or Android Battery Saver is enabled
  *
@@ -21,9 +21,9 @@ import { useNativeEvent } from './useNativeEvent';
  *
  *   return (
  *     <View>
- *       <Text>Level: {(powerState.batteryLevel ?? -1) >= 0
- *         ? `${Math.round(powerState.batteryLevel! * 100)}%`
- *         : 'unavailable'}</Text>
+ *       <Text>Level: {powerState.batteryLevel === undefined
+ *         ? 'unavailable'
+ *         : `${Math.round(powerState.batteryLevel * 100)}%`}</Text>
  *       <Text>Status: {powerState.batteryState ?? 'unknown'}</Text>
  *       <Text>Low Power: {powerState.lowPowerMode ? 'Yes' : 'No'}</Text>
  *     </View>

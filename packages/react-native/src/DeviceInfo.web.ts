@@ -11,9 +11,9 @@
  * Value policy:
  * - Where a browser API can supply a real answer (user agent, language, screen
  *   orientation, battery, memory hint) we read it, guarded for SSR.
- * - Otherwise we return the same honest constants the native side uses for an
- *   unsupported platform ("unknown" / -1 / false / [] / 0). We deliberately do
- *   NOT fabricate plausible-looking device values.
+ * - Otherwise we return `undefined`, or the constant the type allows ("unknown" /
+ *   -1 / false / []). We deliberately do NOT fabricate plausible-looking device
+ *   values.
  */
 
 import type {
@@ -206,62 +206,60 @@ const webDeviceInfo: DeviceInfo = {
   },
   systemVersion: 'unknown',
   deviceType: 'unknown' as NitroDeviceType,
-  uniqueId: 'unknown',
+  uniqueId: undefined,
   manufacturer: safeNavigator()?.vendor || 'unknown',
-  deviceName: 'unknown',
+  deviceName: undefined,
 
   // Device capabilities
   isTablet: false,
   isEmulator: false,
-  deviceYearClass: -1,
+  deviceYearClass: undefined,
   isCameraPresent: false,
   isPinOrFingerprintSet: false,
   isHardwareKeyStoreAvailable: false,
   isLowRamDevice: false,
 
   // Display & screen
-  getHasNotch: () => false,
+  getHasNotch: () => undefined,
   getHasDynamicIsland: () => false,
   isDisplayZoomed: false,
   getIsLandscape: () => {
     const s = safeScreen();
     return s !== undefined ? s.width > s.height : false;
   },
-  getBrightness: () => -1,
+  getBrightness: () => undefined,
   getFontScale: () => 1,
   isLiquidGlassAvailable: false,
-  getRefreshRate: () => -1,
-  getMaxRefreshRate: () => -1,
+  getRefreshRate: () => undefined,
+  getMaxRefreshRate: () => undefined,
 
   // System resources
   get totalMemory(): number {
     return deriveTotalMemory();
   },
-  getUsedMemory: () => -1,
-  maxMemory: -1,
-  getAvailableMemory: () => -1,
+  getUsedMemory: () => undefined,
+  maxMemory: undefined,
+  getAvailableMemory: () => undefined,
   getThermalState: () => 'unknown',
-  getThermalHeadroom: () => -1,
-  totalDiskCapacity: -1,
-  getFreeDiskStorage: () => -1,
+  getThermalHeadroom: () => undefined,
+  totalDiskCapacity: undefined,
+  getFreeDiskStorage: () => undefined,
   getUptime: () => -1,
   startupTime: -1,
 
   // Battery & power
-  getBatteryLevel: () => (batteryCache !== null ? batteryCache.level : -1),
+  getBatteryLevel: () => batteryCache?.level,
   getPowerState: (): PowerState => ({
-    batteryLevel: batteryCache !== null ? batteryCache.level : -1,
+    batteryLevel: batteryCache?.level,
     batteryState: currentBatteryState(),
     lowPowerMode: false,
   }),
   getIsBatteryCharging: () =>
     batteryCache !== null ? batteryCache.charging : false,
-  isLowBatteryLevel: (threshold) => {
-    const level = batteryCache !== null ? batteryCache.level : -1;
-    return level >= 0 && level <= 1 && level < threshold;
-  },
+  isLowBatteryLevel: (threshold) =>
+    batteryCache !== null && batteryCache.level < threshold,
   getChargingState: currentChargingState,
-  getBatteryCycleCount: () => -1,
+  getBatteryCycleCount: () => undefined,
 
   // Application metadata
   version: 'unknown',
@@ -269,28 +267,28 @@ const webDeviceInfo: DeviceInfo = {
   bundleId: 'unknown',
   applicationName: 'unknown',
   readableVersion: 'unknown',
-  getFirstInstallTime: () => Promise.resolve(-1),
-  getLastUpdateTime: () => Promise.resolve(-1),
-  firstInstallTimeSync: -1,
-  lastUpdateTimeSync: -1,
+  getFirstInstallTime: () => Promise.resolve(undefined),
+  getLastUpdateTime: () => Promise.resolve(undefined),
+  firstInstallTimeSync: undefined,
+  lastUpdateTimeSync: undefined,
 
   // Network
-  getIpAddress: () => Promise.resolve('unknown'),
-  getIpAddressSync: () => 'unknown',
-  getMacAddress: () => Promise.resolve('02:00:00:00:00:00'),
-  getMacAddressSync: () => '02:00:00:00:00:00',
-  getUserAgent: () => Promise.resolve(safeNavigator()?.userAgent ?? 'unknown'),
-  getWebViewVersion: () => 'unknown',
-  getIsAirplaneMode: () => false,
+  getIpAddress: () => Promise.resolve(undefined),
+  getIpAddressSync: () => undefined,
+  getMacAddress: () => Promise.resolve(undefined),
+  getMacAddressSync: () => undefined,
+  getUserAgent: () => Promise.resolve(safeNavigator()?.userAgent),
+  getWebViewVersion: () => undefined,
+  getIsAirplaneMode: () => undefined,
 
   // Carrier information
-  getCarrier: () => Promise.resolve('unknown'),
-  getCarrierSync: () => 'unknown',
-  carrierAllowsVOIP: false,
-  carrierIsoCountryCode: 'unknown',
-  mobileCountryCode: 'unknown',
-  mobileNetworkCode: 'unknown',
-  mobileNetworkOperator: 'unknown',
+  getCarrier: () => Promise.resolve(undefined),
+  getCarrierSync: () => undefined,
+  carrierAllowsVOIP: undefined,
+  carrierIsoCountryCode: undefined,
+  mobileCountryCode: undefined,
+  mobileNetworkCode: undefined,
+  mobileNetworkOperator: undefined,
 
   // Audio accessories
   isHeadphonesConnected: () => Promise.resolve(false),
@@ -312,52 +310,52 @@ const webDeviceInfo: DeviceInfo = {
   supported64BitAbis: [],
 
   // Android platform
-  apiLevel: -1,
-  apiLevelFull: -1,
+  apiLevel: undefined,
+  apiLevelFull: undefined,
   navigationMode: 'unknown',
   getHasGms: () => false,
   getHasHms: () => false,
   hasSystemFeature: () => false,
   systemAvailableFeatures: [],
   supportedMediaTypeList: [],
-  mediaPerformanceClass: -1,
-  socManufacturer: 'unknown',
-  socModel: 'unknown',
-  getIsDeveloperOptionsEnabled: () => false,
-  serialNumber: 'unknown',
-  androidId: 'unknown',
-  previewSdkInt: 0,
-  securityPatch: 'unknown',
-  codename: 'unknown',
-  incremental: 'unknown',
-  board: 'unknown',
-  bootloader: 'unknown',
-  device: 'unknown',
-  display: 'unknown',
-  fingerprint: 'unknown',
-  hardware: 'unknown',
-  host: 'unknown',
-  product: 'unknown',
-  tags: 'unknown',
-  type: 'unknown',
-  baseOs: '',
-  radioVersion: 'unknown',
-  buildId: 'unknown',
+  mediaPerformanceClass: undefined,
+  socManufacturer: undefined,
+  socModel: undefined,
+  getIsDeveloperOptionsEnabled: () => undefined,
+  serialNumber: undefined,
+  androidId: undefined,
+  previewSdkInt: undefined,
+  securityPatch: undefined,
+  codename: undefined,
+  incremental: undefined,
+  board: undefined,
+  bootloader: undefined,
+  device: undefined,
+  display: undefined,
+  fingerprint: undefined,
+  hardware: undefined,
+  host: undefined,
+  product: undefined,
+  tags: undefined,
+  type: undefined,
+  baseOs: undefined,
+  radioVersion: undefined,
+  buildId: undefined,
 
   // iOS platform
   getDeviceToken: () =>
     Promise.reject(new Error('getDeviceToken is not available on web')),
-  syncUniqueId: () => Promise.resolve('unknown'),
+  syncUniqueId: () => Promise.resolve(undefined),
 
   // Installation & distribution
-  installerPackageName: 'unknown',
+  installerPackageName: undefined,
   getInstallEnvironment: () => Promise.resolve('unknown'),
-  getInstallReferrer: () => Promise.resolve('unknown'),
+  getInstallReferrer: () => Promise.resolve(undefined),
   isSideLoadingEnabled: () => false,
 
   // Legacy compatibility
-  totalDiskCapacityOld: -1,
-  getFreeDiskStorageOld: () => -1,
+  totalDiskCapacityOld: undefined,
+  getFreeDiskStorageOld: () => undefined,
 
   // Device integrity / security
   isDeviceCompromised: () => false,
@@ -373,12 +371,6 @@ const webDeviceInfo: DeviceInfo = {
   addLocationEnabledListener: neverChanges,
   addThermalStateListener: neverChanges,
   addMemoryPressureListener: neverChanges,
-
-  // Windows platform (unsupported)
-  isMouseConnected: false,
-  isKeyboardConnected: false,
-  hostNames: [],
-  isTabletMode: false,
 };
 
 /**

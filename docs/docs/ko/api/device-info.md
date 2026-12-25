@@ -94,7 +94,7 @@ const deviceType = DeviceInfoModule.deviceType;
 // "Handset" | "Tablet" | "Tv" | "Desktop" | "GamingConsole" | "unknown"
 ```
 
-### `uniqueId: string` {#uniqueid-string}
+### `uniqueId: string | undefined` {#uniqueid-string}
 
 <span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -107,8 +107,8 @@ const uniqueId = DeviceInfoModule.uniqueId;
 // Example: "FCDBD8EF-62FC-4ECB-B2F5-92C9E79AC7F9"
 ```
 
-- **iOS**: 현재 IDFV를 읽으며 조회할 수 없으면 `""`를 반환합니다. 같은 공급업체의 모든 앱을 삭제한 뒤에도 유지된다고 가정하지 마세요.
-- **Android**: ANDROID_ID를 읽으며 조회할 수 없으면 `""`를 반환합니다. 범위와 초기화 동작은 Android에 따라 다릅니다.
+- **iOS**: 현재 IDFV를 읽으며 조회할 수 없으면 `undefined`를 반환합니다. 같은 공급업체의 모든 앱을 삭제한 뒤에도 유지된다고 가정하지 마세요.
+- **Android**: ANDROID_ID를 읽으며 조회할 수 없으면 `undefined`를 반환합니다. 범위와 초기화 동작은 Android에 따라 다릅니다.
 
 이 값을 영구 기기 식별자나 계정 식별자로 사용하지 마세요. [Apple IDFV](https://developer.apple.com/documentation/uikit/uidevice/identifierforvendor)와 [Android ANDROID_ID](https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID)를 참고하세요.
 
@@ -124,7 +124,7 @@ const manufacturer = DeviceInfoModule.manufacturer;
 // Android: "Samsung", "Google", "Xiaomi", etc.
 ```
 
-### `deviceName: string` {#devicename-string}
+### `deviceName: string | undefined` {#devicename-string}
 
 <span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -166,7 +166,7 @@ const isTablet = DeviceInfoModule.isTablet;
 const isEmulator = DeviceInfoModule.isEmulator;
 ```
 
-### `deviceYearClass: number` {#deviceyearclass-number}
+### `deviceYearClass: number | undefined` {#deviceyearclass-number}
 
 <span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -175,7 +175,9 @@ const isEmulator = DeviceInfoModule.isEmulator;
 ```typescript
 const yearClass = DeviceInfoModule.deviceYearClass;
 
-if (yearClass >= 2020) {
+if (yearClass === undefined) {
+  enableStandardFeatures();
+} else if (yearClass >= 2020) {
   enableHighEndFeatures();
 } else if (yearClass >= 2015) {
   enableStandardFeatures();
@@ -262,7 +264,7 @@ const isLowRam = DeviceInfoModule.isLowRamDevice;
 
 화면과 디스플레이 정보입니다.
 
-### `getHasNotch(): boolean` {#gethasnotch-boolean}
+### `getHasNotch(): boolean | undefined` {#gethasnotch-boolean}
 
 <span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -316,7 +318,7 @@ const isZoomed = DeviceInfoModule.isDisplayZoomed;
 const isLandscape = DeviceInfoModule.getIsLandscape();
 ```
 
-### `getBrightness(): number` {#getbrightness-number}
+### `getBrightness(): number | undefined` {#getbrightness-number}
 
 <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -324,9 +326,11 @@ const isLandscape = DeviceInfoModule.getIsLandscape();
 
 ```typescript
 const brightness = DeviceInfoModule.getBrightness();
-console.log(`Brightness: ${(brightness * 100).toFixed(0)}%`);
+if (brightness !== undefined) {
+  console.log(`Brightness: ${(brightness * 100).toFixed(0)}%`);
+}
 // iOS: 0.0 to 1.0
-// Android: -1
+// Android: undefined
 ```
 
 **플랫폼**: iOS 전용
@@ -364,7 +368,7 @@ if (hasLiquidGlass) {
 
 Swift 6.2 이상 컴파일러가 필요합니다. 이전 컴파일러로 빌드하거나 `UIDesignRequiresCompatibility`를 켜면 `false`를 반환합니다.
 
-### `getRefreshRate(): number` {#getrefreshrate}
+### `getRefreshRate(): number | undefined` {#getrefreshrate}
 
 <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -374,19 +378,19 @@ Swift 6.2 이상 컴파일러가 필요합니다. 이전 컴파일러로 빌드�
 const refreshRate = DeviceInfoModule.getRefreshRate(); // 120
 ```
 
-iOS와 웹에서는 `-1`입니다. iOS에는 현재 주사율을 읽는 API가 없으므로 [`getMaxRefreshRate()`](#getmaxrefreshrate)를 사용하세요. 변화를 받으려면 [`addRefreshRateListener()`](#addrefreshratelistener)를 사용하세요.
+iOS와 웹에서는 `undefined`입니다. iOS에는 현재 주사율을 읽는 API가 없으므로 [`getMaxRefreshRate()`](#getmaxrefreshrate)를 사용하세요. 변화를 받으려면 [`addRefreshRateListener()`](#addrefreshratelistener)를 사용하세요.
 
-### `getMaxRefreshRate(): number` {#getmaxrefreshrate}
+### `getMaxRefreshRate(): number | undefined` {#getmaxrefreshrate}
 
 <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 기본 화면이 지원하는 가장 높은 주사율(Hz)을 읽습니다.
 
 ```typescript
-const isHighRefreshRate = DeviceInfoModule.getMaxRefreshRate() > 60;
+const isHighRefreshRate = (DeviceInfoModule.getMaxRefreshRate() ?? 60) > 60;
 ```
 
-웹에서는 `-1`입니다.
+웹에서는 `undefined`입니다.
 
 ---
 
@@ -406,7 +410,7 @@ const totalMemory = DeviceInfoModule.totalMemory;
 console.log(`Total RAM: ${(totalMemory / 1024 / 1024 / 1024).toFixed(1)}GB`);
 ```
 
-### `getUsedMemory(): number` {#getusedmemory-number}
+### `getUsedMemory(): number | undefined` {#getusedmemory-number}
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -415,10 +419,12 @@ console.log(`Total RAM: ${(totalMemory / 1024 / 1024 / 1024).toFixed(1)}GB`);
 ```typescript
 const usedMemory = DeviceInfoModule.getUsedMemory();
 // Example: 134217728 (128 MB)
-console.log(`Used Memory: ${(usedMemory / 1024 / 1024).toFixed(0)}MB`);
+if (usedMemory !== undefined) {
+  console.log(`Used Memory: ${(usedMemory / 1024 / 1024).toFixed(0)}MB`);
+}
 ```
 
-### `maxMemory: number` {#maxmemory-number}
+### `maxMemory: number | undefined` {#maxmemory-number}
 
 <span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -431,11 +437,11 @@ const maxMemory = DeviceInfoModule.maxMemory;
 //      (getUsedMemory() + os_proc_available_memory())
 ```
 
-iOS에서 `os_proc_available_memory()`가 0을 반환하면 `maxMemory`는 `-1`입니다. 메모리 한도가 적용되지 않는 환경(예: 시뮬레이터)이거나 앱이 이미 한도를 초과한 경우입니다.
+iOS에서 `os_proc_available_memory()`가 0을 반환하면 `maxMemory`는 `undefined`입니다. 메모리 한도가 적용되지 않는 환경(예: 시뮬레이터)이거나 앱이 이미 한도를 초과한 경우입니다.
 
 Android에서는 `maxMemory`와 `getUsedMemory()`를 비교할 수 없습니다. `maxMemory`는 Java 힙 한도이고, `getUsedMemory()`는 네이티브 메모리를 포함한 프로세스 전체의 PSS입니다. `getUsedMemory() / maxMemory`는 iOS에서만 의미가 있습니다.
 
-### `totalDiskCapacity: number` {#totaldiskcapacity-number}
+### `totalDiskCapacity: number | undefined` {#totaldiskcapacity-number}
 
 <span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -447,7 +453,7 @@ const totalDisk = DeviceInfoModule.totalDiskCapacity;
 console.log(`Total Storage: ${(totalDisk / 1024 / 1024 / 1024).toFixed(0)}GB`);
 ```
 
-### `getFreeDiskStorage(): number` {#getfreediskstorage-number}
+### `getFreeDiskStorage(): number | undefined` {#getfreediskstorage-number}
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -456,21 +462,23 @@ console.log(`Total Storage: ${(totalDisk / 1024 / 1024 / 1024).toFixed(0)}GB`);
 ```typescript
 const freeDisk = DeviceInfoModule.getFreeDiskStorage();
 // Example: 51539607552 (48 GB)
-console.log(`Free Storage: ${(freeDisk / 1024 / 1024 / 1024).toFixed(1)}GB`);
+if (freeDisk !== undefined) {
+  console.log(`Free Storage: ${(freeDisk / 1024 / 1024 / 1024).toFixed(1)}GB`);
+}
 ```
 
-### `getAvailableMemory(): number` {#getavailablememory-number}
+### `getAvailableMemory(): number | undefined` {#getavailablememory-number}
 
 <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 사용 가능한 메모리를 바이트로 읽습니다. 두 플랫폼의 기준이 다릅니다.
 
 - **Android**: 기기 전체의 여유 메모리(`MemoryInfo.availMem`)입니다.
-- **iOS**: 시스템이 앱을 종료하기 전까지 앱이 더 쓸 수 있는 메모리(`os_proc_available_memory()`)입니다. 제한이 없거나(예: 시뮬레이터) 이미 제한을 넘었으면 `-1`입니다.
+- **iOS**: 시스템이 앱을 종료하기 전까지 앱이 더 쓸 수 있는 메모리(`os_proc_available_memory()`)입니다. 제한이 없거나(예: 시뮬레이터) 이미 제한을 넘었으면 `undefined`입니다.
 
 ```typescript
 const available = DeviceInfoModule.getAvailableMemory();
-if (available >= 0) {
+if (available !== undefined) {
   console.log(`Available: ${(available / 1024 / 1024).toFixed(0)}MB`);
 }
 ```
@@ -490,7 +498,7 @@ if (available >= 0) {
 
 변화를 받으려면 [`addThermalStateListener()`](#addthermalstatelistener)를 사용하세요.
 
-### `getThermalHeadroom(forecastSeconds: number): number` {#getthermalheadroom}
+### `getThermalHeadroom(forecastSeconds: number): number | undefined` {#getthermalheadroom}
 
 <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 30+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -498,13 +506,13 @@ if (available >= 0) {
 
 ```typescript
 const headroom = DeviceInfoModule.getThermalHeadroom(10);
-if (headroom >= 0.9) {
+if (headroom !== undefined && headroom >= 0.9) {
   lowerFrameRate(); // Severe throttling is close
 }
 ```
 
-- iOS, 웹, Android 11(API 30) 미만, 온도 정보가 없는 기기에서는 `-1`입니다.
-- 1초에 한 번까지만 호출하세요. 더 자주 호출하면 Android가 값을 주지 않아 `-1`이 됩니다.
+- iOS, 웹, Android 11(API 30) 미만, 온도 정보가 없는 기기에서는 `undefined`입니다.
+- 1초에 한 번까지만 호출하세요. 더 자주 호출하면 Android가 값을 주지 않아 `undefined`가 됩니다.
 - Android는 첫 호출 뒤 몇 초 동안 온도를 모아야 예측할 수 있습니다. 그 전에는 현재 값을 반환합니다.
 
 ### `getUptime(): number` {#getuptime-number}
@@ -551,20 +559,20 @@ console.log(`App event at: ${new Date(eventTimestamp).toISOString()}`);
 
 배터리와 전원 상태 정보입니다.
 
-### `getBatteryLevel(): number` {#getbatterylevel-number}
+### `getBatteryLevel(): number | undefined` {#getbatterylevel-number}
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
-현재 배터리 잔량(0.0~1.0)을 읽으며 조회할 수 없으면 `-1`을 반환합니다. 배터리가 빈 상태임을 확인하면 `0`을 반환합니다.
+현재 배터리 잔량(0.0~1.0)을 읽으며 조회할 수 없으면 `undefined`를 반환합니다. 배터리가 빈 상태임을 확인하면 `0`을 반환합니다.
 
 웹에서는 첫 비동기 요청이 resolve된 뒤 배터리 getter가 같은 BatteryManager 객체에서 현재 값을 읽습니다.
 요청이 resolve되기 전이거나 API가 없거나 요청이 reject된 경우,
-잔량은 `-1`, 충전 여부는 `false`, 배터리 상태는 `"unknown"`이며
+잔량은 `undefined`, 충전 여부는 `false`, 배터리 상태는 `"unknown"`이며
 `isLowBatteryLevel()`은 `false`를 반환합니다.
 
 ```typescript
 const batteryLevel = DeviceInfoModule.getBatteryLevel();
-console.log(batteryLevel < 0
+console.log(batteryLevel === undefined
   ? 'Battery: unavailable'
   : `Battery: ${(batteryLevel * 100).toFixed(0)}%`);
 // Output: "Battery: 75%"
@@ -580,7 +588,7 @@ Android에서는 절전 모드가 켜져 있으면 `lowPowerMode`가 `true`입�
 
 ```typescript
 const powerState = DeviceInfoModule.getPowerState();
-console.log(powerState.batteryLevel < 0
+console.log(powerState.batteryLevel === undefined
   ? 'Battery: unavailable'
   : `Battery: ${(powerState.batteryLevel * 100).toFixed(0)}%`);
 console.log(`Status: ${powerState.batteryState}`);
@@ -591,7 +599,7 @@ console.log(`Low Power Mode: ${powerState.lowPowerMode}`);
 
 ```typescript
 interface PowerState {
-  batteryLevel: number; // 0.0 to 1.0, or -1 if unavailable
+  batteryLevel: number | undefined; // 0.0 to 1.0
   batteryState: BatteryState; // 'unknown' | 'unplugged' | 'charging' | 'full'
   lowPowerMode: boolean; // iOS Low Power Mode or Android Battery Saver
 }
@@ -651,7 +659,7 @@ if (status === 'charging' && powerSource === 'wireless') {
 
 웹에서는 Battery Status API가 필요합니다. 변화를 받으려면 [`addChargingStateListener()`](#addchargingstatelistener)를 사용하세요.
 
-### `getBatteryCycleCount(): number` {#getbatterycyclecount}
+### `getBatteryCycleCount(): number | undefined` {#getbatterycyclecount}
 
 <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 34+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -661,7 +669,7 @@ if (status === 'charging' && powerSource === 'wireless') {
 const cycles = DeviceInfoModule.getBatteryCycleCount(); // 128
 ```
 
-iOS, 웹, Android 14(API 34) 미만에서는 `-1`입니다. 사이클을 세지 않는 기기는 `0`을 알려 주며 새 배터리와 구분할 수 없습니다.
+iOS, 웹, Android 14(API 34) 미만에서는 `undefined`입니다. 사이클을 세지 않는 기기는 `0`을 알려 주며 새 배터리와 구분할 수 없습니다.
 
 ---
 
@@ -724,22 +732,23 @@ const readableVersion = DeviceInfoModule.readableVersion;
 // Example: "1.2.3.42"
 ```
 
-### `getFirstInstallTime(): Promise<number>` {#getfirstinstalltime-promisenumber}
+### `getFirstInstallTime(): Promise<number | undefined>` {#getfirstinstalltime-promisenumber}
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS 15.1+: 제한적 지원</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
-iOS에서는 Documents 디렉터리 생성 시각으로 설치 시각을 추정합니다. 조회할 수 없으면 `0`을 반환합니다.
+iOS에서는 Documents 디렉터리 생성 시각으로 설치 시각을 추정합니다. 조회할 수 없으면 `undefined`를 반환합니다.
 
 앱 최초 설치 시각을 읽습니다(epoch 이후 밀리초).
 
 ```typescript
 const installTime = await DeviceInfoModule.getFirstInstallTime();
-const installDate = new Date(installTime);
-console.log(`Installed: ${installDate.toLocaleDateString()}`);
+if (installTime !== undefined) {
+  console.log(`Installed: ${new Date(installTime).toLocaleDateString()}`);
+}
 ```
 
 
-### `getLastUpdateTime(): Promise<number>` {#getlastupdatetime-promisenumber}
+### `getLastUpdateTime(): Promise<number | undefined>` {#getlastupdatetime-promisenumber}
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS 15.1+: 제한적 지원</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -747,17 +756,18 @@ console.log(`Installed: ${installDate.toLocaleDateString()}`);
 
 ```typescript
 const updateTime = await DeviceInfoModule.getLastUpdateTime();
-const updateDate = new Date(updateTime);
-console.log(`Last Updated: ${updateDate.toLocaleDateString()}`);
+if (updateTime !== undefined) {
+  console.log(`Last Updated: ${new Date(updateTime).toLocaleDateString()}`);
+}
 ```
 
-**iOS 제한**: App Store 업데이트 시각이 아닌 Documents 디렉터리 수정 시각을 읽습니다. 조회할 수 없으면 `0`을 반환합니다.
+**iOS 제한**: App Store 업데이트 시각이 아닌 Documents 디렉터리 수정 시각을 읽습니다. 조회할 수 없으면 `undefined`를 반환합니다.
 
-### `firstInstallTimeSync: number` {#firstinstalltimesync-number}
+### `firstInstallTimeSync: number | undefined` {#firstinstalltimesync-number}
 
 <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS 15.1+: 제한적 지원</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
-iOS에서는 처음 접근할 때 Documents 디렉터리 생성 시각을 캐시합니다. 조회할 수 없으면 `0`을 반환합니다.
+iOS에서는 처음 접근할 때 Documents 디렉터리 생성 시각을 캐시합니다. 조회할 수 없으면 `undefined`를 반환합니다.
 
 `getFirstInstallTime()`의 동기 버전입니다.
 
@@ -765,11 +775,11 @@ iOS에서는 처음 접근할 때 Documents 디렉터리 생성 시각을 캐시
 const firstInstallTimeSync = DeviceInfoModule.firstInstallTimeSync;
 ```
 
-### `lastUpdateTimeSync: number` {#lastupdatetimesync-number}
+### `lastUpdateTimeSync: number | undefined` {#lastupdatetimesync-number}
 
 <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
-동기 버전입니다(iOS에서는 -1 반환).
+동기 버전입니다. iOS에서는 `undefined`입니다.
 
 ```typescript
 const lastUpdateTimeSync = DeviceInfoModule.lastUpdateTimeSync;
@@ -781,7 +791,7 @@ const lastUpdateTimeSync = DeviceInfoModule.lastUpdateTimeSync;
 
 통신사를 제외한 네트워크 연결 API입니다.
 
-### `getIpAddress(): Promise<string>` {#getipaddress-promisestring}
+### `getIpAddress(): Promise<string | undefined>` {#getipaddress-promisestring}
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -793,7 +803,7 @@ const ipAddress = await DeviceInfoModule.getIpAddress();
 ```
 
 
-### `getIpAddressSync(): string` {#getipaddresssync-string}
+### `getIpAddressSync(): string | undefined` {#getipaddresssync-string}
 
 <span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -803,30 +813,30 @@ const ipAddress = await DeviceInfoModule.getIpAddress();
 const ipAddressSync = DeviceInfoModule.getIpAddressSync();
 ```
 
-### `getMacAddress(): Promise<string>` {#getmacaddress-promisestring}
+### `getMacAddress(): Promise<string | undefined>` {#getmacaddress-promisestring}
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
-Android에서 접근을 허용하면 Wi-Fi MAC 주소를 읽습니다. `getMacAddressSync()`와 같은 5초 캐시를 사용하며 조회할 수 없으면 `"unknown"`을 반환합니다. 최신 Android에서 [일반 앱은 대개 하드웨어 MAC 주소에 접근할 수 없습니다](https://developer.android.com/reference/java/net/NetworkInterface#getHardwareAddress()). 이 API는 제한을 우회하지 않습니다.
+Android에서 접근을 허용하면 Wi-Fi MAC 주소를 읽습니다. `getMacAddressSync()`와 같은 5초 캐시를 사용하며 조회할 수 없으면 `undefined`를 반환합니다. 최신 Android에서 [일반 앱은 대개 하드웨어 MAC 주소에 접근할 수 없습니다](https://developer.android.com/reference/java/net/NetworkInterface#getHardwareAddress()). 이 API는 제한을 우회하지 않습니다.
 
 ```typescript
 const macAddress = await DeviceInfoModule.getMacAddress();
-// iOS: "02:00:00:00:00:00" (hardcoded since iOS 7 for privacy)
-// Android: "unknown" when restricted, otherwise the available wlan0 MAC
+// iOS: undefined (iOS does not give apps the MAC address)
+// Android: undefined when restricted, otherwise the available wlan0 MAC
 ```
 
 
-### `getMacAddressSync(): string` {#getmacaddresssync-string}
+### `getMacAddressSync(): string | undefined` {#getmacaddresssync-string}
 
 <span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
-Android에서 같은 방식으로 조회하는 동기 버전입니다. 5초 캐시와 `"unknown"` fallback 값도 공유합니다.
+Android에서 같은 방식으로 조회하는 동기 버전입니다. 5초 캐시도 공유합니다.
 
 ```typescript
 const macAddressSync = DeviceInfoModule.getMacAddressSync();
 ```
 
-### `getUserAgent(): Promise<string>` {#getuseragent-promisestring}
+### `getUserAgent(): Promise<string | undefined>` {#getuseragent-promisestring}
 
 <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
@@ -839,7 +849,7 @@ const userAgent = await DeviceInfoModule.getUserAgent();
 
 iOS는 WebView를 초기화하고 처음 성공한 결과를 캐시합니다. Android는 `WebSettings`를 비동기로 조회합니다. 두 플랫폼 모두 `Promise<string>`을 반환합니다.
 
-### `getWebViewVersion(): string` {#getwebviewversion}
+### `getWebViewVersion(): string | undefined` {#getwebviewversion}
 
 <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 26+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -851,9 +861,9 @@ const version = DeviceInfoModule.getWebViewVersion();
 // iOS: "8625.2.8.10.7", the version of the WebKit framework
 ```
 
-Android WebView는 시스템 업데이트 없이도 업데이트할 수 있습니다. Android 8(API 26) 미만, WebView가 없는 기기, 웹에서는 `"unknown"`입니다.
+Android WebView는 시스템 업데이트 없이도 업데이트할 수 있습니다. Android 8(API 26) 미만, WebView가 없는 기기, 웹에서는 `undefined`입니다.
 
-### `getIsAirplaneMode(): boolean` {#getisairplanemode-boolean}
+### `getIsAirplaneMode(): boolean | undefined` {#getisairplanemode-boolean}
 
 <span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -865,7 +875,7 @@ Android WebView는 시스템 업데이트 없이도 업데이트할 수 있습�
 ```typescript
 const isAirplaneMode = DeviceInfoModule.getIsAirplaneMode();
 // Android: true/false
-// iOS and web: false (not available)
+// iOS and web: undefined (not available)
 ```
 
 **플랫폼**: Android 전용
@@ -876,7 +886,7 @@ const isAirplaneMode = DeviceInfoModule.getIsAirplaneMode();
 
 통신 앱, 분석, 지역 판단에 사용하는 이동통신사 정보입니다.
 
-### `getCarrier(): Promise<string>` {#getcarrier-promisestring}
+### `getCarrier(): Promise<string | undefined>` {#getcarrier-promisestring}
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+ (v1.8.0부터)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -890,7 +900,7 @@ const carrier = await DeviceInfoModule.getCarrier();
 ```
 
 
-### `getCarrierSync(): string` {#getcarriersync-string}
+### `getCarrierSync(): string | undefined` {#getcarriersync-string}
 
 <span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -900,7 +910,7 @@ const carrier = await DeviceInfoModule.getCarrier();
 const carrierSync = DeviceInfoModule.getCarrierSync();
 ```
 
-### `carrierAllowsVOIP: boolean` {#carrierallowsvoip-boolean}
+### `carrierAllowsVOIP: boolean | undefined` {#carrierallowsvoip-boolean}
 
 <span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -909,12 +919,12 @@ const carrierSync = DeviceInfoModule.getCarrierSync();
 ```typescript
 const allowsVOIP = DeviceInfoModule.carrierAllowsVOIP;
 // iOS: true/false based on carrier policy
-// Android: always true (no equivalent API)
+// Android: undefined (no equivalent API)
 ```
 
-**플랫폼**: iOS 전용(Android에서는 항상 `true` 반환)
+**플랫폼**: iOS 전용(Android와, 통신사가 없는 iOS에서는 `undefined`)
 
-### `carrierIsoCountryCode: string` {#carrierisocountrycode-string}
+### `carrierIsoCountryCode: string | undefined` {#carrierisocountrycode-string}
 
 <span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -923,10 +933,10 @@ const allowsVOIP = DeviceInfoModule.carrierAllowsVOIP;
 ```typescript
 const countryCode = DeviceInfoModule.carrierIsoCountryCode;
 // Example: "US", "KR", "JP", "DE"
-// Returns "" if no SIM card
+// undefined without a SIM card
 ```
 
-### `mobileCountryCode: string` {#mobilecountrycode-string}
+### `mobileCountryCode: string | undefined` {#mobilecountrycode-string}
 
 <span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -935,7 +945,7 @@ ITU-T 권고 E.212에 따른 이동통신 국가 코드(MCC)를 읽습니다.
 ```typescript
 const mcc = DeviceInfoModule.mobileCountryCode;
 // Example: "310" (USA), "450" (Korea), "440" (Japan)
-// Returns "" if no carrier
+// undefined without a carrier
 ```
 
 **주요 MCC 값**:
@@ -948,7 +958,7 @@ const mcc = DeviceInfoModule.mobileCountryCode;
 | 중국 | 460 |
 | 독일 | 262 |
 
-### `mobileNetworkCode: string` {#mobilenetworkcode-string}
+### `mobileNetworkCode: string | undefined` {#mobilenetworkcode-string}
 
 <span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -957,10 +967,10 @@ const mcc = DeviceInfoModule.mobileCountryCode;
 ```typescript
 const mnc = DeviceInfoModule.mobileNetworkCode;
 // Example: "260" (T-Mobile US), "05" (SKT Korea)
-// Returns "" if no carrier
+// undefined without a carrier
 ```
 
-### `mobileNetworkOperator: string` {#mobilenetworkoperator-string}
+### `mobileNetworkOperator: string | undefined` {#mobilenetworkoperator-string}
 
 <span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -970,7 +980,7 @@ MCC + MNC를 합친 문자열을 읽습니다.
 const operator = DeviceInfoModule.mobileNetworkOperator;
 // Example: "310260" (T-Mobile US), "45005" (SKT Korea)
 // Equivalent to: mobileCountryCode + mobileNetworkCode
-// Returns "" if no carrier
+// undefined without a carrier
 ```
 
 **활용 예**:
@@ -1261,7 +1271,7 @@ const abis64 = DeviceInfoModule.supported64BitAbis;
 
 Android 전용 API와 빌드 정보입니다.
 
-### `apiLevel: number` {#apilevel-number}
+### `apiLevel: number | undefined` {#apilevel-number}
 
 <span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -1271,12 +1281,12 @@ Android API 수준을 읽습니다.
 const apiLevel = DeviceInfoModule.apiLevel;
 // Android 12 → 31
 // Android 13 → 33
-// iOS → -1
+// iOS → undefined
 ```
 
 **플랫폼**: Android 전용
 
-### `apiLevelFull: number` {#apilevelfull-number}
+### `apiLevelFull: number | undefined` {#apilevelfull-number}
 
 <span class="rp-badge rp-badge--warning">미배포</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -1289,10 +1299,10 @@ const apiLevelFull = DeviceInfoModule.apiLevelFull;
 // Android 15 → 3500000
 // Android 16 → 3600000
 // Android 16 QPR2 (36.1) → 3600001
-// iOS → -1
+// iOS → undefined
 
 // Android 16 QPR2에 추가된 API (Build.VERSION_CODES_FULL.BAKLAVA_1)
-const hasBaklava1Apis = apiLevelFull >= 3600001;
+const hasBaklava1Apis = apiLevelFull !== undefined && apiLevelFull >= 3600001;
 ```
 
 **플랫폼**: Android 전용
@@ -1419,37 +1429,37 @@ const mediaTypes = DeviceInfoModule.supportedMediaTypeList;
 
 **플랫폼**: Android 전용
 
-### `mediaPerformanceClass: number` {#mediaperformanceclass}
+### `mediaPerformanceClass: number | undefined` {#mediaperformanceclass}
 
 <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 제조사가 선언한 [미디어 성능 등급](https://developer.android.com/topic/performance/performance-class)을 읽습니다. 값은 기기가 요건을 충족하는 API 레벨입니다.
 
 ```typescript
-if (DeviceInfoModule.mediaPerformanceClass >= 33) {
+if ((DeviceInfoModule.mediaPerformanceClass ?? 0) >= 33) {
   enableHighQualityVideo();
 }
 ```
 
-선언하지 않은 기기는 `0`, iOS, 웹, Android 12(API 31) 미만은 `-1`입니다.
+선언하지 않은 기기는 `0`, iOS, 웹, Android 12(API 31) 미만은 `undefined`입니다.
 
-### `socManufacturer: string` {#socmanufacturer}
-
-<span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
-
-메인 칩(SoC)의 제조사를 읽습니다. 예: `"Google"`, `"QTI"`. iOS, 웹, Android 12(API 31) 미만에서는 `"unknown"`입니다.
-
-### `socModel: string` {#socmodel}
+### `socManufacturer: string | undefined` {#socmanufacturer}
 
 <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
-메인 칩(SoC)의 모델을 읽습니다. 예: `"SM8650"`. iOS, 웹, Android 12(API 31) 미만에서는 `"unknown"`입니다.
+메인 칩(SoC)의 제조사를 읽습니다. 예: `"Google"`, `"QTI"`. iOS, 웹, Android 12(API 31) 미만에서는 `undefined`입니다.
 
-### `getIsDeveloperOptionsEnabled(): boolean` {#getisdeveloperoptionsenabled}
+### `socModel: string | undefined` {#socmodel}
+
+<span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+메인 칩(SoC)의 모델을 읽습니다. 예: `"SM8650"`. iOS, 웹, Android 12(API 31) 미만에서는 `undefined`입니다.
+
+### `getIsDeveloperOptionsEnabled(): boolean | undefined` {#getisdeveloperoptionsenabled}
 
 <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
-사용자가 개발자 옵션을 켰는지 확인합니다. iOS와 웹에서는 `false`입니다.
+사용자가 개발자 옵션을 켰는지 확인합니다. iOS와 웹에서는 `undefined`입니다.
 
 개발자와 고급 사용자는 켜 둔 채로 쓰는 경우가 많으므로 안전하지 않은 기기라는 신호로 쓰지 마세요.
 
@@ -1457,7 +1467,7 @@ if (DeviceInfoModule.mediaPerformanceClass >= 33) {
 
 Android 시스템 빌드 정보를 읽는 동기 속성입니다.
 
-**플랫폼**: Android 전용(iOS에서는 모두 "unknown" 또는 기본값 반환)
+**플랫폼**: Android 전용. iOS에서는 `buildId`를 빼고 모두 `undefined`입니다. Android에서도 기기가 값을 제공하지 않으면 `undefined`입니다
 
 ```typescript
 const serialNumber = DeviceInfoModule.serialNumber; // Android 8–9 needs granted READ_PHONE_STATE; Android 10+ is restricted
@@ -1530,7 +1540,7 @@ try {
 
 **플랫폼**: iOS. DeviceCheck는 iOS 11부터 있지만 이 패키지는 iOS 15.1 이상이 필요합니다. Android에서는 reject됩니다.
 
-### `syncUniqueId(): Promise<string>` {#syncuniqueid-promisestring}
+### `syncUniqueId(): Promise<string | undefined>` {#syncuniqueid-promisestring}
 
 <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: ID만 반환</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -1550,7 +1560,7 @@ const uniqueId = await DeviceInfoModule.syncUniqueId();
 
 앱 설치와 배포 메타데이터입니다.
 
-### `installerPackageName: string` {#installerpackagename-string}
+### `installerPackageName: string | undefined` {#installerpackagename-string}
 
 <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -1593,7 +1603,7 @@ if (environment === 'testFlight') {
 
 **Android**: Google Play는 앱이 어느 트랙에서 설치됐는지 알려 주지 않습니다. 설치한 스토어는 `installerPackageName`으로 읽으세요.
 
-### `getInstallReferrer(): Promise<string>` {#getinstallreferrer-promisestring}
+### `getInstallReferrer(): Promise<string | undefined>` {#getinstallreferrer-promisestring}
 
 <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -1602,7 +1612,7 @@ if (environment === 'testFlight') {
 ```typescript
 const referrer = await DeviceInfoModule.getInstallReferrer();
 // Android with Play Services: referrer data
-// iOS: "unknown"
+// iOS: undefined
 ```
 
 **플랫폼**: Android 전용(Google Play Services 필요)
@@ -1613,7 +1623,7 @@ const referrer = await DeviceInfoModule.getInstallReferrer();
 NitroDeviceInfo_enableInstallReferrer=false
 ```
 
-이 경우 `getInstallReferrer()`는 `"unknown"`으로 resolve합니다.
+이 경우 `getInstallReferrer()`는 `undefined`로 resolve합니다.
 
 ### `isSideLoadingEnabled(): boolean` {#issideloadingenabled-boolean}
 
@@ -1649,7 +1659,7 @@ if (canSideload) {
 
 이전 버전과의 호환을 위한 사용 중단 예정 API입니다.
 
-### `totalDiskCapacityOld: number` {#totaldiskcapacityold-number}
+### `totalDiskCapacityOld: number | undefined` {#totaldiskcapacityold-number}
 
 <span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -1661,7 +1671,7 @@ const totalDiskOld = DeviceInfoModule.totalDiskCapacityOld;
 // iOS: Alias to totalDiskCapacity
 ```
 
-### `getFreeDiskStorageOld(): number` {#getfreediskstorageold-number}
+### `getFreeDiskStorageOld(): number | undefined` {#getfreediskstorageold-number}
 
 <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
@@ -1672,19 +1682,6 @@ const freeDiskOld = DeviceInfoModule.getFreeDiskStorageOld();
 // Android: Uses old StatFs API (pre-Jelly Bean compatibility)
 // iOS: Alias to getFreeDiskStorage()
 ```
-
----
-
-### 지원하지 않는 호환 속성 {#unsupported-compatibility-properties}
-
-API 호환성을 위해 유지하는 속성입니다. 이 패키지에는 Windows 네이티브 타깃이 없습니다. iOS, Android, 웹에서 고정 기본값을 반환합니다.
-
-| 속성 | 지원 여부 | 기본값 |
-| --- | --- | --- |
-| `isMouseConnected` | <span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> | `false` |
-| `isKeyboardConnected` | <span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> | `false` |
-| `hostNames` | <span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> | `[]` |
-| `isTabletMode` | <span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> | `false` |
 
 ---
 

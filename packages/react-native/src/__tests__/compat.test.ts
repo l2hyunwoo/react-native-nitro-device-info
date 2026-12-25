@@ -30,7 +30,7 @@ describe('compat: async getters return Promises', () => {
 
   it('preserves unavailable battery readings in async and sync getters', async () => {
     const batteryLevel = jest.spyOn(createDeviceInfo(), 'getBatteryLevel');
-    batteryLevel.mockReturnValue(-1);
+    batteryLevel.mockReturnValue(undefined);
     try {
       await expect(compat.getBatteryLevel()).resolves.toBe(-1);
       expect(compat.getBatteryLevelSync()).toBe(-1);
@@ -222,6 +222,112 @@ describe('compat: default object is callable', () => {
 
   it('exposes DeviceInfo as a named export equal to the default', () => {
     expect(compat.DeviceInfo).toBe(DeviceInfo);
+  });
+});
+
+describe('compat: a missing core value keeps the constant of each platform', () => {
+  const common = {
+    getDeviceName: 'unknown',
+    getSerialNumber: 'unknown',
+    getAndroidId: 'unknown',
+    getApiLevel: -1,
+    getBaseOs: '',
+    getBootloader: 'unknown',
+    getPreviewSdkInt: 0,
+    getInstallerPackageName: 'unknown',
+    getInstallReferrer: 'unknown',
+    getMaxMemory: -1,
+    getBatteryLevel: -1,
+    getBrightness: -1,
+    getIpAddressSync: 'unknown',
+    getUserAgent: 'unknown',
+    getLastUpdateTimeSync: -1,
+    hasNotch: false,
+    isAirplaneMode: false,
+    isTabletMode: false,
+    isMouseConnected: false,
+    isKeyboardConnected: false,
+    getHostNames: [],
+  };
+  const numbers = [
+    'getFirstInstallTime',
+    'getFirstInstallTimeSync',
+    'getLastUpdateTime',
+    'getUsedMemory',
+    'getTotalDiskCapacity',
+    'getTotalDiskCapacityOld',
+    'getFreeDiskStorage',
+    'getFreeDiskStorageOld',
+  ];
+  const all = (value: number) =>
+    Object.fromEntries(numbers.map((name) => [name, value]));
+
+  it.each([
+    [
+      'ios',
+      {
+        ...all(0),
+        getUniqueId: '',
+        syncUniqueId: '',
+        getMacAddress: '02:00:00:00:00:00',
+        getIpAddress: 'unknown',
+        getCarrier: 'unknown',
+        getCarrierSync: 'unknown',
+      },
+    ],
+    [
+      'android',
+      {
+        ...all(-1),
+        getUniqueId: '',
+        syncUniqueId: '',
+        getMacAddress: 'unknown',
+        getIpAddress: '',
+        getCarrier: '',
+        getCarrierSync: '',
+      },
+    ],
+    [
+      'web',
+      {
+        ...all(-1),
+        getUniqueId: 'unknown',
+        syncUniqueId: 'unknown',
+        getMacAddress: '02:00:00:00:00:00',
+        getIpAddress: 'unknown',
+        getCarrier: 'unknown',
+        getCarrierSync: 'unknown',
+      },
+    ],
+  ])('on %s', async (os, platform) => {
+    const promised =
+      /^(getFirstInstallTime|getLastUpdateTime|getIpAddress|getMacAddress|getUserAgent|getCarrier|syncUniqueId|getInstallReferrer)$/;
+    const native = new Proxy(
+      {},
+      {
+        get: (_target, name: string) => {
+          if (promised.test(name)) return () => Promise.resolve(undefined);
+          return /^get/.test(name) ? () => undefined : undefined;
+        },
+      }
+    );
+    let loaded!: Record<string, () => unknown>;
+    jest.isolateModules(() => {
+      jest.doMock('../platform', () => ({ OS: os }));
+      jest.doMock('@nitro-device-info/react-native', () => ({
+        DeviceInfoModule: native,
+      }));
+      loaded = require('../compat');
+    });
+    jest.dontMock('../platform');
+    jest.dontMock('@nitro-device-info/react-native');
+
+    const expected: Record<string, unknown> = { ...common, ...platform };
+    const actual: Record<string, unknown> = {};
+    for (const name of Object.keys(expected)) {
+      actual[name] = await loaded[name]!();
+    }
+    expect(actual).toEqual(expected);
   });
 });
 
