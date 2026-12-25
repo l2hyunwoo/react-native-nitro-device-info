@@ -77,7 +77,7 @@ Then run `npx expo prebuild --clean`. See the [Expo Setup guide](https://l2hyunw
 
 The root export uses native properties and methods. To keep `react-native-device-info` 15.x-style function calls, use `react-native-nitro-device-info/compat`. Review the [migration caveats](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/migration#compat-layer-caveats).
 
-Synchronous calls do not guarantee a particular latency. Battery getters return `-1` when unavailable; battery hooks return `null`. Use [React hooks](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/react-hooks) for changing values, or [event listeners](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/device-info#event-listeners-5-apis) outside React. Neither one polls.
+Synchronous calls do not guarantee a particular latency. Battery getters return `-1` when unavailable; battery hooks return `null`. Use [React hooks](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/react-hooks) for changing values, or [event listeners](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/device-info#event-listeners-7-apis) outside React. Neither one polls. Thermal state and memory pressure have no hook, so use event listeners in React too.
 
 
 ### Basic Usage
@@ -470,7 +470,7 @@ same neutral constants the native side uses for an unsupported platform
 | `getIsAirplaneMode()` | `false` (unsupported: browsers cannot determine airplane mode) |
 
 **Always a fallback constant on web:** all Android `Build.*` fields, carrier/MNC/MCC
-info, disk/used-memory figures, headphone/location/notch checks, integrity checks
+info, disk/used-memory/available-memory figures, thermal state, headphone/location/notch checks, integrity checks
 (`isDeviceCompromised()` → `false`), app metadata (`version`/`bundleId`/…), and the
 Windows-only fields. Promise-returning methods keep their signature and **resolve**
 the fallback (they do not reject), except `getDeviceToken()` which rejects on web —

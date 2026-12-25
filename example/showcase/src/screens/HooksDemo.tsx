@@ -16,6 +16,8 @@ import {
   useIsWiredHeadphonesConnected,
   useIsBluetoothHeadphonesConnected,
   useBrightness,
+  type MemoryPressureLevel,
+  type ThermalState,
 } from 'react-native-nitro-device-info';
 
 interface TimestampedValue<T> {
@@ -117,6 +119,35 @@ function useLocationEnabled(): boolean | null {
   return enabled;
 }
 
+function useThermalState(): ThermalState | null {
+  const [state, setState] = useState<ThermalState | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = DeviceInfoModule.addThermalStateListener(setState);
+    setState(DeviceInfoModule.getThermalState());
+    return unsubscribe;
+  }, []);
+
+  return state;
+}
+
+function useMemoryRequests() {
+  const [requests, setRequests] = useState<{
+    count: number;
+    last?: MemoryPressureLevel;
+  }>({ count: 0 });
+
+  useEffect(
+    () =>
+      DeviceInfoModule.addMemoryPressureListener(last =>
+        setRequests(prev => ({ count: prev.count + 1, last }))
+      ),
+    []
+  );
+
+  return requests;
+}
+
 export default function HooksDemo() {
   const batteryLevel = useBatteryLevel();
   const lowBattery = useBatteryLevelIsLow();
@@ -128,6 +159,8 @@ export default function HooksDemo() {
 
   const brightness = useBrightness();
   const locationEnabled = useLocationEnabled();
+  const thermalState = useThermalState();
+  const memoryRequests = useMemoryRequests();
 
   const batteryTs = useTimestampedValue(batteryLevel);
   const powerStateTs = useTimestampedValue(powerState);
@@ -205,6 +238,12 @@ export default function HooksDemo() {
             label="Enabled"
             value={locationEnabled === null ? 'Loading...' : locationEnabled ? 'Yes' : 'No'}
           />
+        </Card>
+
+        <Card title="🌡️ Thermal and Memory (event listeners)">
+          <Row label="Thermal State" value={thermalState ?? 'Loading...'} />
+          <Row label="Requests to Free Memory" value={`${memoryRequests.count}`} />
+          <Row label="Last Request" value={memoryRequests.last ?? 'None'} />
         </Card>
 
         {/* Info Section */}
