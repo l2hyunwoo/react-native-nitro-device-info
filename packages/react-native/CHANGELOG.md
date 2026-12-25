@@ -2,6 +2,18 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 2.0.0-next.6
+
+### Minor Changes
+
+- a96f4b4: Add `@nitro-device-info/react-native/compat/expo`, a drop-in replacement for `expo-device` and `expo-application`. `migrate --expo` rewrites their imports. `buildId` now returns the OS build version on iOS instead of `"unknown"`.
+- 6204238: Update the 2.x packages for React Native 0.89 and NitroUI 0.8. `@nitro-device-info/react-native` now requires `react-native-nitro-modules` and `nitro-core` `1.0.0-nightly.145.g8bde43445887`. `@nitro-device-info/nitro-ui` now requires `nitro-ui-core` `>=0.8.0 <0.9.0` and stays on Nitro `1.0.0-alpha.nightly.137.gd4793c40b8b8`, the version that NitroUI 0.8 pins. On Android, React Native 0.89 apps need one temporary Gradle setting, which the 2.x guide describes.
+
+### Patch Changes
+
+- e641feb: On iOS, `addLocationEnabledListener()` no longer blocks JavaScript until the system location services answer. Until then, other events also arrive on time, and removing listeners does not wait.
+- 6204238: iOS: an incremental build after a package upgrade now compiles Swift files that the new version adds. In NitroUI apps, Xcode could reuse the old file list and fail with `cannot find ... in scope`.
+
 ## 2.0.0-next.5
 
 ### Minor Changes
