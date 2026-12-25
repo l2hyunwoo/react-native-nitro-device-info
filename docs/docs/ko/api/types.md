@@ -13,6 +13,7 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 import type {
   DeviceInfo,
   PowerState,
+  HeadphonesState,
   BatteryState,
   DeviceType,
   NavigationMode,
@@ -40,8 +41,7 @@ interface PowerState {
   batteryState: BatteryState;
 
   /**
-   * Whether low power mode is enabled
-   * @platform iOS only - always false on Android
+   * Whether iOS Low Power Mode or Android Battery Saver is on
    */
   lowPowerMode: boolean;
 }
@@ -63,7 +63,21 @@ console.log(`Low Power Mode: ${powerState.lowPowerMode ? 'Yes' : 'No'}`);
 
 - **batteryLevel**: 0.0(0%)~1.0(100%)의 수치. 조회 불가 시 `-1`
 - **batteryState**: 현재 충전 상태(아래 BatteryState 참고)
-- **lowPowerMode**: 저전력 모드가 켜져 있는지 표시(iOS 전용)
+- **lowPowerMode**: iOS 저전력 모드 또는 Android 절전 모드가 켜져 있는지 여부
+
+### HeadphonesState {#headphonesstate}
+
+연결된 헤드폰 상태입니다. `addHeadphonesListener()`의 리스너가 받습니다.
+
+```typescript
+interface HeadphonesState {
+  /** Whether wired headphones are connected */
+  wired: boolean;
+
+  /** Whether Bluetooth headphones are connected */
+  bluetooth: boolean;
+}
+```
 
 ### BatteryState {#batterystate}
 

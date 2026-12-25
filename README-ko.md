@@ -81,7 +81,7 @@ npx expo install react-native-nitro-device-info react-native-nitro-modules
 
 패키지 루트에서 export하는 네이티브 API를 사용할 때는 속성을 직접 읽거나 메서드를 호출합니다. `react-native-device-info` 15.x 형식의 함수 호출을 유지하려면 `react-native-nitro-device-info/compat`을 사용하세요. [마이그레이션 주의 사항](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/migration#compat-layer-caveats)을 확인하세요.
 
-동기 호출은 특정 지연 시간을 보장하지 않습니다. 배터리 값을 읽을 수 없으면 getter는 `-1`, 훅은 `null`을 반환합니다. 바뀌는 값에는 [React 훅](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/guide/react-hooks)을 사용하세요.
+동기 호출은 특정 지연 시간을 보장하지 않습니다. 배터리 값을 읽을 수 없으면 getter는 `-1`, 훅은 `null`을 반환합니다. 바뀌는 값에는 [React 훅](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/guide/react-hooks)을, React 밖에서는 [이벤트 리스너](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/device-info#event-listeners-5-apis)를 사용하세요. 둘 다 폴링하지 않습니다.
 
 ### 기본 사용법
 

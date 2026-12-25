@@ -64,6 +64,7 @@ real.**
 | `getUserAgent()` | `navigator.userAgent` |
 | `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()` | Battery Status API (`navigator.getBattery()`), requested once; getters read the live BatteryManager; `-1` / `"unknown"` if absent or denied |
 | `isLowBatteryLevel(threshold)` | Compares the browser battery reading with the supplied threshold; returns `false` without a reading |
+| `addPowerStateListener()` | Browser battery events; never called if the API is absent or denied. The other listeners are never called on web |
 
 When the underlying global is missing (an older browser, or a server with no
 `navigator`/`screen`), each of these degrades to the fallback constant rather

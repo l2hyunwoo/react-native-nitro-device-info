@@ -85,7 +85,7 @@ async function readIpAddress(): Promise<string> {
 - **Property**: Read without parentheses. A property can query the OS; `readonly` does not mean that the value is constant.
 - **Synchronous method**: Call directly. Synchronous execution does not guarantee a fixed latency.
 - **Promise-based method**: Await inside an async function and handle rejection where the API can fail.
-- **React hook**: Call inside a React component or custom hook. See [Hooks API](/api/hooks) for loading values and polling intervals.
+- **React hook**: Call inside a React component or custom hook. See [Hooks API](/api/hooks) for loading values and update sources.
 
 Memory and storage use bytes. Battery and brightness use fractions from `0` to `1` when available. For example, `getBatteryLevel()` returns `-1` when unavailable, while `useBatteryLevel()` returns `null`.
 
