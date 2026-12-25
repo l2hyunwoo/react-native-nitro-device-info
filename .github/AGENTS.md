@@ -28,7 +28,7 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
 - CI jobs (triggered on push to main/develop and PRs):
   - **lint**: oxlint + TypeScript typecheck (runs when library, mcp-server, or deps change)
   - **build**: TypeScript build via `yarn prepare`, verifies `lib/module`, `lib/typescript`, `nitrogen/generated` outputs
-  - **build-ios**: CocoaPods install + xcodebuild on `macos-15` (showcase app, Release config, iphonesimulator)
+  - **build-ios**: CocoaPods install + xcodebuild on `xcode-27` (showcase app, Release config, iphonesimulator), once with static and once with dynamic linkage. The job resets `example/showcase/ios` between the two builds
   - **build-android**: ktlint check + Gradle assembleDebug on `ubuntu-26.04` (Java 17 temurin)
   - **validate-package**: build and pack both public packages; run release/checker tests, archive validation, isolated Expo/MCP smoke checks, and web package regressions
   - **mcp-server**: typecheck + build + test when the server or its bundled source/documentation inputs change
