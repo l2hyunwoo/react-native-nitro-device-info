@@ -13,12 +13,98 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # On a branch push, finish the running full check and let the newest pending run cover the merges after it.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   BUN_VERSION: 1.4.4
 
 jobs:
+  # Pull requests run the jobs they can affect; every other event runs all jobs.
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      ios: ${{ github.event_name != 'pull_request' || steps.filter.outputs.ios == 'true' }}
+      android: ${{ github.event_name != 'pull_request' || steps.filter.outputs.android == 'true' }}
+      nitro_ui: ${{ github.event_name != 'pull_request' || steps.filter.outputs.nitro_ui == 'true' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Each filter lists what cannot affect the jobs, so an unknown path runs them.
+      - name: Filter paths
+        id: filter
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: dorny/paths-filter@7b450fff21473bca461d4b92ce414b9d0420d706 # v4.0.2
+        with:
+          predicate-quantifier: every
+          filters: |
+            ios:
+              - '**'
+              - '!**/*.md'
+              - '!LICENSE'
+              - '!website/**'
+              - '!.changeset/**'
+              - '!docs/**'
+              - '!packages/mcp-server/{src,tests}/**'
+              - '!eslint.config.mjs'
+              - '!.oxlintrc.json'
+              - '!jest.config.js'
+              - '!lefthook.yml'
+              - '!.github/workflows/{docs-deploy,docs-validation,release-next}.yml'
+              - '!packages/nitro-ui/**'
+              - '!example-nitro-ui/**'
+              - '!packages/react-native/src/__tests__/**'
+              - '!scripts/**'
+              - '!packages/*/android/**'
+              - '!example/showcase/android/**'
+            android:
+              - '**'
+              - '!**/*.md'
+              - '!LICENSE'
+              - '!website/**'
+              - '!.changeset/**'
+              - '!docs/**'
+              - '!packages/mcp-server/{src,tests}/**'
+              - '!eslint.config.mjs'
+              - '!.oxlintrc.json'
+              - '!jest.config.js'
+              - '!lefthook.yml'
+              - '!.github/workflows/{docs-deploy,docs-validation,release-next}.yml'
+              - '!packages/nitro-ui/**'
+              - '!example-nitro-ui/**'
+              - '!packages/react-native/src/__tests__/**'
+              - '!scripts/**'
+              - '!packages/*/ios/**'
+              - '!packages/*/Package.swift'
+              - '!packages/react-native/*.podspec'
+              - '!example/showcase/ios/**'
+            nitro_ui:
+              - '**'
+              - '!**/*.md'
+              - '!LICENSE'
+              - '!website/**'
+              - '!.changeset/**'
+              - '!docs/**'
+              - '!packages/mcp-server/**'
+              - '!eslint.config.mjs'
+              - '!.oxlintrc.json'
+              - '!jest.config.js'
+              - '!lefthook.yml'
+              - '!.github/workflows/{docs-deploy,docs-validation,release-next}.yml'
+              - '!packages/react-native/**'
+              - '!example/**'
+              - '!scripts/**'
+              - '!package.json'
+              - '!yarn.lock'
+              - '!.yarn/**'
+              - '!.yarnrc.yml'
+              - '!packages/mcp-server/**'
+
   lint:
     name: Lint
     runs-on: ubuntu-26.04
@@ -167,6 +253,8 @@ jobs:
 
   build-ios:
     name: Build iOS
+    needs: changes
+    if: ${{ needs.changes.outputs.ios == 'true' }}
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
@@ -208,6 +296,8 @@ jobs:
 
   build-android:
     name: Build Android
+    needs: changes
+    if: ${{ needs.changes.outputs.android == 'true' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -248,6 +338,8 @@ jobs:
 
   build-nitro-ui:
     name: Build NitroUI (${{ matrix.platform }})
+    needs: changes
+    if: ${{ needs.changes.outputs.nitro_ui == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -302,3 +394,17 @@ jobs:
           else
             bun run nitro-ui ios --build-only
           fi
+
+  # The only check to mark as required: a skipped job reports success, so this job reads the results itself.
+  # Keep always(): with !cancelled() a cancelled run would skip this job and count as passed.
+  ci-gate:
+    name: CI gate
+    if: ${{ always() }}
+    needs: [changes, lint, public-api, test, mcp-server, build-ios, build-android, build-nitro-ui]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to pass or be out of scope
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: jq -e '.changes.result == "success" and all(.[]; .result == "success" or .result == "skipped")' <<< "$NEEDS"

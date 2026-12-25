@@ -1045,6 +1045,27 @@ const apiLevel = DeviceInfoModule.apiLevel;
 
 **플랫폼**: Android 전용
 
+### `apiLevelFull: number` {#apilevelfull-number}
+
+<span class="rp-badge rp-badge--warning">미배포</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+마이너 버전을 포함한 Android API 수준(`Build.VERSION.SDK_INT_FULL`)을 읽습니다.
+
+값은 메이저 버전에 100000을 곱하고 마이너 버전을 더한 수입니다. Android 16부터 마이너 SDK 릴리스가 있으며, `apiLevel`은 이들 모두에서 같습니다. 마이너 릴리스에 추가된 API를 확인할 때 이 값을 사용합니다. Android 16(API 36) 미만에서는 `apiLevel * 100000`입니다.
+
+```typescript
+const apiLevelFull = DeviceInfoModule.apiLevelFull;
+// Android 15 → 3500000
+// Android 16 → 3600000
+// Android 16 QPR2 (36.1) → 3600001
+// iOS → -1
+
+// Android 16 QPR2에 추가된 API (Build.VERSION_CODES_FULL.BAKLAVA_1)
+const hasBaklava1Apis = apiLevelFull >= 3600001;
+```
+
+**플랫폼**: Android 전용
+
 ### `navigationMode: NavigationMode` {#navigationmode-navigationmode}
 
 <span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
@@ -1258,7 +1279,7 @@ const uniqueId = await DeviceInfoModule.syncUniqueId();
 
 ---
 
-## 설치와 배포(API 3개) {#installation--distribution-3-apis}
+## 설치와 배포(API 4개) {#installation--distribution-4-apis}
 
 앱 설치와 배포 메타데이터입니다.
 
@@ -1273,6 +1294,37 @@ const installer = DeviceInfoModule.installerPackageName;
 // iOS: "com.apple.AppStore", "com.apple.TestFlight"
 // Android: "com.android.vending" (Play Store)
 ```
+
+### `getInstallEnvironment(): Promise<InstallEnvironment>` {#getinstallenvironment-promiseinstallenvironment}
+
+<span class="rp-badge rp-badge--info">iOS 16+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+실행 중인 앱이 어떻게 설치됐는지 읽습니다.
+
+```typescript
+const environment = await DeviceInfoModule.getInstallEnvironment();
+
+if (environment === 'testFlight') {
+  showBetaFeedbackButton();
+}
+```
+
+| 값 | 의미 |
+| --- | --- |
+| `appStore` | App Store 출시 버전 |
+| `testFlight` | TestFlight 빌드 또는 App Review 심사 중인 빌드. Apple은 앱이 둘을 구분할 방법을 제공하지 않습니다. |
+| `development` | 개발용으로 서명한 빌드 |
+| `adHoc` | ad hoc 빌드 |
+| `enterprise` | enterprise(사내 배포) 빌드 |
+| `xcode` | StoreKit 구성 파일을 지정해 Xcode에서 실행한 빌드 |
+| `simulator` | iOS 시뮬레이터 |
+| `unknown` | 판단할 수 없음. Android와 웹에서는 항상 이 값입니다. |
+
+**판단 방법**: iOS에서는 StoreKit의 [`AppTransaction.environment`](https://developer.apple.com/documentation/storekit/apptransaction/environment)와 앱에 포함된 프로비저닝 프로필을 읽습니다. StoreKit이 검증된 거래를 돌려주지 않으면 `AppTransaction` 대신 App Store 영수증 이름을 사용합니다. Promise는 거부되지 않습니다.
+
+**로그인 창**: StoreKit은 네트워크가 필요할 수 있습니다. 로그인한 계정이 없으면 App Store 로그인 창을 띄울 수도 있으며, 주로 개발 빌드에서 나타납니다. 앱을 실행할 때마다 호출하지 말고 값이 필요할 때 호출하세요.
+
+**Android**: Google Play는 앱이 어느 트랙에서 설치됐는지 알려 주지 않습니다. 설치한 스토어는 `installerPackageName`으로 읽으세요.
 
 ### `getInstallReferrer(): Promise<string>` {#getinstallreferrer-promisestring}
 

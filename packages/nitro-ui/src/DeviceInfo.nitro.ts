@@ -51,6 +51,30 @@ export type BatteryState = 'unknown' | 'unplugged' | 'charging' | 'full';
 export type NavigationMode = 'gesture' | 'buttons' | 'twobuttons' | 'unknown';
 
 /**
+ * How the running app was installed or signed
+ *
+ * - `appStore`: App Store release
+ * - `testFlight`: TestFlight build, or a build under App Review
+ * - `development`: development-signed build
+ * - `adHoc`: ad hoc build
+ * - `enterprise`: enterprise (in-house) build
+ * - `xcode`: run from Xcode with a StoreKit configuration file
+ * - `simulator`: iOS Simulator
+ * - `unknown`: not determined, or not iOS
+ *
+ * @platform iOS (returns 'unknown' on Android)
+ */
+export type InstallEnvironment =
+  | 'appStore'
+  | 'testFlight'
+  | 'development'
+  | 'adHoc'
+  | 'enterprise'
+  | 'xcode'
+  | 'simulator'
+  | 'unknown';
+
+/**
  * Main DeviceInfo HybridObject providing comprehensive device information
  *
  * This class exposes device information methods through Nitro's
@@ -902,6 +926,28 @@ export declare class DeviceInfo extends HybridObject {
   readonly apiLevel: number;
 
   /**
+   * Get Android API level with the minor version
+   *
+   * Returns `Build.VERSION.SDK_INT_FULL`: the major version times 100000, plus the
+   * minor version. Android has minor SDK releases since Android 16, and `apiLevel`
+   * is the same for all of them. Compare this value with the
+   * `Build.VERSION_CODES_FULL` constants to check for an API added in a minor release.
+   *
+   * Below Android 16 (API 36) there are no minor releases, so this is
+   * `apiLevel * 100000`.
+   *
+   * @returns Full API level (or -1 on iOS)
+   * @example
+   * Android 15 → 3500000
+   * Android 16 → 3600000
+   * Android 16 QPR2 (36.1) → 3600001
+   * iOS → -1
+   *
+   * @platform android
+   */
+  readonly apiLevelFull: number;
+
+  /**
    * Get Android navigation mode
    *
    * Detects the current navigation mode on Android devices.
@@ -1161,6 +1207,32 @@ export declare class DeviceInfo extends HybridObject {
    * @platform iOS, Android
    */
   readonly installerPackageName: string;
+
+  /**
+   * Get how the running app was installed: App Store, TestFlight, or another build type.
+   *
+   * Reads StoreKit's `AppTransaction.environment` and the embedded provisioning
+   * profile. A missing or unverified transaction falls back to the App Store
+   * receipt name. Never rejects.
+   *
+   * @remarks
+   * StoreKit may need the network, and may show an App Store sign-in prompt when
+   * no account is signed in, mostly in development builds. Call it when you need
+   * the value, not on every launch.
+   *
+   * On Android, use `installerPackageName`.
+   *
+   * @example
+   * ```typescript
+   * const environment = await DeviceInfoModule.getInstallEnvironment();
+   * if (environment === 'testFlight') {
+   *   showBetaFeedbackButton();
+   * }
+   * ```
+   *
+   * @platform iOS (returns "unknown" on Android)
+   */
+  getInstallEnvironment(): Promise<InstallEnvironment>;
 
   /**
    * Get the install referrer information (Android Play Store).

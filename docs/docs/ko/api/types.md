@@ -16,6 +16,7 @@ import type {
   BatteryState,
   DeviceType,
   NavigationMode,
+  InstallEnvironment,
 } from '@nitro-device-info/react-native';
 ```
 
@@ -98,6 +99,22 @@ switch (powerState.batteryState) {
     console.log('Battery state unknown');
     break;
 }
+```
+
+### InstallEnvironment {#installenvironment}
+
+실행 중인 앱이 설치된 방법입니다. 값의 의미는 [`getInstallEnvironment()`](./device-info.md#getinstallenvironment-promiseinstallenvironment)를 참고하세요.
+
+```typescript
+type InstallEnvironment =
+  | 'appStore'
+  | 'testFlight'
+  | 'development'
+  | 'adHoc'
+  | 'enterprise'
+  | 'xcode'
+  | 'simulator'
+  | 'unknown';
 ```
 
 ### NavigationMode {#navigationmode}
