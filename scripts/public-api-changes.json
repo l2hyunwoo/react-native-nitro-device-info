@@ -67,6 +67,10 @@
     "base": "method (): number",
     "head": "method (): number | undefined"
   },
+  ". > DeviceInfo > interface > members > getBatteryCycleCount": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
   ". > DeviceInfo > interface > members > getBatteryLevel": {
     "base": "method (): number",
     "head": "method (): number | undefined"
@@ -115,6 +119,10 @@
     "base": "method (): boolean",
     "head": "method (): boolean | undefined"
   },
+  ". > DeviceInfo > interface > members > getIsDeveloperOptionsEnabled": {
+    "base": "method (): boolean",
+    "head": "method (): boolean | undefined"
+  },
   ". > DeviceInfo > interface > members > getLastUpdateTime": {
     "base": "method (): Promise<number>",
     "head": "method (): Promise<number | undefined>"
@@ -127,6 +135,14 @@
     "base": "method (): string",
     "head": "method (): string | undefined"
   },
+  ". > DeviceInfo > interface > members > getMaxRefreshRate": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  ". > DeviceInfo > interface > members > getRefreshRate": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
   ". > DeviceInfo > interface > members > getThermalHeadroom": {
     "base": "method (forecastSeconds: number): number",
     "head": "method (forecastSeconds: number): number | undefined"
@@ -138,6 +154,10 @@
   ". > DeviceInfo > interface > members > getUserAgent": {
     "base": "method (): Promise<string>",
     "head": "method (): Promise<string | undefined>"
+  },
+  ". > DeviceInfo > interface > members > getWebViewVersion": {
+    "base": "method (): string",
+    "head": "method (): string | undefined"
   },
   ". > DeviceInfo > interface > members > hardware": {
     "base": "readonly property: string",
@@ -175,6 +195,10 @@
     "base": "readonly property: number",
     "head": "readonly property: number | undefined"
   },
+  ". > DeviceInfo > interface > members > mediaPerformanceClass": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
   ". > DeviceInfo > interface > members > mobileCountryCode": {
     "base": "readonly property: string",
     "head": "readonly property: string | undefined"
@@ -204,6 +228,14 @@
     "head": "readonly property: string | undefined"
   },
   ". > DeviceInfo > interface > members > serialNumber": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > socManufacturer": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > socModel": {
     "base": "readonly property: string",
     "head": "readonly property: string | undefined"
   },
@@ -303,6 +335,10 @@
     "base": "method (): number",
     "head": "method (): number | undefined"
   },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getBatteryCycleCount": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
   "web (browser condition / .web.ts) > DeviceInfo > interface > members > getBatteryLevel": {
     "base": "method (): number",
     "head": "method (): number | undefined"
@@ -351,6 +387,10 @@
     "base": "method (): boolean",
     "head": "method (): boolean | undefined"
   },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getIsDeveloperOptionsEnabled": {
+    "base": "method (): boolean",
+    "head": "method (): boolean | undefined"
+  },
   "web (browser condition / .web.ts) > DeviceInfo > interface > members > getLastUpdateTime": {
     "base": "method (): Promise<number>",
     "head": "method (): Promise<number | undefined>"
@@ -363,6 +403,14 @@
     "base": "method (): string",
     "head": "method (): string | undefined"
   },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getMaxRefreshRate": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getRefreshRate": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
   "web (browser condition / .web.ts) > DeviceInfo > interface > members > getThermalHeadroom": {
     "base": "method (forecastSeconds: number): number",
     "head": "method (forecastSeconds: number): number | undefined"
@@ -374,6 +422,10 @@
   "web (browser condition / .web.ts) > DeviceInfo > interface > members > getUserAgent": {
     "base": "method (): Promise<string>",
     "head": "method (): Promise<string | undefined>"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getWebViewVersion": {
+    "base": "method (): string",
+    "head": "method (): string | undefined"
   },
   "web (browser condition / .web.ts) > DeviceInfo > interface > members > hardware": {
     "base": "readonly property: string",
@@ -411,6 +463,10 @@
     "base": "readonly property: number",
     "head": "readonly property: number | undefined"
   },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > mediaPerformanceClass": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
   "web (browser condition / .web.ts) > DeviceInfo > interface > members > mobileCountryCode": {
     "base": "readonly property: string",
     "head": "readonly property: string | undefined"
@@ -440,6 +496,14 @@
     "head": "readonly property: string | undefined"
   },
   "web (browser condition / .web.ts) > DeviceInfo > interface > members > serialNumber": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > socManufacturer": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > socModel": {
     "base": "readonly property: string",
     "head": "readonly property: string | undefined"
   },

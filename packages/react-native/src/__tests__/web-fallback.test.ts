@@ -46,6 +46,24 @@ describe('web fallback: DeviceInfo.web', () => {
     expect(listener).not.toHaveBeenCalled();
   });
 
+  it('has no charging, display, or chip information', () => {
+    expect(webDeviceInfo.getChargingState()).toEqual({
+      status: 'unknown',
+      powerSource: 'unknown',
+    });
+    expect(webDeviceInfo.getBatteryCycleCount()).toBeUndefined();
+    expect(webDeviceInfo.getRefreshRate()).toBeUndefined();
+    expect(webDeviceInfo.getMaxRefreshRate()).toBeUndefined();
+    expect(webDeviceInfo.mediaPerformanceClass).toBeUndefined();
+    expect(webDeviceInfo.socManufacturer).toBeUndefined();
+    expect(webDeviceInfo.socModel).toBeUndefined();
+    expect(webDeviceInfo.getIsDeveloperOptionsEnabled()).toBeUndefined();
+    expect(webDeviceInfo.getWebViewVersion()).toBeUndefined();
+    const listener = jest.fn();
+    webDeviceInfo.addRefreshRateListener(listener)();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
   it('implements the HybridObject base members', () => {
     expect(webDeviceInfo.toString()).toBe('[HybridObject DeviceInfo]');
     expect(webDeviceInfo.equals(webDeviceInfo)).toBe(true);
