@@ -4,7 +4,7 @@ on:
   push:
     branches: [v2]
   pull_request:
-    branches: [v2]
+    branches: [tmp/ci-jobs-v2-base, v2]
   # The 2.x release workflow runs these checks before it publishes.
   workflow_call:
     inputs:
