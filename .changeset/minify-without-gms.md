@@ -2,4 +2,4 @@
 "react-native-nitro-device-info": patch
 ---
 
-Android: fix the R8 "Missing class" error in minified builds of apps without Google Play services.
+Android: fix minified (R8) release builds of apps without Google Play services. They failed with `Missing class com.google.android.gms.common.GoogleApiAvailability`. In these apps, `getHasGms()` returns `false`.
