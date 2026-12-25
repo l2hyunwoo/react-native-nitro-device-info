@@ -170,6 +170,47 @@ for (const conditions of [[], ['source']]) {
   });
 }
 
+for (const conditions of [[], ['source']]) {
+  test(`server rendering can import the native entries (${conditions[0] || 'built'})`, async () => {
+    // Bundle the installed Nitro packages: a stub would hide what they do at import.
+    const load = (entry) => {
+      const { outputFiles } = buildSync({
+        stdin: { contents: `export * from '${entry}';`, resolveDir: consumer },
+        bundle: true,
+        write: false,
+        platform: 'node',
+        conditions,
+        format: 'cjs',
+        tsconfigRaw: {},
+        nodePaths: [path.join(root, 'node_modules')],
+        external: ['react', 'react-native'],
+      });
+      const module = { exports: {} };
+      vm.runInNewContext(outputFiles[0].text, {
+        module,
+        exports: module.exports,
+        require: (id) =>
+          id === 'react-native'
+            ? { Platform: { OS: 'web' }, NativeModules: {} }
+            : require(id),
+      });
+      return module.exports;
+    };
+
+    const api = load(name);
+    for (const read of [
+      () => api.DeviceInfoModule.model,
+      () => api.createDeviceInfo(),
+      () => load(`${name}/compat`).getModel(),
+    ])
+      assert.throws(read, /NitroModules are not yet supported on web/);
+
+    const expo = load(`${name}/compat/expo`);
+    assert.equal(expo.isDevice, true);
+    assert.equal(expo.modelName, null);
+  });
+}
+
 for (const [platform, conditions] of [
   ['node', []],
   ['neutral', ['react-native']],

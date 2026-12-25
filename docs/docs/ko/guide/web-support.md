@@ -27,7 +27,7 @@ import { DeviceInfoModule, createDeviceInfo } from '@nitro-device-info/react-nat
 - **Metro / react-native-web(Expo web)**: Metro는 `.web.ts` 플랫폼 확장자를 해석하여 `index.ts`보다 `index.web.ts`를 먼저 찾습니다. 웹 플랫폼에서는 `browser` export 조건도 적용합니다.
 - **webpack / Next.js**: `package.json`의 `exports`는 웹 빌드를 가리키는 `"browser"` 조건을 선언합니다. webpack은 `target: 'web'`에서 이 조건을 따릅니다.
 
-서버 번들러가 네이티브 entry point를 선택하면 HybridObject는 처음 속성에 접근할 때 생성됩니다. 이 entry point를 import하는 것만으로는 HybridObject가 생성되지 않습니다. `DeviceInfoModule.model` 읽기, 메서드 호출, `createDeviceInfo()` 호출은 여전히 네이티브 바인딩이 필요하므로 서버에서 예외가 발생할 수 있습니다.
+서버 번들러가 네이티브 entry point를 선택하면 HybridObject는 처음 속성에 접근할 때 생성됩니다. 이 entry point를 import하는 것만으로는 Nitro를 불러오거나 HybridObject를 생성하지 않습니다. `DeviceInfoModule.model` 읽기, 메서드 호출, `createDeviceInfo()` 호출은 여전히 네이티브 바인딩이 필요하므로 서버에서 예외가 발생할 수 있습니다.
 
 ## 훅과 compat 진입점 {#hooks-and-compat-entry}
 
@@ -83,5 +83,20 @@ await DeviceInfoModule.verifyDeviceIntegrity(); // false
 웹 구현은 브라우저 전역 객체를 확인하므로 서버 렌더링 중에도 fallback 값을 반환할 수 있습니다. 단, 서버 번들이 웹 구현을 선택했을 때만 적용됩니다.
 
 서버가 네이티브 entry point를 선택한다면 기기 정보는 `useEffect` 같은 클라이언트 전용 코드에서 읽으세요. React는 서버에서도 컴포넌트 본문을 렌더링하므로 본문에서 속성을 읽으면 네이티브 초기화가 실행될 수 있습니다. SSR 중에 값을 읽기 전에 프레임워크의 서버 모듈 해석 방식을 확인하세요.
+
+Next.js의 기본 번들러인 Turbopack에서는 빌드도 실패합니다. `react-native-nitro-modules`가 `react-native-web`에 없는 이름을 가져오기 때문입니다. 웹 빌드는 Nitro를 쓰지 않으므로 이 패키지를 빈 모듈로 바꾸세요.
+
+```js
+// next.config.mjs
+export default {
+  transpilePackages: ['@nitro-device-info/react-native', 'nitro-core', 'react-native-web'],
+  turbopack: {
+    resolveAlias: {
+      'react-native': 'react-native-web',
+      'react-native-nitro-modules': './no-nitro.js', // module.exports = {};
+    },
+  },
+};
+```
 
 서버와 브라우저의 값은 다를 수 있습니다. 브라우저에서 얻은 값 때문에 하이드레이션 불일치가 생긴다면 먼저 일관된 로딩 상태를 렌더링하세요.
