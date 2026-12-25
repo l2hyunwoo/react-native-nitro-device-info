@@ -13,6 +13,7 @@ import {
   usePowerState,
   type DeviceInfo,
 } from '@nitro-device-info/react-native';
+import Compat from '@nitro-device-info/react-native/compat';
 import * as Expo from '@nitro-device-info/react-native/compat/expo';
 import type { HybridObject } from 'nitro-core';
 
@@ -93,7 +94,6 @@ const MEMBERS: Record<Member, readonly unknown[] | null> = {
   hardware: null,
   hasSystemFeature: ['android.hardware.camera'],
   host: null,
-  hostNames: null,
   incremental: null,
   installerPackageName: null,
   isCameraPresent: null,
@@ -102,16 +102,13 @@ const MEMBERS: Record<Member, readonly unknown[] | null> = {
   isEmulator: null,
   isHardwareKeyStoreAvailable: null,
   isHeadphonesConnected: [],
-  isKeyboardConnected: null,
   isLiquidGlassAvailable: null,
   isLocationEnabled: [],
   isLowBatteryLevel: [0.2],
   isLowRamDevice: null,
-  isMouseConnected: null,
   isPinOrFingerprintSet: null,
   isSideLoadingEnabled: [],
   isTablet: null,
-  isTabletMode: null,
   lastUpdateTimeSync: null,
   manufacturer: null,
   maxMemory: null,
@@ -146,6 +143,88 @@ const MEMBERS: Record<Member, readonly unknown[] | null> = {
   version: null,
 };
 
+type Value<T> = T extends (...args: never[]) => infer R ? Awaited<R> : T;
+type OptionalMember = {
+  [K in Member]: undefined extends Value<DeviceInfo[K]> ? K : never;
+}[Member];
+
+// Members that can be undefined, with the platforms where they always are.
+const UNDEFINED_ON: Record<OptionalMember, readonly string[]> = {
+  androidId: ['ios'],
+  apiLevel: ['ios'],
+  apiLevelFull: ['ios'],
+  baseOs: ['ios'],
+  board: ['ios'],
+  bootloader: ['ios'],
+  buildId: [],
+  carrierAllowsVOIP: ['android'],
+  carrierIsoCountryCode: [],
+  codename: ['ios'],
+  device: ['ios'],
+  deviceName: [],
+  deviceYearClass: [],
+  display: ['ios'],
+  fingerprint: ['ios'],
+  firstInstallTimeSync: [],
+  getAvailableMemory: [],
+  getBatteryLevel: [],
+  getBrightness: ['android'],
+  getCarrier: [],
+  getCarrierSync: [],
+  getFirstInstallTime: [],
+  getFreeDiskStorage: [],
+  getFreeDiskStorageOld: [],
+  getHasNotch: ['android'],
+  getInstallReferrer: ['ios'],
+  getIpAddress: [],
+  getIpAddressSync: [],
+  getIsAirplaneMode: ['ios'],
+  getLastUpdateTime: [],
+  getMacAddress: ['ios'],
+  getMacAddressSync: ['ios'],
+  getThermalHeadroom: ['ios'],
+  getUsedMemory: [],
+  getUserAgent: [],
+  hardware: ['ios'],
+  host: ['ios'],
+  incremental: ['ios'],
+  installerPackageName: [],
+  lastUpdateTimeSync: ['ios'],
+  maxMemory: [],
+  mobileCountryCode: [],
+  mobileNetworkCode: [],
+  mobileNetworkOperator: [],
+  previewSdkInt: ['ios'],
+  product: ['ios'],
+  radioVersion: ['ios'],
+  securityPatch: ['ios'],
+  serialNumber: ['ios'],
+  syncUniqueId: [],
+  tags: ['ios'],
+  totalDiskCapacity: [],
+  totalDiskCapacityOld: [],
+  type: ['ios'],
+  uniqueId: [],
+};
+const PLACEHOLDERS: unknown[] = [
+  'unknown',
+  '',
+  '--',
+  '65535',
+  '02:00:00:00:00:00',
+  -1,
+];
+
+function isValid(name: Member, value: unknown) {
+  if (name === 'getPowerState') {
+    return (value as { batteryLevel: unknown }).batteryLevel !== -1;
+  }
+  if (!(name in UNDEFINED_ON)) return true;
+  return UNDEFINED_ON[name as OptionalMember].includes(Platform.OS)
+    ? value === undefined
+    : !PLACEHOLDERS.includes(value);
+}
+
 // Errors that count as ok, per platform. getDeviceToken: documented to throw on
 // Android; DeviceCheck reports featureUnsupported (code 1) on the iOS simulator.
 const EXPECTED_ERRORS: Partial<
@@ -178,9 +257,21 @@ const EXPO_ERRORS: Record<
 };
 
 type HookProbe = { use: () => unknown; valid: (v: unknown) => boolean };
-const isNumberOrNull = (v: unknown) => v === null || typeof v === 'number';
+const isNumberOrNull = (v: unknown) =>
+  v === null || (typeof v === 'number' && v >= 0);
 const isBoolean = (v: unknown) => typeof v === 'boolean';
 const HOOKS: Record<string, HookProbe> = {
+  'compat:useBrightness': {
+    use: Compat.useBrightness,
+    valid: (v) => v === null || typeof v === 'number',
+  },
+  'compat:usePowerState': {
+    use: Compat.usePowerState,
+    // Empty until the first read.
+    valid: (v) =>
+      stableJson(v) === '{}' ||
+      typeof (v as { batteryLevel: unknown }).batteryLevel === 'number',
+  },
   useBatteryLevel: { use: useBatteryLevel, valid: isNumberOrNull },
   useBatteryLevelIsLow: { use: useBatteryLevelIsLow, valid: isNumberOrNull },
   useBrightness: { use: useBrightness, valid: isNumberOrNull },
@@ -195,7 +286,10 @@ const HOOKS: Record<string, HookProbe> = {
   },
   usePowerState: {
     use: usePowerState,
-    valid: (v) => typeof v === 'object' && v !== null,
+    valid: (v) =>
+      typeof v === 'object' &&
+      v !== null &&
+      (v as { batteryLevel?: number }).batteryLevel !== -1,
   },
 };
 
@@ -208,7 +302,9 @@ function stableJson(value: unknown): string {
               .sort()
               .map((k) => [k, v[k]])
           )
-        : v
+        : v === undefined
+          ? '<undefined>'
+          : v
     ) ?? 'null'
   );
 }
@@ -242,13 +338,14 @@ function reportError(
   name: Member,
   mode: 'sync' | 'async',
   ms: number,
-  e: unknown
+  e: unknown,
+  prefix = ''
 ) {
   const error = errorMessage(e);
   const expected = EXPECTED_ERRORS[name]?.[Platform.OS];
   const ok =
     !!expected && !(e instanceof SmokeTimeout) && expected.pattern.test(error);
-  report(name, mode, ok, ms, {
+  report(prefix + name, mode, ok, ms, {
     error,
     ...(ok ? { expectedError: true } : {}),
   });
@@ -271,7 +368,9 @@ async function callMember(name: Member) {
     return;
   }
   if (!(value instanceof Promise)) {
-    report(name, 'sync', true, performance.now() - start, { value });
+    report(name, 'sync', isValid(name, value), performance.now() - start, {
+      value,
+    });
     return;
   }
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -283,11 +382,43 @@ async function callMember(name: Member) {
   });
   try {
     const resolved = await Promise.race([value, timeout]);
-    report(name, 'async', true, performance.now() - start, { value: resolved });
+    report(
+      name,
+      'async',
+      isValid(name, resolved),
+      performance.now() - start,
+      { value: resolved }
+    );
   } catch (e) {
     reportError(name, 'async', performance.now() - start, e);
   } finally {
     clearTimeout(timer);
+  }
+}
+
+// Reads every /compat function, so the values can be compared with 1.x.
+async function callCompat(name: keyof typeof Compat) {
+  const read = Compat[name] as (...args: unknown[]) => unknown;
+  const args: unknown[] = name === 'isLowBatteryLevel' ? [0.2] : [];
+  if (name.startsWith('hasSystemFeature')) args.push('android.hardware.camera');
+  const start = performance.now();
+  try {
+    const value = await read(...args);
+    report(
+      `compat:${name}`,
+      'async',
+      value !== undefined,
+      performance.now() - start,
+      { value }
+    );
+  } catch (e) {
+    reportError(
+      name as Member,
+      'async',
+      performance.now() - start,
+      e,
+      'compat:'
+    );
   }
 }
 
@@ -418,6 +549,11 @@ export default function SmokeApp() {
     (async () => {
       for (const name of Object.keys(MEMBERS).sort() as Member[]) {
         await callMember(name);
+      }
+      for (const name of Object.keys(
+        Compat
+      ).sort() as (keyof typeof Compat)[]) {
+        if (!name.startsWith('use')) await callCompat(name);
       }
       for (const name of Object.keys(Expo).sort() as (keyof typeof Expo)[]) {
         if (name === 'DeviceType' || name === 'ApplicationReleaseType') continue;

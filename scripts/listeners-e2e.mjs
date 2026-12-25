@@ -304,12 +304,12 @@ function android() {
       const lowRam = shell('getprop ro.config.low_ram').trim() === 'true';
       check('isLowRamDevice matches ro.config.low_ram', value.lowRam === lowRam, `${value.lowRam}`);
       if (!hasThermalStatus) {
-        check('no thermal API below API 29', value.thermal === 'unknown' && value.headroom === -1, JSON.stringify(value));
+        check('no thermal API below API 29', value.thermal === 'unknown' && value.headroom === undefined, JSON.stringify(value));
         return;
       }
       // The shell command exists from API 36.
       const headroom = () => Number(shell('cmd thermalservice headroom 0').match(/: ([\d.]+|NaN)/)?.[1]);
-      check('a second headroom call within 500 ms gives -1', value.headroomTooSoon === -1);
+      check('a second headroom call within 500 ms gives no value', value.headroomTooSoon === undefined);
       check('headroom matches thermalservice', Math.abs(value.headroom - headroom()) < 0.05, `${value.headroom} and ${headroom()}`);
     },
     lowPower: (on) => shell(`settings put global low_power ${on ? 1 : 0}`),
@@ -419,7 +419,7 @@ function ios() {
     ],
     async checkResources(read) {
       const value = await read();
-      check('simulator fallbacks', value.available === -1 && value.headroom === -1 && value.lowRam === false, JSON.stringify(value));
+      check('simulator fallbacks', value.available === undefined && value.headroom === undefined && value.lowRam === false, JSON.stringify(value));
     },
     lowPower,
     changes: [
