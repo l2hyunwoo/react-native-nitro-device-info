@@ -27,6 +27,7 @@ const CHUNK = 800;
 const MEMBERS: Record<Member, readonly unknown[] | null> = {
   androidId: null,
   apiLevel: null,
+  apiLevelFull: null,
   applicationName: null,
   baseOs: null,
   board: null,
