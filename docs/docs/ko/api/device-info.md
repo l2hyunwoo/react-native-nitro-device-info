@@ -366,9 +366,9 @@ Swift 6.2 이상 컴파일러가 필요합니다. 이전 컴파일러로 빌드�
 
 ---
 
-## 시스템 리소스(API 7개) {#system-resources-7-apis}
+## 시스템 리소스(API 10개) {#system-resources-10-apis}
 
-메모리, 저장 공간, 가동 시간 정보입니다.
+메모리, 저장 공간, 발열, 가동 시간 정보입니다.
 
 ### `totalMemory: number` {#totalmemory-number}
 
@@ -434,6 +434,54 @@ const freeDisk = DeviceInfoModule.getFreeDiskStorage();
 // Example: 51539607552 (48 GB)
 console.log(`Free Storage: ${(freeDisk / 1024 / 1024 / 1024).toFixed(1)}GB`);
 ```
+
+### `getAvailableMemory(): number` {#getavailablememory-number}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+사용 가능한 메모리를 바이트로 읽습니다. 두 플랫폼의 기준이 다릅니다.
+
+- **Android**: 기기 전체의 여유 메모리(`MemoryInfo.availMem`)입니다.
+- **iOS**: 시스템이 앱을 종료하기 전까지 앱이 더 쓸 수 있는 메모리(`os_proc_available_memory()`)입니다. 제한이 없거나(예: 시뮬레이터) 이미 제한을 넘었으면 `-1`입니다.
+
+```typescript
+const available = DeviceInfoModule.getAvailableMemory();
+if (available >= 0) {
+  console.log(`Available: ${(available / 1024 / 1024).toFixed(0)}MB`);
+}
+```
+
+### `getThermalState(): ThermalState` {#getthermalstate-thermalstate}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 29+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+기기가 얼마나 뜨거운지 읽습니다. Android 10(API 29) 미만과 웹에서는 `"unknown"`입니다.
+
+| 값 | iOS | Android | 할 일 |
+| --- | --- | --- | --- |
+| `nominal` | `nominal` | `NONE` | 없음 |
+| `fair` | `fair` | `LIGHT`, `MODERATE` | 급하지 않은 작업을 미룹니다 |
+| `serious` | `serious` | `SEVERE` | 프레임 속도를 낮추는 등 작업을 줄입니다 |
+| `critical` | `critical` | `CRITICAL`, `EMERGENCY`, `SHUTDOWN` | 꼭 필요하지 않은 작업을 모두 멈춥니다 |
+
+변화를 받으려면 [`addThermalStateListener()`](#addthermalstatelistener)를 사용하세요.
+
+### `getThermalHeadroom(forecastSeconds: number): number` {#getthermalheadroom}
+
+<span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 30+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+심한 발열 제한(throttling)에 얼마나 가까운지 읽습니다. `0`은 지금, 최대 `60`초 뒤까지 예측합니다. `1.0`은 `getThermalState()`가 `serious`가 되는 지점이며 `1.0`보다 클 수 있습니다.
+
+```typescript
+const headroom = DeviceInfoModule.getThermalHeadroom(10);
+if (headroom >= 0.9) {
+  lowerFrameRate(); // Severe throttling is close
+}
+```
+
+- iOS, 웹, Android 11(API 30) 미만, 온도 정보가 없는 기기에서는 `-1`입니다.
+- 1초에 한 번까지만 호출하세요. 더 자주 호출하면 Android가 값을 주지 않아 `-1`이 됩니다.
+- Android는 첫 호출 뒤 몇 초 동안 온도를 모아야 예측할 수 있습니다. 그 전에는 현재 값을 반환합니다.
 
 ### `getUptime(): number` {#getuptime-number}
 
@@ -941,7 +989,7 @@ const providers = DeviceInfoModule.getAvailableLocationProviders();
 
 ---
 
-## 이벤트 리스너(API 5개) {#event-listeners-5-apis}
+## 이벤트 리스너(API 7개) {#event-listeners-7-apis}
 
 getter를 폴링하는 대신 네이티브 이벤트를 받습니다. React 컴포넌트에서는 [훅](/api/hooks)을 사용하세요.
 
@@ -956,7 +1004,7 @@ unsubscribe();
 
 모든 리스너는 같은 규칙을 따릅니다.
 
-- 리스너는 JavaScript 스레드에서, 값이 바뀐 경우에만 실행됩니다.
+- 리스너는 JavaScript 스레드에서, 값이 바뀐 경우에만 실행됩니다. 예외로 `addMemoryPressureListener()`는 요청마다 실행됩니다.
 - 구독할 때 현재 값을 전달하지 않습니다. 먼저 구독한 다음 getter를 읽으세요.
 - 같은 함수를 전달해도 호출할 때마다 별도로 구독합니다.
 - 반환된 함수는 해당 구독을 제거하며 여러 번 호출해도 안전합니다. 이미 대기 중인 호출은 구독 해제 후에도 도착할 수 있습니다.
@@ -998,6 +1046,36 @@ const unsubscribe = DeviceInfoModule.addHeadphonesListener(({ wired, bluetooth }
 <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 시스템 위치 서비스를 켜거나 끄면 호출됩니다. 앱의 위치 권한과는 다릅니다. iOS에서는 설정에서 앱으로 돌아올 때 변경 사항이 도착할 수 있습니다. 웹에서는 호출되지 않습니다.
+
+### `addThermalStateListener(listener: (state: ThermalState) => void): () => void` {#addthermalstatelistener}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 29+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+발열 상태가 바뀌면 호출됩니다. `getThermalState()`와 같은 값을 받습니다. Android의 `LIGHT`에서 `MODERATE`처럼 같은 값에 해당하는 단계 사이의 변화는 알리지 않습니다. Android 10(API 29) 미만과 웹에서는 호출되지 않습니다.
+
+### `addMemoryPressureListener(listener: (level: MemoryPressureLevel) => void): () => void` {#addmemorypressurelistener}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+: 제한적 지원</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+시스템이 앱에 메모리를 비우라고 요청하면 호출됩니다. 상태가 아니라 요청이므로 getter가 없고, 같은 단계가 이어져도 매번 호출됩니다. 웹에서는 호출되지 않습니다.
+
+```typescript
+const unsubscribe = DeviceInfoModule.addMemoryPressureListener((level) => {
+  imageCache.trim();
+  if (level === 'critical') {
+    imageCache.clear();
+  }
+});
+```
+
+| 단계 | iOS | Android |
+| --- | --- | --- |
+| `moderate` | 사용하지 않음 | `TRIM_MEMORY_RUNNING_MODERATE`, `RUNNING_LOW`, `BACKGROUND`, `MODERATE` |
+| `critical` | 메모리 경고 | `TRIM_MEMORY_RUNNING_CRITICAL`, `COMPLETE`, `onLowMemory()` |
+
+:::warning
+Android 14(API 34)부터 시스템은 백그라운드 앱에 `TRIM_MEMORY_BACKGROUND`만 보냅니다. 화면에 보이는 앱은 요청을 받지 않습니다. 이때는 무거운 작업을 하기 전에 `getAvailableMemory()`를 읽어 확인하세요.
+:::
 
 ---
 

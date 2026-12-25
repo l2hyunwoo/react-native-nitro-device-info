@@ -52,6 +52,18 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     observe: observeLocationServices()
   )
 
+  private lazy var thermalStateEvents = EventSource(
+    read: { [weak self] in self?.getThermalState() },
+    observe: observeThermalState()
+  )
+
+  /// A request, not a state: every warning is reported, so no two values count as equal.
+  private lazy var memoryPressureEvents = EventSource<MemoryPressureLevel>(
+    read: { .critical },
+    isEqual: { _, _ in false },
+    observe: observeNotifications(UIApplication.didReceiveMemoryWarningNotification)
+  )
+
   // MARK: - Private Properties & Caches
 
   private lazy var cachedDeviceModelIdentifier: String = {
@@ -522,6 +534,30 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     let available = os_proc_available_memory()
     guard available > 0, let footprint = physFootprint() else { return -1 }
     return footprint + Double(available)
+  }
+
+  func getAvailableMemory() -> Double {
+    let available = os_proc_available_memory()
+    return available > 0 ? Double(available) : -1
+  }
+
+  func getThermalState() -> ThermalState {
+    switch ProcessInfo.processInfo.thermalState {
+    case .nominal:
+      return .nominal
+    case .fair:
+      return .fair
+    case .serious:
+      return .serious
+    case .critical:
+      return .critical
+    @unknown default:
+      return .unknown
+    }
+  }
+
+  func getThermalHeadroom(forecastSeconds: Double) -> Double {
+    return -1
   }
 
   /// `phys_footprint` is the value jetsam and Xcode's memory gauge use; `resident_size` excludes compressed memory.
@@ -1137,12 +1173,22 @@ final class DeviceInfo: HybridDeviceInfoSpec {
     return listen(to: locationEnabledEvents, listener)
   }
 
+  func addThermalStateListener(listener: any Callback<ThermalState, Void>) throws -> any Callback<(), Void> {
+    return listen(to: thermalStateEvents, listener)
+  }
+
+  func addMemoryPressureListener(listener: any Callback<MemoryPressureLevel, Void>) throws -> any Callback<(), Void> {
+    return listen(to: memoryPressureEvents, listener)
+  }
+
   func dispose() {
     powerEvents.removeAll()
     lowPowerModeEvents.removeAll()
     headphonesEvents.removeAll()
     brightnessEvents.removeAll()
     locationEnabledEvents.removeAll()
+    thermalStateEvents.removeAll()
+    memoryPressureEvents.removeAll()
   }
 
   /// The returned closure keeps this instance alive, so the subscription lasts as long as JS can end it.

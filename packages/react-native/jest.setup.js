@@ -85,6 +85,9 @@ const fakeDeviceInfo = {
   getBrightness: () => 0.8,
   getFontScale: () => 1,
   getUsedMemory: () => 134217728,
+  getAvailableMemory: () => 2147483648,
+  getThermalState: () => 'nominal',
+  getThermalHeadroom: () => -1,
   getFreeDiskStorage: () => 51539607552,
   getFreeDiskStorageOld: () => 51539607552,
   getUptime: () => 3600000,
@@ -117,6 +120,8 @@ const fakeDeviceInfo = {
   addHeadphonesListener: () => () => {},
   addBrightnessListener: () => () => {},
   addLocationEnabledListener: () => () => {},
+  addThermalStateListener: () => () => {},
+  addMemoryPressureListener: () => () => {},
 
   // async methods
   getInstallEnvironment: () => Promise.resolve('testFlight'),

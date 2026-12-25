@@ -57,7 +57,8 @@ These members belong to `DeviceInfoModule`. Parentheses identify methods; entrie
 | Read identifiers | `uniqueId`, `manufacturer`, `deviceName` | [Core Device Information](/api/device-info#core-device-information-9-apis) |
 | Check hardware | `isTablet`, `isEmulator`, `isCameraPresent`, `isPinOrFingerprintSet` | [Device Capabilities](/api/device-info#device-capabilities-7-apis) |
 | Read display information | `getHasNotch()`, `getHasDynamicIsland()`, `getIsLandscape()`, `getBrightness()` | [Display & Screen](/api/device-info#display--screen-7-apis) |
-| Read memory and storage | `totalMemory`, `getUsedMemory()`, `totalDiskCapacity`, `getFreeDiskStorage()` | [System Resources](/api/device-info#system-resources-7-apis) |
+| Read memory and storage | `totalMemory`, `getUsedMemory()`, `totalDiskCapacity`, `getFreeDiskStorage()` | [System Resources](/api/device-info#system-resources-10-apis) |
+| Check heat and memory | `getThermalState()`, `getThermalHeadroom()`, `getAvailableMemory()` | [System Resources](/api/device-info#system-resources-10-apis) |
 | Read battery state | `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()` | [Battery & Power](/api/device-info#battery--power-4-apis) |
 | Read app metadata | `version`, `buildNumber`, `bundleId`, `getFirstInstallTime()` | [Application Metadata](/api/device-info#application-metadata-9-apis) |
 | Read network information | `getIpAddress()`, `getIpAddressSync()`, `getMacAddress()` | [Network](/api/device-info#network-6-apis) |

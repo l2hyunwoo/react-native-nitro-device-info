@@ -11,6 +11,7 @@ typealias Observe = (_ onSignal: @escaping () -> Void) -> () -> Void
 /// when its JS runtime is destroyed, which is the only teardown signal a HybridObject gets.
 final class EventSource<Value: Equatable> {
   private let read: () -> Value?
+  private let isEqual: (Value, Value) -> Bool
   private let observe: Observe
   /// Signals leave the posting thread before the value is read: AVAudioSession posts from a queue of
   /// its own, and `locationServicesEnabled()` must not run on main. Every source has its own queue, so
@@ -29,10 +30,12 @@ final class EventSource<Value: Equatable> {
   init(
     readMayBlock: Bool = false,
     read: @escaping () -> Value?,
+    isEqual: @escaping (Value, Value) -> Bool = (==),
     observe: @escaping Observe
   ) {
     self.readMayBlock = readMayBlock
     self.read = read
+    self.isEqual = isEqual
     self.observe = observe
   }
 
@@ -98,7 +101,7 @@ final class EventSource<Value: Equatable> {
     guard connection == self.connection else { return }
     defer { last = value }
     // The first value after connecting is not a change.
-    guard let last = last, last != value else { return }
+    guard let last = last, !isEqual(last, value) else { return }
     listeners.forEach { $0.call(value) }
   }
 }
@@ -109,6 +112,14 @@ func observeNotifications(_ names: Notification.Name...) -> Observe {
       NotificationCenter.default.addObserver(forName: $0, object: nil, queue: nil) { _ in onSignal() }
     }
     return { observers.forEach { NotificationCenter.default.removeObserver($0) } }
+  }
+}
+
+/// iOS posts the notification only to a process that read `thermalState` before it registered.
+func observeThermalState() -> Observe {
+  return { onSignal in
+    _ = ProcessInfo.processInfo.thermalState
+    return observeNotifications(ProcessInfo.thermalStateDidChangeNotification)(onSignal)
   }
 }
 

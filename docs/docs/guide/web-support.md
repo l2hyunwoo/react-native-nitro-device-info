@@ -75,7 +75,8 @@ than throwing.
 - All Android `Build.*` fields (`androidId`, `serialNumber`, `fingerprint`,
   `board`, `bootloader`, `apiLevel`, `securityPatch`, …)
 - Carrier / MCC / MNC information
-- Disk capacity and used-memory figures
+- Disk capacity, used-memory, and available-memory figures
+- Thermal state (`"unknown"`) and thermal headroom (`-1`)
 - Headphone, location, notch, and Dynamic Island checks
 - Airplane mode: `getIsAirplaneMode()` returns `false`; browsers cannot determine this state
 - Integrity checks — `isDeviceCompromised()` returns `false`

@@ -14,6 +14,8 @@ import type {
   DeviceInfo,
   PowerState,
   HeadphonesState,
+  ThermalState,
+  MemoryPressureLevel,
   BatteryState,
   DeviceType,
   NavigationMode,
@@ -77,6 +79,22 @@ interface HeadphonesState {
   /** Whether Bluetooth headphones are connected */
   bluetooth: boolean;
 }
+```
+
+### ThermalState {#thermalstate}
+
+기기의 발열 상태입니다. 값의 의미는 [`getThermalState()`](./device-info.md#getthermalstate-thermalstate)를 참고하세요.
+
+```typescript
+type ThermalState = 'nominal' | 'fair' | 'serious' | 'critical' | 'unknown';
+```
+
+### MemoryPressureLevel {#memorypressurelevel}
+
+시스템이 메모리를 비우라고 요청하는 단계입니다. [`addMemoryPressureListener()`](./device-info.md#addmemorypressurelistener)의 리스너가 받습니다.
+
+```typescript
+type MemoryPressureLevel = 'moderate' | 'critical';
 ```
 
 ### BatteryState {#batterystate}

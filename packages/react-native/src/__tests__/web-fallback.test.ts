@@ -30,6 +30,22 @@ describe('web fallback: DeviceInfo.web', () => {
     expect(webDeviceInfo.getAvailableLocationProviders()).toEqual([]);
   });
 
+  it('has no thermal or memory pressure information', () => {
+    expect(webDeviceInfo.getThermalState()).toBe('unknown');
+    expect(webDeviceInfo.getThermalHeadroom(10)).toBe(-1);
+    expect(webDeviceInfo.getAvailableMemory()).toBe(-1);
+    const listener = jest.fn();
+    const unsubscribes = [
+      webDeviceInfo.addThermalStateListener(listener),
+      webDeviceInfo.addMemoryPressureListener(listener),
+    ];
+    unsubscribes.forEach((unsubscribe) => {
+      unsubscribe();
+      unsubscribe();
+    });
+    expect(listener).not.toHaveBeenCalled();
+  });
+
   it('implements the HybridObject base members', () => {
     expect(webDeviceInfo.toString()).toBe('[HybridObject DeviceInfo]');
     expect(webDeviceInfo.equals(webDeviceInfo)).toBe(true);
