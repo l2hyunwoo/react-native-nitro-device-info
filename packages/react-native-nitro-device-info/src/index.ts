@@ -5,6 +5,7 @@ import type {
   NitroDeviceType,
   BatteryState,
   NavigationMode,
+  InstallEnvironment,
 } from './DeviceInfo.nitro';
 
 export type DeviceType = NitroDeviceType;
@@ -86,7 +87,13 @@ export const DeviceInfoModule: DeviceInfo = new Proxy({} as DeviceInfo, {
   },
 });
 
-export type { DeviceInfo, PowerState, BatteryState, NavigationMode };
+export type {
+  DeviceInfo,
+  PowerState,
+  BatteryState,
+  NavigationMode,
+  InstallEnvironment,
+};
 
 // Re-export React hooks for runtime monitoring
 export {

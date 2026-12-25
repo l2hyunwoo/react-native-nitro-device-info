@@ -60,6 +60,7 @@ const MEMBERS: Record<Member, readonly unknown[] | null> = {
   getHasGms: [],
   getHasHms: [],
   getHasNotch: [],
+  getInstallEnvironment: [],
   getInstallReferrer: [],
   getIpAddress: [],
   getIpAddressSync: [],

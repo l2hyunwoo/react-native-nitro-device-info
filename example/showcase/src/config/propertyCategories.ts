@@ -481,6 +481,14 @@ export const PROPERTY_CONFIGS: Omit<DeviceProperty, 'value' | 'errorState'>[] = 
     isSync: false,
   },
   {
+    key: 'getInstallEnvironment',
+    label: 'Install Environment',
+    category: PropertyCategory.ADVANCED_FEATURES,
+    type: PropertyType.STRING,
+    platform: PlatformAvailability.IOS_ONLY,
+    isSync: false,
+  },
+  {
     key: 'getInstallReferrer',
     label: 'Install Referrer',
     category: PropertyCategory.ADVANCED_FEATURES,
