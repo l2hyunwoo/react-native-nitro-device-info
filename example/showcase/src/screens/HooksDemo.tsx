@@ -16,6 +16,7 @@ import {
   useIsWiredHeadphonesConnected,
   useIsBluetoothHeadphonesConnected,
   useBrightness,
+  type ChargingState,
   type MemoryPressureLevel,
   type ThermalState,
 } from '@nitro-device-info/react-native';
@@ -119,6 +120,30 @@ function useLocationEnabled(): boolean | null {
   return enabled;
 }
 
+function useChargingState(): ChargingState | null {
+  const [state, setState] = useState<ChargingState | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = DeviceInfoModule.addChargingStateListener(setState);
+    setState(DeviceInfoModule.getChargingState());
+    return unsubscribe;
+  }, []);
+
+  return state;
+}
+
+function useRefreshRate(): number | null {
+  const [refreshRate, setRefreshRate] = useState<number | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = DeviceInfoModule.addRefreshRateListener(setRefreshRate);
+    setRefreshRate(DeviceInfoModule.getRefreshRate());
+    return unsubscribe;
+  }, []);
+
+  return refreshRate;
+}
+
 function useThermalState(): ThermalState | null {
   const [state, setState] = useState<ThermalState | null>(null);
 
@@ -159,6 +184,8 @@ export default function HooksDemo() {
 
   const brightness = useBrightness();
   const locationEnabled = useLocationEnabled();
+  const chargingState = useChargingState();
+  const refreshRate = useRefreshRate();
   const thermalState = useThermalState();
   const memoryRequests = useMemoryRequests();
 
@@ -238,6 +265,12 @@ export default function HooksDemo() {
             label="Enabled"
             value={locationEnabled === null ? 'Loading...' : locationEnabled ? 'Yes' : 'No'}
           />
+        </Card>
+
+        <Card title="🔌 Charging and Refresh Rate (event listeners)">
+          <Row label="Charging Status" value={chargingState?.status ?? 'Loading...'} />
+          <Row label="Power Source" value={chargingState?.powerSource ?? 'Loading...'} />
+          <Row label="Refresh Rate" value={refreshRate === -1 ? 'Not supported on iOS' : `${refreshRate} Hz`} />
         </Card>
 
         <Card title="🌡️ Thermal and Memory (event listeners)">

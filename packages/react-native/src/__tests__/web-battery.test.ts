@@ -116,6 +116,40 @@ describe('web battery readings', () => {
     expect(battery.listeners).toHaveLength(0);
   });
 
+  it('reports charging changes but not level changes', async () => {
+    const battery = fakeBattery();
+    const device = load({ getBattery: () => Promise.resolve(battery) });
+    const early = jest.fn();
+    const removeEarly = device.addChargingStateListener(early);
+    await new Promise(resolve => setImmediate(resolve));
+    const onBattery = { status: 'discharging', powerSource: 'battery' };
+    expect(early.mock.calls).toEqual([[onBattery]]);
+    expect(device.getChargingState()).toEqual(onBattery);
+    removeEarly();
+
+    const listener = jest.fn();
+    const remove = device.addChargingStateListener(listener);
+    const change = (type: string, values: object) => {
+      Object.assign(battery, values);
+      battery.listeners.filter(([t]) => t === type).forEach(([, fn]) => fn());
+    };
+    change('levelchange', { level: 0.5 });
+    expect(listener).not.toHaveBeenCalled();
+    change('chargingchange', { charging: true });
+    change('levelchange', { level: 0.6 });
+    change('levelchange', { level: 1 });
+    change('chargingchange', { charging: false });
+    expect(listener.mock.calls).toEqual([
+      [{ status: 'charging', powerSource: 'external' }],
+      [{ status: 'full', powerSource: 'external' }],
+      [onBattery],
+    ]);
+
+    remove();
+    remove();
+    expect(battery.listeners).toHaveLength(0);
+  });
+
   it('does not connect when unsubscribed before the battery is ready', async () => {
     const battery = fakeBattery();
     const device = load({ getBattery: () => Promise.resolve(battery) });

@@ -56,6 +56,8 @@ function subscribeAll(tag: string, device = DeviceInfoModule) {
   const report = (name: string) => (value: unknown) => post(tag, name, value);
   return [
     device.addPowerStateListener(report('power')),
+    device.addChargingStateListener(report('charging')),
+    device.addRefreshRateListener(report('refreshRate')),
     device.addLowPowerModeListener(report('lowPower')),
     device.addHeadphonesListener(report('headphones')),
     device.addBrightnessListener(report('brightness')),
@@ -112,6 +114,17 @@ const commands: Record<string, () => unknown> = {
     available: DeviceInfoModule.getAvailableMemory(),
     total: DeviceInfoModule.totalMemory,
     lowRam: DeviceInfoModule.isLowRamDevice,
+  }),
+  smallInfo: () => ({
+    charging: DeviceInfoModule.getChargingState(),
+    cycleCount: DeviceInfoModule.getBatteryCycleCount(),
+    refreshRate: DeviceInfoModule.getRefreshRate(),
+    maxRefreshRate: DeviceInfoModule.getMaxRefreshRate(),
+    performanceClass: DeviceInfoModule.mediaPerformanceClass,
+    socManufacturer: DeviceInfoModule.socManufacturer,
+    socModel: DeviceInfoModule.socModel,
+    developerOptions: DeviceInfoModule.getIsDeveloperOptionsEnabled(),
+    webView: DeviceInfoModule.getWebViewVersion(),
   }),
   referrer: () => DeviceInfoModule.getInstallReferrer(),
 };
