@@ -291,14 +291,16 @@ function parseApiMember(
   }
 
   const methodMatch = memberText.match(
-    /(\w+)\s*\(([^)]*)\)\s*:\s*([^;]+)/
+    // Greedy up to the last `):`, because a callback parameter has parentheses of its own.
+    /(\w+)\s*\(([^;]*)\)\s*:\s*([^;]+)/
   );
   if (methodMatch) {
     const [, name, paramsStr, returnType] = methodMatch;
 
     const parameters: Parameter[] = [];
     if (paramsStr.trim()) {
-      const paramParts = paramsStr.split(',');
+      // Commas inside a callback type do not separate parameters.
+      const paramParts = paramsStr.split(/,(?![^(]*\))/);
       for (const param of paramParts) {
         const paramMatch = param.trim().match(/(\w+)(\?)?:\s*(.+)/);
         if (paramMatch) {
@@ -404,7 +406,7 @@ export function parseDeviceInfoContent(
   const interfaceBody = interfaceMatch[1];
 
   // Split by JSDoc comments and member declarations
-  const memberRegex = /\/\*\*[\s\S]*?\*\/\s*(?:readonly\s+\w+:[^;]+;|\w+\s*\([^)]*\)\s*:[^;]+;)/g;
+  const memberRegex = /\/\*\*[\s\S]*?\*\/\s*(?:readonly\s+\w+:[^;]+;|\w+\s*\([^;]*\)\s*:[^;]+;)/g;
   const matches = interfaceBody.match(memberRegex);
 
   if (!matches) {

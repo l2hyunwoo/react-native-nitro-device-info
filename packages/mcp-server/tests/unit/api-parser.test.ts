@@ -111,6 +111,24 @@ describe('API Parser', () => {
     });
   });
 
+  describe('callback parameters', () => {
+    it('should parse methods that take and return functions', () => {
+      const [api] = parseDeviceInfoContent(`
+export interface DeviceInfo extends HybridObject<{}> {
+  /** Listen for changes. */
+  addPairListener(listener: (a: string, b: number) => void, limit?: number): () => void;
+}`);
+      expect(api).toMatchObject({
+        name: 'addPairListener',
+        returnType: '() => void',
+        parameters: [
+          { name: 'listener', type: '(a: string, b: number) => void' },
+          { name: 'limit', type: 'number', optional: true },
+        ],
+      });
+    });
+  });
+
   describe('JSDoc example extraction', () => {
     it('should extract examples from JSDoc', () => {
       const api = apis.find(a => a.name === 'getBatteryLevel');
