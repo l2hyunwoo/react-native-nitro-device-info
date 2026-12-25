@@ -5,13 +5,13 @@ sourceCommit: fe4734e26c07bb1ad819c34784ba0e69391db281
 
 # Device attestation API {#device-attestation-api}
 
-선택 패키지 `react-native-nitro-device-integrity`는 하드웨어 기반 **device attestation** 토큰을 발급합니다. 기기가 보낸 토큰은 서버에서 검증해야 합니다.
+선택 패키지 `@nitro-device-integrity/react-native`는 하드웨어 기반 **device attestation** 토큰을 발급합니다. 기기가 보낸 토큰은 서버에서 검증해야 합니다.
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span>
 
-이 페이지의 버전 배지는 integrity 패키지를 기준으로 합니다. npm의 [v0.1.0](https://www.npmjs.com/package/react-native-nitro-device-integrity/v/0.1.0)은 [이 소스](https://github.com/l2hyunwoo/react-native-nitro-device-info/tree/react-native-nitro-device-integrity%400.1.0/packages/react-native-nitro-device-integrity)에 해당합니다.
+이 패키지의 2.x는 prerelease이며 `next` 태그로 설치합니다. 이 페이지의 버전 배지는 1.x 패키지 `react-native-nitro-device-integrity`를 기준으로 합니다. npm의 [v0.1.0](https://www.npmjs.com/package/react-native-nitro-device-integrity/v/0.1.0)은 [이 소스](https://github.com/l2hyunwoo/react-native-nitro-device-info/tree/react-native-nitro-device-integrity%400.1.0/packages/react-native-nitro-device-integrity)에 해당합니다.
 
-[지원 여부 배지 설명](/api/#availability-badges)을 읽으세요. Pod의 대상은 iOS 14 이상, Android 모듈의 대상은 API 24 이상입니다. 의존성은 더 높은 최소 버전을 요구할 수 있습니다. 웹용 entry point는 없습니다.
+[지원 여부 배지 설명](/api/#availability-badges)을 읽으세요. 2.x 패키지에는 iOS 16.0 이상과 Android API 24 이상이 필요합니다. 배지의 iOS 버전이 더 낮아도 같습니다. 웹용 entry point는 없습니다.
 
 - **Android** → [Play Integrity API](https://developer.android.com/google/play/integrity)
 - **iOS** → [App Attest(`DCAppAttestService`)](https://developer.apple.com/documentation/devicecheck/dcappattestservice) + [DeviceCheck(`DCDevice`)](https://developer.apple.com/documentation/devicecheck/dcdevice)
@@ -45,16 +45,29 @@ sourceCommit: fe4734e26c07bb1ad819c34784ba0e69391db281
 ## 설치 {#installation}
 
 ```bash
-yarn add react-native-nitro-device-integrity react-native-nitro-modules
-npx react-native spm --yes
+yarn add @nitro-device-integrity/react-native@next \
+  react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 \
+  nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
 
-패키지의 네이티브 최소 버전은 iOS 14.0 이상과 Android API 24 이상입니다. Nitro와 React Native 의존성에 따라 높아질 수 있습니다. Play Integrity에는 Google Play Services가 필요합니다. DeviceCheck는 iOS 11부터 있지만 이 패키지는 iOS 11 설치를 지원하지 않습니다.
+Nitro는 위 버전을 정확히 설치하세요. 2.x는 iOS에서 Swift Package Manager(SPM)를 사용하며 CocoaPods를 지원하지 않습니다. 먼저 iOS deployment target을 16.0 이상으로 설정하세요. 그다음 앱 디렉터리에서 아래 명령 중 하나를 실행하세요.
+
+```bash
+# CocoaPods를 쓰는 앱: 변경 사항을 먼저 커밋한 뒤 전환
+npx react-native spm add --deintegrate --yes
+
+# 이미 SPM을 쓰는 앱
+npx react-native spm update
+```
+
+Android에서 React Native 0.89는 [설정 하나](/guide/v2#react-native-089-on-android)가 더 필요합니다. 패키지를 설치한 뒤 앱을 다시 빌드하세요. NitroUI 앱에서는 `@nitro-device-integrity/nitro-ui@next`를 대신 사용합니다.
+
+React Native 0.88 이상, iOS 16.0 이상, Android API 24 이상이 필요합니다. Play Integrity에는 Google Play Services가 필요합니다.
 
 ## API 레퍼런스 {#api-reference}
 
 ```typescript
-import { createDeviceIntegrity } from 'react-native-nitro-device-integrity';
+import { createDeviceIntegrity } from '@nitro-device-integrity/react-native';
 
 const integrity = createDeviceIntegrity();
 ```
@@ -191,7 +204,7 @@ SDK 숫자 코드를 `NETWORK_ERROR` 같은 이름으로 변환하지 않고 유
 ## 사용법 {#usage}
 
 ```typescript
-import { createDeviceIntegrity } from 'react-native-nitro-device-integrity';
+import { createDeviceIntegrity } from '@nitro-device-integrity/react-native';
 
 const integrity = createDeviceIntegrity();
 

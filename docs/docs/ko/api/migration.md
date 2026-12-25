@@ -26,10 +26,10 @@ sourceCommit: 033f8f3082afa478ab241e18a741527175a8292d
 
 ```bash
 # Install the new library + its peer dependency
-npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
-# (or: yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8)
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
+# (or: yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887)
 
-# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm --yes)
+# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm update)
 npx react-native spm add --deintegrate --yes
 ```
 
@@ -186,9 +186,9 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 npm uninstall react-native-device-info
 
 # Install new library
-npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 
-# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm --yes)
+# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm update)
 npx react-native spm add --deintegrate --yes
 ```
 
@@ -455,7 +455,7 @@ yarn install
 "Cannot read property" 오류가 발생하면 확인하세요.
 
 1. peer dependencies `react-native-nitro-modules` 설치 여부
-2. iOS의 `npx react-native spm --yes` 실행 여부
+2. iOS의 `npx react-native spm update` 실행 여부
 3. 정리 후 빌드(`yarn android` / `yarn ios`)
 
 ### 메서드를 찾을 수 없는 경우 {#missing-methods}

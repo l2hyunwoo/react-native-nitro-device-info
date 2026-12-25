@@ -18,12 +18,12 @@ The hooks are included with `@nitro-device-info/react-native`:
 
 ```bash
 # npm
-npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 
 # yarn
-yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 
-# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm --yes)
+# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm update)
 npx react-native spm add --deintegrate --yes
 ```
 

@@ -18,3 +18,8 @@ package versions even when Yarn installs patched code.
   private response with `max-stale` without this patch.
 
 The documentation site uses Rspress 2 and no longer depends on either package.
+
+## Build patch
+
+`react-native-nitro-modules` `1.0.0-nightly.145.g8bde43445887`: add the C++ flags that React Native 0.89 needs on
+Android. It applies only to this repository. Remove it when a Nitro release sets the flags.

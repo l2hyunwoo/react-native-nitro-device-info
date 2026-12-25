@@ -4,10 +4,10 @@ Device information for React Native on Nitro v1. Includes device, battery, netwo
 
 ```sh
 npm install @nitro-device-info/react-native@next \
-  react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 \
-  nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+  react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 \
+  nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
 
-Nitro v1 builds iOS with Swift Package Manager. Set the iOS deployment target to 16.0 or later, run `npx react-native spm add --deintegrate --yes` in the app directory to convert a CocoaPods app (or `npx react-native spm --yes` if the app already uses Swift Package Manager), and rebuild the native app. Android supports API 24 and later. React Native 0.88.0 or later is required. For Expo, add `"@nitro-device-info/react-native"` to `plugins` in `app.json` and run a prebuild.
+Nitro v1 builds iOS with Swift Package Manager. Set the iOS deployment target to 16.0 or later, run `npx react-native spm add --deintegrate --yes` in the app directory to convert a CocoaPods app (or `npx react-native spm update` if the app already uses Swift Package Manager), and rebuild the native app. Android supports API 24 and later. React Native 0.88.0 or later is required. On Android, React Native 0.89 needs [one temporary Gradle setting](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md#react-native-089-on-android). For Expo, add `"@nitro-device-info/react-native"` to `plugins` in `app.json` and run a prebuild.
 
 See the [2.x guide](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md) for the version table, the NitroUI package, and migration from 1.x. See the [API documentation](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/) for method signatures and platform support.
