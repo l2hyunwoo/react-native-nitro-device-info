@@ -23,8 +23,8 @@ npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.
 # yarn
 yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 
-# iOS: set up the Swift packages
-npx react-native spm --yes
+# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm --yes)
+npx react-native spm add --deintegrate --yes
 ```
 
 ## Update intervals and initial values
