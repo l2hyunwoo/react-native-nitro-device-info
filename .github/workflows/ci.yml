@@ -7,6 +7,12 @@ on:
     branches: [v2]
   # The 2.x release workflow runs these checks before it publishes.
   workflow_call:
+    inputs:
+      full_validation:
+        description: Run every check for a release
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: read
@@ -26,19 +32,21 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
-      ios: ${{ github.event_name != 'pull_request' || steps.filter.outputs.ios == 'true' }}
-      android: ${{ github.event_name != 'pull_request' || steps.filter.outputs.android == 'true' }}
-      nitro_ui: ${{ github.event_name != 'pull_request' || steps.filter.outputs.nitro_ui == 'true' }}
+      ios: ${{ inputs.full_validation || github.event_name != 'pull_request' || steps.filter.outputs.ios == 'true' }}
+      android: ${{ inputs.full_validation || github.event_name != 'pull_request' || steps.filter.outputs.android == 'true' }}
+      nitro_ui: ${{ inputs.full_validation || github.event_name != 'pull_request' || steps.filter.outputs.nitro_ui == 'true' }}
+      validated_by_release: ${{ steps.release.outputs.validated == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       # Each filter lists what cannot affect the jobs, so an unknown path runs them.
       - name: Filter paths
         id: filter
-        if: ${{ github.event_name == 'pull_request' }}
+        if: ${{ !inputs.full_validation && github.event_name == 'pull_request' }}
         uses: dorny/paths-filter@7b450fff21473bca461d4b92ce414b9d0420d706 # v4.0.2
         with:
           predicate-quantifier: every
@@ -104,6 +112,18 @@ jobs:
               - '!.yarn/**'
               - '!.yarnrc.yml'
               - '!packages/mcp-server/**'
+
+      # The Release workflow validates a new version commit, iOS included, before it publishes.
+      # On any error, build iOS here too.
+      - name: Check whether Release validates this commit
+        id: release
+        if: ${{ !inputs.full_validation && github.event_name == 'push' && github.ref == 'refs/heads/v2' }}
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          validated=$(node scripts/release.cjs validated-by-release "$BEFORE") || validated=false
+          echo "Validated by Release: $validated"
+          echo "validated=$validated" >> "$GITHUB_OUTPUT"
 
   lint:
     name: Lint
@@ -255,7 +275,7 @@ jobs:
   build-ios:
     name: Build iOS
     needs: changes
-    if: ${{ needs.changes.outputs.ios == 'true' || needs.changes.outputs.nitro_ui == 'true' }}
+    if: ${{ (needs.changes.outputs.ios == 'true' || needs.changes.outputs.nitro_ui == 'true') && needs.changes.outputs.validated_by_release != 'true' }}
     runs-on: xcode-27
     timeout-minutes: 90
     steps:
@@ -421,4 +441,8 @@ jobs:
       - name: Require every job to pass or be out of scope
         env:
           NEEDS: ${{ toJSON(needs) }}
-        run: jq -e '.changes.result == "success" and all(.[]; .result == "success" or .result == "skipped")' <<< "$NEEDS"
+          # A release publishes after this job, so nothing may be skipped there.
+          FULL: ${{ inputs.full_validation == true }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e --argjson full "$FULL" '.changes.result == "success" and all(.[]; .result == "success" or (.result == "skipped" and ($full | not)))' <<< "$NEEDS"

@@ -24,6 +24,7 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
 ### Working In This Directory
 - CI uses SHA-pinned `dorny/paths-filter` for change detection: `library`, `integrity`, `mcp-server`, `docs`, `deps`. MCP also tracks both bundled Nitro specs, documentation, and the root README. Shared scripts, Changesets, and release workflow changes trigger dependency checks.
 - Reusable CI defaults `full_validation` to true so manual releases run every native and archive check.
+- A push to `v2` that adds an unpublished version skips `build-ios` in CI, because `release-next.yml` validates the same commit and publishes only after that validation passes. `scripts/release.cjs validated-by-release` decides; any error runs the iOS build. With `full_validation`, `CI gate` also fails on skipped jobs.
 - Workflows use Node.js 22 and `yarn install --immutable`. Release jobs follow the Node.js 22 release line and pin npm 11.5.1; the CLI enforces Node.js 22.14.0+ and npm 11.5.1+.
 - CI jobs (triggered on push to main/develop and PRs):
   - **lint**: oxlint + TypeScript typecheck (runs when library, mcp-server, or deps change)

@@ -9,6 +9,7 @@ const {
   publish,
   readRegistry,
   sync,
+  validatedByRelease,
 } = require('./release.cjs');
 
 const sha = '1234567890abcdef1234567890abcdef12345678';
@@ -599,4 +600,43 @@ test('the MCP server releases on its own version line', async (t) => {
   for (const [, name] of entries) rerun.versions.set(name, { '2.0.0-next.2': {} });
   rerun.versions.set(server, { '2.0.0-next.0': {} });
   assert.deepEqual((await prepare(rerun.root, rerun.output, rerun)).packages, []);
+});
+
+test('CI leaves only commits that Release validates to Release', async (t) => {
+  const f = fixture(t);
+  const [[directory, name]] = entries;
+  let previous = '0.9.0';
+  const runner = (command, args) => {
+    assert.equal(command, 'git');
+    assert.equal(args[0], 'show');
+    assert.ok(args[1].startsWith(`${sha}:packages/`));
+    return JSON.stringify({
+      version: args[1].includes(`/${directory}/`) ? previous : '1.0.0',
+    });
+  };
+  const check = (options) =>
+    validatedByRelease(f.root, sha, { ...f, runner, ...options });
+
+  assert.equal(await check(), true, 'A new unpublished version');
+
+  previous = '1.0.0';
+  assert.equal(await check(), false, 'Unpublished, but not from this push');
+  previous = '0.9.0';
+
+  const changesets = path.join(f.root, '.changeset');
+  fs.mkdirSync(changesets);
+  fs.writeFileSync(path.join(changesets, 'README.md'), '');
+  assert.equal(await check(), true, 'The changeset README is not pending');
+  fs.writeFileSync(path.join(changesets, 'pending.md'), '');
+  assert.equal(await check(), false, 'Release only updates the version PR');
+  fs.rmSync(path.join(changesets, 'pending.md'));
+
+  f.versions.set(name, { '1.0.0': {} });
+  assert.equal(await check(), false, 'Already published, such as a revert');
+
+  const registry = async () => {
+    throw new Error('Registry lookup failed');
+  };
+  await assert.rejects(check({ registry }), /Registry lookup failed/);
+  await assert.rejects(validatedByRelease(f.root, '', { ...f, runner }));
 });
