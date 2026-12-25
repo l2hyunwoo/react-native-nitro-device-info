@@ -202,7 +202,9 @@ function android() {
       ['location off', () => shell('cmd location set-location-enabled false'), { location: (v) => v === false }],
       ['location on', () => shell('cmd location set-location-enabled true'), { location: (v) => v === true }],
       ['headphones in', () => plug(1),
-        { headphones: (v) => v.wired, useIsHeadphonesConnected: (v) => v, useIsWiredHeadphonesConnected: (v) => v }],
+        { headphones: (v) => v.wired, useIsHeadphonesConnected: (v) => v, useIsWiredHeadphonesConnected: (v) => v },
+        // The low battery sound is still playing, and the audio server switches routes slowly during playback.
+        () => sleep(4000)],
       ['headphones out', () => plug(0),
         { headphones: (v) => !v.wired, useIsHeadphonesConnected: (v) => !v, useIsWiredHeadphonesConnected: (v) => !v }],
     ],
