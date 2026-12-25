@@ -107,4 +107,101 @@ describe('migrate CLI', () => {
       "import '@nitro-device-info/react-native/compat';\n"
     );
   });
+
+  describe('--from-1x', () => {
+    const source = [
+      "import { DeviceInfoModule } from 'react-native-nitro-device-info';",
+      "import type { PowerState } from 'react-native-nitro-device-info';",
+      'export { getModel } from "react-native-nitro-device-info/compat";',
+      "const Expo = require('react-native-nitro-device-info/compat/expo');",
+      "const lazy = import('react-native-nitro-device-info');",
+      "import 'react-native-nitro-device-info-extra';",
+      "const id = DeviceInfoModule.androidId === 'unknown' ? null : 1;",
+      'if (DeviceInfoModule.getBatteryLevel() < 0) hide();',
+      'if (-1 !== DeviceInfoModule.maxMemory) show();',
+      'const mouse = DeviceInfoModule.isMouseConnected;',
+      'const { model } = DeviceInfoModule;',
+      'track(DeviceInfoModule.deviceId);',
+      'const board = DeviceInfoModule.board;',
+      'const model2 = { model: 1 };',
+    ].join('\n');
+    const migrated = source.replace(
+      /react-native-nitro-device-info(?!-extra)/g,
+      '@nitro-device-info/react-native'
+    );
+    const lines = (output: string) =>
+      [...output.matchAll(/app\.ts:(\d+) — `(\w+)`/g)].map((match) => [
+        Number(match[1]),
+        match[2],
+      ]);
+    const toCheck = [
+      [7, 'androidId'],
+      [8, 'getBatteryLevel'],
+      [9, 'maxMemory'],
+      [10, 'isMouseConnected'],
+      [11, 'model'],
+      [12, 'deviceId'],
+    ];
+
+    it('rewrites only import paths and lists the lines to check', () => {
+      fs.writeFileSync(path.join(project, 'app.ts'), source);
+
+      const first = migrate('--from-1x');
+      expect(read('app.ts')).toBe(migrated);
+      expect(first).toMatch(/Files changed: +1\n/);
+      expect(first).toMatch(/Specifiers rewritten: +5\n/);
+      expect(lines(first)).toEqual(toCheck);
+
+      const second = migrate('--from-1x');
+      expect(read('app.ts')).toBe(migrated);
+      expect(second).toMatch(/Files changed: +0\n/);
+      expect(lines(second)).toEqual(toCheck);
+    });
+
+    it('reports nothing in files that use only compat', () => {
+      fs.writeFileSync(
+        path.join(project, 'app.ts'),
+        "import { getBatteryLevelSync } from 'react-native-nitro-device-info/compat';\nif (getBatteryLevelSync() === -1 || androidId === 'unknown') {}\n"
+      );
+      expect(migrate('--from-1x')).toMatch(/Lines to check \(not changed\): 0\n/);
+    });
+  });
+});
+
+describe('the list of APIs that 2.x changes', () => {
+  const root = path.join(__dirname, '../../../..');
+  const { UNDEFINED_APIS, REMOVED_APIS, MODEL_APIS } = require('../../bin/from-1x');
+  const sorted = (names: Iterable<string>) => [...new Set(names)].sort();
+  const all = [...UNDEFINED_APIS, ...REMOVED_APIS, ...Object.keys(MODEL_APIS)];
+
+  it.each(['docs/docs/guide/v2.md', 'docs/docs/ko/guide/v2.md'])(
+    'matches the table in %s',
+    (file) => {
+      const guide = fs.readFileSync(path.join(root, file), 'utf8');
+      const table = guide
+        .slice(guide.indexOf('{#values-that-changed}'))
+        .split('\n')
+        .filter((line) => line.startsWith('|'))
+        .slice(2, 13);
+      const names = table.flatMap((row) =>
+        [...row.split('|')[2]!.matchAll(/`(\w+)`/g)].map((match) => match[1]!)
+      );
+      expect(sorted(names)).toEqual(
+        sorted(all.filter((name) => name !== 'batteryLevel'))
+      );
+    }
+  );
+
+  it('matches the public API changes', () => {
+    const changes = JSON.parse(
+      fs.readFileSync(path.join(root, 'scripts/public-api-changes.json'), 'utf8')
+    );
+    const members = Object.keys(changes).flatMap(
+      (key) => key.match(/^\. > (?:DeviceInfo|PowerState) > .* > (\w+)$/)?.[1] ?? []
+    );
+    // getPowerState changes through its return type, the model values only at run time.
+    expect(sorted(members)).toEqual(
+      sorted([...UNDEFINED_APIS, ...REMOVED_APIS].filter((name) => name !== 'getPowerState'))
+    );
+  });
 });
