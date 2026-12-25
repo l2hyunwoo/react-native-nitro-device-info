@@ -124,6 +124,8 @@ jobs:
     # Merging the version PR leaves no changesets and unpublished versions, which releases automatically.
     if: needs.version.outputs.release == 'true'
     uses: ./.github/workflows/ci.yml
+    with:
+      full_validation: true
     permissions:
       contents: read
 

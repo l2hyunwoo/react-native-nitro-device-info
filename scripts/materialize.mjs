@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Copies the shared sources in packages/core into each host package.
+// Copies the shared sources in packages/core into each host package and lists the Swift files in Package.swift.
 // Usage: node scripts/materialize.mjs [--check]
-// --check exits 1 when a copy is missing or differs from its source, without writing.
+// --check exits 1 when a copy or a list is out of date, without writing.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +40,19 @@ for (const source of shared.flatMap((d) => files(join(core, d)))) {
       writeFileSync(target, expected);
     }
   }
+}
+for (const host of hosts) {
+  const dir = join(root, 'packages', host);
+  const manifest = join(dir, 'Package.swift');
+  const current = readFileSync(manifest, 'utf8');
+  const sources = files(join(dir, 'ios')).filter((f) => f.endsWith('.swift')).map((f) => relative(dir, f)).sort();
+  const list = `let iosSources: [String] = [\n${sources.map((f) => `  "${f}",\n`).join('')}]\n`;
+  const pattern = /^let iosSources: \[String\] = \[[^\]]*\]\n/m;
+  if (!pattern.test(current)) throw new Error(`${relative(root, manifest)} has no iosSources list`);
+  const expected = current.replace(pattern, list);
+  if (current === expected) continue;
+  if (check) stale.push(relative(root, manifest));
+  else writeFileSync(manifest, expected);
 }
 if (stale.length) {
   console.error(

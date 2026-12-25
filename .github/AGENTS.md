@@ -24,11 +24,12 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
 ### Working In This Directory
 - CI uses SHA-pinned `dorny/paths-filter` for change detection: `library`, `integrity`, `mcp-server`, `docs`, `deps`. MCP also tracks both bundled Nitro specs, documentation, and the root README. Shared scripts, Changesets, and release workflow changes trigger dependency checks.
 - Reusable CI defaults `full_validation` to true so manual releases run every native and archive check.
+- A push to `v2` that adds an unpublished version skips `build-ios` in CI, because `release-next.yml` validates the same commit and publishes only after that validation passes. `scripts/release.cjs validated-by-release` decides; any error runs the iOS build. With `full_validation`, `CI gate` also fails on skipped jobs.
 - Workflows use Node.js 22 and `yarn install --immutable`. Release jobs follow the Node.js 22 release line and pin npm 11.5.1; the CLI enforces Node.js 22.14.0+ and npm 11.5.1+.
 - CI jobs (triggered on push to main/develop and PRs):
   - **lint**: oxlint + TypeScript typecheck (runs when library, mcp-server, or deps change)
   - **build**: TypeScript build via `yarn prepare`, verifies `lib/module`, `lib/typescript`, `nitrogen/generated` outputs
-  - **build-ios**: Swift package setup (`react-native spm`) + xcodebuild on `xcode-27` (showcase app, Debug config, iphonesimulator)
+  - **build-ios**: Swift package setup (`react-native spm`) + xcodebuild on `xcode-27` (showcase app, Debug config, iphonesimulator), then the NitroUI example. Each host builds only when its files change; a failed React Native build does not stop the NitroUI build
   - **build-android**: ktlint check + Gradle assembleDebug on `ubuntu-26.04` (Java 17 temurin)
   - **validate-package**: build and pack all three public packages; run release/checker tests, archive validation, isolated Expo/MCP smoke checks, and web package regressions
   - **build-integrity**: native iOS/Android example builds; Swift regressions in the iOS job and Gradle JUnit provider regressions in the Android job. Gradle supplies Kotlin; no standalone compiler installation is needed.

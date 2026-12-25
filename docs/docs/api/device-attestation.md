@@ -1,13 +1,13 @@
 # Device Attestation API
 
 **Server-verifiable, hardware-backed** device attestation via the opt-in package
-`react-native-nitro-device-integrity`.
+`@nitro-device-integrity/react-native`.
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span>
 
-The version badges on this page refer to the integrity package. [v0.1.0 on npm](https://www.npmjs.com/package/react-native-nitro-device-integrity/v/0.1.0) corresponds to [this source](https://github.com/l2hyunwoo/react-native-nitro-device-info/tree/react-native-nitro-device-integrity%400.1.0/packages/react-native-nitro-device-integrity).
+2.x of this package is a prerelease with the `next` tag. The version badges on this page refer to the 1.x package, `react-native-nitro-device-integrity`. [v0.1.0 on npm](https://www.npmjs.com/package/react-native-nitro-device-integrity/v/0.1.0) corresponds to [this source](https://github.com/l2hyunwoo/react-native-nitro-device-info/tree/react-native-nitro-device-integrity%400.1.0/packages/react-native-nitro-device-integrity).
 
-Read the [availability badge definitions](/api/#availability-badges). Its pod targets iOS 14+ and its Android module targets API 24+. Dependencies can require higher minimums. There is no web entry point.
+Read the [availability badge definitions](/api/#availability-badges). The 2.x package needs iOS 16.0+ and Android API 24+, also where a badge shows a lower iOS version. There is no web entry point.
 
 - **Android** → [Play Integrity API](https://developer.android.com/google/play/integrity)
 - **iOS** → [App Attest (`DCAppAttestService`)](https://developer.apple.com/documentation/devicecheck/dcappattestservice) + [DeviceCheck (`DCDevice`)](https://developer.apple.com/documentation/devicecheck/dcdevice)
@@ -47,16 +47,29 @@ before deciding whether to accept a protected action.
 ## Installation
 
 ```bash
-yarn add react-native-nitro-device-integrity react-native-nitro-modules
-npx react-native spm --yes
+yarn add @nitro-device-integrity/react-native@next \
+  react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 \
+  nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
 
-The package sets iOS 14.0+ and Android API 24+ as native minimums. Its Nitro and React Native dependencies can raise these minimums. Play Integrity requires Google Play Services. DeviceCheck exists from iOS 11, but this package does not support installing on iOS 11.
+Install exactly these Nitro versions. On iOS, 2.x uses Swift Package Manager (SPM) and does not support CocoaPods. First set the iOS deployment target to 16.0 or later. Then run one of these commands in the app directory:
+
+```bash
+# App that uses CocoaPods: commit your changes, then convert it
+npx react-native spm add --deintegrate --yes
+
+# App that already uses SPM
+npx react-native spm update
+```
+
+On Android, React Native 0.89 needs [one more step](/guide/v2#react-native-089-on-android). Rebuild the app after you install the package. NitroUI apps use `@nitro-device-integrity/nitro-ui@next` instead.
+
+The package needs React Native 0.88 or later, iOS 16.0+, and Android API 24+. Play Integrity requires Google Play Services.
 
 ## API Reference
 
 ```typescript
-import { createDeviceIntegrity } from 'react-native-nitro-device-integrity';
+import { createDeviceIntegrity } from '@nitro-device-integrity/react-native';
 
 const integrity = createDeviceIntegrity();
 ```
@@ -223,7 +236,7 @@ Handle the rejection without treating it as a trusted verdict.
 ## Usage
 
 ```typescript
-import { createDeviceIntegrity } from 'react-native-nitro-device-integrity';
+import { createDeviceIntegrity } from '@nitro-device-integrity/react-native';
 
 const integrity = createDeviceIntegrity();
 
