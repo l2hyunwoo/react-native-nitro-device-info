@@ -4,7 +4,7 @@
 # hooks/ (React Hooks)
 
 ## Purpose
-React hooks for polling-based runtime device monitoring. Battery and power poll every 5 seconds, low battery every 2 seconds, headphones every second, and brightness every 500 milliseconds.
+React hooks for runtime device monitoring. They subscribe to the native event listeners and never poll.
 
 ## Key Files
 
@@ -18,22 +18,22 @@ React hooks for polling-based runtime device monitoring. Battery and power poll 
 | `useIsWiredHeadphonesConnected.ts` | Hook for wired headphones |
 | `useIsBluetoothHeadphonesConnected.ts` | Hook for Bluetooth headphones |
 | `usePowerState.ts` | Hook returning PowerState object |
+| `useNativeEvent.ts` | Internal hook: subscribe, read the getter, unsubscribe on unmount |
 | `utils.ts` | Shared utilities: `LOW_BATTERY_THRESHOLD` (Android: 0.15, iOS: 0.2) |
 
 ## For AI Agents
 
 ### Working In This Directory
-- Hooks use `useState` + `useEffect` + `setInterval` with the per-hook intervals above
-- Each hook calls the corresponding sync getter from `DeviceInfoModule`
+- Every hook is built on `useNativeEvent`; do not add timers
+- Each hook passes a listener method and the matching sync getter from `DeviceInfoModule`
 - Hooks are re-exported from the main `src/index.ts`
 
 ### Testing Requirements
-- Verify hooks update state at their documented intervals
-- Test cleanup (clearInterval) on unmount
+- `src/__tests__/hooks.test.ts` covers updates, initial values, and unsubscribing on unmount
 - Verify platform-specific thresholds in utils.ts
 
 ### Common Patterns
-Initialize state without reading native APIs during render. Read the getter in `useEffect`, then poll and clear the interval on unmount. Check the individual hook implementation for initial values and unavailable results.
+Initialize state without reading native APIs during render. In the effect, subscribe first and then read the getter, so a change between the two is not lost. Check the individual hook implementation for initial values and unavailable results.
 
 ## Dependencies
 
