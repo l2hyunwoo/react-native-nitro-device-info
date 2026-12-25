@@ -87,6 +87,7 @@ const fakeDeviceInfo = {
   getUsedMemory: () => 134217728,
   getAvailableMemory: () => 2147483648,
   getThermalState: () => 'nominal',
+  getIsTabletSized: () => false,
   getThermalHeadroom: () => -1,
   getFreeDiskStorage: () => 51539607552,
   getFreeDiskStorageOld: () => 51539607552,
@@ -122,8 +123,10 @@ const fakeDeviceInfo = {
   addLocationEnabledListener: () => () => {},
   addThermalStateListener: () => () => {},
   addMemoryPressureListener: () => () => {},
+  addFoldPostureListener: () => () => {},
 
   // async methods
+  getFoldPosture: () => Promise.resolve('unknown'),
   getInstallEnvironment: () => Promise.resolve('testFlight'),
   getFirstInstallTime: () => Promise.resolve(1698249600000),
   getLastUpdateTime: () => Promise.resolve(1698336000000),

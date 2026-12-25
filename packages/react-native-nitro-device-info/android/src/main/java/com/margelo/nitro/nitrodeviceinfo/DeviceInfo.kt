@@ -93,6 +93,8 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     private val memoryPressureEvents = events.source(observeMemoryPressure())
 
+    private val foldPostureEvents = events.source(observeFoldPosture())
+
     // Private Properties & Caches
 
     private val context: Context
@@ -280,8 +282,16 @@ class DeviceInfo : HybridDeviceInfoSpec() {
     override val isTablet: Boolean
         get() {
             val smallestScreenWidthDp = context.resources.configuration.smallestScreenWidthDp
-            return smallestScreenWidthDp >= 600
+            return smallestScreenWidthDp >= TABLET_MIN_SHORT_SIDE_DP
         }
+
+    override fun getIsTabletSized(): Boolean {
+        if (isTablet) return true
+        val activity = HostContext.currentActivity ?: return false
+        return screenShortSideDp(activity) >= TABLET_MIN_SHORT_SIDE_DP
+    }
+
+    override fun getFoldPosture(): Promise<FoldPosture> = Promise.async { currentFoldPosture() }
 
     override val isEmulator: Boolean
         get() {
@@ -998,6 +1008,8 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     override fun addMemoryPressureListener(listener: (level: MemoryPressureLevel) -> Unit): () -> Unit =
         listen(memoryPressureEvents, listener)
+
+    override fun addFoldPostureListener(listener: (posture: FoldPosture) -> Unit): () -> Unit = listen(foldPostureEvents, listener)
 
     override fun dispose() {
         events.removeAll()

@@ -135,6 +135,9 @@ dependencies {
   implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
   implementation project(":react-native-nitro-modules")
 
+  // Fold posture. React Native 0.86+ already ships the same version.
+  implementation "androidx.window:window:1.5.1"
+
   // Optional: Google Play Services for hasGms() check
   compileOnly "com.google.android.gms:play-services-base:18.5.0"
 
