@@ -349,6 +349,14 @@ export const PROPERTY_CONFIGS: Omit<DeviceProperty, 'value' | 'errorState'>[] = 
     isSync: true,
   },
   {
+    key: 'apiLevelFull',
+    label: 'API Level (Full)',
+    category: PropertyCategory.PLATFORM_CAPABILITIES,
+    type: PropertyType.NUMBER,
+    platform: PlatformAvailability.ANDROID_ONLY,
+    isSync: true,
+  },
+  {
     key: 'supportedAbis',
     label: 'Supported ABIs',
     category: PropertyCategory.PLATFORM_CAPABILITIES,

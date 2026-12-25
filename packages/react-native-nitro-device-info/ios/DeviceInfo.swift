@@ -862,6 +862,10 @@ class DeviceInfo: HybridDeviceInfoSpec {
     return -1.0
   }
 
+  public var apiLevelFull: Double {
+    return -1.0
+  }
+
   var navigationMode: NavigationMode {
     return .unknown
   }

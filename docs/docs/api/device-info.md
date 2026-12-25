@@ -1038,6 +1038,27 @@ const apiLevel = DeviceInfoModule.apiLevel;
 
 **Platform**: Android only
 
+### `apiLevelFull: number`
+
+<span class="rp-badge rp-badge--warning">Unreleased</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Get Android API level with the minor version (`Build.VERSION.SDK_INT_FULL`).
+
+The value is the major version times 100000, plus the minor version. Android has minor SDK releases since Android 16, and `apiLevel` is the same for all of them. Use this value to check for an API added in a minor release. Below Android 16 (API 36) it is `apiLevel * 100000`.
+
+```typescript
+const apiLevelFull = DeviceInfoModule.apiLevelFull;
+// Android 15 → 3500000
+// Android 16 → 3600000
+// Android 16 QPR2 (36.1) → 3600001
+// iOS → -1
+
+// An API added in Android 16 QPR2 (Build.VERSION_CODES_FULL.BAKLAVA_1)
+const hasBaklava1Apis = apiLevelFull >= 3600001;
+```
+
+**Platform**: Android only
+
 ### `navigationMode: NavigationMode`
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
