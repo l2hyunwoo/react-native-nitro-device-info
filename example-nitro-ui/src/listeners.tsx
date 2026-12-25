@@ -16,7 +16,10 @@ import {
   usePowerState,
 } from '@nitro-device-info/nitro-ui';
 
-const SERVER = 'http://localhost:8135';
+// The dev server port plus 54, so apps that other checkouts left running on this machine do not
+// connect to the script. Also in scripts/listeners-e2e.mjs.
+const DEV_PORT = Number(DevBundles.getServerURL().match(/:(\d+)/)![1]);
+const SERVER = `http://localhost:${DEV_PORT + 54}`;
 
 const post = (type: string, name: string, value: unknown) =>
   fetch(`${SERVER}/event`, {
@@ -53,6 +56,8 @@ function subscribeAll(tag: string, device = DeviceInfoModule) {
   const report = (name: string) => (value: unknown) => post(tag, name, value);
   return [
     device.addPowerStateListener(report('power')),
+    device.addChargingStateListener(report('charging')),
+    device.addRefreshRateListener(report('refreshRate')),
     device.addLowPowerModeListener(report('lowPower')),
     device.addHeadphonesListener(report('headphones')),
     device.addBrightnessListener(report('brightness')),
@@ -109,6 +114,17 @@ const commands: Record<string, () => unknown> = {
     available: DeviceInfoModule.getAvailableMemory(),
     total: DeviceInfoModule.totalMemory,
     lowRam: DeviceInfoModule.isLowRamDevice,
+  }),
+  smallInfo: () => ({
+    charging: DeviceInfoModule.getChargingState(),
+    cycleCount: DeviceInfoModule.getBatteryCycleCount(),
+    refreshRate: DeviceInfoModule.getRefreshRate(),
+    maxRefreshRate: DeviceInfoModule.getMaxRefreshRate(),
+    performanceClass: DeviceInfoModule.mediaPerformanceClass,
+    socManufacturer: DeviceInfoModule.socManufacturer,
+    socModel: DeviceInfoModule.socModel,
+    developerOptions: DeviceInfoModule.getIsDeveloperOptionsEnabled(),
+    webView: DeviceInfoModule.getWebViewVersion(),
   }),
   referrer: () => DeviceInfoModule.getInstallReferrer(),
 };

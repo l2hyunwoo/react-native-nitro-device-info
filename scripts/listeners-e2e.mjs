@@ -2,9 +2,11 @@
 /**
  * Changes real system state on an emulator or simulator and checks the native listeners and hooks.
  *
- * Usage: node scripts/listeners-e2e.mjs <rn|nitro-ui> <android|ios> [--only thermal-memory]
+ * Usage: node scripts/listeners-e2e.mjs <rn|nitro-ui> <android|ios> [--only thermal-memory|small-info]
  *
  * `--only thermal-memory` leaves out the other events, whose triggers need a recent Android version.
+ * `--only small-info` checks charging, the refresh rate, and the values that have no event. It restarts the
+ * Android system on the emulator twice, to turn garbage collections off and on again.
  *
  * Install the Debug app of the host first, then serve its listeners screen:
  *   rn (in example/showcase):
@@ -17,7 +19,6 @@
  *   ANDROID_SERIAL  emulator serial (android only, required; needs a google_apis image for adb root)
  *   IOS_UDID        booted simulator UDID (ios only, required)
  *   METRO_PORT      Metro or NitroUI dev server port (default 8081)
- *   E2E_PORT        host port of this script (android only, default 8135)
  *
  * Registrations are counted with system tools, not with counters inside the library:
  * dumpsys and a heap dump on Android, lldb and heap on iOS.
@@ -31,13 +32,16 @@ import { join } from 'node:path';
 const [HOST, PLATFORM] = process.argv.slice(2);
 const APPS = { 'rn': 'nitrodeviceinfo.example', 'nitro-ui': 'com.example.nitrodeviceinfoexample' };
 const APP = APPS[HOST];
-const PORT = 8135; // Also in ListenersApp.tsx (rn) and listeners.tsx (nitro-ui).
-const HOST_PORT = Number(process.env.E2E_PORT ?? PORT);
 const METRO_PORT = process.env.METRO_PORT ?? '8081';
+const PORT = Number(METRO_PORT) + 54; // Also in ListenersApp.tsx (rn) and listeners.tsx (nitro-ui).
 const DEV_SERVER = `http://localhost:${METRO_PORT}`;
 const LIMIT_MS = 1000;
 const RELOADS = 10;
-const ONLY_THERMAL_MEMORY = process.argv.slice(4).join(' ') === '--only thermal-memory';
+const only = process.argv.slice(4).join(' ');
+const USAGE = 'Usage: node scripts/listeners-e2e.mjs <rn|nitro-ui> <android|ios> [--only thermal-memory|small-info]';
+if (!['', '--only thermal-memory', '--only small-info'].includes(only)) throw new Error(USAGE);
+const ONLY_SMALL_INFO = only === '--only small-info';
+const ALL_EVENTS = !only;
 
 const run = (cmd, args) =>
   execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -101,22 +105,21 @@ function checkSilence(label, since) {
   check(label, !late.length, late.length ? JSON.stringify(late) : '');
 }
 
-/**
- * Instances per class name in an Android heap dump: all of them and the ones in an object array.
- * A registered callback is in the array of a list. A removed one is only garbage.
- */
-function countHprofInstances(file) {
+/** The objects of an Android heap dump: what they refer to, and the garbage collection roots. */
+function readHprof(file) {
   const b = readFileSync(file);
   let p = b.indexOf(0) + 1;
   const idSize = b.readUInt32BE(p);
   p += 12;
-  const id = (at) => (idSize === 4 ? b.readUInt32BE(at) : b.readBigUInt64BE(at));
+  const id = (at) => (idSize === 4 ? b.readUInt32BE(at) : Number(b.readBigUInt64BE(at)));
   const strings = new Map();
+  const names = new Map();
   const classes = new Map();
-  const types = new Map();
-  const inArrays = new Set();
+  const instances = new Map();
+  const arrays = new Map();
+  const roots = [];
   const sizes = { 2: idSize, 4: 1, 5: 2, 6: 4, 7: 8, 8: 1, 9: 2, 10: 4, 11: 8 };
-  const roots = {
+  const rootSizes = {
     0x01: idSize, 0x02: 8, 0x03: 8, 0x04: 4, 0x05: 0, 0x06: 4, 0x07: 0, 0x08: 8, 0x89: 0,
     0x8a: 0, 0x8b: 0, 0x8c: 0, 0x8d: 0, 0x8e: 8, 0x90: 0, 0xff: 0,
   };
@@ -126,36 +129,76 @@ function countHprofInstances(file) {
     p += 9;
     const end = p + length;
     if (tag === 0x01) strings.set(id(p), b.toString('utf8', p + idSize, end));
-    else if (tag === 0x02) classes.set(id(p + 4), id(p + 8 + idSize));
+    else if (tag === 0x02) names.set(id(p + 4), id(p + 8 + idSize));
     else if (tag === 0x0c || tag === 0x1c) {
       while (p < end) {
         const sub = b[p++];
-        if (sub in roots) p += idSize + roots[sub];
-        else if (sub === 0xfe) p += 4 + idSize;
+        if (sub in rootSizes) {
+          roots.push(id(p));
+          p += idSize + rootSizes[sub];
+        } else if (sub === 0xfe) p += 4 + idSize;
         else if (sub === 0x21) {
-          const type = id(p + idSize + 4);
-          types.set(id(p), type);
+          instances.set(id(p), { type: id(p + idSize + 4), at: p + 2 * idSize + 8 });
           p += 2 * idSize + 8 + b.readUInt32BE(p + 2 * idSize + 4);
         } else if (sub === 0x22) {
-          const elements = b.readUInt32BE(p + idSize + 4);
-          p += 2 * idSize + 8;
-          for (const last = p + idSize * elements; p < last; p += idSize) inArrays.add(id(p));
+          const count = b.readUInt32BE(p + idSize + 4);
+          arrays.set(id(p), { count, at: p + 2 * idSize + 8 });
+          p += 2 * idSize + 8 + idSize * count;
         } else if (sub === 0x23) p += idSize + 9 + sizes[b[p + idSize + 8]] * b.readUInt32BE(p + idSize + 4);
         else if (sub === 0xc3) p += idSize + 9;
         else if (sub === 0x20) {
+          const type = { parent: id(p + idSize + 4), statics: [], fields: [] };
+          classes.set(id(p), type);
           p += 7 * idSize + 8;
           for (let n = b.readUInt16BE(p), i = ((p += 2), 0); i < n; i++) p += 3 + sizes[b[p + 2]];
-          for (let n = b.readUInt16BE(p), i = ((p += 2), 0); i < n; i++) p += idSize + 1 + sizes[b[p + idSize]];
-          p += 2 + b.readUInt16BE(p) * (idSize + 1);
+          for (let n = b.readUInt16BE(p), i = ((p += 2), 0); i < n; i++) {
+            if (b[p + idSize] === 2) type.statics.push(id(p + idSize + 1));
+            p += idSize + 1 + sizes[b[p + idSize]];
+          }
+          for (let n = b.readUInt16BE(p), i = ((p += 2), 0); i < n; i++, p += idSize + 1)
+            type.fields.push({ name: id(p), type: b[p + idSize] });
         } else throw new Error(`Unknown heap dump record 0x${sub.toString(16)}`);
       }
     }
     p = end;
   }
-  return (pattern, { onlyInArrays = false } = {}) => {
-    const matching = new Set([...classes].filter(([, name]) => pattern.test(strings.get(name) ?? '')).map(([type]) => type));
-    return [...types].filter(([object, type]) => matching.has(type) && (!onlyInArrays || inArrays.has(object))).length;
-  };
+  const className = (object) => strings.get(names.get(instances.get(object)?.type)) ?? '';
+  // Weak, soft, phantom and finalizer references do not keep `referent` alive.
+  function references(object) {
+    if (classes.has(object)) return [...classes.get(object).statics, classes.get(object).parent];
+    if (arrays.has(object)) {
+      const { count, at } = arrays.get(object);
+      return Array.from({ length: count }, (_, i) => id(at + i * idSize));
+    }
+    const found = [];
+    const instance = instances.get(object);
+    let at = instance?.at;
+    for (let type = classes.get(instance?.type); type; type = classes.get(type.parent)) {
+      for (const field of type.fields) {
+        if (field.type === 2 && strings.get(field.name) !== 'referent') found.push(id(at));
+        at += sizes[field.type];
+      }
+    }
+    return instance ? [...found, instance.type] : [];
+  }
+  return { instances, roots, className, references };
+}
+
+/** Counts the instances of matching classes in an Android heap dump: all of them, or the ones that no collection would free. */
+function countHprofInstances(file) {
+  const { instances, roots, className, references } = readHprof(file);
+  const held = new Set(roots);
+  const queue = [...held];
+  while (queue.length) {
+    for (const next of references(queue.pop())) {
+      if (next && !held.has(next)) {
+        held.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  return (pattern, { onlyHeld = false } = {}) =>
+    [...(onlyHeld ? held : instances.keys())].filter((object) => pattern.test(className(object))).length;
 }
 
 function android() {
@@ -242,34 +285,53 @@ function android() {
     receivers() +
     thermalListeners() -
     otherThermalListeners +
-    heap({ collect: false })(/DeviceEventsKt\$observeMemoryPressure.*callback/, { onlyInArrays: true });
+    heap({ collect: false })(/DeviceEventsKt\$observe(DefaultDisplay|MemoryPressure).*callback/, { onlyHeld: true });
+  // A finalizer also removes registrations, and React Native collects garbage on every reload of a debug build.
+  // Without collections, only the cleanup at the end of the JS runtime is left.
+  const noCollections = { 'extra-opts': '-XX:+DisableExplicitGC', heapminfree: '64m', heapmaxfree: '128m' };
+  let defaults;
+  const restartAndroid = async (options) => {
+    const set = Object.entries(options).map(([name, value]) => `setprop dalvik.vm.${name} '${value}'`);
+    shell(`stop; ${set.join('; ')}; setprop sys.boot_completed 0; start`);
+    const deadline = Date.now() + 120000;
+    while (shell('getprop sys.boot_completed').trim() !== '1') {
+      if (Date.now() > deadline) throw new Error('Android did not restart');
+      await sleep(1000);
+    }
+    await sleep(10000);
+  };
   return {
     /** Apps of the system can register listeners until this app has started. */
     ignoreOtherListeners: () => (otherThermalListeners = thermalListeners()),
-    start() {
+    async start() {
       adb('root');
       adb('wait-for-device');
-      if (!ONLY_THERMAL_MEMORY) enableHeadphones();
+      if (ONLY_SMALL_INFO) {
+        defaults = Object.fromEntries(Object.keys(noCollections).map((name) => [name, shell(`getprop dalvik.vm.${name}`).trim()]));
+        await restartAndroid(noCollections);
+      }
+      if (ALL_EVENTS) enableHeadphones();
       for (const app of Object.values(APPS)) shell(`am force-stop ${app}`);
-      server.listen(HOST_PORT);
+      server.listen(PORT);
       adb('reverse', `tcp:${METRO_PORT}`, `tcp:${METRO_PORT}`);
       // React Native would use 10.0.2.2:8081 on an emulator. NitroUI takes the server from the launch intent.
       const prefs = `<map><string name="debug_http_host">localhost:${METRO_PORT}</string></map>`;
       if (HOST === 'rn') shell(`run-as ${APP} sh -c 'mkdir -p shared_prefs; echo "${prefs.replaceAll('"', '\\"')}" > shared_prefs/${APP}_preferences.xml'`);
-      adb('reverse', `tcp:${PORT}`, `tcp:${HOST_PORT}`);
+      adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
       adb('emu', 'power', 'capacity', '80');
       adb('emu', 'power', 'ac', 'off');
       adb('emu', 'power', 'status', 'discharging');
-      if (!ONLY_THERMAL_MEMORY) shell('cmd location set-location-enabled true; settings put global low_power 0');
+      if (ALL_EVENTS) shell('cmd location set-location-enabled true; settings put global low_power 0');
       if (hasThermalStatus) thermal(0)();
       shell(`am start -n ${APP}/.MainActivity --es NitroUIDevServerURL ${DEV_SERVER}`);
     },
-    stop() {
+    async stop() {
       jack?.kill();
       adb('emu', 'power', 'ac', 'on');
       adb('emu', 'power', 'status', 'charging');
-      if (!ONLY_THERMAL_MEMORY) shell('settings put global low_power 0; cmd location set-location-enabled true');
+      if (ALL_EVENTS) shell('settings put global low_power 0; cmd location set-location-enabled true');
       if (hasThermalStatus) shell('cmd thermalservice reset');
+      if (defaults) await restartAndroid(defaults);
     },
     // [label, trigger (may return when the signal is due), listener, the values it must receive, getThermalState() afterwards]
     // The system accepts only a trim level above the previous one, and the ones from HIDDEN up only in the background.
@@ -318,9 +380,9 @@ function android() {
       ['battery level', () => adb('emu', 'power', 'capacity', '10'),
         { power: (v) => v.batteryLevel === 0.1, useBatteryLevel: (v) => v === 0.1, useBatteryLevelIsLow: (v) => v === 0.1, usePowerState: (v) => v.batteryLevel === 0.1 }],
       ['charging', () => (adb('emu', 'power', 'ac', 'on'), adb('emu', 'power', 'status', 'charging')),
-        { power: (v) => v.batteryState === 'charging', usePowerState: (v) => v.batteryState === 'charging' }],
+        { charging: (v) => v.status === 'charging' && v.powerSource === 'ac', power: (v) => v.batteryState === 'charging', usePowerState: (v) => v.batteryState === 'charging' }],
       ['unplugged', () => (adb('emu', 'power', 'ac', 'off'), adb('emu', 'power', 'status', 'discharging')),
-        { power: (v) => v.batteryState === 'unplugged', usePowerState: (v) => v.batteryState === 'unplugged' }],
+        { charging: (v) => v.status === 'discharging' && v.powerSource === 'battery', power: (v) => v.batteryState === 'unplugged', usePowerState: (v) => v.batteryState === 'unplugged' }],
       ['low power mode', () => shell('settings put global low_power 1'),
         { lowPower: (v) => v === true, power: (v) => v.lowPowerMode, usePowerState: (v) => v.lowPowerMode },
         // Android ignores Battery Saver until the whole system has seen that the device is unplugged.
@@ -341,12 +403,70 @@ function android() {
       shell('kill -USR1 $(pidof system_server); sleep 2');
       const count = heap({ collect: true });
       return {
-        registered: receivers() + count(/DeviceEventsKt\$observe(AudioDevices|ThermalStatus|MemoryPressure).*callback/),
+        registered: receivers() + count(/DeviceEventsKt\$observe(AudioDevices|DefaultDisplay|ThermalStatus|MemoryPressure).*callback/),
         instances: count(/nitrodeviceinfo[./]DeviceInfo$/),
         thermalListeners: thermalListeners() - otherThermalListeners,
       };
     },
-    expected: hasThermalStatus ? 7 : 6,
+    smallInfo: {
+      start: () => shell('dumpsys battery unplug; dumpsys battery set status 3; settings put global development_settings_enabled 0'),
+      stop: () =>
+        shell('dumpsys battery reset; settings delete system peak_refresh_rate; settings delete system min_refresh_rate; settings put global development_settings_enabled 0'),
+      initial: { status: 'discharging', powerSource: 'battery' },
+      // Each step changes one value, so the listener must be called exactly once, or not at all for a value it does not report.
+      steps: [
+        ['usb 1', { status: 'discharging', powerSource: 'usb' }],
+        ['status 2', { status: 'charging', powerSource: 'usb' }],
+        ['level 42'],
+        ['status 4', { status: 'notCharging', powerSource: 'usb' }],
+        ['status 5', { status: 'full', powerSource: 'usb' }],
+        ['usb 0', { status: 'full', powerSource: 'battery' }],
+        ['wireless 1', { status: 'full', powerSource: 'wireless' }],
+        ['wireless 0', { status: 'full', powerSource: 'battery' }],
+        ...(sdk >= 33
+          ? [
+              ['dock 1', { status: 'full', powerSource: 'dock' }],
+              ['dock 0', { status: 'full', powerSource: 'battery' }],
+            ]
+          : []),
+        ['ac 1', { status: 'full', powerSource: 'ac' }],
+        ['status 1', { status: 'unknown', powerSource: 'ac' }],
+      ].map(([setting, state]) => [`battery ${setting}`, () => shell(`dumpsys battery set ${setting}`), state]),
+      // The system setting that limits the refresh rate has no effect on older versions.
+      refreshRates: sdk >= 33 ? [30, 60] : [],
+      setRefreshRate: (rate) => shell(`settings put system min_refresh_rate ${rate}; settings put system peak_refresh_rate ${rate}`),
+      systemRefreshRate() {
+        const display = shell('dumpsys display');
+        // Older versions print only the rate of the physical display.
+        return Number((display.match(/mActiveRenderFrameRate=([\d.]+)/) ?? display.match(/PhysicalDisplayInfo\{.*? ([\d.]+) fps/))[1]);
+      },
+      expectedValues() {
+        const prop = (name) => shell(`getprop ${name}`).trim();
+        const display = shell('dumpsys display').match(/DisplayDeviceInfo\{.*/)[0];
+        const cycles = shell('dumpsys activity broadcasts').match(/CYCLE_COUNT=(\d+)/);
+        return {
+          cycleCount: sdk >= 34 ? Number(cycles[1]) : -1,
+          maxRefreshRate: Math.max(...[...display.matchAll(/fps=([\d.]+)/g)].map((m) => Math.round(m[1] * 100) / 100)),
+          performanceClass: sdk >= 31 ? Number(prop('ro.odm.build.media_performance_class') || 0) : -1,
+          socManufacturer: (sdk >= 31 && prop('ro.soc.manufacturer')) || 'unknown',
+          socModel: (sdk >= 31 && prop('ro.soc.model')) || 'unknown',
+          developerOptions: false,
+          webView: sdk >= 26 ? shell('dumpsys webviewupdate').match(/Current WebView package \(name, version\): \(\S+, (\S+)\)/)[1] : 'unknown',
+        };
+      },
+      setDeveloperOptions: (on) => shell(`settings put global development_settings_enabled ${on ? 1 : 0}`),
+      // No collection before the dump, for the same reason as `noCollections`.
+      held() {
+        const count = heap({ collect: false });
+        return {
+          Broadcasts: count(/DeviceEventsKt\$observeBroadcasts\$.*receiver/, { onlyHeld: true }),
+          DefaultDisplay: count(/DeviceEventsKt\$observeDefaultDisplay\$.*callback/, { onlyHeld: true }),
+        };
+      },
+      // Power, charging, low power mode, and location each have a receiver.
+      expectedHeld: { Broadcasts: 4, DefaultDisplay: 1 },
+    },
+    expected: hasThermalStatus ? 9 : 8,
     expectedThermalListeners: hasThermalStatus ? 1 : 0,
   };
 }
@@ -439,18 +559,120 @@ function ios() {
         instances: count(/^\s*(\d+)\s.*\bDeviceInfo\s+Swift/m),
       };
     },
-    expected: 9,
+    smallInfo: {
+      start() {},
+      stop() {},
+      initial: { status: 'unknown', powerSource: 'unknown' },
+      steps: [],
+      refreshRates: [],
+      systemRefreshRate: () => -1,
+      expectedValues() {
+        const { devices } = JSON.parse(simctl('list', 'devices', '-j'));
+        const id = Object.keys(devices).find((runtime) => devices[runtime].some((device) => device.udid === udid));
+        const { runtimeRoot } = JSON.parse(simctl('list', 'runtimes', '-j')).runtimes.find((runtime) => runtime.identifier === id);
+        return {
+          cycleCount: -1,
+          maxRefreshRate: 60,
+          performanceClass: -1,
+          socManufacturer: 'unknown',
+          socModel: 'unknown',
+          developerOptions: false,
+          webView: run('plutil', ['-extract', 'CFBundleVersion', 'raw', join(runtimeRoot, 'System/Library/Frameworks/WebKit.framework/Info.plist')]).trim(),
+        };
+      },
+      held() {
+        const observers = lldb('(id)[[NSNotificationCenter defaultCenter] debugDescription]')
+          .split(/^\{$/m)
+          .filter((observer) => observer.includes('UIDeviceBatteryStateDidChange') && observer.includes('<__NSObserver'));
+        return { UIDeviceBatteryStateDidChange: observers.length };
+      },
+      // Power and charging.
+      expectedHeld: { UIDeviceBatteryStateDidChange: 2 },
+    },
+    expected: 10,
   };
 }
 
-const platform = APP && { android, ios }[PLATFORM]?.();
-if (!platform) throw new Error('Usage: node scripts/listeners-e2e.mjs <rn|nitro-ui> <android|ios> [--only thermal-memory]');
+/** Checks charging, the refresh rate, and values without an event against what system tools report. */
+async function checkSmallInfo(small) {
+  const received = (name, since) =>
+    events.filter((e) => e.type === 'event' && e.name === name && e.at >= since);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const nothing = Object.fromEntries(Object.keys(small.expectedHeld).map((name) => [name, 0]));
 
-try {
-  platform.start();
-  if (!(await waitFor((e) => e.type === 'hello', 0, 60000))) throw new Error('The app did not start');
-  platform.ignoreOtherListeners?.();
+  const before = small.held();
+  check('nothing held before subscribing', same(before, nothing), JSON.stringify(before));
+  const start = Date.now();
+  await command('subscribe');
+  await sleep(500);
+  const { charging, refreshRate, ...values } = await command('smallInfo');
+  check('getChargingState()', same(charging, small.initial), JSON.stringify(charging));
+  check('getRefreshRate()', Math.abs(refreshRate - small.systemRefreshRate()) < 0.01, `${refreshRate}`);
+  for (const [name, expected] of Object.entries(small.expectedValues())) {
+    check(name, values[name] === expected, `${values[name]}, expected ${expected}`);
+  }
+  if (small.setDeveloperOptions) {
+    small.setDeveloperOptions(true);
+    check('developerOptions after turning them on', (await command('smallInfo')).developerOptions === true);
+  }
 
+  const checkCharging = async ([label, trigger, state]) => {
+    const start = Date.now();
+    trigger();
+    if (state) await waitFor((e) => e.type === 'event' && e.name === 'charging', start, 5000);
+    // Long enough to catch a repeated or unexpected call.
+    await sleep(700);
+    const calls = received('charging', start);
+    const ms = calls[0] && calls[0].at - start;
+    check(`${label} -> charging ${JSON.stringify(state ?? 'no event')}`,
+      same(calls.map((e) => e.value), state ? [state] : []) && !(ms >= LIMIT_MS),
+      `${ms === undefined ? 'no event' : `${ms}ms`}${calls.length > 1 ? ` ${JSON.stringify(calls)}` : ''}`);
+    if (state) {
+      const { charging } = await command('smallInfo');
+      check(`${label} -> getChargingState()`, same(charging, state), JSON.stringify(charging));
+    }
+  };
+  for (const step of small.steps) await checkCharging(step);
+
+  for (const rate of small.refreshRates) {
+    const start = Date.now();
+    small.setRefreshRate(rate);
+    const event = await waitFor((e) => e.type === 'event' && e.name === 'refreshRate' && e.value === rate, start, 5000);
+    await sleep(700);
+    const last = received('refreshRate', start).at(-1)?.value;
+    const system = small.systemRefreshRate();
+    const { refreshRate } = await command('smallInfo');
+    check(`${rate} Hz -> refreshRate`, event && event.at - start < LIMIT_MS && last === rate, event ? `${event.at - start}ms` : `last ${last}`);
+    check(`${rate} Hz -> getRefreshRate()`, refreshRate === rate && Math.abs(system - rate) < 0.01, `${refreshRate}, the system reports ${system}`);
+  }
+  if (!small.steps.length) check('no charging events', !received('charging', start).length);
+  if (!small.refreshRates.length) check('no refresh rate events', !received('refreshRate', start).length);
+
+  await command('unsubscribe');
+  await sleep(500);
+  const after = small.held();
+  check('nothing held after unsubscribing', same(after, nothing), JSON.stringify(after));
+
+  await command('subscribe');
+  for (let i = 0; i < RELOADS; i++) {
+    const at = Date.now();
+    await command('reload');
+    if (!(await waitFor((e) => e.type === 'hello', at, 30000))) throw new Error('Reload did not finish');
+    await command('subscribe');
+  }
+  await sleep(500);
+  const reloaded = small.held();
+  check(`${RELOADS} reloads hold one registration per event, without a garbage collection`,
+    same(reloaded, small.expectedHeld), JSON.stringify(reloaded));
+  // Leaves the state that the steps start from, so the first one is a change again.
+  if (small.steps.length) {
+    small.start();
+    await sleep(700);
+    await checkCharging(small.steps[0]);
+  }
+}
+
+async function checkEvents() {
   const before = platform.registrations();
   check('nothing registered before subscribing', before.registered === 0, JSON.stringify(before));
 
@@ -477,7 +699,7 @@ try {
   }
   await sleep(600);
   await platform.checkResources(() => command('resources'));
-  for (const [label, trigger, expected, prepare] of ONLY_THERMAL_MEMORY ? [] : platform.changes) {
+  for (const [label, trigger, expected, prepare] of ALL_EVENTS ? platform.changes : []) {
     // The event of a change that `prepare` makes can arrive before the trigger.
     const from = Date.now();
     await prepare?.();
@@ -554,11 +776,24 @@ try {
   await sleep(1000);
   checkSilence('no events from the ended runtime', ended);
   check('the app process survived every reload', platform.pid() === pid);
+}
+
+const platform = APP && { android, ios }[PLATFORM]?.();
+if (!platform) throw new Error(USAGE);
+
+try {
+  await platform.start();
+  if (ONLY_SMALL_INFO) platform.smallInfo.start();
+  if (!(await waitFor((e) => e.type === 'hello', 0, 60000))) throw new Error('The app did not start');
+  platform.ignoreOtherListeners?.();
+
+  await (ONLY_SMALL_INFO ? checkSmallInfo(platform.smallInfo) : checkEvents());
 } catch (error) {
   failures++;
   console.error('FAIL', error.message);
 } finally {
-  platform.stop();
+  if (ONLY_SMALL_INFO) platform.smallInfo.stop();
+  await platform.stop();
   server.closeAllConnections();
   server.close();
 }
