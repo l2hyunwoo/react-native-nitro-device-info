@@ -18,7 +18,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # On a branch push, finish the running full check and let the newest pending run cover the merges after it.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Detect which files changed to conditionally run jobs
@@ -30,10 +31,12 @@ jobs:
       pull-requests: read
     runs-on: ubuntu-26.04
     outputs:
-      library: ${{ inputs.full_validation && 'true' || steps.filter.outputs.library }}
-      mcp-server: ${{ inputs.full_validation && 'true' || steps.filter.outputs.mcp-server }}
-      docs: ${{ inputs.full_validation && 'true' || steps.filter.outputs.docs }}
-      deps: ${{ inputs.full_validation && 'true' || steps.filter.outputs.deps }}
+      library: ${{ (inputs.full_validation || github.event_name != 'pull_request') && 'true' || steps.filter.outputs.library }}
+      mcp-server: ${{ (inputs.full_validation || github.event_name != 'pull_request') && 'true' || steps.filter.outputs.mcp-server }}
+      docs: ${{ (inputs.full_validation || github.event_name != 'pull_request') && 'true' || steps.filter.outputs.docs }}
+      deps: ${{ (inputs.full_validation || github.event_name != 'pull_request') && 'true' || steps.filter.outputs.deps }}
+      ios: ${{ inputs.full_validation || github.event_name != 'pull_request' || steps.native.outputs.ios == 'true' }}
+      android: ${{ inputs.full_validation || github.event_name != 'pull_request' || steps.native.outputs.android == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -41,7 +44,7 @@ jobs:
           fetch-depth: 0
 
       - name: Check for changes
-        if: ${{ !inputs.full_validation }}
+        if: ${{ !inputs.full_validation && github.event_name == 'pull_request' }}
         uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         id: filter
         with:
@@ -71,6 +74,50 @@ jobs:
               - '.github/workflows/ci.yml'
               - 'jest.config.js'
               - 'tsconfig.json'
+
+      # Each filter lists what cannot affect the native builds, so an unknown path runs them.
+      - name: Check for native changes
+        if: ${{ !inputs.full_validation && github.event_name == 'pull_request' }}
+        uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
+        id: native
+        with:
+          predicate-quantifier: every
+          filters: |
+            ios:
+              - '**'
+              - '!**/*.md'
+              - '!LICENSE'
+              - '!.changeset/**'
+              - '!docs/**'
+              - '!packages/mcp-server/**'
+              - '!example/benchmark/**'
+              - '!packages/react-native-nitro-device-info/src/__tests__/**'
+              - '!scripts/**'
+              - '!eslint.config.mjs'
+              - '!.oxlintrc.json'
+              - '!jest.config.js'
+              - '!lefthook.yml'
+              - '!.github/workflows/{docs-deploy,docs-validation,release}.yml'
+              - '!packages/react-native-nitro-device-info/android/**'
+              - '!example/showcase/android/**'
+            android:
+              - '**'
+              - '!**/*.md'
+              - '!LICENSE'
+              - '!.changeset/**'
+              - '!docs/**'
+              - '!packages/mcp-server/**'
+              - '!example/benchmark/**'
+              - '!packages/react-native-nitro-device-info/src/__tests__/**'
+              - '!scripts/**'
+              - '!eslint.config.mjs'
+              - '!.oxlintrc.json'
+              - '!jest.config.js'
+              - '!lefthook.yml'
+              - '!.github/workflows/{docs-deploy,docs-validation,release}.yml'
+              - '!packages/react-native-nitro-device-info/ios/**'
+              - '!packages/react-native-nitro-device-info/*.podspec'
+              - '!example/showcase/ios/**'
 
       - name: Debug outputs
         run: |
@@ -155,7 +202,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 60
     needs: changes
-    if: ${{ needs.changes.outputs.library == 'true' || needs.changes.outputs.deps == 'true' }}
+    if: ${{ needs.changes.outputs.ios == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -220,7 +267,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     needs: changes
-    if: ${{ needs.changes.outputs.library == 'true' || needs.changes.outputs.deps == 'true' }}
+    if: ${{ needs.changes.outputs.android == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -342,3 +389,17 @@ jobs:
         run: |
           test -d packages/mcp-server/dist || exit 1
           test -f packages/mcp-server/dist/index.js || exit 1
+
+  # The only check to mark as required: a skipped job reports success, so this job reads the results itself.
+  # Keep always(): with !cancelled() a cancelled run would skip this job and count as passed.
+  ci-gate:
+    name: CI gate
+    if: ${{ always() }}
+    needs: [changes, lint, build, build-ios, build-android, validate-package, mcp-server]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to pass or be out of scope
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: jq -e '.changes.result == "success" and all(.[]; .result == "success" or .result == "skipped")' <<< "$NEEDS"
