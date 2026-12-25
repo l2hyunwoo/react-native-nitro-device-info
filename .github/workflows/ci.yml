@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, develop]
   pull_request:
-    branches: [main, develop]
+    branches: [tmp/ci-jobs-main-base, main, develop]
   workflow_call:
     inputs:
       full_validation:
