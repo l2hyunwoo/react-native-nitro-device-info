@@ -66,10 +66,10 @@ Plugin은 권한을 선언할 뿐 런타임에 요청하거나 [Android 일련�
 
 ## Device attestation(App Attest / Play Integrity) {#device-attestation-app-attest--play-integrity}
 
-서버에서 검증할 device attestation 토큰을 발급하는 선택 패키지 `react-native-nitro-device-integrity`에는 별도의 config plugin이 있습니다.
+서버에서 검증할 device attestation 토큰을 발급하는 선택 패키지 `@nitro-device-integrity/react-native`에는 별도의 config plugin이 있습니다. 이 plugin은 2.x에서 아직 테스트하지 않았습니다.
 
 ```bash
-npx expo install react-native-nitro-device-integrity
+npx expo install @nitro-device-integrity/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
 
 ```json
@@ -77,7 +77,7 @@ npx expo install react-native-nitro-device-integrity
   "expo": {
     "plugins": [
       [
-        "react-native-nitro-device-integrity",
+        "@nitro-device-integrity/react-native",
         {
           "appAttest": true
         }

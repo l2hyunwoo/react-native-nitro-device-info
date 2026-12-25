@@ -201,9 +201,9 @@ Android headphone detection distinguishes wired/USB headsets (USB on API 26+) fr
 > **Need server-verifiable attestation?** The local checks above are bypassable.
 > For hardware-backed, server-verified attestation (Play Integrity on Android,
 > App Attest / DeviceCheck on iOS), use the opt-in
-> [`react-native-nitro-device-integrity`](packages/react-native-nitro-device-integrity)
+> [`@nitro-device-integrity/react-native`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/v2)
 > package. It issues tokens your backend verifies — see its
-> [README](packages/react-native-nitro-device-integrity/README.md).
+> [README](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/v2/README.md).
 
 ## API Reference
 
