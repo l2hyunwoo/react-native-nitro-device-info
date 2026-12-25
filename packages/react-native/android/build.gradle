@@ -135,6 +135,9 @@ dependencies {
   // Add a dependency on NitroModules
   implementation project(":react-native-nitro-modules")
 
+  // Fold posture. React Native already ships the same version.
+  implementation "androidx.window:window:1.5.1"
+
   // hasGms() checks for Google Play services at run time.
   compileOnly "com.google.android.gms:play-services-base:18.5.0"
 

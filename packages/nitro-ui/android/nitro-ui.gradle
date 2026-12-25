@@ -6,6 +6,8 @@ android {
 
 dependencies {
   implementation("androidx.core:core-ktx:1.13.1")
+  // Fold posture.
+  implementation("androidx.window:window:1.5.1")
   // hasGms() checks for Google Play services at run time.
   compileOnly("com.google.android.gms:play-services-base:18.5.0")
   // An app opts out with NitroDeviceInfo_enableInstallReferrer=false in gradle.properties.

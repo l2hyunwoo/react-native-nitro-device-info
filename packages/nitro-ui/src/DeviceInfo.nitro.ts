@@ -64,6 +64,16 @@ export type ThermalState =
 export type MemoryPressureLevel = 'moderate' | 'critical';
 
 /**
+ * How far a foldable device is open
+ *
+ * - `closed`: folded shut
+ * - `halfOpen`: between closed and open, for example standing on a table
+ * - `open`: open as far as the device allows
+ * - `unknown`: the device does not fold, or the operating system does not tell the app
+ */
+export type FoldPosture = 'closed' | 'halfOpen' | 'open' | 'unknown';
+
+/**
  * Device type categories
  */
 // Named with the Nitro prefix because nitrogen emits a header per type name and
@@ -303,6 +313,38 @@ export declare class DeviceInfo extends HybridObject {
    * Samsung Galaxy Tab → true
    */
   readonly isTablet: boolean;
+
+  /**
+   * Check if device is a tablet, or a foldable that is open to the size of a tablet
+   *
+   * Same as `isTablet`, but also true while the short side of the screen that shows
+   * the app is at least 600 dp (Android) or points (iOS). A foldable changes its
+   * answer when it is opened or closed. The size of the app window does not matter,
+   * so split screen does not change the answer.
+   *
+   * @returns true if tablet or unfolded to the size of a tablet, false otherwise
+   * @example
+   * iPhone Duo → true while open, false while closed
+   * @platform iOS, Android
+   */
+  getIsTabletSized(): boolean;
+
+  /**
+   * Get how far a foldable device is open
+   *
+   * Never rejects. Returns "unknown" when the device does not fold, before the app
+   * is active, below iOS 27.1, and when the iOS app was built with an SDK
+   * below iOS 27.2.
+   *
+   * Android reports a fold only while it crosses the app window. In split screen the
+   * result can be "unknown". "closed" needs a device with a hinge angle sensor
+   * (Android 11, API 30).
+   *
+   * @returns Promise resolving to the posture
+   * @example "halfOpen"
+   * @platform iOS 27.1+, Android
+   */
+  getFoldPosture(): Promise<FoldPosture>;
 
   /**
    * Check if running in emulator/simulator
@@ -1711,4 +1753,16 @@ export declare class DeviceInfo extends HybridObject {
    * @platform iOS, Android
    */
   addMemoryPressureListener(listener: (level: MemoryPressureLevel) => void): () => void;
+
+  /**
+   * Listen for a foldable device being opened or closed.
+   *
+   * The screen size can change a moment after the posture. To lay out the app, use
+   * the window size from React Native.
+   *
+   * @param listener Receives the same value as `getFoldPosture()`
+   * @returns Function that removes the listener
+   * @platform iOS 27.1+, Android
+   */
+  addFoldPostureListener(listener: (posture: FoldPosture) => void): () => void;
 }

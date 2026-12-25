@@ -12,6 +12,7 @@ iOS native implementation of the DeviceInfo module in Swift. Implements `HybridD
 |------|-------------|
 | `DeviceInfo.swift` | Main implementation (~1241 lines). Implements HybridDeviceInfoSpec protocol. |
 | `EventSource.swift` | Shares one system observer between listeners; removes it with the last listener |
+| `FoldPostureEvents.swift` | Reads and observes the hinge with `UIHingeInteraction` (iOS 27.1+) |
 | `NitroDeviceInfo.podspec` | Stub podspec at the package root. React Native CLI needs it to discover the library; `Package.swift` builds the native code. |
 
 ## For AI Agents
