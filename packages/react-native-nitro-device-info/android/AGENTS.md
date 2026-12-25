@@ -11,6 +11,7 @@ Android native implementation of the DeviceInfo module in Kotlin. Extends `Hybri
 | File | Description |
 |------|-------------|
 | `src/main/java/com/margelo/nitro/nitrodeviceinfo/DeviceInfo.kt` | Main implementation (~1376 lines). Extends HybridDeviceInfoSpec. |
+| `src/main/java/com/margelo/nitro/nitrodeviceinfo/DeviceEvents.kt` | Shares one system observer between listeners; removes it with the last listener and on reload |
 | `src/main/java/com/margelo/nitro/nitrodeviceinfo/NitroDeviceInfoPackage.kt` | React Native package registration |
 | `build.gradle` | Android library build configuration |
 | `CMakeLists.txt` | C++ build configuration for JSI/Nitro integration |
@@ -30,6 +31,8 @@ Android native implementation of the DeviceInfo module in Kotlin. Extends `Hybri
 - `android.media.AudioManager` - Headphone detection
 - `android.telephony.TelephonyManager` - Carrier info
 - `android.provider.Settings` - Android ID, system settings
+
+**Adding an event listener**: follow the steps in `../ios/AGENTS.md`.
 
 **Root Detection** (20+ checks):
 - su binaries (8 paths), Magisk, KernelSU, APatch, Busybox

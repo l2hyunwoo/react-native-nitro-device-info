@@ -493,9 +493,9 @@ console.log(batteryLevel < 0
 
 ### `getPowerState(): PowerState`
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android API 24+: limited</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-On Android, `lowPowerMode` is always `false`. Battery level and charging state are implemented.
+On Android, `lowPowerMode` is `true` while Battery Saver is on. Earlier releases always returned `false`.
 
 Get comprehensive power state information.
 
@@ -505,7 +505,7 @@ console.log(powerState.batteryLevel < 0
   ? 'Battery: unavailable'
   : `Battery: ${(powerState.batteryLevel * 100).toFixed(0)}%`);
 console.log(`Status: ${powerState.batteryState}`);
-console.log(`Low Power Mode: ${powerState.lowPowerMode}`); // iOS only
+console.log(`Low Power Mode: ${powerState.lowPowerMode}`);
 ```
 
 **PowerState** interface:
@@ -514,7 +514,7 @@ console.log(`Low Power Mode: ${powerState.lowPowerMode}`); // iOS only
 interface PowerState {
   batteryLevel: number; // 0.0 to 1.0, or -1 if unavailable
   batteryState: BatteryState; // 'unknown' | 'unplugged' | 'charging' | 'full'
-  lowPowerMode: boolean; // iOS only
+  lowPowerMode: boolean; // iOS Low Power Mode or Android Battery Saver
 }
 ```
 
@@ -934,6 +934,66 @@ const providers = DeviceInfoModule.getAvailableLocationProviders();
 
 ---
 
+## Event Listeners (5 APIs)
+
+Listen to native events instead of polling a getter. In React components, prefer the [hooks](/api/hooks).
+
+```typescript
+const unsubscribe = DeviceInfoModule.addPowerStateListener((state) => {
+  console.log(state.batteryLevel, state.batteryState, state.lowPowerMode);
+});
+const current = DeviceInfoModule.getPowerState();
+
+unsubscribe();
+```
+
+All listeners follow the same rules:
+
+- The listener runs on the JavaScript thread, and only when the value changed.
+- The listener does not receive the current value when you subscribe. Subscribe first, then read the getter.
+- Each call adds its own subscription, even with the same function.
+- The returned function removes that subscription. You can call it more than once. A call that is already queued can still arrive after it.
+- The library registers a system observer only while at least one listener is subscribed. A JavaScript reload removes all listeners.
+- An error thrown in a listener is reported like any other uncaught JavaScript error. React Native then drops JavaScript work that is already queued, which can include calls to other listeners. All subscriptions stay active for the next change.
+
+### `addPowerStateListener(listener: (state: PowerState) => void): () => void`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+
+Called when the battery level, charging state, or low power mode changes. Receives the same value as `getPowerState()`. iOS reports battery level changes at most once a minute. On web, it needs the Battery Status API.
+
+### `addLowPowerModeListener(listener: (enabled: boolean) => void): () => void`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Called when iOS Low Power Mode or Android Battery Saver is turned on or off. Never called on web.
+
+### `addHeadphonesListener(listener: (state: HeadphonesState) => void): () => void`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Called when wired or Bluetooth headphones connect or disconnect. Never called on web.
+
+```typescript
+const unsubscribe = DeviceInfoModule.addHeadphonesListener(({ wired, bluetooth }) => {
+  console.log(wired, bluetooth);
+});
+```
+
+### `addBrightnessListener(listener: (brightness: number) => void): () => void`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Called when the screen brightness changes. Receives the same value as `getBrightness()`. Never called on Android or web.
+
+### `addLocationEnabledListener(listener: (enabled: boolean) => void): () => void`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Called when the system location services are turned on or off. This is not the app's location permission. On iOS, the change can arrive when the app returns from Settings. Never called on web.
+
+---
+
 ## Localization (1 API)
 
 Language and regional settings.
@@ -1280,6 +1340,14 @@ const referrer = await DeviceInfoModule.getInstallReferrer();
 ```
 
 **Platform**: Android only (requires Google Play Services)
+
+This method uses Google's Install Referrer library, which adds the `BIND_GET_INSTALL_REFERRER_SERVICE` permission to your app. If you do not need the referrer, remove the library in `android/gradle.properties`:
+
+```properties
+NitroDeviceInfo_enableInstallReferrer=false
+```
+
+`getInstallReferrer()` then resolves to `"unknown"`.
 
 ### `isSideLoadingEnabled(): boolean`
 

@@ -1,6 +1,6 @@
 # React Hooks
 
-React hooks for monitoring runtime device properties. They poll native getters and re-render when a sampled value changes. See [update intervals and initial values](/guide/react-hooks#update-intervals-and-initial-values).
+React hooks for monitoring runtime device properties. They listen to native events and re-render when a value changes. See [update sources and initial values](/guide/react-hooks#update-intervals-and-initial-values).
 
 All seven hooks were introduced in v1.4.0. Native minimums are iOS 15.1 and Android API 24. Web requires v1.8.0 or later. See [availability badges](/api/#availability-badges).
 
@@ -28,7 +28,7 @@ import {
 
 <span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Read battery level after mount and poll every five seconds.
+Read battery level after mount and update when the system reports a change.
 
 ```typescript
 function useBatteryLevel(): number | null
@@ -94,7 +94,7 @@ function LowBatteryWarning() {
 
 ### `usePowerState()`
 
-<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android API 24+: limited</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
 Monitor comprehensive power state including battery level, charging status, and low power mode.
 
@@ -102,12 +102,12 @@ Monitor comprehensive power state including battery level, charging status, and 
 function usePowerState(): Partial<PowerState>
 ```
 
-On Android, `lowPowerMode` is always `false`.
+On Android, `lowPowerMode` is `true` while Battery Saver is on.
 
 **Returns**: A `Partial<PowerState>` object. All properties are optional and may be `undefined` during initial load or if unavailable on the platform:
 - `batteryLevel?: number` - Battery charge level (0.0 to 1.0), or `-1` when unavailable
 - `batteryState?: BatteryState` - Charging status ('unknown', 'unplugged', 'charging', 'full')
-- `lowPowerMode?: boolean` - Whether low power mode is enabled (iOS only)
+- `lowPowerMode?: boolean` - Whether iOS Low Power Mode or Android Battery Saver is on
 
 **Example**:
 

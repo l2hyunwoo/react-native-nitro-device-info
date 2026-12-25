@@ -5,7 +5,7 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 # React 훅 {#react-hooks}
 
-앱 실행 중 기기 속성의 변화를 관찰하는 React 훅입니다. 네이티브 getter를 폴링하고 읽은 값이 바뀌면 다시 렌더링합니다. [갱신 간격과 초기값](/guide/react-hooks#update-intervals-and-initial-values)을 참고하세요.
+앱 실행 중 기기 속성의 변화를 관찰하는 React 훅입니다. 네이티브 이벤트를 구독하고 값이 바뀌면 다시 렌더링합니다. [갱신 시점과 초기값](/guide/react-hooks#update-intervals-and-initial-values)을 참고하세요.
 
 7개 훅 모두 v1.4.0에 도입했습니다. 네이티브 최소 버전은 iOS 15.1과 Android API 24입니다. 웹은 v1.8.0 이상이 필요합니다. [지원 여부 배지](/api/#availability-badges)를 참고하세요.
 
@@ -33,7 +33,7 @@ import {
 
 <span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
-마운트 후 배터리 잔량을 읽고 5초마다 폴링합니다.
+마운트 후 배터리 잔량을 읽고, 시스템이 변화를 알리면 값을 갱신합니다.
 
 ```typescript
 function useBatteryLevel(): number | null
@@ -100,7 +100,7 @@ function LowBatteryWarning() {
 
 ### `usePowerState()` {#usepowerstate}
 
-<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android API 24+: 제한적 지원</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
 배터리 잔량, 충전 상태, 저전력 모드 등 전체 전원 상태를 관찰합니다.
 
@@ -108,13 +108,13 @@ function LowBatteryWarning() {
 function usePowerState(): Partial<PowerState>
 ```
 
-Android에서 `lowPowerMode`는 항상 `false`입니다.
+Android에서는 절전 모드가 켜져 있으면 `lowPowerMode`가 `true`입니다.
 
 **반환값**: `Partial<PowerState>` 객체입니다. 모든 속성은 선택 사항이며 초기 로딩 중이거나 플랫폼에서 지원하지 않으면 `undefined`일 수 있습니다.
 
 - `batteryLevel?: number`: 배터리 잔량(0.0~1.0). 조회 불가 시 `-1`
 - `batteryState?: BatteryState`: 충전 상태('unknown', 'unplugged', 'charging', 'full')
-- `lowPowerMode?: boolean`: 저전력 모드가 켜져 있는지 여부(iOS 전용)
+- `lowPowerMode?: boolean`: iOS 저전력 모드 또는 Android 절전 모드가 켜져 있는지 여부
 
 **예제**:
 
