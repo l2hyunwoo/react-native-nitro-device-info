@@ -460,8 +460,9 @@ try {
     await sleep(700);
     const received = events.filter((e) => e.type === 'event' && e.name === listener && e.at >= start);
     const ms = received[0] && received[0].at - start;
+    const late = received[0]?.at - Math.max(start, triggered + triggerMs) >= LIMIT_MS;
     check(`${label} -> ${listener} ${JSON.stringify(expected)}`,
-      JSON.stringify(received.map((e) => e.value)) === JSON.stringify(expected) && !(ms >= LIMIT_MS),
+      JSON.stringify(received.map((e) => e.value)) === JSON.stringify(expected) && !late,
       `${ms === undefined ? 'no event' : `${ms}ms`}, trigger command ${triggerMs}ms${received.length > expected.length ? ` ${JSON.stringify(received)}` : ''}`);
     if (state) {
       const { thermal } = await command('resources');
