@@ -28,7 +28,7 @@ import { join } from 'node:path';
 const APP = 'nitrodeviceinfo.example';
 const METRO_PORT = process.env.METRO_PORT ?? '8081';
 const PORT = Number(METRO_PORT) + 54; // Also in example/showcase/src/smoke/ListenersApp.tsx.
-const LIMIT_MS = 1000;
+const LIMIT_MS = 1000; // After the trigger command has returned: a busy computer can need seconds to run it.
 const RELOADS = 10;
 const USAGE = 'Usage: node scripts/listeners-e2e.mjs <android|ios> [--only thermal-memory|small-info]';
 const only = process.argv.slice(3).join(' ');
@@ -607,13 +607,14 @@ async function checkSmallInfo(small) {
   const checkCharging = async ([label, trigger, state]) => {
     const start = Date.now();
     trigger();
+    const returned = Date.now();
     if (state) await waitFor((e) => e.type === 'event' && e.name === 'charging', start, 5000);
     // Long enough to catch a repeated or unexpected call.
     await sleep(700);
     const calls = received('charging', start);
     const ms = calls[0] && calls[0].at - start;
     check(`${label} -> charging ${JSON.stringify(state ?? 'no event')}`,
-      same(calls.map((e) => e.value), state ? [state] : []) && !(ms >= LIMIT_MS),
+      same(calls.map((e) => e.value), state ? [state] : []) && !(calls[0]?.at - returned >= LIMIT_MS),
       `${ms === undefined ? 'no event' : `${ms}ms`}${calls.length > 1 ? ` ${JSON.stringify(calls)}` : ''}`);
     if (state) {
       const { charging } = await command('smallInfo');
@@ -625,12 +626,13 @@ async function checkSmallInfo(small) {
   for (const rate of small.refreshRates) {
     const start = Date.now();
     small.setRefreshRate(rate);
+    const returned = Date.now();
     const event = await waitFor((e) => e.type === 'event' && e.name === 'refreshRate' && e.value === rate, start, 5000);
     await sleep(700);
     const last = received('refreshRate', start).at(-1)?.value;
     const system = small.systemRefreshRate();
     const { refreshRate } = await command('smallInfo');
-    check(`${rate} Hz -> refreshRate`, event && event.at - start < LIMIT_MS && last === rate, event ? `${event.at - start}ms` : `last ${last}`);
+    check(`${rate} Hz -> refreshRate`, event && event.at - returned < LIMIT_MS && last === rate, event ? `${event.at - start}ms` : `last ${last}`);
     check(`${rate} Hz -> getRefreshRate()`, refreshRate === rate && Math.abs(system - rate) < 0.01, `${refreshRate}, the system reports ${system}`);
   }
   if (!small.steps.length) check('no charging events', !received('charging', start).length);
@@ -677,8 +679,9 @@ async function checkEvents() {
     await sleep(700);
     const received = events.filter((e) => e.type === 'event' && e.name === listener && e.at >= start);
     const ms = received[0] && received[0].at - start;
+    const late = received[0]?.at - Math.max(start, triggered + triggerMs) >= LIMIT_MS;
     check(`${label} -> ${listener} ${JSON.stringify(expected)}`,
-      JSON.stringify(received.map((e) => e.value)) === JSON.stringify(expected) && !(ms >= LIMIT_MS),
+      JSON.stringify(received.map((e) => e.value)) === JSON.stringify(expected) && !late,
       `${ms === undefined ? 'no event' : `${ms}ms`}, trigger command ${triggerMs}ms${received.length > expected.length ? ` ${JSON.stringify(received)}` : ''}`);
     if (state) {
       const { thermal } = await command('resources');
@@ -697,7 +700,7 @@ async function checkEvents() {
     for (const [name, match] of Object.entries(expected)) {
       const event = await waitFor((e) => e.name === name && match(e.value), from, 5000);
       const ms = event && event.at - start;
-      check(`${label} -> ${name}`, ms < LIMIT_MS, event ? `${ms}ms` : 'no event');
+      check(`${label} -> ${name}`, ms < triggerMs + LIMIT_MS, event ? `${ms}ms` : 'no event');
     }
     console.log(`     the trigger command took ${triggerMs}ms`);
   }
