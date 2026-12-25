@@ -1,6 +1,11 @@
 // swift-tools-version: 6.2
 
+import Foundation
 import PackageDescription
+
+// Swift files only: a privacy manifest inside a source directory conflicts with its resource rule.
+let swiftSources = (try FileManager.default.contentsOfDirectory(atPath: "\(Context.packageDirectory)/ios"))
+  .filter { $0.hasSuffix(".swift") }.sorted().map { "ios/\($0)" }
 
 let package = Package(
   name: "NitroDeviceInfo",
@@ -9,7 +14,7 @@ let package = Package(
 
 // Nitrogen generates the native targets below when you run `yarn nitrogen`.
 // Swift 5 mode matches the NitroUI package, so the shared Swift source compiles under the same rules.
-addNitrogenTargets(to: package, swiftSources: ["ios/DeviceInfo.swift", "ios/InstallEnvironmentResolver.swift"], swiftSettings: [.swiftLanguageMode(.v5)])
+addNitrogenTargets(to: package, swiftSources: swiftSources, swiftSettings: [.swiftLanguageMode(.v5)])
 
 // SwiftPM has no build rule for a privacy manifest in a source directory, so ship it as a resource instead.
 if let target = package.targets.first(where: { $0.name == "NitroDeviceInfo" }) {
