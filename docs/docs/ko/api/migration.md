@@ -1,6 +1,6 @@
 ---
 translationOf: api/migration.md
-sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
+sourceCommit: 311f650ce3195dc675349725f80b127f0123cdbf
 ---
 
 # 마이그레이션 가이드 {#migration-guide}
@@ -82,6 +82,23 @@ npm uninstall react-native-device-info
 
 다른 API는 이 라이브러리의 네이티브 구현에 위임합니다. 플랫폼별 fallback 값을 반환하거나 RNDI와 다르게 동작할 수 있습니다. 일부 결과 형태는 자동 변환합니다. 예를 들어 `getAvailableLocationProviders()`는 RNDI의 `{ gps: true, network: true }` 맵을 반환합니다. `getFreeDiskStorage(storageType?)`는 iOS 저장 공간 타입 인자를 받지만 무시합니다. 비동기 오디오 기기 훅은 RNDI의 `{ loading, result }` 형태를 반환합니다.
 
+### Android `getModel()`과 `getDeviceId()` {#android-model-values}
+
+1.9.4보다 높은 버전의 호환 계층은 Android에서 RNDI와 같은 값을 반환합니다. 1.9.4까지는 다른 값을 반환했습니다. iOS 값은 바뀌지 않았습니다.
+
+| 함수 | RNDI, 1.9.4보다 높은 버전 | 1.9.4까지 |
+| --- | --- | --- |
+| `getModel()` | `Build.MODEL`(`"Pixel 7"`) | `Build.DEVICE`(`"panther"`) |
+| `getDeviceId()` | `Build.BOARD` | `Build.MODEL`(`"Pixel 7"`) |
+
+이전 호환 계층의 값을 앱에 저장했거나 서버로 보냈다면 업데이트 후 값이 달라집니다. `DeviceInfoModule.model`과 `DeviceInfoModule.deviceId`의 값은 1.x에서 바뀌지 않습니다.
+
+### iOS `getUniqueId()` {#ios-unique-id}
+
+RNDI는 처음 읽은 ID를 Keychain과 `NSUserDefaults`에 저장하고 이후에는 저장한 ID를 반환합니다. 이 라이브러리는 읽을 때마다 현재 `identifierForVendor`를 반환하며 RNDI가 저장한 ID는 읽지 않습니다. 그래서 이전 후 값이 달라질 수 있습니다. 사용자가 같은 공급업체의 앱을 모두 삭제하고 다시 설치해도 값이 바뀔 수 있습니다.
+
+이 ID로 재방문 기기를 구분한다면 RNDI를 제거하기 전에 RNDI로 ID를 읽어 직접 저장하세요.
+
 ## 네이티브 API로 전환하기(선택사항) {#native-migration-optional-for-maximum-performance}
 
 호환 계층 대신 속성을 직접 읽고 동기 getter를 사용하려면 패키지 루트에서 `DeviceInfoModule`을 import하고 아래 표에 따라 호출 코드를 바꾸세요.
@@ -124,9 +141,9 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 | react-native-device-info | `react-native-nitro-device-info` | 참고 |
 | --- | --- | --- |
-| `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | 속성으로 변경 |
+| `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | 속성으로 변경. Android에서는 `board` 사용 |
 | `DeviceInfo.getBrand()` | `DeviceInfoModule.brand` | 속성으로 변경 |
-| `DeviceInfo.getModel()` | `DeviceInfoModule.model` | 속성으로 변경 |
+| `DeviceInfo.getModel()` | `DeviceInfoModule.model` | 속성으로 변경. Android에서는 `deviceId` 사용 |
 | `DeviceInfo.getSystemName()` | `DeviceInfoModule.systemName` | 속성으로 변경 |
 | `DeviceInfo.getSystemVersion()` | `DeviceInfoModule.systemVersion` | 속성으로 변경 |
 | `await DeviceInfo.getUniqueId()` | `DeviceInfoModule.uniqueId` | 동기 속성으로 변경 |

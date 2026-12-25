@@ -67,10 +67,21 @@ describe('compat: sync variants return bare values, not Promises', () => {
 });
 
 describe('compat: property getters expose core readonly values', () => {
-  test('getModel / getBrand / getDeviceId match core', () => {
-    expect(compat.getModel()).toBe(DeviceInfoModule.model);
+  test('getBrand matches core', () => {
     expect(compat.getBrand()).toBe(DeviceInfoModule.brand);
-    expect(compat.getDeviceId()).toBe(DeviceInfoModule.deviceId);
+  });
+
+  test('getModel / getDeviceId return the RNDI values', () => {
+    if (Platform.OS === 'android') {
+      const { Model } = Platform.constants;
+      expect(compat.getModel()).toBe(Model);
+      expect(compat.getDeviceId()).toBe(DeviceInfoModule.board);
+      expect(DeviceInfoModule.deviceId).toBe(Model);
+      expect(DeviceInfoModule.model).toBe(DeviceInfoModule.device);
+    } else {
+      expect(compat.getModel()).toBe(DeviceInfoModule.model);
+      expect(compat.getDeviceId()).toBe(DeviceInfoModule.deviceId);
+    }
   });
 
   test('app metadata getters match core', () => {

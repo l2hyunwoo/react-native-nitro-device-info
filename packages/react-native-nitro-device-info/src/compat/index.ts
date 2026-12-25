@@ -29,6 +29,7 @@ import {
   providersArrayToMap,
   toAsyncHookResult,
 } from './transforms';
+import { OS } from '../platform';
 import type {
   AsyncHookResult,
   AppSetIdInfo,
@@ -44,8 +45,12 @@ export const getUniqueIdSync = syncProp(() => DeviceInfoModule.uniqueId);
 export const syncUniqueId = (): Promise<string> =>
   DeviceInfoModule.syncUniqueId();
 
-export const getDeviceId = (): string => DeviceInfoModule.deviceId;
-export const getModel = (): string => DeviceInfoModule.model;
+/** `Build.BOARD` on Android, as in RNDI. The root `deviceId` is `Build.MODEL` there. */
+export const getDeviceId = (): string =>
+  OS === 'android' ? DeviceInfoModule.board : DeviceInfoModule.deviceId;
+/** `Build.MODEL` on Android, as in RNDI. The root `model` is `Build.DEVICE` there. */
+export const getModel = (): string =>
+  OS === 'android' ? DeviceInfoModule.deviceId : DeviceInfoModule.model;
 export const getBrand = (): string => DeviceInfoModule.brand;
 
 export const getManufacturer = asyncProp(() => DeviceInfoModule.manufacturer);
