@@ -48,7 +48,7 @@ implementation without requiring `.web.js` extension priority. The root
 ## What is real vs. fallback
 
 The fallback returns a real value where a browser API can answer, and otherwise
-the same neutral constants the native side uses for an unsupported platform
+`undefined`, or a neutral constant where the type has no `undefined`
 (`"unknown"` / `-1` / `false` / `[]`). **Values are never fabricated to look
 real.**
 
@@ -62,7 +62,7 @@ real.**
 | `totalMemory` | `navigator.deviceMemory` × 1024³ (coarse, spec-bucketed; `-1` if unsupported) |
 | `getIsLandscape()` | `screen.width > screen.height` |
 | `getUserAgent()` | `navigator.userAgent` |
-| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()` | Battery Status API (`navigator.getBattery()`), requested once; getters read the live BatteryManager; `-1` / `"unknown"` if absent or denied |
+| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()` | Battery Status API (`navigator.getBattery()`), requested once; getters read the live BatteryManager; the level is `undefined` and the state `"unknown"` if absent or denied |
 | `isLowBatteryLevel(threshold)` | Compares the browser battery reading with the supplied threshold; returns `false` without a reading |
 | `addPowerStateListener()` | Browser battery events; never called if the API is absent or denied. The other listeners are never called on web |
 
@@ -78,10 +78,9 @@ than throwing.
 - Disk capacity, used-memory, and available-memory figures
 - Thermal state (`"unknown"`) and thermal headroom (`-1`)
 - Headphone, location, notch, and Dynamic Island checks
-- Airplane mode: `getIsAirplaneMode()` returns `false`; browsers cannot determine this state
+- Airplane mode: `getIsAirplaneMode()` returns `undefined`; browsers cannot determine this state
 - Integrity checks — `isDeviceCompromised()` returns `false`
 - App metadata (`version`, `buildNumber`, `bundleId`, `applicationName`, …)
-- Windows-only fields (`isMouseConnected`, `hostNames`, …)
 
 ### Promise methods
 
@@ -89,7 +88,7 @@ Methods that return a `Promise` keep their signature and **resolve** the fallbac
 — they do not reject — so existing `await` call sites keep working:
 
 ```ts
-await DeviceInfoModule.getIpAddress();          // "unknown"
+await DeviceInfoModule.getIpAddress();          // undefined
 await DeviceInfoModule.verifyDeviceIntegrity(); // false
 ```
 

@@ -313,7 +313,7 @@ function DeviceInfoScreen() {
       <Text>Device: {brand} {deviceId}</Text>
       <Text>Unique ID: {uniqueId}</Text>
       <Text>Memory: {totalMemory}</Text>
-      <Text>Battery: {batteryLevel < 0 ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
+      <Text>Battery: {batteryLevel === undefined ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
       <Text>IP: {ipAddress}</Text>
     </View>
   );
@@ -346,7 +346,7 @@ function DeviceInfoScreen() {
       <Text>Device: {brand} {deviceId}</Text>
       <Text>Unique ID: {uniqueId}</Text>
       <Text>Memory: {totalMemory}</Text>
-      <Text>Battery: {batteryLevel < 0 ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
+      <Text>Battery: {batteryLevel === undefined ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
       <Text>IP: {ipAddress}</Text>
     </View>
   );
@@ -701,8 +701,8 @@ function getCarrierDetails() {
 
 - **iOS**: Uses `CTTelephonyNetworkInfo` and `CTCarrier` APIs
 - **Android**: Uses `TelephonyManager` APIs
-- **carrierAllowsVOIP**: Returns actual value on iOS, always `true` on Android (no equivalent API)
-- **Empty strings**: All properties return `""` when no SIM card is present
+- **carrierAllowsVOIP**: Returns actual value on iOS, always `undefined` on Android (no equivalent API)
+- **No SIM card**: All properties are `undefined`
 
 ## Need Help?
 

@@ -82,9 +82,9 @@ iOS의 카메라 감지와 기기 인증 구현은 v1.9.0부터 사용할 수 �
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 const model: string = DeviceInfoModule.model;
-const battery: number = DeviceInfoModule.getBatteryLevel();
+const battery: number | undefined = DeviceInfoModule.getBatteryLevel();
 
-async function readIpAddress(): Promise<string> {
+async function readIpAddress(): Promise<string | undefined> {
   return await DeviceInfoModule.getIpAddress();
 }
 ```
@@ -94,11 +94,32 @@ async function readIpAddress(): Promise<string> {
 - **Promise 메서드**: 비동기 함수에서 await로 결과를 기다리고 실패할 수 있는 API의 reject를 처리하세요.
 - **React 훅**: React 컴포넌트 또는 커스텀 훅 안에서 호출하세요. 초기값과 갱신 시점은 [훅 API](/api/hooks)를 참고하세요.
 
-메모리와 저장 공간 단위는 바이트입니다. 배터리와 밝기는 조회할 수 있을 때 `0`~`1`의 비율입니다. 예를 들어 배터리 잔량을 읽을 수 없으면 `getBatteryLevel()`은 `-1`, `useBatteryLevel()`은 `null`을 반환합니다.
+메모리와 저장 공간 단위는 바이트입니다. 배터리와 밝기는 조회할 수 있을 때 `0`~`1`의 비율입니다. 예를 들어 배터리 잔량을 읽을 수 없으면 `getBatteryLevel()`은 `undefined`, `useBatteryLevel()`은 `null`을 반환합니다.
 
 ## 플랫폼과 보안 제한 {#platform-and-security-limits}
 
-지원하지 않는 API는 fallback 값을 반환하거나 reject될 수 있습니다. `false`는 플랫폼에 구현이 없다는 뜻일 수도 있습니다. 개별 API와 [웹 지원 가이드](/guide/web-support)를 확인하세요.
+지원하지 않는 API는 `undefined`, `false`, 빈 배열을 반환하거나 reject됩니다. `false`는 플랫폼에 구현이 없다는 뜻일 수도 있습니다. 개별 API와 [웹 지원 가이드](/guide/web-support)를 확인하세요.
+
+### Google Play 데이터 보안 양식 {#data-safety}
+
+[데이터 보안 양식](https://support.google.com/googleplay/android-developer/answer/10787469)은 권한이 아니라 데이터를 묻습니다. 앱이나 앱에 포함된 SDK가 값을 기기 밖으로 보내거나 다른 앱과 공유하면 신고하세요. 신고 책임은 앱 개발자에게 있으며, 아래 표는 확인을 시작하는 기준입니다.
+
+| API | 확인할 데이터 유형 |
+| --- | --- |
+| `getMacAddress()`, `androidId`, `uniqueId`, `serialNumber` | 기기 또는 기타 ID |
+| `getIpAddress()` | 위치를 추정하는 데 쓰면 대략적인 위치 |
+| 배터리, 메모리, 저장 공간 값 | 성능 측정에 쓰면 진단 |
+| `getInstallReferrer()`, 통신사 값 | 양식의 목록에 없습니다. 용도에 따라 판단하세요 |
+
+### 이 패키지에 없는 기능 {#not-included}
+
+| 필요한 기능 | 사용할 것 |
+| --- | --- |
+| 서버에서 검증할 수 있는 루팅·탈옥·모의 위치 검사 | [`@nitro-device-integrity/react-native`](/api/device-attestation) |
+| 네트워크 종류와 연결 변화 | `@react-native-community/netinfo` |
+| 시간대와 자동 시간 설정 | `react-native-localize` |
+| 디스플레이 컷아웃의 위치와 크기 | `react-native-safe-area-context`(safe area inset) |
+| 전화번호 | 사용자에게 입력받으세요 |
 
 이 패키지의 [로컬 기기 무결성 검사](/api/device-integrity)는 특정 징후로 판단하는 검사이며 우회할 수 있습니다. [device attestation](/api/device-attestation)은 별도 `@nitro-device-integrity/react-native` 패키지와 백엔드 검증이 필요합니다.
 

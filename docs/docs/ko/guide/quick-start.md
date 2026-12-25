@@ -36,13 +36,13 @@ async function readNetworkInfo() {
 }
 
 console.log({ model, isTablet, hasGms });
-console.log(batteryLevel < 0
+console.log(batteryLevel === undefined
   ? 'Battery: unavailable'
   : `Battery: ${Math.round(batteryLevel * 100)}%`);
 void readNetworkInfo();
 ```
 
-`getBatteryLevel()`은 값을 읽을 수 없을 때 `-1`을 반환합니다. `getHasGms()`는 iOS에서 `false`를 반환합니다. Promise를 반환한다고 해서 정해진 시간 안에 작업이 완료되는 것은 아닙니다.
+`getBatteryLevel()`은 값을 읽을 수 없을 때 `undefined`를 반환합니다. `getHasGms()`는 iOS에서 `false`를 반환합니다. Promise를 반환한다고 해서 정해진 시간 안에 작업이 완료되는 것은 아닙니다.
 
 ## React에서 값이 바뀔 때 화면 갱신하기 {#display-changing-values-in-react}
 
@@ -77,9 +77,9 @@ export default function DeviceInfoScreen() {
 | 값 | 단위 또는 의미 | 사용 전 확인 사항 |
 | --- | --- | --- |
 | `totalMemory`, `getUsedMemory()` | 바이트. 각각 기기 RAM과 현재 앱 메모리 | 플랫폼에 따라 지원 여부가 다릅니다. |
-| `getBatteryLevel()` | `0`~`1`의 비율 | `-1`은 조회 불가를 뜻합니다. |
-| `getBrightness()` | iOS에서 `0`~`1`의 비율 | Android에서는 `-1`입니다. |
-| `apiLevel` | Android API 수준 | iOS에서는 `-1`입니다. |
+| `getBatteryLevel()` | `0`~`1`의 비율 | `undefined`는 조회 불가를 뜻합니다. |
+| `getBrightness()` | iOS에서 `0`~`1`의 비율 | Android에서는 `undefined`입니다. |
+| `apiLevel` | Android API 수준 | iOS에서는 `undefined`입니다. |
 | `uniqueId` | iOS IDFV 또는 Android ANDROID_ID | 바뀔 수 있습니다. 계정이나 영구 기기 식별자로 사용하지 마세요. |
 
 정확한 시그니처, 캐시, 권한, 플랫폼 동작은 [DeviceInfo 모듈](/api/device-info)을 참고하세요. 웹에서는 [fallback 값](/guide/web-support)을 사용합니다.

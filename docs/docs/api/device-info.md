@@ -89,7 +89,7 @@ const deviceType = DeviceInfoModule.deviceType;
 // "Handset" | "Tablet" | "Tv" | "Desktop" | "GamingConsole" | "unknown"
 ```
 
-### `uniqueId: string`
+### `uniqueId: string | undefined` {#uniqueid-string}
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -102,8 +102,8 @@ const uniqueId = DeviceInfoModule.uniqueId;
 // Example: "FCDBD8EF-62FC-4ECB-B2F5-92C9E79AC7F9"
 ```
 
-- **iOS**: Reads the current IDFV, or `""` when unavailable. Do not assume that it survives removal of all apps from the vendor.
-- **Android**: Reads ANDROID_ID, or `""` when unavailable. Its scope and reset behavior depend on Android.
+- **iOS**: Reads the current IDFV, or `undefined` when unavailable. Do not assume that it survives removal of all apps from the vendor.
+- **Android**: Reads ANDROID_ID, or `undefined` when unavailable. Its scope and reset behavior depend on Android.
 
 Do not use this value as a permanent device identity or account identifier. See [Apple IDFV](https://developer.apple.com/documentation/uikit/uidevice/identifierforvendor) and [Android ANDROID_ID](https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID).
 
@@ -119,7 +119,7 @@ const manufacturer = DeviceInfoModule.manufacturer;
 // Android: "Samsung", "Google", "Xiaomi", etc.
 ```
 
-### `deviceName: string`
+### `deviceName: string | undefined` {#devicename-string}
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -161,7 +161,7 @@ Check if running in simulator/emulator.
 const isEmulator = DeviceInfoModule.isEmulator;
 ```
 
-### `deviceYearClass: number`
+### `deviceYearClass: number | undefined` {#deviceyearclass-number}
 
 <span class="rp-badge rp-badge--tip">Since v1.4.2</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -170,7 +170,9 @@ Get estimated device year class based on hardware specifications.
 ```typescript
 const yearClass = DeviceInfoModule.deviceYearClass;
 
-if (yearClass >= 2020) {
+if (yearClass === undefined) {
+  enableStandardFeatures();
+} else if (yearClass >= 2020) {
   enableHighEndFeatures();
 } else if (yearClass >= 2015) {
   enableStandardFeatures();
@@ -257,7 +259,7 @@ const isLowRam = DeviceInfoModule.isLowRamDevice;
 
 Screen and display-related properties.
 
-### `getHasNotch(): boolean`
+### `getHasNotch(): boolean | undefined` {#gethasnotch-boolean}
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -311,7 +313,7 @@ Check if device is in landscape orientation.
 const isLandscape = DeviceInfoModule.getIsLandscape();
 ```
 
-### `getBrightness(): number`
+### `getBrightness(): number | undefined` {#getbrightness-number}
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -319,9 +321,11 @@ Get current screen brightness level (0.0 to 1.0).
 
 ```typescript
 const brightness = DeviceInfoModule.getBrightness();
-console.log(`Brightness: ${(brightness * 100).toFixed(0)}%`);
+if (brightness !== undefined) {
+  console.log(`Brightness: ${(brightness * 100).toFixed(0)}%`);
+}
 // iOS: 0.0 to 1.0
-// Android: -1
+// Android: undefined
 ```
 
 **Platform**: iOS only
@@ -377,7 +381,7 @@ const totalMemory = DeviceInfoModule.totalMemory;
 console.log(`Total RAM: ${(totalMemory / 1024 / 1024 / 1024).toFixed(1)}GB`);
 ```
 
-### `getUsedMemory(): number`
+### `getUsedMemory(): number | undefined` {#getusedmemory-number}
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -386,10 +390,12 @@ Get current app memory usage in bytes. On iOS this is `phys_footprint`, the valu
 ```typescript
 const usedMemory = DeviceInfoModule.getUsedMemory();
 // Example: 134217728 (128 MB)
-console.log(`Used Memory: ${(usedMemory / 1024 / 1024).toFixed(0)}MB`);
+if (usedMemory !== undefined) {
+  console.log(`Used Memory: ${(usedMemory / 1024 / 1024).toFixed(0)}MB`);
+}
 ```
 
-### `maxMemory: number`
+### `maxMemory: number | undefined` {#maxmemory-number}
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -402,11 +408,11 @@ const maxMemory = DeviceInfoModule.maxMemory;
 //      (getUsedMemory() + os_proc_available_memory())
 ```
 
-On iOS, `maxMemory` is `-1` when `os_proc_available_memory()` returns 0: no limit applies (e.g. the Simulator) or the app has already exceeded its limit.
+On iOS, `maxMemory` is `undefined` when `os_proc_available_memory()` returns 0: no limit applies (e.g. the Simulator) or the app has already exceeded its limit.
 
 On Android, `maxMemory` and `getUsedMemory()` are not comparable: `maxMemory` is the Java heap limit, while `getUsedMemory()` is the PSS of the whole process, including native memory. `getUsedMemory() / maxMemory` is only meaningful on iOS.
 
-### `totalDiskCapacity: number`
+### `totalDiskCapacity: number | undefined` {#totaldiskcapacity-number}
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -418,7 +424,7 @@ const totalDisk = DeviceInfoModule.totalDiskCapacity;
 console.log(`Total Storage: ${(totalDisk / 1024 / 1024 / 1024).toFixed(0)}GB`);
 ```
 
-### `getFreeDiskStorage(): number`
+### `getFreeDiskStorage(): number | undefined` {#getfreediskstorage-number}
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -427,21 +433,23 @@ Get available free storage space in bytes.
 ```typescript
 const freeDisk = DeviceInfoModule.getFreeDiskStorage();
 // Example: 51539607552 (48 GB)
-console.log(`Free Storage: ${(freeDisk / 1024 / 1024 / 1024).toFixed(1)}GB`);
+if (freeDisk !== undefined) {
+  console.log(`Free Storage: ${(freeDisk / 1024 / 1024 / 1024).toFixed(1)}GB`);
+}
 ```
 
-### `getAvailableMemory(): number`
+### `getAvailableMemory(): number | undefined` {#getavailablememory-number}
 
 <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Get available memory in bytes. The two platforms measure different things:
 
 - **Android**: free memory of the whole device (`MemoryInfo.availMem`).
-- **iOS**: memory this app can still use before the system ends it (`os_proc_available_memory()`). Returns `-1` when no limit applies (e.g. the Simulator) or the app has already exceeded its limit.
+- **iOS**: memory this app can still use before the system ends it (`os_proc_available_memory()`). Returns `undefined` when no limit applies (e.g. the Simulator) or the app has already exceeded its limit.
 
 ```typescript
 const available = DeviceInfoModule.getAvailableMemory();
-if (available >= 0) {
+if (available !== undefined) {
   console.log(`Available: ${(available / 1024 / 1024).toFixed(0)}MB`);
 }
 ```
@@ -461,7 +469,7 @@ Get how hot the device is. Below Android 10 (API 29) and on web, it returns `"un
 
 To follow changes, use [`addThermalStateListener()`](#addthermalstatelistenerlistener-state-thermalstate--void---void).
 
-### `getThermalHeadroom(forecastSeconds: number): number`
+### `getThermalHeadroom(forecastSeconds: number): number | undefined` {#getthermalheadroomforecastseconds-number-number}
 
 <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 30+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -469,13 +477,13 @@ Get how close the device is to severe thermal throttling, now (`0`) or up to `60
 
 ```typescript
 const headroom = DeviceInfoModule.getThermalHeadroom(10);
-if (headroom >= 0.9) {
+if (headroom !== undefined && headroom >= 0.9) {
   lowerFrameRate(); // Severe throttling is close
 }
 ```
 
-- Returns `-1` on iOS, on web, below Android 11 (API 30), and on devices without thermal data.
-- Call it at most once per second. Android gives no value for faster calls, and the result is then `-1`.
+- Returns `undefined` on iOS, on web, below Android 11 (API 30), and on devices without thermal data.
+- Call it at most once per second. Android gives no value for faster calls, and the result is then `undefined`.
 - Android needs a few seconds of samples after the first call before it can forecast. Until then you get the current headroom.
 
 ### `getUptime(): number`
@@ -522,20 +530,20 @@ This is the device boot time, not app startup time. See [iOS Privacy Manifest](.
 
 Battery and power state information.
 
-### `getBatteryLevel(): number`
+### `getBatteryLevel(): number | undefined` {#getbatterylevel-number}
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Get current battery level (0.0 to 1.0), or `-1` if unavailable. A known empty battery returns `0`.
+Get current battery level (0.0 to 1.0), or `undefined` if unavailable. A known empty battery returns `0`.
 
 On web, battery getters read the live BatteryManager after the initial async
 request resolves. Before resolution, or if the API is unavailable or denied,
-level is `-1`, charging is `false`, battery state is `"unknown"`, and
+level is `undefined`, charging is `false`, battery state is `"unknown"`, and
 `isLowBatteryLevel()` returns `false`.
 
 ```typescript
 const batteryLevel = DeviceInfoModule.getBatteryLevel();
-console.log(batteryLevel < 0
+console.log(batteryLevel === undefined
   ? 'Battery: unavailable'
   : `Battery: ${(batteryLevel * 100).toFixed(0)}%`);
 // Output: "Battery: 75%"
@@ -551,7 +559,7 @@ Get comprehensive power state information.
 
 ```typescript
 const powerState = DeviceInfoModule.getPowerState();
-console.log(powerState.batteryLevel < 0
+console.log(powerState.batteryLevel === undefined
   ? 'Battery: unavailable'
   : `Battery: ${(powerState.batteryLevel * 100).toFixed(0)}%`);
 console.log(`Status: ${powerState.batteryState}`);
@@ -562,7 +570,7 @@ console.log(`Low Power Mode: ${powerState.lowPowerMode}`);
 
 ```typescript
 interface PowerState {
-  batteryLevel: number; // 0.0 to 1.0, or -1 if unavailable
+  batteryLevel: number | undefined; // 0.0 to 1.0
   batteryState: BatteryState; // 'unknown' | 'unplugged' | 'charging' | 'full'
   lowPowerMode: boolean; // iOS Low Power Mode or Android Battery Saver
 }
@@ -652,22 +660,23 @@ const readableVersion = DeviceInfoModule.readableVersion;
 // Example: "1.2.3.42"
 ```
 
-### `getFirstInstallTime(): Promise<number>`
+### `getFirstInstallTime(): Promise<number | undefined>` {#getfirstinstalltime-promisenumber}
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--warning">iOS 15.1+: limited</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-On iOS, this estimates installation time from the Documents directory creation time. It returns `0` when unavailable.
+On iOS, this estimates installation time from the Documents directory creation time. It returns `undefined` when unavailable.
 
 Get timestamp when app was first installed (ms since epoch).
 
 ```typescript
 const installTime = await DeviceInfoModule.getFirstInstallTime();
-const installDate = new Date(installTime);
-console.log(`Installed: ${installDate.toLocaleDateString()}`);
+if (installTime !== undefined) {
+  console.log(`Installed: ${new Date(installTime).toLocaleDateString()}`);
+}
 ```
 
 
-### `getLastUpdateTime(): Promise<number>`
+### `getLastUpdateTime(): Promise<number | undefined>` {#getlastupdatetime-promisenumber}
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--warning">iOS 15.1+: limited</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -675,17 +684,18 @@ Get timestamp of most recent app update (ms since epoch).
 
 ```typescript
 const updateTime = await DeviceInfoModule.getLastUpdateTime();
-const updateDate = new Date(updateTime);
-console.log(`Last Updated: ${updateDate.toLocaleDateString()}`);
+if (updateTime !== undefined) {
+  console.log(`Last Updated: ${new Date(updateTime).toLocaleDateString()}`);
+}
 ```
 
-**iOS limitation**: Reads the Documents directory modification time, not an App Store update timestamp. Returns `0` if unavailable.
+**iOS limitation**: Reads the Documents directory modification time, not an App Store update timestamp. Returns `undefined` if unavailable.
 
-### `firstInstallTimeSync: number`
+### `firstInstallTimeSync: number | undefined` {#firstinstalltimesync-number}
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--warning">iOS 15.1+: limited</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-On iOS, this caches the Documents directory creation time on first access. It returns `0` when unavailable.
+On iOS, this caches the Documents directory creation time on first access. It returns `undefined` when unavailable.
 
 Synchronous version of `getFirstInstallTime()`.
 
@@ -693,11 +703,11 @@ Synchronous version of `getFirstInstallTime()`.
 const firstInstallTimeSync = DeviceInfoModule.firstInstallTimeSync;
 ```
 
-### `lastUpdateTimeSync: number`
+### `lastUpdateTimeSync: number | undefined` {#lastupdatetimesync-number}
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Synchronous variant (returns -1 on iOS).
+Synchronous variant. It is `undefined` on iOS.
 
 ```typescript
 const lastUpdateTimeSync = DeviceInfoModule.lastUpdateTimeSync;
@@ -709,7 +719,7 @@ const lastUpdateTimeSync = DeviceInfoModule.lastUpdateTimeSync;
 
 Network connectivity APIs (excluding carrier).
 
-### `getIpAddress(): Promise<string>`
+### `getIpAddress(): Promise<string | undefined>` {#getipaddress-promisestring}
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -721,7 +731,7 @@ const ipAddress = await DeviceInfoModule.getIpAddress();
 ```
 
 
-### `getIpAddressSync(): string`
+### `getIpAddressSync(): string | undefined` {#getipaddresssync-string}
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -731,30 +741,30 @@ Synchronous variant (with 5-second cache).
 const ipAddressSync = DeviceInfoModule.getIpAddressSync();
 ```
 
-### `getMacAddress(): Promise<string>`
+### `getMacAddress(): Promise<string | undefined>` {#getmacaddress-promisestring}
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get the Wi-Fi MAC address when Android allows access. Android uses the same 5-second cache as `getMacAddressSync()` and returns `"unknown"` when the address is unavailable. [Non-system apps generally cannot access hardware MAC addresses](https://developer.android.com/reference/java/net/NetworkInterface#getHardwareAddress()) on modern Android; this API does not bypass those restrictions.
+Get the Wi-Fi MAC address when Android allows access. Android uses the same 5-second cache as `getMacAddressSync()` and returns `undefined` when the address is unavailable. [Non-system apps generally cannot access hardware MAC addresses](https://developer.android.com/reference/java/net/NetworkInterface#getHardwareAddress()) on modern Android; this API does not bypass those restrictions.
 
 ```typescript
 const macAddress = await DeviceInfoModule.getMacAddress();
-// iOS: "02:00:00:00:00:00" (hardcoded since iOS 7 for privacy)
-// Android: "unknown" when restricted, otherwise the available wlan0 MAC
+// iOS: undefined (iOS does not give apps the MAC address)
+// Android: undefined when restricted, otherwise the available wlan0 MAC
 ```
 
 
-### `getMacAddressSync(): string`
+### `getMacAddressSync(): string | undefined` {#getmacaddresssync-string}
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Synchronous variant, sharing the same Android lookup, 5-second cache, and `"unknown"` fallback.
+Synchronous variant, sharing the same Android lookup and 5-second cache.
 
 ```typescript
 const macAddressSync = DeviceInfoModule.getMacAddressSync();
 ```
 
-### `getUserAgent(): Promise<string>`
+### `getUserAgent(): Promise<string | undefined>` {#getuseragent-promisestring}
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
@@ -765,21 +775,21 @@ const userAgent = await DeviceInfoModule.getUserAgent();
 // Example: "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) ..."
 ```
 
-iOS initializes a WebView and caches the first successful result. Android queries `WebSettings` asynchronously. Both platforms return a `Promise<string>`.
+iOS initializes a WebView and caches the first successful result. Android queries `WebSettings` asynchronously. The Promise resolves to `undefined` when the user agent is unavailable.
 
-### `getIsAirplaneMode(): boolean`
+### `getIsAirplaneMode(): boolean | undefined` {#getisairplanemode-boolean}
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Check if airplane mode is enabled.
 
-On web this always returns `false`: browsers cannot determine airplane mode.
+On web this always returns `undefined`: browsers cannot determine airplane mode.
 Being offline does not establish that airplane mode is enabled.
 
 ```typescript
 const isAirplaneMode = DeviceInfoModule.getIsAirplaneMode();
 // Android: true/false
-// iOS and web: false (not available)
+// iOS and web: undefined (not available)
 ```
 
 **Platform**: Android only
@@ -790,7 +800,7 @@ const isAirplaneMode = DeviceInfoModule.getIsAirplaneMode();
 
 Cellular carrier data for telecom apps, analytics, and geo-detection.
 
-### `getCarrier(): Promise<string>`
+### `getCarrier(): Promise<string | undefined>` {#getcarrier-promisestring}
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+ (since v1.8.0)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -804,7 +814,7 @@ const carrier = await DeviceInfoModule.getCarrier();
 ```
 
 
-### `getCarrierSync(): string`
+### `getCarrierSync(): string | undefined` {#getcarriersync-string}
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -814,7 +824,7 @@ Synchronous variant (with 5-second cache).
 const carrierSync = DeviceInfoModule.getCarrierSync();
 ```
 
-### `carrierAllowsVOIP: boolean`
+### `carrierAllowsVOIP: boolean | undefined` {#carrierallowsvoip-boolean}
 
 <span class="rp-badge rp-badge--tip">Since v1.5.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -823,12 +833,12 @@ Check if carrier allows VoIP calls on its network.
 ```typescript
 const allowsVOIP = DeviceInfoModule.carrierAllowsVOIP;
 // iOS: true/false based on carrier policy
-// Android: always true (no equivalent API)
+// Android: undefined (no equivalent API)
 ```
 
-**Platform**: iOS only (always returns `true` on Android)
+**Platform**: iOS only (always `undefined` on Android)
 
-### `carrierIsoCountryCode: string`
+### `carrierIsoCountryCode: string | undefined` {#carrierisocountrycode-string}
 
 <span class="rp-badge rp-badge--tip">Since v1.5.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -837,10 +847,10 @@ Get ISO 3166-1 alpha-2 country code for the carrier.
 ```typescript
 const countryCode = DeviceInfoModule.carrierIsoCountryCode;
 // Example: "US", "KR", "JP", "DE"
-// Returns "" if no SIM card
+// undefined without a SIM card
 ```
 
-### `mobileCountryCode: string`
+### `mobileCountryCode: string | undefined` {#mobilecountrycode-string}
 
 <span class="rp-badge rp-badge--tip">Since v1.5.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -849,7 +859,7 @@ Get Mobile Country Code (MCC) per ITU-T Recommendation E.212.
 ```typescript
 const mcc = DeviceInfoModule.mobileCountryCode;
 // Example: "310" (USA), "450" (Korea), "440" (Japan)
-// Returns "" if no carrier
+// undefined without a carrier
 ```
 
 **Common MCC values**:
@@ -862,7 +872,7 @@ const mcc = DeviceInfoModule.mobileCountryCode;
 | China | 460 |
 | Germany | 262 |
 
-### `mobileNetworkCode: string`
+### `mobileNetworkCode: string | undefined` {#mobilenetworkcode-string}
 
 <span class="rp-badge rp-badge--tip">Since v1.5.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -871,10 +881,10 @@ Get Mobile Network Code (MNC) that identifies the carrier within a country.
 ```typescript
 const mnc = DeviceInfoModule.mobileNetworkCode;
 // Example: "260" (T-Mobile US), "05" (SKT Korea)
-// Returns "" if no carrier
+// undefined without a carrier
 ```
 
-### `mobileNetworkOperator: string`
+### `mobileNetworkOperator: string | undefined` {#mobilenetworkoperator-string}
 
 <span class="rp-badge rp-badge--tip">Since v1.5.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -884,7 +894,7 @@ Get combined MCC + MNC string.
 const operator = DeviceInfoModule.mobileNetworkOperator;
 // Example: "310260" (T-Mobile US), "45005" (SKT Korea)
 // Equivalent to: mobileCountryCode + mobileNetworkCode
-// Returns "" if no carrier
+// undefined without a carrier
 ```
 
 **Use cases**:
@@ -1163,7 +1173,7 @@ const abis64 = DeviceInfoModule.supported64BitAbis;
 
 Android-specific APIs and build information.
 
-### `apiLevel: number`
+### `apiLevel: number | undefined` {#apilevel-number}
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -1173,12 +1183,12 @@ Get Android API level.
 const apiLevel = DeviceInfoModule.apiLevel;
 // Android 12 → 31
 // Android 13 → 33
-// iOS → -1
+// iOS → undefined
 ```
 
 **Platform**: Android only
 
-### `apiLevelFull: number`
+### `apiLevelFull: number | undefined` {#apilevelfull-number}
 
 <span class="rp-badge rp-badge--warning">Unreleased</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -1191,10 +1201,10 @@ const apiLevelFull = DeviceInfoModule.apiLevelFull;
 // Android 15 → 3500000
 // Android 16 → 3600000
 // Android 16 QPR2 (36.1) → 3600001
-// iOS → -1
+// iOS → undefined
 
 // An API added in Android 16 QPR2 (Build.VERSION_CODES_FULL.BAKLAVA_1)
-const hasBaklava1Apis = apiLevelFull >= 3600001;
+const hasBaklava1Apis = apiLevelFull !== undefined && apiLevelFull >= 3600001;
 ```
 
 **Platform**: Android only
@@ -1325,7 +1335,7 @@ const mediaTypes = DeviceInfoModule.supportedMediaTypeList;
 
 Synchronous properties providing Android system build information.
 
-**Platform**: Android only (all return "unknown" or default values on iOS)
+**Platform**: Android only. On iOS all of them are `undefined`, except `buildId`. On Android a property is `undefined` when the device does not provide the value
 
 ```typescript
 const serialNumber = DeviceInfoModule.serialNumber; // Android 8–9 needs granted READ_PHONE_STATE; Android 10+ is restricted
@@ -1398,7 +1408,7 @@ try {
 
 **Platform**: iOS. DeviceCheck exists from iOS 11, but this package requires iOS 15.1+. Rejects on Android.
 
-### `syncUniqueId(): Promise<string>`
+### `syncUniqueId(): Promise<string | undefined>` {#syncuniqueid-promisestring}
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: ID only</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -1418,7 +1428,7 @@ const uniqueId = await DeviceInfoModule.syncUniqueId();
 
 App installation and distribution metadata.
 
-### `installerPackageName: string`
+### `installerPackageName: string | undefined` {#installerpackagename-string}
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -1461,7 +1471,7 @@ if (environment === 'testFlight') {
 
 **Android**: Google Play does not tell an app which track it came from. Use `installerPackageName` to read the installing store.
 
-### `getInstallReferrer(): Promise<string>`
+### `getInstallReferrer(): Promise<string | undefined>` {#getinstallreferrer-promisestring}
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -1470,7 +1480,7 @@ Get install referrer information (Android Play Store).
 ```typescript
 const referrer = await DeviceInfoModule.getInstallReferrer();
 // Android with Play Services: referrer data
-// iOS: "unknown"
+// iOS: undefined
 ```
 
 **Platform**: Android only (requires Google Play Services)
@@ -1481,7 +1491,7 @@ This method uses Google's Install Referrer library, which adds the `BIND_GET_INS
 NitroDeviceInfo_enableInstallReferrer=false
 ```
 
-`getInstallReferrer()` then resolves to `"unknown"`.
+`getInstallReferrer()` then resolves to `undefined`.
 
 ### `isSideLoadingEnabled(): boolean`
 
@@ -1517,7 +1527,7 @@ if (canSideload) {
 
 Deprecated APIs for backward compatibility.
 
-### `totalDiskCapacityOld: number`
+### `totalDiskCapacityOld: number | undefined` {#totaldiskcapacityold-number}
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -1529,7 +1539,7 @@ const totalDiskOld = DeviceInfoModule.totalDiskCapacityOld;
 // iOS: Alias to totalDiskCapacity
 ```
 
-### `getFreeDiskStorageOld(): number`
+### `getFreeDiskStorageOld(): number | undefined` {#getfreediskstorageold-number}
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
@@ -1540,19 +1550,6 @@ const freeDiskOld = DeviceInfoModule.getFreeDiskStorageOld();
 // Android: Uses old StatFs API (pre-Jelly Bean compatibility)
 // iOS: Alias to getFreeDiskStorage()
 ```
-
----
-
-### Unsupported compatibility properties
-
-These names exist for API compatibility. This package has no Windows native target. They return fixed defaults on iOS, Android, and web.
-
-| Property | Availability | Default |
-| --- | --- | --- |
-| `isMouseConnected` | <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span> | `false` |
-| `isKeyboardConnected` | <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span> | `false` |
-| `hostNames` | <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span> | `[]` |
-| `isTabletMode` | <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span> | `false` |
 
 ---
 

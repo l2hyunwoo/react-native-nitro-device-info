@@ -43,7 +43,7 @@ Rebuild and install the native app after prebuild, using `npx expo run:ios`, `np
 
 | Option | Default | Effect |
 | --- | --- | --- |
-| `enableSerialNumber` | `false` | Declares Android `READ_PHONE_STATE`. Your app must request runtime permission separately. Android 10+ restricts serial access further, so ordinary apps generally receive `"unknown"` even after granting it. |
+| `enableSerialNumber` | `false` | Declares Android `READ_PHONE_STATE`. Your app must request runtime permission separately. Android 10+ restricts serial access further, so ordinary apps generally receive `undefined` even after granting it. |
 
 The plugin only declares the permission; it does not request it at runtime or bypass [Android serial-number restrictions](https://developer.android.com/reference/android/os/Build#getSerial()). The library caches `serialNumber` on first access, so request any required permission before reading it.
 

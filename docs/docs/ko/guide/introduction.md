@@ -51,7 +51,7 @@ const model = DeviceInfo.getModel();
 
 React Native와 Nitro 버전에 따라 더 높은 플랫폼 버전이 필요할 수 있습니다. 동기 호출은 호출한 스레드에서 실행되며 결과를 직접 반환합니다. 특정 실행 시간을 보장하지는 않습니다.
 
-지원하지 않거나 읽을 수 없는 값은 `"unknown"`, `-1`, `false`, 빈 컬렉션일 수 있습니다. 결과를 사용하기 전에 각 API의 반환값과 동작을 확인하세요.
+지원하지 않거나 읽을 수 없는 값은 `undefined`, `false`, 빈 컬렉션입니다. `DeviceType` 같은 유니언 타입에는 대신 `"unknown"` 멤버가 있습니다. 결과를 사용하기 전에 각 API의 반환값과 동작을 확인하세요.
 
 ## 기기 정보와 보안 {#device-information-and-security}
 

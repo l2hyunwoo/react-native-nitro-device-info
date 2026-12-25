@@ -37,7 +37,7 @@ import { DeviceInfoModule, createDeviceInfo } from '@nitro-device-info/react-nat
 
 ## 브라우저에서 읽는 값과 fallback 값 {#what-is-real-vs-fallback}
 
-브라우저 API로 조회할 수 있으면 실제 값을 반환합니다. 나머지는 네이티브 구현이 미지원 플랫폼에서 반환하는 상수(`"unknown"` / `-1` / `false` / `[]`)를 반환합니다. **실제 값처럼 보이는 데이터를 만들어 반환하지 않습니다.**
+브라우저 API로 조회할 수 있으면 실제 값을 반환합니다. 나머지는 `undefined`를 반환하고, 타입에 `undefined`가 없으면 상수(`"unknown"` / `-1` / `false` / `[]`)를 반환합니다. **실제 값처럼 보이는 데이터를 만들어 반환하지 않습니다.**
 
 ### 브라우저 API에서 얻는 값(지원할 때) {#derived-from-a-browser-api-when-available}
 
@@ -49,7 +49,7 @@ import { DeviceInfoModule, createDeviceInfo } from '@nitro-device-info/react-nat
 | `totalMemory` | `navigator.deviceMemory` × 1024³. 명세에 정한 구간 단위의 대략적인 값이며 지원하지 않으면 `-1` |
 | `getIsLandscape()` | `screen.width > screen.height` |
 | `getUserAgent()` | `navigator.userAgent` |
-| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()` | Battery Status API(`navigator.getBattery()`)를 한 번 요청합니다. getter는 이때 얻은 BatteryManager 객체에서 현재 값을 읽습니다. API가 없거나 요청이 거부되면 `-1` / `"unknown"` |
+| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()` | Battery Status API(`navigator.getBattery()`)를 한 번 요청합니다. getter는 이때 얻은 BatteryManager 객체에서 현재 값을 읽습니다. API가 없거나 요청이 거부되면 잔량은 `undefined`, 상태는 `"unknown"` |
 | `isLowBatteryLevel(threshold)` | 브라우저 배터리 잔량과 지정한 임계값을 비교합니다. 잔량을 읽지 못하면 `false` |
 | `addPowerStateListener()` | 브라우저 배터리 이벤트. API가 없거나 거부되면 호출되지 않습니다. 나머지 리스너는 웹에서 호출되지 않습니다. |
 
@@ -62,17 +62,16 @@ import { DeviceInfoModule, createDeviceInfo } from '@nitro-device-info/react-nat
 - 디스크 용량, 사용 메모리, 사용 가능한 메모리
 - 발열 상태(`"unknown"`)와 thermal headroom(`-1`)
 - 헤드폰, 위치, 노치, Dynamic Island 검사
-- 비행기 모드: 브라우저에서 상태를 판단할 수 없으므로 `getIsAirplaneMode()`는 `false`
+- 비행기 모드: 브라우저에서 상태를 판단할 수 없으므로 `getIsAirplaneMode()`는 `undefined`
 - 무결성 검사: `isDeviceCompromised()`는 `false`
 - 앱 메타데이터(`version`, `buildNumber`, `bundleId`, `applicationName`, …)
-- Windows 전용 필드(`isMouseConnected`, `hostNames`, …)
 
 ### Promise 메서드 {#promise-methods}
 
 Promise 메서드는 시그니처를 유지하고 fallback 값으로 **resolve**합니다. reject하지 않으므로 기존 `await` 호출을 유지할 수 있습니다.
 
 ```ts
-await DeviceInfoModule.getIpAddress();          // "unknown"
+await DeviceInfoModule.getIpAddress();          // undefined
 await DeviceInfoModule.verifyDeviceIntegrity(); // false
 ```
 

@@ -31,13 +31,13 @@ async function readNetworkInfo() {
 }
 
 console.log({ model, isTablet, hasGms });
-console.log(batteryLevel < 0
+console.log(batteryLevel === undefined
   ? 'Battery: unavailable'
   : `Battery: ${Math.round(batteryLevel * 100)}%`);
 void readNetworkInfo();
 ```
 
-`getBatteryLevel()` returns `-1` when unavailable. `getHasGms()` returns `false` on iOS. Promise return types do not specify a completion deadline.
+`getBatteryLevel()` returns `undefined` when unavailable. `getHasGms()` returns `false` on iOS. Promise return types do not specify a completion deadline.
 
 ## Display changing values in React
 
@@ -72,9 +72,9 @@ export default function DeviceInfoScreen() {
 | Value | Unit or meaning | Check before use |
 | --- | --- | --- |
 | `totalMemory`, `getUsedMemory()` | Bytes; device RAM and current app memory respectively | Availability depends on the platform |
-| `getBatteryLevel()` | Fraction from `0` to `1` | `-1` means unavailable |
-| `getBrightness()` | Fraction from `0` to `1` on iOS | `-1` on Android |
-| `apiLevel` | Android API level | `-1` on iOS |
+| `getBatteryLevel()` | Fraction from `0` to `1` | `undefined` means unavailable |
+| `getBrightness()` | Fraction from `0` to `1` on iOS | `undefined` on Android |
+| `apiLevel` | Android API level | `undefined` on iOS |
 | `uniqueId` | iOS IDFV or Android ANDROID_ID | Can change; do not treat it as an account or permanent device identity |
 
 See [DeviceInfo Module](/api/device-info) for exact signatures, caching, permissions, and platform behavior. Web uses [fallback values](/guide/web-support).

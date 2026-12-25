@@ -112,7 +112,7 @@ Android에서는 절전 모드가 켜져 있으면 `lowPowerMode`가 `true`입�
 
 **반환값**: `Partial<PowerState>` 객체입니다. 모든 속성은 선택 사항이며 초기 로딩 중이거나 플랫폼에서 지원하지 않으면 `undefined`일 수 있습니다.
 
-- `batteryLevel?: number`: 배터리 잔량(0.0~1.0). 조회 불가 시 `-1`
+- `batteryLevel?: number`: 배터리 잔량(0.0~1.0). 조회 불가 시 `undefined`
 - `batteryState?: BatteryState`: 충전 상태('unknown', 'unplugged', 'charging', 'full')
 - `lowPowerMode?: boolean`: iOS 저전력 모드 또는 Android 절전 모드가 켜져 있는지 여부
 
@@ -127,7 +127,7 @@ function PowerStatus() {
 
   return (
     <View>
-      <Text>Level: {level === undefined || level < 0
+      <Text>Level: {level === undefined
         ? 'Loading or unavailable'
         : Math.round(level * 100) + '%'}</Text>
       <Text>Status: {powerState.batteryState ?? 'unknown'}</Text>
@@ -248,23 +248,18 @@ function useBrightness(): number | null
 **반환값**:
 
 - **iOS**: 밝기(0.0~1.0). 초기 로딩 중에는 `null`
-- **Android**: `-1`(미지원)
+- **Android**: `null`(미지원)
 
 **예제**:
 
 ```tsx
 import { useBrightness } from '@nitro-device-info/react-native';
-import { Platform } from 'react-native';
 
 function BrightnessIndicator() {
   const brightness = useBrightness();
 
-  if (Platform.OS === 'android') {
-    return <Text>Brightness monitoring is iOS only</Text>;
-  }
-
   if (brightness === null) {
-    return <Text>Loading...</Text>;
+    return <Text>Brightness is not available</Text>;
   }
 
   return <Text>Brightness: {Math.round(brightness * 100)}%</Text>;
@@ -283,7 +278,7 @@ function BrightnessIndicator() {
 | `useIsHeadphonesConnected` | ✅ | ✅ |
 | `useIsWiredHeadphonesConnected` | ✅ | ✅ |
 | `useIsBluetoothHeadphonesConnected` | ✅ | ✅ |
-| `useBrightness` | ✅ | ❌ (-1) |
+| `useBrightness` | ✅ | ❌ (`null`) |
 
 ---
 
@@ -315,13 +310,11 @@ function Parent() {
 ### 플랫폼별 처리 {#platform-specific-handling}
 
 ```tsx
-import { Platform } from 'react-native';
-
 function BrightnessControl() {
   const brightness = useBrightness();
 
-  if (Platform.OS === 'android') {
-    return null; // Not supported on Android
+  if (brightness === null) {
+    return null; // Not available on Android
   }
 
   return <BrightnessSlider value={brightness} />;
