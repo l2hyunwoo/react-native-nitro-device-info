@@ -19,7 +19,7 @@
 | Model on Android | `model`, `deviceId` | `Build.DEVICE`, `Build.MODEL` | `Build.MODEL`, `Build.BOARD` |
 | Windows | `isMouseConnected`, `isKeyboardConnected`, `hostNames`, `isTabletMode` | `false`, `[]` | Removed |
 
-`compat` and `compat/expo` keep their 1.x values in 2.x. The exceptions are the carrier functions of `compat`: when iOS gives `"--"` or `"65535"`, they return `"unknown"` or `""`, and `getCarrierSync()` returns `""` on Android devices without telephony. The main `useBrightness` hook returns `null` instead of `-1` on Android. Other hooks do not change.
+`compat` and `compat/expo` keep their 1.x values in 2.x. The exceptions are the carrier functions of `compat`: when iOS gives `"--"`, they return `"unknown"`, and `getCarrierSync()` returns `""` on Android devices without telephony. The main `useBrightness` hook returns `null` instead of `-1` on Android, and `batteryLevel` from the main `usePowerState` hook is `undefined` instead of `-1` when it is unavailable. Other hooks do not change.
 
 ## Write code that works in both
 

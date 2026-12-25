@@ -19,7 +19,7 @@
 | Android 모델 | `model`, `deviceId` | `Build.DEVICE`, `Build.MODEL` | `Build.MODEL`, `Build.BOARD` |
 | Windows | `isMouseConnected`, `isKeyboardConnected`, `hostNames`, `isTabletMode` | `false`, `[]` | 제거 |
 
-`compat`과 `compat/expo`는 2.x에서도 1.x와 같은 값을 반환합니다. `compat`의 통신사 함수만 예외입니다. iOS가 `"--"`나 `"65535"`를 주면 `"unknown"`이나 `""`를 반환하고, 전화 기능이 없는 Android 기기에서는 `getCarrierSync()`가 `""`를 반환합니다. 기본 진입점의 `useBrightness`는 Android에서 `-1` 대신 `null`을 반환합니다. 다른 훅은 바뀌지 않습니다.
+`compat`과 `compat/expo`는 2.x에서도 1.x와 같은 값을 반환합니다. `compat`의 통신사 함수만 예외입니다. iOS가 `"--"`를 주면 `"unknown"`을 반환하고, 전화 기능이 없는 Android 기기에서는 `getCarrierSync()`가 `""`를 반환합니다. 기본 진입점의 `useBrightness`는 Android에서 `-1` 대신 `null`을 반환하고, `usePowerState`의 `batteryLevel`은 값이 없을 때 `-1` 대신 `undefined`입니다. 다른 훅은 바뀌지 않습니다.
 
 ## 두 버전에서 모두 맞는 코드 {#write-code-that-works-in-both}
 
