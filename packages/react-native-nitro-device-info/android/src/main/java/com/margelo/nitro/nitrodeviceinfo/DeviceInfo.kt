@@ -5,9 +5,11 @@ import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.hardware.display.DisplayManager
 import android.location.LocationManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -24,7 +26,9 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.telephony.TelephonyManager
 import android.util.Log
+import android.view.Display
 import android.webkit.WebSettings
+import android.webkit.WebView
 import androidx.core.content.getSystemService
 import com.android.installreferrer.api.InstallReferrerClient
 import com.android.installreferrer.api.InstallReferrerStateListener
@@ -39,6 +43,7 @@ import java.net.NetworkInterface
 import java.security.KeyStore
 import java.util.Locale
 import kotlin.coroutines.resume
+import kotlin.math.roundToInt
 
 private data class BuildInfoCache(
     val securityPatch: String,
@@ -70,6 +75,11 @@ class DeviceInfo : HybridDeviceInfoSpec() {
             { getPowerState() },
             observeBroadcasts(Intent.ACTION_BATTERY_CHANGED, PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
         )
+
+    private val chargingStateEvents =
+        events.source({ getChargingState() }, observeBroadcasts(Intent.ACTION_BATTERY_CHANGED))
+
+    private val refreshRateEvents = events.source({ getRefreshRate() }, observeDefaultDisplay())
 
     private val lowPowerModeEvents =
         events.source(
@@ -343,6 +353,16 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     override val isLiquidGlassAvailable: Boolean = false
 
+    private val defaultDisplay: Display?
+        get() = context.getSystemService<DisplayManager>()?.getDisplay(Display.DEFAULT_DISPLAY)
+
+    override fun getRefreshRate(): Double = defaultDisplay?.refreshRate?.toHertz() ?: -1.0
+
+    override fun getMaxRefreshRate(): Double = defaultDisplay?.supportedModes?.maxOfOrNull { it.refreshRate }?.toHertz() ?: -1.0
+
+    /** Displays report values such as 60.000004. */
+    private fun Float.toHertz(): Double = (this * 100).roundToInt() / 100.0
+
     // System Resources
 
     override val totalMemory: Double
@@ -449,6 +469,38 @@ class DeviceInfo : HybridDeviceInfoSpec() {
         return level >= 0 && level <= 1 && level < threshold
     }
 
+    /** The system keeps the last battery broadcast, so it can be read without a receiver. */
+    private fun batteryIntent(): Intent? = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+
+    override fun getChargingState(): ChargingState {
+        val battery = batteryIntent()
+        return ChargingState(
+            status =
+                when (battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1)) {
+                    BatteryManager.BATTERY_STATUS_CHARGING -> ChargingStatus.CHARGING
+                    BatteryManager.BATTERY_STATUS_NOT_CHARGING -> ChargingStatus.NOTCHARGING
+                    BatteryManager.BATTERY_STATUS_FULL -> ChargingStatus.FULL
+                    BatteryManager.BATTERY_STATUS_DISCHARGING -> ChargingStatus.DISCHARGING
+                    else -> ChargingStatus.UNKNOWN
+                },
+            powerSource =
+                when (battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)) {
+                    null, -1 -> PowerSource.UNKNOWN
+                    0 -> PowerSource.BATTERY
+                    BatteryManager.BATTERY_PLUGGED_AC -> PowerSource.AC
+                    BatteryManager.BATTERY_PLUGGED_USB -> PowerSource.USB
+                    BatteryManager.BATTERY_PLUGGED_WIRELESS -> PowerSource.WIRELESS
+                    BatteryManager.BATTERY_PLUGGED_DOCK -> PowerSource.DOCK
+                    else -> PowerSource.EXTERNAL
+                },
+        )
+    }
+
+    override fun getBatteryCycleCount(): Double {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return -1.0
+        return batteryIntent()?.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1)?.toDouble() ?: -1.0
+    }
+
     // Application Metadata
 
     override val version: String
@@ -548,6 +600,11 @@ class DeviceInfo : HybridDeviceInfoSpec() {
                 "unknown"
             }
         }
+    }
+
+    override fun getWebViewVersion(): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return "unknown"
+        return runCatching { WebView.getCurrentWebViewPackage()?.versionName }.getOrNull() ?: "unknown"
     }
 
     override fun getIsAirplaneMode(): Boolean {
@@ -769,6 +826,23 @@ class DeviceInfo : HybridDeviceInfoSpec() {
     override val supportedMediaTypeList: Array<String>
         get() = supportedMediaTypes.toTypedArray()
 
+    override val mediaPerformanceClass: Double
+        get() =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                Build.VERSION.MEDIA_PERFORMANCE_CLASS.toDouble()
+            } else {
+                -1.0
+            }
+
+    override val socManufacturer: String
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Build.SOC_MANUFACTURER else Build.UNKNOWN
+
+    override val socModel: String
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Build.SOC_MODEL else Build.UNKNOWN
+
+    override fun getIsDeveloperOptionsEnabled(): Boolean =
+        Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) != 0
+
     // Android Build Information
 
     override val serialNumber: String
@@ -984,6 +1058,10 @@ class DeviceInfo : HybridDeviceInfoSpec() {
     // Event Listeners
 
     override fun addPowerStateListener(listener: (state: PowerState) -> Unit): () -> Unit = listen(powerEvents, listener)
+
+    override fun addChargingStateListener(listener: (state: ChargingState) -> Unit): () -> Unit = listen(chargingStateEvents, listener)
+
+    override fun addRefreshRateListener(listener: (refreshRate: Double) -> Unit): () -> Unit = listen(refreshRateEvents, listener)
 
     override fun addLowPowerModeListener(listener: (enabled: Boolean) -> Unit): () -> Unit = listen(lowPowerModeEvents, listener)
 

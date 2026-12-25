@@ -45,7 +45,7 @@ cd ios && pod install
 
 이벤트를 보내는 시점은 운영체제가 정합니다. 예를 들어 iOS는 배터리 잔량 변화를 [최대 1분에 한 번](https://developer.apple.com/documentation/uikit/uidevice/batteryleveldidchangenotification) 알립니다. 웹에서는 배터리 훅만 갱신됩니다.
 
-React 밖에서 같은 이벤트를 받으려면 [이벤트 리스너](/api/device-info#event-listeners-7-apis)를 사용하세요.
+React 밖에서 같은 이벤트를 받으려면 [이벤트 리스너](/api/device-info#event-listeners-9-apis)를 사용하세요.
 
 예제에서는 패키지 루트에서 훅을 import합니다. `/compat`의 헤드폰 훅은 `{ loading, result }`를 반환합니다. [마이그레이션 가이드](/api/migration)를 참고하세요.
 

@@ -79,7 +79,7 @@ npx expo install react-native-nitro-device-info react-native-nitro-modules
 
 패키지 루트에서 export하는 네이티브 API를 사용할 때는 속성을 직접 읽거나 메서드를 호출합니다. `react-native-device-info` 15.x 형식의 함수 호출을 유지하려면 `react-native-nitro-device-info/compat`을 사용하세요. [마이그레이션 주의 사항](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/migration#compat-layer-caveats)을 확인하세요.
 
-동기 호출은 특정 지연 시간을 보장하지 않습니다. 배터리 값을 읽을 수 없으면 getter는 `-1`, 훅은 `null`을 반환합니다. 바뀌는 값에는 [React 훅](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/guide/react-hooks)을, React 밖에서는 [이벤트 리스너](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/device-info#event-listeners-7-apis)를 사용하세요. 둘 다 폴링하지 않습니다. 발열 상태와 메모리 압박은 훅이 없으므로 React에서도 이벤트 리스너를 사용하세요.
+동기 호출은 특정 지연 시간을 보장하지 않습니다. 배터리 값을 읽을 수 없으면 getter는 `-1`, 훅은 `null`을 반환합니다. 바뀌는 값에는 [React 훅](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/guide/react-hooks)을, React 밖에서는 [이벤트 리스너](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/device-info#event-listeners-9-apis)를 사용하세요. 둘 다 폴링하지 않습니다. 충전 상태, 주사율, 발열 상태, 메모리 압박은 훅이 없으므로 React에서도 이벤트 리스너를 사용하세요.
 
 ### 기본 사용법
 
@@ -449,7 +449,7 @@ console.log(DeviceInfoModule.deviceId);       // "unknown" — not available in 
 | `totalMemory` | `navigator.deviceMemory` × 1024³. 명세 구간에 따른 대략적인 값. 미지원 시 `-1` |
 | `getIsLandscape()` | `screen.width > screen.height` |
 | `getUserAgent()` | `navigator.userAgent` |
-| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()` | Battery Status API(`navigator.getBattery()`)를 한 번 요청해 얻은 BatteryManager 객체의 현재 값을 getter에서 읽음. API가 없거나 접근이 거부되면 `-1`/`unknown` |
+| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()`, `getChargingState()` | Battery Status API(`navigator.getBattery()`)를 한 번 요청해 얻은 BatteryManager 객체의 현재 값을 getter에서 읽음. API가 없거나 접근이 거부되면 `-1`/`unknown` |
 | `getIsAirplaneMode()` | `false`(브라우저에서 비행기 모드를 판단할 수 없음) |
 
 **웹에서 항상 fallback 상수를 반환하는 항목**: Android `Build.*` 필드, 통신사/MNC/MCC, 디스크·사용 메모리·사용 가능한 메모리, 발열 상태, 헤드폰·위치·노치 검사, 무결성 검사(`isDeviceCompromised()` → `false`), 앱 메타데이터(`version`/`bundleId`/…), Windows 전용 필드입니다. Promise 메서드는 시그니처를 유지하고 fallback 값으로 resolve되며 reject되지 않습니다. 예외인 `getDeviceToken()`은 Android와 마찬가지로 웹에서도 reject됩니다. 웹에 대응 기능이 없는 Apple DeviceCheck API입니다.

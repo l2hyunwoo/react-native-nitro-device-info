@@ -55,16 +55,16 @@ These members belong to `DeviceInfoModule`. Parentheses identify methods; entrie
 | Identify the model and OS | `deviceId`, `model`, `systemVersion`, `deviceType` | [Core Device Information](/api/device-info#core-device-information-9-apis) |
 | Read identifiers | `uniqueId`, `manufacturer`, `deviceName` | [Core Device Information](/api/device-info#core-device-information-9-apis) |
 | Check hardware | `isTablet`, `isEmulator`, `isCameraPresent`, `isPinOrFingerprintSet` | [Device Capabilities](/api/device-info#device-capabilities-7-apis) |
-| Read display information | `getHasNotch()`, `getHasDynamicIsland()`, `getIsLandscape()`, `getBrightness()` | [Display & Screen](/api/device-info#display--screen-7-apis) |
+| Read display information | `getHasNotch()`, `getHasDynamicIsland()`, `getIsLandscape()`, `getBrightness()`, `getRefreshRate()` | [Display & Screen](/api/device-info#display--screen-9-apis) |
 | Read memory and storage | `totalMemory`, `getUsedMemory()`, `totalDiskCapacity`, `getFreeDiskStorage()` | [System Resources](/api/device-info#system-resources-10-apis) |
 | Check heat and memory | `getThermalState()`, `getThermalHeadroom()`, `getAvailableMemory()` | [System Resources](/api/device-info#system-resources-10-apis) |
-| Read battery state | `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()` | [Battery & Power](/api/device-info#battery--power-4-apis) |
+| Read battery state | `getBatteryLevel()`, `getPowerState()`, `getChargingState()` | [Battery & Power](/api/device-info#battery--power-6-apis) |
 | Read app metadata | `version`, `buildNumber`, `bundleId`, `getFirstInstallTime()` | [Application Metadata](/api/device-info#application-metadata-9-apis) |
-| Read network information | `getIpAddress()`, `getIpAddressSync()`, `getMacAddress()` | [Network](/api/device-info#network-6-apis) |
+| Read network information | `getIpAddress()`, `getIpAddressSync()`, `getMacAddress()` | [Network](/api/device-info#network-7-apis) |
 | Read carrier information | `getCarrier()`, `getCarrierSync()`, `mobileCountryCode` | [Carrier Information](/api/device-info#carrier-information-7-apis) |
 | Check audio outputs | `isHeadphonesConnected()`, `getIsWiredHeadphonesConnected()` | [Audio Accessories](/api/device-info#audio-accessories-4-apis) |
 | Check location services | `isLocationEnabled()`, `getIsLocationEnabled()`, `getAvailableLocationProviders()` | [Location Services](/api/device-info#location-services-3-apis) |
-| Check Android features | `apiLevel`, `getHasGms()`, `getHasHms()`, `hasSystemFeature(feature)` | [Android Platform](/api/device-info#android-platform-20-apis) |
+| Check Android features | `apiLevel`, `getHasGms()`, `hasSystemFeature(feature)`, `socModel`, `mediaPerformanceClass` | [Android Platform](/api/device-info#android-platform-20-apis) |
 | Request Apple DeviceCheck or write an ID to Keychain | `getDeviceToken()`, `syncUniqueId()` | [iOS Platform](/api/device-info#ios-platform-2-apis) |
 | Read installation information | `installerPackageName`, `getInstallEnvironment()`, `getInstallReferrer()`, `isSideLoadingEnabled()` | [Installation & Distribution](/api/device-info#installation--distribution-4-apis) |
 
