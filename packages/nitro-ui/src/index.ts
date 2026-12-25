@@ -1,5 +1,4 @@
-import './host';
-import { DeviceInfo as DeviceInfoHybridObject } from './DeviceInfo.nitro';
+import { createHybridDeviceInfo } from './host';
 import type {
   DeviceInfo,
   PowerState,
@@ -34,7 +33,7 @@ export type DeviceType = NitroDeviceType;
  * ```
  */
 export function createDeviceInfo(): DeviceInfo {
-  return new DeviceInfoHybridObject();
+  return createHybridDeviceInfo();
 }
 
 /**
@@ -45,9 +44,9 @@ export function createDeviceInfo(): DeviceInfo {
  * bindings (browser, Node/SSR). On web targets a bundler usually selects
  * `index.web.ts` instead — but bare server-side rendering (e.g. Next.js SSR,
  * which ignores the `browser` export condition on the server) can still load
- * this native module. Deferring instantiation means merely importing the
- * package never throws; the native binding is only touched when a value is
- * actually read. SSR component bodies can still read properties, so keep
+ * this native module. `host.ts` loads Nitro with the first HybridObject, so
+ * importing the package never throws; the native binding is only touched when a
+ * value is actually read. SSR component bodies can still read properties, so keep
  * those reads in client-only code. Nitro caches the constructor, so the
  * singleton is still created exactly once on first use.
  */
