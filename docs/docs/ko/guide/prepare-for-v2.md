@@ -15,7 +15,7 @@
 | 숫자 | `apiLevel`, `apiLevelFull`, `lastUpdateTimeSync`, `getBrightness`, `getBatteryLevel`, `getPowerState`, `deviceYearClass`, `maxMemory`, `getAvailableMemory`, `getThermalHeadroom`, `getRefreshRate`, `getMaxRefreshRate`, `getBatteryCycleCount`, `mediaPerformanceClass` | `-1` (`getPowerState`는 `batteryLevel`) | `undefined` |
 | 저장 공간·메모리·설치 시각 | `totalDiskCapacity`, `totalDiskCapacityOld`, `getFreeDiskStorage`, `getFreeDiskStorageOld`, `getUsedMemory`, `getFirstInstallTime`, `firstInstallTimeSync`, `getLastUpdateTime` | `-1`, iOS에서는 `0` | `undefined` |
 | iOS에서 알 수 없는 값 | `previewSdkInt`, `getIsAirplaneMode`, `getIsDeveloperOptionsEnabled` | `0`, `false` | iOS에서 `undefined` |
-| Android에서 알 수 없는 값 | `carrierAllowsVOIP`, `getHasNotch` | `true`, `false` | Android에서 `undefined` |
+| Android에서 알 수 없는 값 | `carrierAllowsVOIP`, `getHasNotch` | `true`, `false` | Android에서 `undefined`, `carrierAllowsVOIP`은 통신사가 없는 iOS에서도 `undefined` |
 | Android 모델 | `model`, `deviceId` | `Build.DEVICE`, `Build.MODEL` | `Build.MODEL`, `Build.BOARD` |
 | Windows | `isMouseConnected`, `isKeyboardConnected`, `hostNames`, `isTabletMode` | `false`, `[]` | 제거 |
 

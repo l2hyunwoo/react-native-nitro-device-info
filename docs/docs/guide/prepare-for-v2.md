@@ -15,7 +15,7 @@
 | Numbers | `apiLevel`, `apiLevelFull`, `lastUpdateTimeSync`, `getBrightness`, `getBatteryLevel`, `getPowerState`, `deviceYearClass`, `maxMemory`, `getAvailableMemory`, `getThermalHeadroom`, `getRefreshRate`, `getMaxRefreshRate`, `getBatteryCycleCount`, `mediaPerformanceClass` | `-1` (`batteryLevel` for `getPowerState`) | `undefined` |
 | Storage, memory, install time | `totalDiskCapacity`, `totalDiskCapacityOld`, `getFreeDiskStorage`, `getFreeDiskStorageOld`, `getUsedMemory`, `getFirstInstallTime`, `firstInstallTimeSync`, `getLastUpdateTime` | `-1`, or `0` on iOS | `undefined` |
 | Not known on iOS | `previewSdkInt`, `getIsAirplaneMode`, `getIsDeveloperOptionsEnabled` | `0`, `false` | `undefined` on iOS |
-| Not known on Android | `carrierAllowsVOIP`, `getHasNotch` | `true`, `false` | `undefined` on Android |
+| Not known on Android | `carrierAllowsVOIP`, `getHasNotch` | `true`, `false` | `undefined` on Android; `carrierAllowsVOIP` also on iOS without a carrier |
 | Model on Android | `model`, `deviceId` | `Build.DEVICE`, `Build.MODEL` | `Build.MODEL`, `Build.BOARD` |
 | Windows | `isMouseConnected`, `isKeyboardConnected`, `hostNames`, `isTabletMode` | `false`, `[]` | Removed |
 
