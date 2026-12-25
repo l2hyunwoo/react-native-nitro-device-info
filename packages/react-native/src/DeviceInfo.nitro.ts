@@ -1183,9 +1183,9 @@ export declare class DeviceInfo extends HybridObject {
 
   /**
    * Returns the build ID string.
-   * Returns "unknown" on iOS.
+   * Android: `Build.ID`. iOS: the OS build version, e.g. "23F77" (the host macOS build on a simulator).
    *
-   * @platform Android (returns "unknown" on iOS)
+   * @platform iOS, Android
    */
   readonly buildId: string;
 
