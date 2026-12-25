@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.1
+
+### Patch Changes
+
+- 0d08f03: Index methods that take a callback, such as the new event listeners.
+- e96892d: Update the bundled documentation with the Android `model` and `deviceId` values and the iOS `getUniqueId()` difference from `react-native-device-info`.
+- a6a613c: Update the bundled documentation with the current package version and peer dependency ranges.
+- 6defc15: The bundled specification and documentation now include `apiLevelFull`.
+- e96892d: Index `getInstallEnvironment()` and the `/compat/expo` migration guide.
+
 ## 1.2.0
 
 ### Minor Changes
