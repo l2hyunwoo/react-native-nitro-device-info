@@ -2,6 +2,21 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 2.0.0-next.4
+
+### Minor Changes
+
+- 382a56c: **Breaking change on Android:** `DeviceInfoModule.model` now returns `Build.MODEL` instead of `Build.DEVICE`, and `DeviceInfoModule.deviceId` returns `Build.BOARD` instead of `Build.MODEL`. Read `device` for the earlier `model` value and `model` for the earlier `deviceId` value. `getModel()` and `getDeviceId()` in `compat` return the same new values, which match `react-native-device-info`. iOS values stay the same. This applies to the React Native and NitroUI packages.
+- d87b0ba: Add `apiLevelFull` and `getInstallEnvironment()` from 1.x.
+
+  - `apiLevelFull`: the Android API level with the minor version (`Build.VERSION.SDK_INT_FULL`, for example `3600001` for Android 16 QPR2). Below Android 16 the value is `apiLevel * 100000`. Returns `-1` on iOS and web.
+  - `getInstallEnvironment()`: tells App Store, TestFlight, development, ad hoc, and enterprise builds apart on iOS. Returns `"unknown"` on Android and web.
+
+### Patch Changes
+
+- 382a56c: Fix `npx -p @nitro-device-info/react-native nitro-device-info migrate`, which failed with `Cannot find module 'jscodeshift/src/Runner'`. The command now has no dependencies and keeps the quote style of each import. The iOS setup docs now give the Swift Package Manager command that also converts existing CocoaPods apps.
+- 382a56c: Android: fix minified (R8) release builds of apps without Google Play services. They failed with `Missing class com.google.android.gms.common.GoogleApiAvailability`. In these apps, `getHasGms()` returns `false`.
+
 ## 2.0.0-next.3
 
 ### Patch Changes
