@@ -21,6 +21,8 @@
   "bin": "./bin/migrate.js",
   "files": [
     "README-ko.md",
+    "/AGENTS.md",
+    "docs",
     "src",
     "lib",
     "bin",
@@ -33,6 +35,7 @@
     "react-native.config.js",
     "app.plugin.js",
     "plugin/build/**",
+    "!**/AGENTS.md",
     "!ios/build",
     "!android/build",
     "!android/gradle",
@@ -45,12 +48,12 @@
     "!**/.*"
   ],
   "scripts": {
-    "prepare": "bob build && yarn build:plugin",
+    "prepare": "bob build && yarn build:plugin && node scripts/copy-docs.cjs",
     "build:plugin": "tsc --project plugin/tsconfig.json",
     "nitrogen": "nitrogen",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "clean": "del-cli lib nitrogen/generated android/build ios/build plugin/build"
+    "clean": "del-cli lib nitrogen/generated android/build ios/build plugin/build docs"
   },
   "keywords": [
     "react-native",

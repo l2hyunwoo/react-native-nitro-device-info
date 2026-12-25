@@ -1,6 +1,6 @@
 ---
 translationOf: guide/getting-started.md
-sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
+sourceCommit: 5ca9b9ee3d58a958de9c0c3a4649e4cae065df77
 ---
 
 # 시작하기 {#getting-started}
@@ -11,7 +11,7 @@ React Native 프로젝트에 `react-native-nitro-device-info`를 설치하고 �
 
 설치 전에 프로젝트가 다음 조건을 충족하는지 확인하세요.
 
-- **React Native**: 설치한 Nitro 런타임이 지원하는 버전을 사용하세요. 레포지터리 예제는 React Native 0.85.3을 사용하며, 이 값이 최소 지원 버전을 뜻하지는 않습니다.
+- **React Native**: 설치한 Nitro 런타임이 지원하는 버전을 사용하세요. 레포지터리 예제는 React Native 0.88.0을 사용하며, 이 값이 최소 지원 버전을 뜻하지는 않습니다.
 - **iOS**: 배포 대상 15.1 이상
 - **Android**: minSdkVersion 24 이상(Android 7.0 Nougat)
 - **Node.js**: React Native toolchain 요구 사항을 따르세요. 레포지터리 개발에는 Node.js 22를 사용합니다.
@@ -33,7 +33,16 @@ yarn add react-native-nitro-device-info react-native-nitro-modules
 pnpm add react-native-nitro-device-info react-native-nitro-modules
 ```
 
-> **필수**: JSI 바인딩에 필요한 peer dependencies는 `react-native-nitro-modules` >=0.35.0 <1.0.0입니다.
+이 문서가 설명하는 버전입니다.
+
+| 패키지 | 버전 |
+| --- | --- |
+| `react-native-nitro-device-info` | `1.9.4` |
+| `react-native-nitro-modules`(필수 peer) | `>=0.35.0 <1.0.0` |
+| `react-native`(peer) | `*` |
+| `react`(peer) | `*` |
+
+`*`는 이 패키지가 범위를 제한하지 않는다는 뜻입니다. 설치한 Nitro Modules 버전이 React Native 최소 버전을 요구할 수 있습니다.
 
 ## 플랫폼 설정 {#platform-setup}
 
