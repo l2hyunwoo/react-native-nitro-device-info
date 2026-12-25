@@ -1,0 +1,88 @@
+name: Rerun unacquired jobs
+
+# GitHub cancels a job when no hosted runner picks it up. This reruns only those jobs, not
+# jobs that failed or were cancelled for another reason, and only for the latest commit.
+# The workflow runs from the default branch and covers CI runs of every branch.
+# It never checks out or runs pull request code.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  rerun:
+    name: Rerun unacquired jobs
+    # Attempts 1 and 2 may be rerun, so a run has at most three attempts.
+    if: >-
+      github.event.workflow_run.run_attempt < 3 &&
+      contains(fromJSON('["cancelled", "failure"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: write # rerun jobs
+      checks: read # read job annotations
+      contents: read # read the latest commit of a branch
+      pull-requests: read # read the latest commit of a pull request
+    steps:
+      - name: Rerun jobs that no runner acquired
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          EVENT: ${{ github.event.workflow_run.event }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+        run: |
+          set -euo pipefail
+
+          case "$EVENT" in
+            pull_request)
+              latest=$(gh api --method GET "repos/$REPO/pulls" -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" --jq '.[].head.sha')
+              ;;
+            push)
+              latest=$(gh api --method GET "repos/$REPO/commits" -f sha="$HEAD_BRANCH" -f per_page=1 --jq '.[].sha')
+              ;;
+            *) latest= ;;
+          esac
+          if ! grep -qxF "$HEAD_SHA" <<< "$latest"; then
+            echo "$HEAD_SHA is not the latest commit of an open pull request or a branch."
+            exit 0
+          fi
+
+          # The gate fails because of the other jobs, so it says nothing about the cause.
+          jobs=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" --jq '
+            .jobs[]
+            | select(.name != "CI gate" and .conclusion != "success" and .conclusion != "skipped")
+            | [.id, .conclusion == "cancelled" and (.runner_name // "") == "" and (.steps | length) == 0]
+            | @tsv')
+
+          unacquired=()
+          others=0
+          while IFS=$'\t' read -r id never_started; do
+            [ -n "$id" ] || continue
+            if [ "$never_started" = true ]; then
+              # A failed request stops the script here, so nothing is rerun.
+              messages=$(gh api --paginate "repos/$REPO/check-runs/$id/annotations" --jq '.[].message')
+              # A rerun copies the cancelled jobs it leaves out, without their annotations.
+              if [[ "$messages" == *"not acquired by Runner"* ]] || [[ "$ATTEMPT" -gt 1 && -z "$messages" ]]; then
+                unacquired+=("$id")
+                continue
+              fi
+            fi
+            others=$((others + 1))
+          done <<< "$jobs"
+
+          echo "Unacquired jobs: ${#unacquired[@]}, other unsuccessful jobs: $others"
+          if [ "${#unacquired[@]}" -eq 0 ]; then
+            exit 0
+          elif [ "$others" -eq 0 ]; then
+            gh api --method POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+          else
+            # Rerunning all failed jobs would repeat real failures. A run accepts one rerun
+            # at a time, so the next attempt picks up the next unacquired job.
+            gh api --method POST "repos/$REPO/actions/jobs/${unacquired[0]}/rerun"
+          fi
