@@ -14,7 +14,11 @@ func currentFoldPosture() async -> FoldPosture {
       guard !isFinished else { return }
       isFinished = true
       continuation.resume(returning: posture)
-      DispatchQueue.main.async { removeHandler?() }
+      DispatchQueue.main.async {
+        removeHandler?()
+        // The handler holds this closure, so keeping it would keep the interaction too.
+        removeHandler = nil
+      }
     }
     removeHandler = addHingeHandler(to: window, finish)
     if removeHandler == nil {
@@ -32,6 +36,7 @@ final class FoldPostureObserver {
   private weak var window: UIWindow?
   private var removeHandler: (() -> Void)?
   private var stopNotifications: (() -> Void)?
+  private var firstPostureFallback: DispatchWorkItem?
 
   /// `nil` until the first posture is known.
   var posture: FoldPosture? {
@@ -49,11 +54,13 @@ final class FoldPostureObserver {
   @MainActor
   private func start(_ onSignal: @escaping () -> Void) {
     follow(onSignal)
-    DispatchQueue.main.asyncAfter(deadline: .now() + firstPostureTimeout) { [weak self] in
-      guard let self, self.stopNotifications != nil, self.posture == nil else { return }
+    let fallback = DispatchWorkItem { [weak self] in
+      guard let self, self.posture == nil else { return }
       self.update(.unknown)
       onSignal()
     }
+    firstPostureFallback = fallback
+    DispatchQueue.main.asyncAfter(deadline: .now() + firstPostureTimeout, execute: fallback)
     // The window can appear later, or another scene can take over.
     let observeActivation = observeNotifications(UIScene.didActivateNotification)
     stopNotifications = observeActivation { [weak self] in
@@ -63,6 +70,8 @@ final class FoldPostureObserver {
 
   @MainActor
   private func stop() {
+    firstPostureFallback?.cancel()
+    firstPostureFallback = nil
     stopNotifications?()
     stopNotifications = nil
     removeHandler?()

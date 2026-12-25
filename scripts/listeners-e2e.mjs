@@ -688,8 +688,8 @@ function ios() {
       ],
       shortSide: litScreenShortSide,
       held() {
-        const count = lldb('[NSString stringWithFormat:@"held %lu", (unsigned long)[[(NSArray *)[[[UIApplication sharedApplication] windows] valueForKeyPath:@"@unionOfArrays.interactions"] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"className == %@", @"UIHingeInteraction"]] count]]');
-        const held = Number(count.match(/^held (\d+)$/m)[1]);
+        // All instances in memory, also the ones that are no longer in a window.
+        const held = Number(run('heap', [pid()]).match(/^\s*(\d+)\s.*\bUIHingeInteraction\s/m)?.[1] ?? 0);
         return held ? { UIHingeInteraction: held } : {};
       },
     },
