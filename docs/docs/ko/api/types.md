@@ -17,6 +17,9 @@ import type {
   ThermalState,
   MemoryPressureLevel,
   FoldPosture,
+  ChargingState,
+  ChargingStatus,
+  PowerSource,
   BatteryState,
   DeviceType,
   NavigationMode,
@@ -104,6 +107,21 @@ type MemoryPressureLevel = 'moderate' | 'critical';
 
 ```typescript
 type FoldPosture = 'closed' | 'halfOpen' | 'open' | 'unknown';
+```
+
+### ChargingState {#chargingstate}
+
+배터리가 무엇을 하는지와 전원이 어디에서 오는지 나타냅니다. 각 값은 [`getChargingState()`](./device-info.md#getchargingstate)를 참고하세요.
+
+```typescript
+type ChargingStatus = 'charging' | 'notCharging' | 'full' | 'discharging' | 'unknown';
+
+type PowerSource = 'battery' | 'ac' | 'usb' | 'wireless' | 'dock' | 'external' | 'unknown';
+
+interface ChargingState {
+  status: ChargingStatus;
+  powerSource: PowerSource;
+}
 ```
 
 ### BatteryState {#batterystate}

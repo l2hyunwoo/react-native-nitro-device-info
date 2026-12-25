@@ -41,6 +41,8 @@ pnpm add react-native-nitro-device-info react-native-nitro-modules
 cd ios && pod install && cd ..
 ```
 
+**iOS needs CocoaPods.** 1.x does not support Swift Package Manager (SPM). New React Native 0.89 apps use SPM by default, so [switch the app to CocoaPods](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/getting-started#ios-configuration) first.
+
 > **v1.9.0**: Privacy manifest bundling is available from `1.9.0` and is not included in `1.8.3`. See [PR #144](https://github.com/l2hyunwoo/react-native-nitro-device-info/pull/144).
 
 The pod includes `PrivacyInfo.xcprivacy` in `NitroDeviceInfo_privacy.bundle`, including for Expo prebuild / EAS builds. No privacy-specific config plugin option is needed. See [iOS Privacy Manifest](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/getting-started#ios-privacy-manifest) for the declared API reasons and usage limits.
@@ -77,7 +79,7 @@ Then run `npx expo prebuild --clean`. See the [Expo Setup guide](https://l2hyunw
 
 The root export uses native properties and methods. To keep `react-native-device-info` 15.x-style function calls, use `react-native-nitro-device-info/compat`. Review the [migration caveats](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/migration#compat-layer-caveats).
 
-Synchronous calls do not guarantee a particular latency. Battery getters return `-1` when unavailable; battery hooks return `null`. Use [React hooks](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/react-hooks) for changing values, or [event listeners](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/device-info#event-listeners-8-apis) outside React. Neither one polls. Thermal state, memory pressure, and fold posture have no hook, so use event listeners in React too.
+Synchronous calls do not guarantee a particular latency. Battery getters return `-1` when unavailable; battery hooks return `null`. Use [React hooks](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/react-hooks) for changing values, or [event listeners](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/device-info#event-listeners-10-apis) outside React. Neither one polls. Charging state, refresh rate, thermal state, memory pressure, and fold posture have no hook, so use event listeners in React too.
 
 
 ### Basic Usage
@@ -466,7 +468,7 @@ same neutral constants the native side uses for an unsupported platform
 | `totalMemory` | `navigator.deviceMemory` × 1024³ (coarse, spec-bucketed; `-1` if unsupported) |
 | `getIsLandscape()` | `screen.width > screen.height` |
 | `getUserAgent()` | `navigator.userAgent` |
-| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()` | Battery Status API (`navigator.getBattery()`), requested once; getters read the live BatteryManager; `-1`/`unknown` if the API is absent or denied |
+| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()`, `getChargingState()` | Battery Status API (`navigator.getBattery()`), requested once; getters read the live BatteryManager; `-1`/`unknown` if the API is absent or denied |
 | `getIsAirplaneMode()` | `false` (unsupported: browsers cannot determine airplane mode) |
 
 **Always a fallback constant on web:** all Android `Build.*` fields, carrier/MNC/MCC

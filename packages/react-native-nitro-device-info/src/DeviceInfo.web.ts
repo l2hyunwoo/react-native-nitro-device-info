@@ -20,6 +20,7 @@ import type {
   DeviceInfo,
   PowerState,
   BatteryState,
+  ChargingState,
   NitroDeviceType,
 } from './DeviceInfo.nitro';
 
@@ -123,6 +124,27 @@ function addPowerStateListener(
   };
 }
 
+function addChargingStateListener(
+  listener: (state: ChargingState) => void
+): () => void {
+  let last = currentChargingState();
+  return addPowerStateListener(() => {
+    const state = currentChargingState();
+    if (state.status === last.status) return;
+    last = state;
+    listener(state);
+  });
+}
+
+/** The browser tells whether power is connected, but not the kind of charger. */
+function currentChargingState(): ChargingState {
+  const state = currentBatteryState();
+  if (state === 'unknown') return { status: state, powerSource: 'unknown' };
+  return state === 'unplugged'
+    ? { status: 'discharging', powerSource: 'battery' }
+    : { status: state, powerSource: 'external' };
+}
+
 /**
  * Map the current browser battery reading to the native `BatteryState` enum.
  * Without a real reading we report "unknown" rather than guessing.
@@ -211,6 +233,8 @@ const webDeviceInfo: DeviceInfo = {
   getBrightness: () => -1,
   getFontScale: () => 1,
   isLiquidGlassAvailable: false,
+  getRefreshRate: () => -1,
+  getMaxRefreshRate: () => -1,
 
   // System resources
   get totalMemory(): number {
@@ -239,6 +263,8 @@ const webDeviceInfo: DeviceInfo = {
     const level = batteryCache !== null ? batteryCache.level : -1;
     return level >= 0 && level <= 1 && level < threshold;
   },
+  getChargingState: currentChargingState,
+  getBatteryCycleCount: () => -1,
 
   // Application metadata
   version: 'unknown',
@@ -257,6 +283,7 @@ const webDeviceInfo: DeviceInfo = {
   getMacAddress: () => Promise.resolve('02:00:00:00:00:00'),
   getMacAddressSync: () => '02:00:00:00:00:00',
   getUserAgent: () => Promise.resolve(safeNavigator()?.userAgent ?? 'unknown'),
+  getWebViewVersion: () => 'unknown',
   getIsAirplaneMode: () => false,
 
   // Carrier information
@@ -296,6 +323,10 @@ const webDeviceInfo: DeviceInfo = {
   hasSystemFeature: () => false,
   systemAvailableFeatures: [],
   supportedMediaTypeList: [],
+  mediaPerformanceClass: -1,
+  socManufacturer: 'unknown',
+  socModel: 'unknown',
+  getIsDeveloperOptionsEnabled: () => false,
   serialNumber: 'unknown',
   androidId: 'unknown',
   previewSdkInt: 0,
@@ -337,9 +368,11 @@ const webDeviceInfo: DeviceInfo = {
 
   // Event listeners
   addPowerStateListener,
+  addChargingStateListener,
   addLowPowerModeListener: neverChanges,
   addHeadphonesListener: neverChanges,
   addBrightnessListener: neverChanges,
+  addRefreshRateListener: neverChanges,
   addLocationEnabledListener: neverChanges,
   addThermalStateListener: neverChanges,
   addMemoryPressureListener: neverChanges,

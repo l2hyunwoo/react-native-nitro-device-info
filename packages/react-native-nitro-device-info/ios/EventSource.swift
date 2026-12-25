@@ -4,10 +4,6 @@ import UIKit
 /// Connects a system signal and returns a function that disconnects it.
 typealias Observe = (_ onSignal: @escaping () -> Void) -> () -> Void
 
-/// Signals leave the posting thread before the value is read: `locationServicesEnabled()` must not run
-/// on main, and AVAudioSession posts from a queue of its own.
-private let signalQueue = DispatchQueue(label: "com.nitro.deviceinfo.events", qos: .userInitiated)
-
 /// One event of a `DeviceInfo` instance.
 ///
 /// Connects to the system on the first listener and disconnects on the last one, so an app without
@@ -17,19 +13,29 @@ final class EventSource<Value> {
   private let read: () -> Value?
   private let isEqual: (Value, Value) -> Bool
   private let observe: Observe
+  /// Signals leave the posting thread before the value is read: AVAudioSession posts from a queue of
+  /// its own, and `locationServicesEnabled()` must not run on main. Every source has its own queue, so
+  /// a read that blocks does not delay other events.
+  private let queue = DispatchQueue(label: "com.nitro.deviceinfo.events", qos: .userInitiated)
+  private let readMayBlock: Bool
+  /// Not held while `queue` reads a value, because adding and removing a listener on the JS thread needs it.
   private let lock = NSRecursiveLock()
   private var listeners: [(token: UUID, call: (Value) -> Void)] = []
   private var last: Value?
   private var stop: (() -> Void)?
+  private var connection = 0
 
+  /// Set `readMayBlock` when `read` waits for another process. The JS thread then never runs it.
   /// `read` must hold the `DeviceInfo` instance weakly; otherwise neither is ever released.
   /// `isEqual` is explicit because the generated C++ structs cannot conform to `Equatable`, and
   /// calling their defaulted `operator==` from Swift compiles but does not link.
   init(
+    readMayBlock: Bool = false,
     read: @escaping () -> Value?,
     isEqual: @escaping (Value, Value) -> Bool,
     observe: @escaping Observe
   ) {
+    self.readMayBlock = readMayBlock
     self.read = read
     self.isEqual = isEqual
     self.observe = observe
@@ -44,8 +50,12 @@ final class EventSource<Value> {
     defer { lock.unlock() }
     if stop == nil {
       // Connect before reading, so a change in between still raises a signal.
-      stop = observe { [weak self] in signalQueue.async { self?.onSignal() } }
-      last = read()
+      stop = observe { [weak self] in self?.update() }
+      if readMayBlock {
+        update()
+      } else {
+        last = read()
+      }
     }
     let token = UUID()
     listeners.append((token, listener))
@@ -71,16 +81,29 @@ final class EventSource<Value> {
   private func disconnect() {
     stop?()
     stop = nil
+    last = nil
+    connection += 1
+  }
+
+  private func update() {
+    queue.async { [weak self] in self?.readAndReport() }
   }
 
   /// Listeners only enqueue work on the JS thread, so calling them inside the lock keeps the
   /// order of values without blocking.
-  private func onSignal() {
+  private func readAndReport() {
+    lock.lock()
+    let connection = self.connection
+    let isListening = !listeners.isEmpty
+    lock.unlock()
+    guard isListening, let value = read() else { return }
     lock.lock()
     defer { lock.unlock() }
-    guard !listeners.isEmpty, let value = read() else { return }
-    if let last = last, isEqual(last, value) { return }
-    last = value
+    // The listeners may have been removed, and new ones added, during the read.
+    guard connection == self.connection else { return }
+    defer { last = value }
+    // The first value after connecting is not a change.
+    guard let last = last, !isEqual(last, value) else { return }
     listeners.forEach { $0.call(value) }
   }
 }

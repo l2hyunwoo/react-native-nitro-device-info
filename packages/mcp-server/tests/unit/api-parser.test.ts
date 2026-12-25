@@ -118,16 +118,27 @@ export interface DeviceInfo extends HybridObject<{}> {
     });
 
     it.each([
-      'getFoldPosture(): Promise<FoldPosture>;',
-      'addFoldPostureListener(listener: (posture: FoldPosture) => void): () => void;',
-      'getIsTabletSized(): boolean;',
-    ])('should categorize foldable APIs by name: %s', (member) => {
+      ['getChargingState(): ChargingState;', 'battery-power'],
+      ['addChargingStateListener(listener: (state: ChargingState) => void): () => void;', 'battery-power'],
+      ['getBatteryCycleCount(): number;', 'battery-power'],
+      ['getRefreshRate(): number;', 'display-screen'],
+      ['getMaxRefreshRate(): number;', 'display-screen'],
+      ['addRefreshRateListener(listener: (refreshRate: number) => void): () => void;', 'display-screen'],
+      ['readonly mediaPerformanceClass: number;', 'android-platform'],
+      ['readonly socManufacturer: string;', 'android-platform'],
+      ['readonly socModel: string;', 'android-platform'],
+      ['getIsDeveloperOptionsEnabled(): boolean;', 'android-platform'],
+      ['getWebViewVersion(): string;', 'network'],
+      ['getFoldPosture(): Promise<FoldPosture>;', 'device-capabilities'],
+      ['addFoldPostureListener(listener: (posture: FoldPosture) => void): () => void;', 'device-capabilities'],
+      ['getIsTabletSized(): boolean;', 'device-capabilities'],
+    ])('should categorize by name: %s', (member, category) => {
       const [api] = parseDeviceInfoContent(`
 export interface DeviceInfo extends HybridObject<{}> {
   /** A value of the device. */
   ${member}
 }`);
-      expect(api.category).toBe('device-capabilities');
+      expect(api.category).toBe(category);
     });
 
     it('should categorize device-info APIs', () => {

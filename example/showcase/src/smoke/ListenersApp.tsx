@@ -2,7 +2,7 @@
 // started with NITRO_SMOKE=listeners (see metro.config.js). The script sends commands
 // over HTTP, changes the system state from outside, and times the events posted back.
 import { useEffect, useState } from 'react';
-import { DevSettings, NativeModules, Text } from 'react-native';
+import { DevSettings, Text, TurboModuleRegistry } from 'react-native';
 import {
   createDeviceInfo,
   DeviceInfoModule,
@@ -15,10 +15,12 @@ import {
   usePowerState,
 } from 'react-native-nitro-device-info';
 
-// The script listens on the Metro port + 54, so that two runs with their own Metro do not meet.
-const METRO_PORT = Number(
-  NativeModules.SourceCode.getConstants().scriptURL.match(/:(\d+)\//)[1]
-);
+// The Metro port plus 54, so apps that other checkouts left running on this machine do not
+// connect to the script. Also in scripts/listeners-e2e.mjs.
+const { scriptURL } = (
+  TurboModuleRegistry.getEnforcing('SourceCode') as any
+).getConstants() as { scriptURL: string };
+const METRO_PORT = Number(scriptURL.match(/^https?:\/\/[^/]+:(\d+)\//)![1]);
 const SERVER = `http://localhost:${METRO_PORT + 54}`;
 
 const post = (type: string, name: string, value: unknown) =>
@@ -49,6 +51,8 @@ function subscribeAll(tag: string, device = DeviceInfoModule) {
   const report = (name: string) => (value: unknown) => post(tag, name, value);
   return [
     device.addPowerStateListener(report('power')),
+    device.addChargingStateListener(report('charging')),
+    device.addRefreshRateListener(report('refreshRate')),
     device.addLowPowerModeListener(report('lowPower')),
     device.addHeadphonesListener(report('headphones')),
     device.addBrightnessListener(report('brightness')),
@@ -110,6 +114,17 @@ const commands: Record<string, () => unknown> = {
     posture: await DeviceInfoModule.getFoldPosture(),
     isTablet: DeviceInfoModule.isTablet,
     isTabletSized: DeviceInfoModule.getIsTabletSized(),
+  }),
+  smallInfo: () => ({
+    charging: DeviceInfoModule.getChargingState(),
+    cycleCount: DeviceInfoModule.getBatteryCycleCount(),
+    refreshRate: DeviceInfoModule.getRefreshRate(),
+    maxRefreshRate: DeviceInfoModule.getMaxRefreshRate(),
+    performanceClass: DeviceInfoModule.mediaPerformanceClass,
+    socManufacturer: DeviceInfoModule.socManufacturer,
+    socModel: DeviceInfoModule.socModel,
+    developerOptions: DeviceInfoModule.getIsDeveloperOptionsEnabled(),
+    webView: DeviceInfoModule.getWebViewVersion(),
   }),
   referrer: () => DeviceInfoModule.getInstallReferrer(),
 };

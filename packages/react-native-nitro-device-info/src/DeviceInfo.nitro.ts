@@ -91,6 +91,53 @@ export type NitroDeviceType =
 export type BatteryState = 'unknown' | 'unplugged' | 'charging' | 'full';
 
 /**
+ * What the battery does
+ *
+ * - `charging`: connected to power and charging
+ * - `notCharging`: connected to power but not charging, for example because the battery is
+ *   hot or reached a charge limit. Android only
+ * - `full`: fully charged
+ * - `discharging`: running on the battery
+ * - `unknown`: not available
+ */
+export type ChargingStatus =
+  | 'charging'
+  | 'notCharging'
+  | 'full'
+  | 'discharging'
+  | 'unknown';
+
+/**
+ * Where the device gets its power from
+ *
+ * - `battery`: not connected to power
+ * - `ac`: wall charger
+ * - `usb`: USB port, for example of a computer
+ * - `wireless`: wireless charger
+ * - `dock`: charging dock (Android 13, API 33)
+ * - `external`: connected to power, but the system does not tell the kind.
+ *   Always the case on iOS and web
+ * - `unknown`: not available
+ */
+export type PowerSource =
+  | 'battery'
+  | 'ac'
+  | 'usb'
+  | 'wireless'
+  | 'dock'
+  | 'external'
+  | 'unknown';
+
+/**
+ * Charging status together with the power source
+ */
+export interface ChargingState {
+  status: ChargingStatus;
+
+  powerSource: PowerSource;
+}
+
+/**
  * Android navigation mode types
  *
  * @platform Android (returns 'unknown' on iOS)
@@ -469,6 +516,27 @@ export interface DeviceInfo
    */
   readonly isLiquidGlassAvailable: boolean;
 
+  /**
+   * Get the current refresh rate of the main display
+   *
+   * The system can lower it to save power. Returns -1 on iOS, which has no API for
+   * the current rate. Use `getMaxRefreshRate()` there.
+   *
+   * @returns Refresh rate in Hz, rounded to two decimals, or -1 if unavailable
+   * @example 120
+   * @platform Android
+   */
+  getRefreshRate(): number;
+
+  /**
+   * Get the highest refresh rate that the main display supports
+   *
+   * @returns Refresh rate in Hz, rounded to two decimals, or -1 if unavailable
+   * @example 120
+   * @platform iOS, Android
+   */
+  getMaxRefreshRate(): number;
+
   // SYSTEM RESOURCES
 
   /**
@@ -664,6 +732,36 @@ export interface DeviceInfo
    */
   isLowBatteryLevel(threshold: number): boolean;
 
+  /**
+   * Get what the battery does and where the power comes from
+   *
+   * Has more detail than `getPowerState()`: it tells a device that is connected but does
+   * not charge from one that runs on the battery. iOS does not tell the kind of charger,
+   * so the source is "external" there.
+   *
+   * @returns Charging status and power source
+   * @example
+   * ```typescript
+   * const { status, powerSource } = DeviceInfoModule.getChargingState();
+   * if (status === 'charging' && powerSource === 'wireless') {
+   *   console.log('On a wireless charger');
+   * }
+   * ```
+   * @platform iOS, Android
+   */
+  getChargingState(): ChargingState;
+
+  /**
+   * Get how many full charge cycles the battery has gone through
+   *
+   * Some devices do not count cycles and report 0, which looks the same as a new battery.
+   *
+   * @returns Number of cycles, or -1 on iOS and below Android 14 (API 34)
+   * @example 128
+   * @platform Android
+   */
+  getBatteryCycleCount(): number;
+
   // APPLICATION METADATA
 
   /**
@@ -802,6 +900,20 @@ export interface DeviceInfo
    * @platform iOS (async), Android, Web
    */
   getUserAgent(): Promise<string>;
+
+  /**
+   * Get the version of the web engine that a WebView uses
+   *
+   * Does not load a WebView. The user can update the Android WebView without a system update.
+   *
+   * @returns Android: version of the WebView package, or "unknown" below Android 8 (API 26)
+   * or without a WebView. iOS: version of the WebKit framework
+   * @example
+   * Android: "133.0.6943.137"
+   * iOS: "8625.2.8.10.7"
+   * @platform iOS, Android
+   */
+  getWebViewVersion(): string;
 
   /**
    * Check if airplane mode is enabled.
@@ -1139,6 +1251,50 @@ export interface DeviceInfo
    * @platform Android (returns [] on iOS)
    */
   readonly supportedMediaTypeList: string[];
+
+  /**
+   * Get the media performance class that the manufacturer declares
+   *
+   * The value is the API level whose performance class requirements the device meets.
+   *
+   * @returns API level such as 33, 0 if the device declares none, or -1 on iOS and below
+   * Android 12 (API 31)
+   * @example
+   * ```typescript
+   * const canDecode4k = DeviceInfoModule.mediaPerformanceClass >= 33;
+   * ```
+   * @platform Android
+   */
+  readonly mediaPerformanceClass: number;
+
+  /**
+   * Get the manufacturer of the main chip (SoC)
+   *
+   * @returns Manufacturer, or "unknown" on iOS and below Android 12 (API 31)
+   * @example "Google", "QTI"
+   * @platform Android
+   */
+  readonly socManufacturer: string;
+
+  /**
+   * Get the model of the main chip (SoC)
+   *
+   * @returns Model, or "unknown" on iOS and below Android 12 (API 31)
+   * @example "Tensor G4", "SM8650"
+   * @platform Android
+   */
+  readonly socModel: string;
+
+  /**
+   * Check if the user turned on developer options
+   *
+   * Many developers and power users leave them on, so do not treat this as a sign of an
+   * unsafe device.
+   *
+   * @returns true if developer options are on, false otherwise and on iOS
+   * @platform Android
+   */
+  getIsDeveloperOptionsEnabled(): boolean;
 
   // Android Build Information
 
@@ -1514,6 +1670,15 @@ export interface DeviceInfo
   addPowerStateListener(listener: (state: PowerState) => void): () => void;
 
   /**
+   * Listen for changes to the charging status or the power source.
+   *
+   * @param listener Receives the same value as `getChargingState()`
+   * @returns Function that removes the listener
+   * @platform iOS, Android
+   */
+  addChargingStateListener(listener: (state: ChargingState) => void): () => void;
+
+  /**
    * Listen for iOS Low Power Mode or Android Battery Saver being turned on or off.
    *
    * @param listener Receives whether low power mode is enabled
@@ -1539,6 +1704,15 @@ export interface DeviceInfo
    * @platform iOS only (never called on Android)
    */
   addBrightnessListener(listener: (brightness: number) => void): () => void;
+
+  /**
+   * Listen for changes to the refresh rate of the main display.
+   *
+   * @param listener Receives the same value as `getRefreshRate()`. Never called on iOS
+   * @returns Function that removes the listener
+   * @platform Android
+   */
+  addRefreshRateListener(listener: (refreshRate: number) => void): () => void;
 
   /**
    * Listen for the system location services being turned on or off.

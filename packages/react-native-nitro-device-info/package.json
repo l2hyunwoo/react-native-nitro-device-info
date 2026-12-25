@@ -1,6 +1,6 @@
 {
   "name": "react-native-nitro-device-info",
-  "version": "1.10.0",
+  "version": "1.10.1",
   "description": "Get device info for React Native using Nitro",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
@@ -87,12 +87,12 @@
   },
   "devDependencies": {
     "@expo/config-plugins": "~56.0.9",
-    "@react-native/jest-preset": "0.88.0",
+    "@react-native/jest-preset": "0.89.1",
     "del-cli": "7.0.0",
     "expo-application": "58.1.2",
     "expo-device": "58.0.5",
     "jest": "29.7.0",
-    "nitrogen": "0.37.1",
+    "nitrogen": "0.37.2",
     "react-native-builder-bob": "0.41.0",
     "typescript": "5.9.3"
   },

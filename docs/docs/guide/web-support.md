@@ -62,9 +62,9 @@ real.**
 | `totalMemory` | `navigator.deviceMemory` × 1024³ (coarse, spec-bucketed; `-1` if unsupported) |
 | `getIsLandscape()` | `screen.width > screen.height` |
 | `getUserAgent()` | `navigator.userAgent` |
-| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()` | Battery Status API (`navigator.getBattery()`), requested once; getters read the live BatteryManager; `-1` / `"unknown"` if absent or denied |
+| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()`, `getChargingState()` | Battery Status API (`navigator.getBattery()`), requested once; getters read the live BatteryManager; `-1` / `"unknown"` if absent or denied |
 | `isLowBatteryLevel(threshold)` | Compares the browser battery reading with the supplied threshold; returns `false` without a reading |
-| `addPowerStateListener()` | Browser battery events; never called if the API is absent or denied. The other listeners are never called on web |
+| `addPowerStateListener()`, `addChargingStateListener()` | Browser battery events; never called if the API is absent or denied. The other listeners are never called on web |
 
 When the underlying global is missing (an older browser, or a server with no
 `navigator`/`screen`), each of these degrades to the fallback constant rather
@@ -77,6 +77,7 @@ than throwing.
 - Carrier / MCC / MNC information
 - Disk capacity, used-memory, and available-memory figures
 - Thermal state (`"unknown"`) and thermal headroom (`-1`)
+- Refresh rate, battery cycle count, and media performance class (`-1`), chip and WebView version (`"unknown"`)
 - Fold posture (`"unknown"`) and `getIsTabletSized()` (`false`)
 - Headphone, location, notch, and Dynamic Island checks
 - Airplane mode: `getIsAirplaneMode()` returns `false`; browsers cannot determine this state

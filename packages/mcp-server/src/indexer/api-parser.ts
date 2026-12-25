@@ -3,6 +3,11 @@ import * as path from 'path';
 import type { ApiDefinition, ApiCategory, Platform, Parameter } from '../types/index.js';
 
 const CATEGORY_KEYWORDS: Record<string, ApiCategory> = {
+  // Matched before the shorter `model`, `manufacturer`, and `version`
+  socmodel: 'android-platform',
+  socmanufacturer: 'android-platform',
+  webviewversion: 'network',
+
   // Core Device Information
   deviceid: 'core-device-info',
   brand: 'core-device-info',
@@ -33,6 +38,7 @@ const CATEGORY_KEYWORDS: Record<string, ApiCategory> = {
   brightness: 'display-screen',
   fontscale: 'display-screen',
   liquidglass: 'display-screen',
+  refreshrate: 'display-screen',
 
   // System Resources
   memory: 'system-resources',
@@ -97,6 +103,8 @@ const CATEGORY_KEYWORDS: Record<string, ApiCategory> = {
   hasfeature: 'android-platform',
   systemfeature: 'android-platform',
   mediatype: 'android-platform',
+  performanceclass: 'android-platform',
+  developeroptions: 'android-platform',
   bootloader: 'android-platform',
   codename: 'android-platform',
   hardware: 'android-platform',

@@ -12,6 +12,9 @@ import type {
   ThermalState,
   MemoryPressureLevel,
   FoldPosture,
+  ChargingState,
+  ChargingStatus,
+  PowerSource,
   BatteryState,
   DeviceType,
   NavigationMode,
@@ -99,6 +102,21 @@ How far a foldable device is open. See [`getFoldPosture()`](./device-info.md#get
 
 ```typescript
 type FoldPosture = 'closed' | 'halfOpen' | 'open' | 'unknown';
+```
+
+### ChargingState
+
+What the battery does and where the power comes from. See [`getChargingState()`](./device-info.md#getchargingstate-chargingstate) for each value.
+
+```typescript
+type ChargingStatus = 'charging' | 'notCharging' | 'full' | 'discharging' | 'unknown';
+
+type PowerSource = 'battery' | 'ac' | 'usb' | 'wireless' | 'dock' | 'external' | 'unknown';
+
+interface ChargingState {
+  status: ChargingStatus;
+  powerSource: PowerSource;
+}
 ```
 
 ### BatteryState

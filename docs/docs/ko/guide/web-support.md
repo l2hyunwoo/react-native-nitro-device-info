@@ -49,9 +49,9 @@ import { DeviceInfoModule, createDeviceInfo } from 'react-native-nitro-device-in
 | `totalMemory` | `navigator.deviceMemory` × 1024³. 명세에 정한 구간 단위의 대략적인 값이며 지원하지 않으면 `-1` |
 | `getIsLandscape()` | `screen.width > screen.height` |
 | `getUserAgent()` | `navigator.userAgent` |
-| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()` | Battery Status API(`navigator.getBattery()`)를 한 번 요청합니다. getter는 이때 얻은 BatteryManager 객체에서 현재 값을 읽습니다. API가 없거나 요청이 거부되면 `-1` / `"unknown"` |
+| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()`, `getChargingState()` | Battery Status API(`navigator.getBattery()`)를 한 번 요청합니다. getter는 이때 얻은 BatteryManager 객체에서 현재 값을 읽습니다. API가 없거나 요청이 거부되면 `-1` / `"unknown"` |
 | `isLowBatteryLevel(threshold)` | 브라우저 배터리 잔량과 지정한 임계값을 비교합니다. 잔량을 읽지 못하면 `false` |
-| `addPowerStateListener()` | 브라우저 배터리 이벤트. API가 없거나 거부되면 호출되지 않습니다. 나머지 리스너는 웹에서 호출되지 않습니다. |
+| `addPowerStateListener()`, `addChargingStateListener()` | 브라우저 배터리 이벤트. API가 없거나 거부되면 호출되지 않습니다. 나머지 리스너는 웹에서 호출되지 않습니다. |
 
 오래된 브라우저나 `navigator`/`screen`이 없는 서버처럼 필요한 전역 객체가 없으면 예외 대신 fallback 상수를 반환합니다.
 
@@ -61,6 +61,7 @@ import { DeviceInfoModule, createDeviceInfo } from 'react-native-nitro-device-in
 - 통신사 / MCC / MNC 정보
 - 디스크 용량, 사용 메모리, 사용 가능한 메모리
 - 발열 상태(`"unknown"`)와 thermal headroom(`-1`)
+- 주사율, 배터리 사이클 수, 미디어 성능 등급(`-1`), 칩 정보와 WebView 버전(`"unknown"`)
 - 폴더블 자세(`"unknown"`)와 `getIsTabletSized()`(`false`)
 - 헤드폰, 위치, 노치, Dynamic Island 검사
 - 비행기 모드: 브라우저에서 상태를 판단할 수 없으므로 `getIsAirplaneMode()`는 `false`

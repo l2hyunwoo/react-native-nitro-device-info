@@ -6,7 +6,7 @@ This guide will help you install and configure `react-native-nitro-device-info` 
 
 Before installing, ensure your project meets these requirements:
 
-- **React Native**: Use a version supported by your installed Nitro runtime. The repository examples use React Native 0.88.0; this does not establish a minimum supported version.
+- **React Native**: Use a version supported by your installed Nitro runtime. The repository examples use React Native 0.89.1; this does not establish a minimum supported version.
 - **iOS**: Deployment target 15.1 or higher
 - **Android**: minSdkVersion 24 or higher (Android 7.0 Nougat)
 - **Node.js**: Follow your React Native toolchain requirements. Repository development uses Node.js 22.
@@ -32,7 +32,7 @@ This page describes these versions:
 
 | Package | Version |
 | --- | --- |
-| `react-native-nitro-device-info` | `1.10.0` |
+| `react-native-nitro-device-info` | `1.10.1` |
 | `react-native-nitro-modules` (required peer) | `>=0.35.0 <1.0.0` |
 | `react-native` (peer) | `*` |
 | `react` (peer) | `*` |
@@ -46,6 +46,19 @@ This page describes these versions:
 After installation, install the CocoaPods dependencies:
 
 ```sh
+cd ios && pod install && cd ..
+```
+
+**iOS needs CocoaPods.** 1.x does not support Swift Package Manager (SPM), because `react-native-nitro-modules` 0.x has no `Package.swift`. New React Native 0.89 apps use SPM by default. Create the app with CocoaPods instead:
+
+```sh
+npx @react-native-community/cli init MyApp --skip-spm
+```
+
+To switch an existing app from SPM to CocoaPods, run this from the app directory:
+
+```sh
+npx react-native spm deinit
 cd ios && pod install && cd ..
 ```
 
