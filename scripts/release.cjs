@@ -380,8 +380,8 @@ async function publish(
     let published = (await registry(pkg.name))?.versions[pkg.version];
     if (!published) {
       runner('npm', publishArgs(output, pkg), { cwd: root, stdio: 'inherit' });
-      // npm can take minutes to expose a new version after publish succeeds.
-      for (let attempt = 0; attempt < 12; attempt++) {
+      // npm can take minutes to expose a new version after publish succeeds. Wait up to about 10.
+      for (let attempt = 0; attempt < 26; attempt++) {
         if (attempt > 0)
           await wait(Math.min(1_000 * 2 ** (attempt - 1), 30_000));
         published = (await registry(pkg.name))?.versions[pkg.version];
