@@ -69,7 +69,8 @@ const server = createServer((request, response) => {
   let body = '';
   request.on('data', (chunk) => (body += chunk));
   request.on('end', () => {
-    events.push({ at, ...JSON.parse(body) });
+    // A reload can end a request of the old runtime before its body is sent.
+    if (body) events.push({ at, ...JSON.parse(body) });
     response.end();
   });
 });
