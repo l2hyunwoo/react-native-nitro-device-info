@@ -2,7 +2,7 @@
 // started with NITRO_SMOKE=listeners (see metro.config.js). The script sends commands
 // over HTTP, changes the system state from outside, and times the events posted back.
 import { useEffect, useState } from 'react';
-import { DevSettings, Text } from 'react-native';
+import { DevSettings, NativeModules, Text } from 'react-native';
 import {
   createDeviceInfo,
   DeviceInfoModule,
@@ -15,7 +15,11 @@ import {
   usePowerState,
 } from 'react-native-nitro-device-info';
 
-const SERVER = 'http://localhost:8135';
+// The script listens on the Metro port + 54, so that two runs with their own Metro do not meet.
+const METRO_PORT = Number(
+  NativeModules.SourceCode.getConstants().scriptURL.match(/:(\d+)\//)[1]
+);
+const SERVER = `http://localhost:${METRO_PORT + 54}`;
 
 const post = (type: string, name: string, value: unknown) =>
   fetch(`${SERVER}/event`, {
@@ -51,6 +55,7 @@ function subscribeAll(tag: string, device = DeviceInfoModule) {
     device.addLocationEnabledListener(report('location')),
     device.addThermalStateListener(report('thermal')),
     device.addMemoryPressureListener(report('memoryPressure')),
+    device.addFoldPostureListener(report('foldPosture')),
   ];
 }
 
@@ -100,6 +105,11 @@ const commands: Record<string, () => unknown> = {
     available: DeviceInfoModule.getAvailableMemory(),
     total: DeviceInfoModule.totalMemory,
     lowRam: DeviceInfoModule.isLowRamDevice,
+  }),
+  fold: async () => ({
+    posture: await DeviceInfoModule.getFoldPosture(),
+    isTablet: DeviceInfoModule.isTablet,
+    isTabletSized: DeviceInfoModule.getIsTabletSized(),
   }),
   referrer: () => DeviceInfoModule.getInstallReferrer(),
 };

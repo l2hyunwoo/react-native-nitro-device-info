@@ -2,9 +2,11 @@
 /**
  * Changes real system state on an emulator or simulator and checks the native listeners and hooks.
  *
- * Usage: node scripts/listeners-e2e.mjs <android|ios> [--only thermal-memory]
+ * Usage: node scripts/listeners-e2e.mjs <android|ios> [--only thermal-memory|fold]
  *
  * `--only thermal-memory` leaves out the other events, whose triggers need a recent Android version.
+ * `--only fold` opens and closes a foldable (a foldable AVD or an iPhone Duo). On any other device it
+ * checks the fallback values.
  *
  * Install the showcase Debug app first, then serve it with
  *   NITRO_SMOKE=listeners react-native start --port <METRO_PORT>
@@ -21,14 +23,20 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
 
 const APP = 'nitrodeviceinfo.example';
-const PORT = 8135; // Also in example/showcase/src/smoke/ListenersApp.tsx.
 const METRO_PORT = process.env.METRO_PORT ?? '8081';
+const PORT = Number(METRO_PORT) + 54; // Also in example/showcase/src/smoke/ListenersApp.tsx.
 const LIMIT_MS = 1000;
 const RELOADS = 10;
-const ONLY_THERMAL_MEMORY = process.argv.slice(3).join(' ') === '--only thermal-memory';
+const USAGE = 'Usage: node scripts/listeners-e2e.mjs <android|ios> [--only thermal-memory|fold]';
+const only = process.argv.slice(3).join(' ');
+if (!['', '--only thermal-memory', '--only fold'].includes(only)) throw new Error(USAGE);
+const ONLY_FOLD = only === '--only fold';
+const ALL_EVENTS = only === '';
 
 const run = (cmd, args) =>
   execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -87,18 +95,21 @@ function check(label, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && `  ${detail}`}`);
 }
 
-/** Instances per class name in an Android heap dump. */
-function countHprofInstances(file) {
+/** The objects of an Android heap dump: what they refer to, and the garbage collection roots. */
+function readHprof(file) {
   const b = readFileSync(file);
   let p = b.indexOf(0) + 1;
   const idSize = b.readUInt32BE(p);
   p += 12;
-  const id = (at) => (idSize === 4 ? b.readUInt32BE(at) : b.readBigUInt64BE(at));
+  const id = (at) => (idSize === 4 ? b.readUInt32BE(at) : Number(b.readBigUInt64BE(at)));
   const strings = new Map();
+  const names = new Map();
   const classes = new Map();
-  const counts = new Map();
+  const instances = new Map();
+  const arrays = new Map();
+  const roots = [];
   const sizes = { 2: idSize, 4: 1, 5: 2, 6: 4, 7: 8, 8: 1, 9: 2, 10: 4, 11: 8 };
-  const roots = {
+  const rootSizes = {
     0x01: idSize, 0x02: 8, 0x03: 8, 0x04: 4, 0x05: 0, 0x06: 4, 0x07: 0, 0x08: 8, 0x89: 0,
     0x8a: 0, 0x8b: 0, 0x8c: 0, 0x8d: 0, 0x8e: 8, 0x90: 0, 0xff: 0,
   };
@@ -108,30 +119,87 @@ function countHprofInstances(file) {
     p += 9;
     const end = p + length;
     if (tag === 0x01) strings.set(id(p), b.toString('utf8', p + idSize, end));
-    else if (tag === 0x02) classes.set(id(p + 4), id(p + 8 + idSize));
+    else if (tag === 0x02) names.set(id(p + 4), id(p + 8 + idSize));
     else if (tag === 0x0c || tag === 0x1c) {
       while (p < end) {
         const sub = b[p++];
-        if (sub in roots) p += idSize + roots[sub];
-        else if (sub === 0xfe) p += 4 + idSize;
+        if (sub in rootSizes) {
+          roots.push(id(p));
+          p += idSize + rootSizes[sub];
+        } else if (sub === 0xfe) p += 4 + idSize;
         else if (sub === 0x21) {
-          const type = id(p + idSize + 4);
-          counts.set(type, (counts.get(type) ?? 0) + 1);
+          instances.set(id(p), { type: id(p + idSize + 4), at: p + 2 * idSize + 8 });
           p += 2 * idSize + 8 + b.readUInt32BE(p + 2 * idSize + 4);
-        } else if (sub === 0x22) p += 2 * idSize + 8 + idSize * b.readUInt32BE(p + idSize + 4);
-        else if (sub === 0x23) p += idSize + 9 + sizes[b[p + idSize + 8]] * b.readUInt32BE(p + idSize + 4);
+        } else if (sub === 0x22) {
+          const count = b.readUInt32BE(p + idSize + 4);
+          arrays.set(id(p), { count, at: p + 2 * idSize + 8 });
+          p += 2 * idSize + 8 + idSize * count;
+        } else if (sub === 0x23) p += idSize + 9 + sizes[b[p + idSize + 8]] * b.readUInt32BE(p + idSize + 4);
         else if (sub === 0xc3) p += idSize + 9;
         else if (sub === 0x20) {
+          const type = { parent: id(p + idSize + 4), statics: [], fields: [] };
+          classes.set(id(p), type);
           p += 7 * idSize + 8;
           for (let n = b.readUInt16BE(p), i = ((p += 2), 0); i < n; i++) p += 3 + sizes[b[p + 2]];
-          for (let n = b.readUInt16BE(p), i = ((p += 2), 0); i < n; i++) p += idSize + 1 + sizes[b[p + idSize]];
-          p += 2 + b.readUInt16BE(p) * (idSize + 1);
+          for (let n = b.readUInt16BE(p), i = ((p += 2), 0); i < n; i++) {
+            if (b[p + idSize] === 2) type.statics.push(id(p + idSize + 1));
+            p += idSize + 1 + sizes[b[p + idSize]];
+          }
+          for (let n = b.readUInt16BE(p), i = ((p += 2), 0); i < n; i++, p += idSize + 1)
+            type.fields.push({ name: id(p), type: b[p + idSize] });
         } else throw new Error(`Unknown heap dump record 0x${sub.toString(16)}`);
       }
     }
     p = end;
   }
-  return [...counts].map(([type, count]) => [strings.get(classes.get(type)) ?? '', count]);
+  const className = (object) => strings.get(names.get(instances.get(object)?.type)) ?? '';
+  // Weak, soft, phantom and finalizer references do not keep `referent` alive.
+  function references(object) {
+    if (classes.has(object)) return [...classes.get(object).statics, classes.get(object).parent];
+    if (arrays.has(object)) {
+      const { count, at } = arrays.get(object);
+      return Array.from({ length: count }, (_, i) => id(at + i * idSize));
+    }
+    const found = [];
+    const instance = instances.get(object);
+    let at = instance?.at;
+    for (let type = classes.get(instance?.type); type; type = classes.get(type.parent)) {
+      for (const field of type.fields) {
+        if (field.type === 2 && strings.get(field.name) !== 'referent') found.push(id(at));
+        at += sizes[field.type];
+      }
+    }
+    return instance ? [...found, instance.type] : [];
+  }
+  return { instances, roots, className, references };
+}
+
+/** Instances per class name in an Android heap dump. */
+function countHprofInstances(file) {
+  const { instances, className } = readHprof(file);
+  const counts = new Map();
+  for (const object of instances.keys()) counts.set(className(object), (counts.get(className(object)) ?? 0) + 1);
+  return [...counts];
+}
+
+/** Instances that no garbage collection would free, per class name. Finds a leak without a collection first. */
+function countHeldInstances(file, pattern) {
+  const { roots, className, references } = readHprof(file);
+  const seen = new Set(roots);
+  const queue = [...seen];
+  const counts = {};
+  while (queue.length) {
+    const object = queue.pop();
+    const name = className(object);
+    if (pattern.test(name)) counts[name] = (counts[name] ?? 0) + 1;
+    for (const next of references(object)) {
+      if (next && !seen.has(next)) {
+        seen.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  return Object.fromEntries(Object.entries(counts).sort());
 }
 
 function android() {
@@ -156,11 +224,57 @@ function android() {
   const thermal = (status) => () => shell(`cmd thermalservice override-status ${status}`);
   const dumpHeap = (file) => {
     if (sdk >= 28) return shell(`am dumpheap -g ${APP} ${file}`);
-    // Older versions have no -g, and the command returns before the file is complete.
-    shell(
-      `kill -USR1 $(pidof ${APP}); sleep 1; rm -f ${file}; am dumpheap ${APP} ${file}; ` +
-        `old=-1; new=0; until [ $new -gt 0 ] && [ $new = $old ]; do sleep 1; old=$new; new=$(stat -c %s ${file}); done`
-    );
+    // Older versions have no -g.
+    shell(`kill -USR1 $(pidof ${APP}); sleep 1; ${dumpHeapAndWait(file)}`);
+  };
+  // Older versions return before the file is complete.
+  const dumpHeapAndWait = (file) =>
+    `rm -f ${file}; am dumpheap ${APP} ${file}; ` +
+    `old=-1; new=0; until [ $new -gt 0 ] && [ $new = $old ]; do sleep 1; old=$new; new=$(stat -c %s ${file}); done`;
+  const screenShortSide = () => Number(shell('am get-config').match(/-sw(\d+)dp/)[1]);
+  /** Returns when the system has committed the state and, for an open device, turned on the large screen. */
+  const moveHinge = (command, state) => {
+    adb('emu', ...command);
+    const isDone = () =>
+      shell('cmd device_state state').includes(`'${state}'`) && (state === 'CLOSED' || screenShortSide() >= 600);
+    for (const end = Date.now() + 10000; !isDone(); )
+      if (Date.now() > end) throw new Error(`The device state is not ${state}`);
+    return Date.now();
+  };
+  const appTask = () => shell('am stack list').match(new RegExp(`taskId=(\\d+): ${APP}.* bounds=(\\S+) .* visible=(\\w+)`));
+  const splitCommand = (action, position = '') =>
+    `dumpsys activity service SystemUIService WMShell splitscreen ${action} ${appTask()[1]} ${position} > /dev/null`;
+  const isSplit = () => {
+    const [, , bounds, visible] = appTask();
+    return visible === 'true' && !bounds.startsWith('[0,0]');
+  };
+  // The app goes to the right half. The split ends by itself if the other half stays empty for a moment.
+  const enterSplitScreen = async () => {
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      shell(`${splitCommand('moveToSideStage', '1')}; am start -n com.android.settings/.Settings`);
+      const done = Date.now();
+      await sleep(1000);
+      if (isSplit()) return done;
+      shell(`am start -n ${APP}/.MainActivity`);
+      await sleep(1000);
+    }
+    throw new Error('The app did not enter split screen');
+  };
+  const exitSplitScreen = async () => {
+    shell(splitCommand('exitSplitScreen'));
+    for (const end = Date.now() + 5000; isSplit(); ) if (Date.now() > end) throw new Error('The app is still in split screen');
+    return Date.now();
+  };
+  // Closing the device shows a lock screen over the app ("Swipe up to continue").
+  const closeAndContinue = async () => {
+    moveHinge(['fold'], 'CLOSED');
+    const isLocked = () => shell('dumpsys window').includes('isKeyguardShowing=true');
+    for (const end = Date.now() + 2000; !isLocked() && Date.now() < end; ) await sleep(100);
+    await sleep(700);
+    shell('wm dismiss-keyguard');
+    const isOnScreen = () => shell('dumpsys window').match(/mCurrentFocus=.*/)[0].includes(APP);
+    for (const end = Date.now() + 10000; !isOnScreen(); ) if (Date.now() > end) throw new Error('The app is not back on screen');
+    return Date.now();
   };
   // A virtual input device with a headphone switch (EV_SW = 5, SW_HEADPHONE_INSERT = 2).
   let jack;
@@ -191,11 +305,29 @@ function android() {
       configuration: [{ type: 100, data: [5] }, { type: 109, data: [2] }],
     });
   };
+  // A finalizer also removes registrations, and React Native collects garbage on every reload of a debug build.
+  // Without collections, only the cleanup at the end of the JS runtime is left.
+  const noCollections = { 'extra-opts': '-XX:+DisableExplicitGC', heapminfree: '64m', heapmaxfree: '128m' };
+  let defaults;
+  const restartAndroid = async (options) => {
+    const set = Object.entries(options).map(([name, value]) => `setprop dalvik.vm.${name} '${value}'`);
+    shell(`stop; ${set.join('; ')}; setprop sys.boot_completed 0; start`);
+    const deadline = Date.now() + 120000;
+    while (shell('getprop sys.boot_completed').trim() !== '1') {
+      if (Date.now() > deadline) throw new Error('Android did not restart');
+      await sleep(1000);
+    }
+    await sleep(10000);
+  };
   return {
-    start() {
+    async start() {
       adb('root');
       adb('wait-for-device');
-      if (!ONLY_THERMAL_MEMORY) enableHeadphones();
+      if (ONLY_FOLD) {
+        defaults = Object.fromEntries(Object.keys(noCollections).map((name) => [name, shell(`getprop dalvik.vm.${name}`).trim()]));
+        await restartAndroid(noCollections);
+      }
+      if (ALL_EVENTS) enableHeadphones();
       shell(`am force-stop ${APP}`);
       server.listen(PORT);
       adb('reverse', `tcp:${METRO_PORT}`, `tcp:${METRO_PORT}`);
@@ -206,16 +338,19 @@ function android() {
       adb('emu', 'power', 'capacity', '80');
       adb('emu', 'power', 'ac', 'off');
       adb('emu', 'power', 'status', 'discharging');
-      if (!ONLY_THERMAL_MEMORY) shell('cmd location set-location-enabled true; settings put global low_power 0');
+      if (ALL_EVENTS) shell('cmd location set-location-enabled true; settings put global low_power 0');
       if (hasThermalStatus) thermal(0)();
       shell(`am start -n ${APP}/.MainActivity`);
     },
-    stop() {
+    async stop() {
       jack?.kill();
+      // A running app would answer the commands of the next run.
+      shell(`am force-stop ${APP}`);
       adb('emu', 'power', 'ac', 'on');
       adb('emu', 'power', 'status', 'charging');
-      if (!ONLY_THERMAL_MEMORY) shell('settings put global low_power 0; cmd location set-location-enabled true');
+      if (ALL_EVENTS) shell('settings put global low_power 0; cmd location set-location-enabled true');
       if (hasThermalStatus) shell('cmd thermalservice reset');
+      if (defaults) await restartAndroid(defaults);
     },
     // [label, trigger (may return when the signal is due), listener, the values it must receive, getThermalState() afterwards]
     // The system accepts only a trim level above the previous one, and the ones from HIDDEN up only in the background.
@@ -308,6 +443,40 @@ function android() {
         thermalListeners,
       };
     },
+    fold: {
+      foldable: shell('pm list features').includes('android.hardware.sensor.hinge_angle'),
+      start: () => (adb('emu', 'unfold'), shell('input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard')),
+      stop: () => shell('settings put system font_scale 1.0'),
+      // [label, trigger, posture]. The trigger returns when the system has committed the state.
+      steps: [
+        ['half open', () => moveHinge(['posture', '2'], 'HALF_OPENED'), 'halfOpen'],
+        ['closed', closeAndContinue, 'closed'],
+        ['half open again', () => moveHinge(['posture', '2'], 'HALF_OPENED'), 'halfOpen'],
+        ['open', () => moveHinge(['unfold'], 'OPENED'), 'open'],
+      ],
+      shortSide: screenShortSide,
+      // Side by side with Settings, the fold is at the edge of the app window instead of inside it.
+      split: [
+        ['split screen', enterSplitScreen, 'unknown'],
+        ['full screen again', exitSplitScreen, 'open'],
+      ],
+      recreate() {
+        shell('settings put system font_scale 1.15');
+      },
+      // No collection before the dump, for the same reason as `noCollections`.
+      // Leaves out the thermal callback. Its binder stays in the app until system_server collects the
+      // proxy, also after it is removed. checkEvents() counts it with dumpsys.
+      held() {
+        const dir = mkdtempSync(join(tmpdir(), 'listeners-'));
+        const remote = '/data/local/tmp/held.hprof';
+        shell(sdk >= 28 ? `am dumpheap ${APP} ${remote}` : dumpHeapAndWait(remote));
+        adb('pull', remote, join(dir, 'heap'));
+        const held = countHeldInstances(join(dir, 'heap'), /nitrodeviceinfo\.(FoldPostureObserver|DeviceEventsKt\$observe(?!Thermal).*(callback|receiver).*)$/);
+        rmSync(dir, { recursive: true });
+        shell(`rm ${remote}`);
+        return held;
+      },
+    },
     expected: hasThermalStatus ? 7 : 6,
     expectedThermalListeners: hasThermalStatus ? 1 : undefined,
   };
@@ -339,6 +508,13 @@ function ios() {
   ];
   const notify = (name, state) =>
     simctl('spawn', udid, 'notifyutil', ...(state === undefined ? [] : ['-s', name, `${state}`]), '-p', name);
+  let hinge;
+  let hingeOutput;
+  const moveHinge = (degrees) =>
+    new Promise((resolve) => {
+      hingeOutput.once('line', () => resolve(Date.now()));
+      hinge.stdin.write(`${degrees}\n`);
+    });
   const lowPower = (on) => notify('com.apple.system.lowpowermode', on ? 1 : 0);
   const thermal = (level) => () => notify('com.apple.system.thermalpressurelevel', level);
   // What UIKit runs when the system reports low memory. simctl cannot trigger it, and attaching lldb takes
@@ -346,6 +522,14 @@ function ios() {
   const memoryWarning = () => {
     const output = lldb('[[UIApplication sharedApplication] performSelector:NSSelectorFromString(@"_performMemoryWarning") withObject:nil afterDelay:5], [NSString stringWithFormat:@"due %f", [[NSDate date] timeIntervalSince1970] + 5]');
     return Math.floor(Number(output.match(/^due ([\d.]+)$/m)[1]) * 1000);
+  };
+  /** The short side of the lit screen, in points. */
+  const litScreenShortSide = () => {
+    const displays = run('xcrun', ['devicectl', 'device', 'info', 'displays', '-d', udid]).split('▿').slice(1);
+    // Only a device with two screens tells which one is active.
+    const active = displays.find((display) => display.includes('active: true')) ?? displays[0];
+    const [, width, height] = active.match(/bounds: \([\d.]+, [\d.]+, ([\d.]+), ([\d.]+)\)/).map(Number);
+    return Math.min(width, height) / Number(active.match(/pointScale: ([\d.]+)/)[1]);
   };
   return {
     start() {
@@ -359,6 +543,8 @@ function ios() {
       simctl('launch', udid, APP);
     },
     stop() {
+      // A running app would answer the commands of the next run.
+      simctl('terminate', udid, APP);
       lowPower(false);
       thermal(0)();
       setLocation(true);
@@ -395,17 +581,114 @@ function ios() {
         instances: count(/^\s*(\d+)\s.*\bDeviceInfo\s+Swift/m),
       };
     },
+    fold: {
+      foldable: Object.values(JSON.parse(simctl('list', 'devices', '-j')).devices)
+        .flat()
+        .some((device) => device.udid === udid && device.deviceTypeIdentifier.endsWith('iPhone-Duo')),
+      async start() {
+        const dir = mkdtempSync(join(tmpdir(), 'listeners-'));
+        const source = join(dirname(fileURLToPath(import.meta.url)), 'simulate-hinge.m');
+        run('xcrun', ['-sdk', 'iphonesimulator', 'clang', '-target', `${process.arch === 'x64' ? 'x86_64' : 'arm64'}-apple-ios27.1-simulator`,
+          '-fobjc-arc', '-framework', 'Foundation', source, '-o', join(dir, 'hinge')]);
+        // On a busy machine, the simulator can miss a new sensor.
+        for (let attempt = 1; ; attempt++) {
+          hinge = spawn('xcrun', ['simctl', 'spawn', udid, join(dir, 'hinge')], { stdio: ['pipe', 'pipe', 'inherit'] });
+          hingeOutput = createInterface({ input: hinge.stdout });
+          await moveHinge(180);
+          await sleep(1500);
+          if (litScreenShortSide() >= 600) break;
+          hinge.stdin.end();
+          if (attempt === 5) throw new Error('The simulated hinge did not open the device');
+        }
+        rmSync(dir, { recursive: true });
+      },
+      stop: () => hinge?.stdin.end(),
+      steps: [
+        ['half open', () => moveHinge(90), 'halfOpen'],
+        ['closed', () => moveHinge(0), 'closed'],
+        ['half open again', () => moveHinge(90), 'halfOpen'],
+        ['open', () => moveHinge(180), 'open'],
+      ],
+      shortSide: litScreenShortSide,
+      held() {
+        const count = lldb('[NSString stringWithFormat:@"held %lu", (unsigned long)[[(NSArray *)[[[UIApplication sharedApplication] windows] valueForKeyPath:@"@unionOfArrays.interactions"] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"className == %@", @"UIHingeInteraction"]] count]]');
+        const held = Number(count.match(/^held (\d+)$/m)[1]);
+        return held ? { UIHingeInteraction: held } : {};
+      },
+    },
     expected: 9,
   };
 }
 
+/** Folds the device, or checks the fallback values on a device that does not fold. */
+async function checkFold({ foldable, steps, split = [], shortSide, recreate, held }) {
+  const postures = (since) => events.filter((e) => e.type === 'event' && e.name === 'foldPosture' && e.at >= since);
+  const checkValues = async (label, posture) => {
+    const value = await command('fold');
+    const side = shortSide();
+    check(`${label} -> getFoldPosture()`, value.posture === posture, value.posture);
+    check(`${label} -> getIsTabletSized()`, value.isTabletSized === side >= 600,
+      `${value.isTabletSized}, the short side of the screen is ${side}, isTablet is ${value.isTablet}`);
+  };
+  const checkStep = async ([label, trigger, posture]) => {
+    const start = Date.now();
+    const settled = await trigger();
+    const event = await waitFor((e) => e.name === 'foldPosture' && e.value === posture, start, 5000);
+    // Long enough for a wrong last value, and for the screen size to follow the posture.
+    await sleep(1200);
+    const received = postures(start).map((e) => e.value);
+    const ms = event && Math.max(0, event.at - settled);
+    check(`${label} -> foldPosture`, ms < LIMIT_MS && received.at(-1) === posture && (posture === 'unknown' || !received.includes('unknown')) && received.every((v, i) => v !== received[i - 1]),
+      `${event ? `${ms}ms` : 'no event'}, received ${JSON.stringify(received)}`);
+    await checkValues(label, posture);
+  };
+
+  const nothing = await held();
+  check('nothing held before subscribing', !Object.keys(nothing).length, JSON.stringify(nothing));
+  // Before the app is active, the posture is unknown and its first value is a change.
+  await sleep(1500);
+  await checkValues('before subscribing', foldable ? 'open' : 'unknown');
+  const start = Date.now();
+  await command('subscribe');
+  await sleep(500);
+  await checkValues('start', foldable ? 'open' : 'unknown');
+  check('no event for the posture at the start', !postures(start).length);
+  const subscribed = await held();
+  if (foldable) {
+    for (const step of [...steps, ...split]) await checkStep(step);
+    if (recreate) {
+      recreate();
+      await sleep(2500);
+      await checkStep(steps[1]);
+      const recreated = await held();
+      check('one registration after the activity was created again', JSON.stringify(recreated) === JSON.stringify(subscribed), JSON.stringify(recreated));
+      await checkStep(steps[3]);
+    }
+  } else check('no events on a device that does not fold', !postures(start).length);
+
+  await command('unsubscribe');
+  await sleep(500);
+  const after = await held();
+  check('nothing held after unsubscribing', !Object.keys(after).length, JSON.stringify(after));
+
+  await command('subscribe');
+  for (let i = 0; i < RELOADS; i++) {
+    const at = Date.now();
+    await command('reload');
+    if (!(await waitFor((e) => e.type === 'hello', at, 30000))) throw new Error('Reload did not finish');
+    await command('subscribe');
+  }
+  await sleep(500);
+  const reloaded = await held();
+  check(`${RELOADS} reloads hold the same registrations, without a garbage collection`,
+    JSON.stringify(reloaded) === JSON.stringify(subscribed), `${JSON.stringify(subscribed)} -> ${JSON.stringify(reloaded)}`);
+  if (foldable) for (const step of steps.slice(1)) await checkStep(step);
+}
+
 const platform = { android, ios }[process.argv[2]]?.();
-if (!platform) throw new Error('Usage: node scripts/listeners-e2e.mjs <android|ios> [--only thermal-memory]');
+if (!platform) throw new Error(USAGE);
 
-try {
-  platform.start();
-  if (!(await waitFor((e) => e.type === 'hello', 0, 60000))) throw new Error('The app did not start');
-
+async function checkEvents() {
   const before = platform.registrations();
   check('nothing registered before subscribing', before.registered === 0, JSON.stringify(before));
 
@@ -432,7 +715,7 @@ try {
   }
   await sleep(600);
   await platform.checkResources(() => command('resources'));
-  for (const [label, trigger, expected, prepare] of ONLY_THERMAL_MEMORY ? [] : platform.changes) {
+  for (const [label, trigger, expected, prepare] of ALL_EVENTS ? platform.changes : []) {
     await prepare?.();
     const start = Date.now();
     trigger();
@@ -491,11 +774,19 @@ try {
     reloaded.instances === 1 && reloaded.registered === subscribed.registered &&
       reloaded.thermalListeners === subscribed.thermalListeners,
     `${JSON.stringify(subscribed)} -> ${JSON.stringify(reloaded)}`);
+}
+
+try {
+  await platform.start();
+  if (ONLY_FOLD && platform.fold.foldable) await platform.fold.start();
+  if (!(await waitFor((e) => e.type === 'hello', 0, 60000))) throw new Error('The app did not start');
+  await (ONLY_FOLD ? checkFold(platform.fold) : checkEvents());
 } catch (error) {
   failures++;
   console.error('FAIL', error.message);
 } finally {
-  platform.stop();
+  if (ONLY_FOLD && platform.fold.foldable) platform.fold.stop();
+  await platform.stop();
   server.closeAllConnections();
   server.close();
 }
