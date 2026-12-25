@@ -39,6 +39,8 @@ if (battery != null && battery >= 0) {
 
 Android에서 지금의 `model` 값이 필요하면 `device`를 읽으세요.
 
+`isTablet` 값은 바뀌지 않으며, 기기의 종류를 알려 줍니다. 폴더블에서 `getIsTabletSized()`는 태블릿 크기로 펼친 동안에도 `true`입니다. 이 메서드는 화면 분할을 반영하지 않으므로, 앱 창의 크기는 `useWindowDimensions()`로 읽으세요.
+
 ## 개발 빌드 경고 {#development-warnings}
 
 개발 빌드에서는 2.x에서 바뀌는 값을 읽을 때 API마다 한 번 경고합니다. 릴리스 빌드에서는 경고하지 않습니다. 다음 경우에도 경고하지 않습니다.
