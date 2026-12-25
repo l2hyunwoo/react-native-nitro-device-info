@@ -18,7 +18,7 @@
 - 🚀 **JSI 바인딩**: JavaScript와 네이티브 코드의 직접 통신
 - 📱 **100개 이상의 기기 속성**: 기기 정보와 시스템 상태 조회
 - 📦 **TypeScript 지원**: 전체 타입 정의 포함
-- 🔄 **호환 계층**: `react-native-device-info`용 `/compat`과 codemod, `expo-device` 사용자가 익숙하게 쓸 수 있는 API 제공
+- 🔄 **호환 계층**: `react-native-device-info`용 `/compat`, `expo-device`·`expo-application`용 `/compat/expo`, codemod 제공
 
 ## 설치
 
@@ -279,6 +279,16 @@ import { getModel, useBatteryLevel } from 'react-native-nitro-device-info/compat
 ```
 
 호환 계층은 RNDI 15.x를 대상으로 합니다. 일부 사용 중단 예정·미지원 API는 문서에 명시한 fallback 값을 반환합니다. 네이티브 API(`DeviceInfoModule`)에서는 속성을 직접 읽거나 동기 getter를 호출할 수 있습니다. 전체 대응표, 주의 사항, 네이티브 API를 직접 사용하는 방법은 [마이그레이션 가이드](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/migration)를 참고하세요.
+
+## expo-device·expo-application에서 마이그레이션
+
+`react-native-nitro-device-info/compat/expo`는 `expo-device`, `expo-application`과 같은 이름과 타입을 export합니다. 명령 하나로 import 경로를 바꿀 수 있습니다.
+
+```bash
+npx react-native-nitro-device-info migrate --expo
+```
+
+일부 값은 Expo와 다릅니다. 먼저 [차이점](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/migration#expo-differences)을 확인하세요.
 
 ## 소개된 매체
 

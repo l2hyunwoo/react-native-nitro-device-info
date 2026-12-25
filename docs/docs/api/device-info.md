@@ -1208,7 +1208,9 @@ const buildId = DeviceInfoModule.buildId;
 | `type` | <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span> |
 | `baseOs` | <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span> |
 | `radioVersion` | <span class="rp-badge rp-badge--tip">Since v1.5.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span> |
-| `buildId` | <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span> |
+| `buildId` | <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span> |
+
+`buildId` is `Build.ID` on Android and the OS build version, such as `23F77`, on iOS. On an iOS simulator it is the host macOS build.
 
 `serialNumber` is cached on first access. Android 8–9 requires a granted `READ_PHONE_STATE` permission. Android 10+ restricts ordinary apps even with that permission.
 
@@ -1251,7 +1253,7 @@ const uniqueId = await DeviceInfoModule.syncUniqueId();
 
 ---
 
-## Installation & Distribution (3 APIs)
+## Installation & Distribution (4 APIs)
 
 App installation and distribution metadata.
 
@@ -1266,6 +1268,37 @@ const installer = DeviceInfoModule.installerPackageName;
 // iOS: "com.apple.AppStore", "com.apple.TestFlight"
 // Android: "com.android.vending" (Play Store)
 ```
+
+### `getInstallEnvironment(): Promise<InstallEnvironment>`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Get how the running app was installed.
+
+```typescript
+const environment = await DeviceInfoModule.getInstallEnvironment();
+
+if (environment === 'testFlight') {
+  showBetaFeedbackButton();
+}
+```
+
+| Value | Meaning |
+| --- | --- |
+| `appStore` | App Store release |
+| `testFlight` | TestFlight build, or a build under App Review. Apple gives apps no way to tell these two apart. |
+| `development` | Development-signed build |
+| `adHoc` | Ad hoc build |
+| `enterprise` | Enterprise (in-house) build |
+| `xcode` | Run from Xcode with a StoreKit configuration file |
+| `simulator` | iOS Simulator |
+| `unknown` | Not determined. Always returned on Android and web. |
+
+**How it is determined**: iOS 16+ reads StoreKit's [`AppTransaction.environment`](https://developer.apple.com/documentation/storekit/apptransaction/environment) and the embedded provisioning profile. On iOS 15, or when StoreKit returns no verified transaction, the App Store receipt name replaces `AppTransaction`. The Promise does not reject.
+
+**Sign-in prompt**: StoreKit may need the network. It may also show an App Store sign-in prompt when no account is signed in, mostly in development builds. Call this method when you need the value, not on every launch.
+
+**Android**: Google Play does not tell an app which track it came from. Use `installerPackageName` to read the installing store.
 
 ### `getInstallReferrer(): Promise<string>`
 

@@ -65,7 +65,7 @@ These members belong to `DeviceInfoModule`. Parentheses identify methods; entrie
 | Check location services | `isLocationEnabled()`, `getIsLocationEnabled()`, `getAvailableLocationProviders()` | [Location Services](/api/device-info#location-services-3-apis) |
 | Check Android features | `apiLevel`, `getHasGms()`, `getHasHms()`, `hasSystemFeature(feature)` | [Android Platform](/api/device-info#android-platform-20-apis) |
 | Request Apple DeviceCheck or write an ID to Keychain | `getDeviceToken()`, `syncUniqueId()` | [iOS Platform](/api/device-info#ios-platform-2-apis) |
-| Read installation information | `installerPackageName`, `getInstallReferrer()`, `isSideLoadingEnabled()` | [Installation & Distribution](/api/device-info#installation--distribution-3-apis) |
+| Read installation information | `installerPackageName`, `getInstallEnvironment()`, `getInstallReferrer()`, `isSideLoadingEnabled()` | [Installation & Distribution](/api/device-info#installation--distribution-4-apis) |
 
 For the remaining members, see the [complete DeviceInfo reference](/api/device-info).
 
@@ -97,6 +97,6 @@ An unsupported API may return a placeholder or reject. A `false` result can mean
 
 ## Types and source
 
-Import `DeviceInfo`, `PowerState`, `BatteryState`, `DeviceType`, and `NavigationMode` with `import type`. See [Type Definitions](/api/types).
+Import `DeviceInfo`, `PowerState`, `BatteryState`, `DeviceType`, `NavigationMode`, and `InstallEnvironment` with `import type`. See [Type Definitions](/api/types).
 
 The current website follows the repository's `main` branch. For an older installed release, check that release's declarations. The signature source is [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts); native implementations define platform behavior.

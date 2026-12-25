@@ -17,7 +17,7 @@ Comprehensive demonstration app showcasing all 80+ device properties from react-
   - Network & Connectivity (getIpAddress, getMacAddress, getCarrier, isLocationEnabled, isHeadphonesConnected)
   - Platform Capabilities (getApiLevel, getSupportedAbis, hasGms, hasHms)
   - Android Build Information (bootloader, codename, device, display, fingerprint, hardware, host, product, tags, type)
-  - Advanced Features (getFirstInstallTime, getLastUpdateTime, getInstallReferrer)
+  - Advanced Features (getFirstInstallTime, getLastUpdateTime, getInstallEnvironment, getInstallReferrer)
 - **Collapsible Sections**: All categories start collapsed - tap to expand
 - **Platform Badges**: iOS/Android-only properties clearly marked
 - **Type-Aware Formatting**:

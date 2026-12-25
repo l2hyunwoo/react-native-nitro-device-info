@@ -1213,7 +1213,9 @@ const buildId = DeviceInfoModule.buildId;
 | `type` | <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> |
 | `baseOs` | <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> |
 | `radioVersion` | <span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> |
-| `buildId` | <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> |
+| `buildId` | <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> |
+
+`buildId`는 Android에서 `Build.ID`, iOS에서 `23F77` 같은 OS 빌드 버전입니다. iOS 시뮬레이터에서는 호스트 macOS의 빌드 버전입니다.
 
 `serialNumber`는 처음 접근할 때 캐시합니다. Android 8–9에서는 `READ_PHONE_STATE` 권한을 받아야 합니다. Android 10 이상은 권한을 받아도 일반 앱의 접근을 제한합니다.
 
@@ -1256,7 +1258,7 @@ const uniqueId = await DeviceInfoModule.syncUniqueId();
 
 ---
 
-## 설치와 배포(API 3개) {#installation--distribution-3-apis}
+## 설치와 배포(API 4개) {#installation--distribution-4-apis}
 
 앱 설치와 배포 메타데이터입니다.
 
@@ -1271,6 +1273,37 @@ const installer = DeviceInfoModule.installerPackageName;
 // iOS: "com.apple.AppStore", "com.apple.TestFlight"
 // Android: "com.android.vending" (Play Store)
 ```
+
+### `getInstallEnvironment(): Promise<InstallEnvironment>` {#getinstallenvironment-promiseinstallenvironment}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+실행 중인 앱이 어떻게 설치됐는지 읽습니다.
+
+```typescript
+const environment = await DeviceInfoModule.getInstallEnvironment();
+
+if (environment === 'testFlight') {
+  showBetaFeedbackButton();
+}
+```
+
+| 값 | 의미 |
+| --- | --- |
+| `appStore` | App Store 출시 버전 |
+| `testFlight` | TestFlight 빌드 또는 App Review 심사 중인 빌드. Apple은 앱이 둘을 구분할 방법을 제공하지 않습니다. |
+| `development` | 개발용으로 서명한 빌드 |
+| `adHoc` | ad hoc 빌드 |
+| `enterprise` | enterprise(사내 배포) 빌드 |
+| `xcode` | StoreKit 구성 파일을 지정해 Xcode에서 실행한 빌드 |
+| `simulator` | iOS 시뮬레이터 |
+| `unknown` | 판단할 수 없음. Android와 웹에서는 항상 이 값입니다. |
+
+**판단 방법**: iOS 16 이상에서는 StoreKit의 [`AppTransaction.environment`](https://developer.apple.com/documentation/storekit/apptransaction/environment)와 앱에 포함된 프로비저닝 프로필을 읽습니다. iOS 15이거나 StoreKit이 검증된 거래를 돌려주지 않으면 `AppTransaction` 대신 App Store 영수증 이름을 사용합니다. Promise는 거부되지 않습니다.
+
+**로그인 창**: StoreKit은 네트워크가 필요할 수 있습니다. 로그인한 계정이 없으면 App Store 로그인 창을 띄울 수도 있으며, 주로 개발 빌드에서 나타납니다. 앱을 실행할 때마다 호출하지 말고 값이 필요할 때 호출하세요.
+
+**Android**: Google Play는 앱이 어느 트랙에서 설치됐는지 알려 주지 않습니다. 설치한 스토어는 `installerPackageName`으로 읽으세요.
 
 ### `getInstallReferrer(): Promise<string>` {#getinstallreferrer-promisestring}
 
