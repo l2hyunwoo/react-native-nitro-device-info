@@ -73,6 +73,12 @@ describe('compat: property getters expose core readonly values', () => {
     expect(compat.getDeviceId()).toBe(DeviceInfoModule.deviceId);
   });
 
+  test('getModel / getDeviceId return the RNDI values on Android', () => {
+    if (Platform.OS !== 'android') return;
+    expect(compat.getModel()).toBe(Platform.constants.Model);
+    expect(compat.getDeviceId()).toBe(DeviceInfoModule.board);
+  });
+
   test('app metadata getters match core', () => {
     expect(compat.getVersion()).toBe(DeviceInfoModule.version);
     expect(compat.getBuildNumber()).toBe(DeviceInfoModule.buildNumber);

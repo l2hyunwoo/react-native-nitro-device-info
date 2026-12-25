@@ -39,8 +39,14 @@ For a NitroUI app, install `@nitro-device-info/nitro-ui@next` instead (`bun add 
 Nitro v1 builds iOS with Swift Package Manager. After installation, set up the Swift packages from the app directory:
 
 ```sh
+# App that uses CocoaPods: commit your changes, then convert it
+npx react-native spm add --deintegrate --yes
+
+# App that already uses Swift Package Manager
 npx react-native spm --yes
 ```
+
+See the [2.x guide](/guide/v2#react-native) for what the conversion changes.
 
 Rebuild the iOS app after you set up the packages. Restarting Metro alone does not install native code.
 

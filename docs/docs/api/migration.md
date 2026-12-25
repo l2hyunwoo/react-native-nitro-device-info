@@ -28,8 +28,8 @@ last bit of performance — the two can coexist.
 npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 # (or: yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8)
 
-# iOS
-npx react-native spm --yes
+# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm --yes)
+npx react-native spm add --deintegrate --yes
 ```
 
 ### 2. Run the codemod
@@ -89,6 +89,12 @@ Other APIs delegate to this library’s native implementation. They can still re
 for you (e.g. `getAvailableLocationProviders()` returns RNDI's `{ gps: true, network: true }` map,
 `getFreeDiskStorage(storageType?)` accepts and ignores the iOS storage-type argument, and the async
 accessory hooks return RNDI's `{ loading, result }` shape).
+
+### iOS `getUniqueId()` {#ios-unique-id}
+
+RNDI saves the first ID in the Keychain and `NSUserDefaults`, then returns the saved ID. This library returns the current `identifierForVendor` on every read and does not read the ID that RNDI saved. The two can differ after you migrate. The value can also change when the user removes all apps from your vendor and installs one again.
+
+If your app uses this ID to recognize a returning device, read the ID with RNDI and save it yourself before you remove RNDI.
 
 ## Native Migration (optional, for maximum performance)
 
@@ -192,8 +198,8 @@ npm uninstall react-native-device-info
 # Install new library
 npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 
-# iOS
-npx react-native spm --yes
+# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm --yes)
+npx react-native spm add --deintegrate --yes
 ```
 
 #### 2. Update Imports
@@ -499,7 +505,7 @@ If you're migrating from `expo-device`, many APIs have compatible alternatives i
 | `Device.brand` | `DeviceInfoModule.brand` | Same |
 | `Device.manufacturer` | `DeviceInfoModule.manufacturer` | Same |
 | `Device.modelName` | `DeviceInfoModule.model` | Different property name |
-| `Device.modelId` | `DeviceInfoModule.deviceId` | Different property name |
+| `Device.modelId` | `DeviceInfoModule.deviceId` | iOS only |
 | `Device.designName` | `DeviceInfoModule.device` | Android only |
 | `Device.productName` | `DeviceInfoModule.product` | Android only |
 | `Device.deviceYearClass` | `DeviceInfoModule.deviceYearClass` | Same |

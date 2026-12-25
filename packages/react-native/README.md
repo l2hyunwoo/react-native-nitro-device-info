@@ -1,6 +1,6 @@
 # @nitro-device-info/react-native
 
-Device information for React Native on Nitro v1. Includes device, battery, network, display, and system APIs, React hooks, a web fallback, and an Expo config plugin. This is the 2.x prerelease of `react-native-nitro-device-info` with the same API.
+Device information for React Native on Nitro v1. Includes device, battery, network, display, and system APIs, React hooks, a web fallback, and an Expo config plugin. This is the 2.x prerelease of `react-native-nitro-device-info` with the same API. On Android, `model` and `deviceId` return [other values than in 1.x](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md#android-model-values).
 
 ```sh
 npm install @nitro-device-info/react-native@next \
@@ -8,6 +8,6 @@ npm install @nitro-device-info/react-native@next \
   nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 ```
 
-Nitro v1 builds iOS with Swift Package Manager. Set the iOS deployment target to 16.0 or later, run `npx react-native spm --yes` in the app directory, and rebuild the native app. Android supports API 24 and later. React Native 0.88.0 or later is required. For Expo, add `"@nitro-device-info/react-native"` to `plugins` in `app.json` and run a prebuild.
+Nitro v1 builds iOS with Swift Package Manager. Set the iOS deployment target to 16.0 or later, run `npx react-native spm add --deintegrate --yes` in the app directory to convert a CocoaPods app (or `npx react-native spm --yes` if the app already uses Swift Package Manager), and rebuild the native app. Android supports API 24 and later. React Native 0.88.0 or later is required. For Expo, add `"@nitro-device-info/react-native"` to `plugins` in `app.json` and run a prebuild.
 
 See the [2.x guide](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md) for the version table, the NitroUI package, and migration from 1.x. See the [API documentation](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/) for method signatures and platform support.

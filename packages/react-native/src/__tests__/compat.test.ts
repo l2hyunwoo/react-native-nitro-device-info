@@ -67,6 +67,28 @@ describe('compat: property getters expose core readonly values as functions', ()
     expect(compat.getDeviceId()).toBe('iPhone14,2');
   });
 
+  it('getModel / getDeviceId pass the root values through on Android', () => {
+    // The root values already match RNDI. Remapping them here would swap them again.
+    jest.isolateModules(() => {
+      jest.doMock('../platform', () => ({ OS: 'android' }));
+      jest.doMock('@nitro-device-info/react-native', () => ({
+        DeviceInfoModule: {
+          deviceId: 'pantherboard',
+          model: 'Pixel 7',
+          device: 'panther',
+          board: 'pantherboard',
+        },
+      }));
+      const android = require('../compat') as typeof compat;
+      expect(android.getModel()).toBe('Pixel 7');
+      expect(android.getDeviceId()).toBe('pantherboard');
+      expect(android.default.getModel()).toBe('Pixel 7');
+      expect(android.default.getDeviceId()).toBe('pantherboard');
+    });
+    jest.dontMock('../platform');
+    jest.dontMock('@nitro-device-info/react-native');
+  });
+
   it('getVersion / getBuildNumber / getBundleId / getReadableVersion', () => {
     expect(compat.getVersion()).toBe('1.2.3');
     expect(compat.getBuildNumber()).toBe('42');

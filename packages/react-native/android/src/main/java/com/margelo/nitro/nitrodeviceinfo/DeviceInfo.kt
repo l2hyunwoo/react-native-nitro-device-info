@@ -189,13 +189,13 @@ class DeviceInfo : HybridDeviceInfoSpec() {
     // Core Device Information
 
     override val deviceId: String
-        get() = Build.MODEL
+        get() = Build.BOARD
 
     override val brand: String
         get() = Build.BRAND
 
     override val model: String
-        get() = Build.DEVICE
+        get() = Build.MODEL
 
     override val systemName: String
         get() = "Android"
