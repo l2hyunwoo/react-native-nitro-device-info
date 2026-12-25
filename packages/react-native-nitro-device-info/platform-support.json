@@ -1,0 +1,437 @@
+{
+  "$comment": "Apple platform support of every DeviceInfo member. \"supported\" platforms return a real value. The others return \"fallback\".",
+  "sdk": "Xcode 27.2",
+  "platforms": ["ios", "catalyst", "tvos", "visionos", "macos"],
+  "members": {
+    "deviceId": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "brand": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "model": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "systemName": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "systemVersion": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "deviceType": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "uniqueId": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"],
+      "note": "macOS has no identifierForVendor."
+    },
+    "manufacturer": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "deviceName": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"],
+      "note": "Generic name on tvOS and visionOS, and on iOS 16+ without the entitlement."
+    },
+    "isTablet": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "isEmulator": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "deviceYearClass": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "isCameraPresent": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"],
+      "note": "tvOS 17+ (Continuity Camera) and visionOS 2.1+. false on older versions and in simulators."
+    },
+    "isPinOrFingerprintSet": {
+      "supported": ["ios", "catalyst", "visionos", "macos"],
+      "fallback": false,
+      "note": "LocalAuthentication is unavailable on tvOS."
+    },
+    "isHardwareKeyStoreAvailable": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "isLowRamDevice": {
+      "supported": [],
+      "fallback": false
+    },
+    "getHasNotch": {
+      "supported": ["ios"],
+      "fallback": false
+    },
+    "getHasDynamicIsland": {
+      "supported": ["ios"],
+      "fallback": false
+    },
+    "isDisplayZoomed": {
+      "supported": ["ios"],
+      "fallback": false,
+      "note": "UIScreen is unavailable on visionOS."
+    },
+    "getIsLandscape": {
+      "supported": ["ios"],
+      "fallback": false,
+      "note": "UIDevice.orientation is unavailable on tvOS and visionOS."
+    },
+    "getBrightness": {
+      "supported": ["ios"],
+      "fallback": -1,
+      "note": "UIScreen.brightness is unavailable on tvOS and visionOS. macOS has no public API."
+    },
+    "getFontScale": {
+      "supported": ["ios", "catalyst", "tvos", "visionos"],
+      "fallback": 1,
+      "note": "macOS has no Dynamic Type."
+    },
+    "isLiquidGlassAvailable": {
+      "supported": ["ios", "catalyst", "tvos", "macos"],
+      "fallback": false,
+      "note": "UIGlassEffect is unavailable on visionOS."
+    },
+    "totalMemory": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getUsedMemory": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "maxMemory": {
+      "supported": ["ios", "tvos", "visionos"],
+      "fallback": -1,
+      "note": "os_proc_available_memory is unavailable on macOS. It returns 0 without a memory limit, such as in a simulator."
+    },
+    "totalDiskCapacity": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getFreeDiskStorage": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getUptime": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "startupTime": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getBatteryLevel": {
+      "supported": ["ios", "catalyst", "visionos", "macos"],
+      "fallback": -1,
+      "note": "UIDevice battery API is unavailable on tvOS. macOS uses IOKit power sources; -1 without a battery."
+    },
+    "getPowerState": {
+      "supported": ["ios", "catalyst", "visionos", "macos"],
+      "fallback": {
+        "batteryLevel": -1,
+        "batteryState": "unknown"
+      },
+      "note": "lowPowerMode is supported on tvOS."
+    },
+    "getIsBatteryCharging": {
+      "supported": ["ios", "catalyst", "visionos", "macos"],
+      "fallback": false
+    },
+    "isLowBatteryLevel": {
+      "supported": ["ios", "catalyst", "visionos", "macos"],
+      "fallback": false
+    },
+    "version": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "buildNumber": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "bundleId": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "applicationName": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "readableVersion": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getFirstInstallTime": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getLastUpdateTime": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "firstInstallTimeSync": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "lastUpdateTimeSync": {
+      "supported": [],
+      "fallback": -1
+    },
+    "getIpAddress": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getIpAddressSync": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getMacAddress": {
+      "supported": [],
+      "fallback": "02:00:00:00:00:00"
+    },
+    "getMacAddressSync": {
+      "supported": [],
+      "fallback": "02:00:00:00:00:00"
+    },
+    "getUserAgent": {
+      "supported": ["ios", "catalyst", "visionos", "macos"],
+      "fallback": "unknown",
+      "note": "WebKit is unavailable on tvOS."
+    },
+    "getIsAirplaneMode": {
+      "supported": [],
+      "fallback": false
+    },
+    "getCarrier": {
+      "supported": ["ios"],
+      "fallback": "unknown",
+      "note": "CTCarrier is deprecated since iOS 16 and has no replacement. CoreTelephony is unavailable on tvOS, visionOS and macOS."
+    },
+    "getCarrierSync": {
+      "supported": ["ios"],
+      "fallback": "unknown",
+      "note": "CTCarrier is deprecated since iOS 16 and has no replacement. CoreTelephony is unavailable on tvOS, visionOS and macOS."
+    },
+    "carrierAllowsVOIP": {
+      "supported": ["ios"],
+      "fallback": true,
+      "note": "CTCarrier is deprecated since iOS 16 and has no replacement. CoreTelephony is unavailable on tvOS, visionOS and macOS."
+    },
+    "carrierIsoCountryCode": {
+      "supported": ["ios"],
+      "fallback": "",
+      "note": "CTCarrier is deprecated since iOS 16 and has no replacement. CoreTelephony is unavailable on tvOS, visionOS and macOS."
+    },
+    "mobileCountryCode": {
+      "supported": ["ios"],
+      "fallback": "",
+      "note": "CTCarrier is deprecated since iOS 16 and has no replacement. CoreTelephony is unavailable on tvOS, visionOS and macOS."
+    },
+    "mobileNetworkCode": {
+      "supported": ["ios"],
+      "fallback": "",
+      "note": "CTCarrier is deprecated since iOS 16 and has no replacement. CoreTelephony is unavailable on tvOS, visionOS and macOS."
+    },
+    "mobileNetworkOperator": {
+      "supported": ["ios"],
+      "fallback": "",
+      "note": "CTCarrier is deprecated since iOS 16 and has no replacement. CoreTelephony is unavailable on tvOS, visionOS and macOS."
+    },
+    "isHeadphonesConnected": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getIsHeadphonesConnected": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getIsWiredHeadphonesConnected": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"],
+      "note": "macOS uses CoreAudio because AVAudioSession is unavailable."
+    },
+    "getIsBluetoothHeadphonesConnected": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"],
+      "note": "macOS uses CoreAudio because AVAudioSession is unavailable."
+    },
+    "isLocationEnabled": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getIsLocationEnabled": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getAvailableLocationProviders": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"],
+      "note": "Apple TV and Mac have no GPS, so only \"network\" is returned there."
+    },
+    "systemLanguage": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "supportedAbis": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "supported32BitAbis": {
+      "supported": [],
+      "fallback": []
+    },
+    "supported64BitAbis": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "apiLevel": {
+      "supported": [],
+      "fallback": -1
+    },
+    "apiLevelFull": {
+      "supported": [],
+      "fallback": -1
+    },
+    "navigationMode": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "getHasGms": {
+      "supported": [],
+      "fallback": false
+    },
+    "getHasHms": {
+      "supported": [],
+      "fallback": false
+    },
+    "hasSystemFeature": {
+      "supported": [],
+      "fallback": false
+    },
+    "systemAvailableFeatures": {
+      "supported": [],
+      "fallback": []
+    },
+    "supportedMediaTypeList": {
+      "supported": [],
+      "fallback": []
+    },
+    "serialNumber": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "androidId": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "previewSdkInt": {
+      "supported": [],
+      "fallback": 0
+    },
+    "securityPatch": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "codename": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "incremental": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "board": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "bootloader": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "device": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "display": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "fingerprint": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "hardware": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "host": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "product": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "tags": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "type": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "baseOs": {
+      "supported": [],
+      "fallback": ""
+    },
+    "radioVersion": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "buildId": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getDeviceToken": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "syncUniqueId": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "installerPackageName": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getInstallEnvironment": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"],
+      "note": "AppTransaction needs iOS 16, tvOS 16, visionOS 1 or macOS 13."
+    },
+    "getInstallReferrer": {
+      "supported": [],
+      "fallback": "unknown"
+    },
+    "isSideLoadingEnabled": {
+      "supported": [],
+      "fallback": false
+    },
+    "totalDiskCapacityOld": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "getFreeDiskStorageOld": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "isDeviceCompromised": {
+      "supported": ["ios", "tvos", "visionos"],
+      "fallback": false,
+      "note": "The checks look for files that are part of macOS, such as /bin/bash."
+    },
+    "verifyDeviceIntegrity": {
+      "supported": ["ios", "tvos", "visionos"],
+      "fallback": false,
+      "note": "Same checks as isDeviceCompromised."
+    },
+    "isMouseConnected": {
+      "supported": [],
+      "fallback": false
+    },
+    "isKeyboardConnected": {
+      "supported": [],
+      "fallback": false
+    },
+    "hostNames": {
+      "supported": [],
+      "fallback": []
+    },
+    "isTabletMode": {
+      "supported": [],
+      "fallback": false
+    },
+    "addPowerStateListener": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "addLowPowerModeListener": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "addHeadphonesListener": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    },
+    "addBrightnessListener": {
+      "supported": ["ios"],
+      "note": "Never called where getBrightness is unsupported."
+    },
+    "addLocationEnabledListener": {
+      "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
+    }
+  }
+}
