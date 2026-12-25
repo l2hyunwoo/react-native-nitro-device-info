@@ -8,6 +8,7 @@ import CoreTelephony
 import CoreLocation
 import CryptoKit
 import DeviceCheck
+import StoreKit
 import WebKit
 
 class DeviceInfo: HybridDeviceInfoSpec {
@@ -927,7 +928,13 @@ class DeviceInfo: HybridDeviceInfoSpec {
 
   var radioVersion: String { "unknown" }
 
-  var buildId: String { "unknown" }
+  var buildId: String {
+    var size = 0
+    guard sysctlbyname("kern.osversion", nil, &size, nil, 0) == 0, size > 0 else { return "unknown" }
+    var buffer = [CChar](repeating: 0, count: size)
+    guard sysctlbyname("kern.osversion", &buffer, &size, nil, 0) == 0 else { return "unknown" }
+    return String(cString: buffer)
+  }
 
   // MARK: - iOS Platform
 
@@ -1001,6 +1008,23 @@ class DeviceInfo: HybridDeviceInfoSpec {
       }
     }
     return "unknown"
+  }
+
+  func getInstallEnvironment() throws -> Promise<InstallEnvironment> {
+    return Promise.async {
+      #if targetEnvironment(simulator)
+        let isSimulator = true
+      #else
+        let isSimulator = false
+      #endif
+      return resolveInstallEnvironment(
+        storeEnvironment: await verifiedStoreEnvironment(),
+        isSimulator: isSimulator,
+        profile: Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision")
+          .map { (try? Data(contentsOf: $0)) ?? Data() },
+        receiptName: Bundle.main.appStoreReceiptURL?.lastPathComponent
+      )
+    }
   }
 
   func getInstallReferrer() throws -> Promise<String> {

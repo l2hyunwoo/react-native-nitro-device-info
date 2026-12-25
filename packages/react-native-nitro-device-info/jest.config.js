@@ -8,5 +8,9 @@ module.exports = {
   moduleNameMapper: {
     '^react-native-nitro-device-info$': '<rootDir>/src/index.ts',
   },
+  // The Expo parity test loads the published ES modules of these two packages.
+  transformIgnorePatterns: [
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo-(device|application))/)',
+  ],
   modulePathIgnorePatterns: ['<rootDir>/lib/'],
 };

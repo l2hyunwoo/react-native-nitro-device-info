@@ -18,6 +18,7 @@ const ts = createRequire(path.join(repoRoot, pkgRel, 'package.json'))(
 const ENTRIES = {
   '.': 'src/index.ts',
   './compat': 'src/compat/index.ts',
+  './compat/expo': 'src/compat/expo.ts',
   'web (browser condition / .web.ts)': 'src/index.web.ts',
 };
 
@@ -64,7 +65,11 @@ function extract(root) {
       path.join(pkgDir, 'node_modules'),
       path.join(root, 'node_modules'),
     ];
-    const program = ts.createProgram(Object.values(ENTRIES).map(dtsOf), {
+    // An older ref may not have every entry; its exports then all show as added.
+    const entries = Object.entries(ENTRIES).filter(([, src]) =>
+      fs.existsSync(path.join(pkgDir, src))
+    );
+    const program = ts.createProgram(entries.map(([, src]) => dtsOf(src)), {
       ...config.options,
       noEmit: true,
       paths: {
@@ -74,7 +79,7 @@ function extract(root) {
     const checker = program.getTypeChecker();
 
     const api = {};
-    for (const [entry, src] of Object.entries(ENTRIES)) {
+    for (const [entry, src] of entries) {
       const file = program.getSourceFile(dtsOf(src));
       const moduleSymbol = checker.getSymbolAtLocation(file);
       const exports = {};
@@ -94,11 +99,19 @@ function describe(checker, exported, file) {
     exported.flags & ts.SymbolFlags.Alias
       ? checker.getAliasedSymbol(exported)
       : exported;
-  if (sym.flags & (ts.SymbolFlags.Class | ts.SymbolFlags.Enum)) {
-    // shortcut: classes and enums are not serialized structurally; add it when the package exports one.
-    throw new Error(
-      `${exported.getName()}: exported class/enum is not supported`
-    );
+  if (sym.flags & ts.SymbolFlags.Class) {
+    // shortcut: classes are not serialized structurally; add it when the package exports one.
+    throw new Error(`${exported.getName()}: exported class is not supported`);
+  }
+  if (sym.flags & ts.SymbolFlags.Enum) {
+    return {
+      enum: Object.fromEntries(
+        [...sym.exports.values()].map((m) => [
+          m.getName(),
+          checker.getConstantValue(m.valueDeclaration),
+        ])
+      ),
+    };
   }
   const out = {};
   // `export type { x }` removes the value for callers although the alias resolves to the same symbol.

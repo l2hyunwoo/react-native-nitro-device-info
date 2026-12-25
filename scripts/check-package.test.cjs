@@ -181,6 +181,22 @@ test('loads the packed Expo plugin instead of a workspace copy', () => {
   );
 });
 
+test('runs the packed migrate command without workspace dependencies', () => {
+  const filename = changedArchive(
+    'react-native-nitro-device-info',
+    (packageRoot) => {
+      const bin = path.join(packageRoot, 'bin/migrate.js');
+      fs.writeFileSync(
+        bin,
+        fs
+          .readFileSync(bin, 'utf8')
+          .replace("require('fs')", "require('jest')")
+      );
+    }
+  );
+  assert.throws(() => checkPackage(filename), /Cannot find module 'jest'/);
+});
+
 test('requires usable packaged MCP specs even when workspace specs are available', () => {
   const filename = changedArchive('mcp-server', (packageRoot) => {
     fs.writeFileSync(

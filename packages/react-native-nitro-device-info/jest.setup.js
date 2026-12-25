@@ -112,6 +112,7 @@ const fakeDeviceInfo = {
   isDeviceCompromised: () => false,
 
   // async methods
+  getInstallEnvironment: () => Promise.resolve('testFlight'),
   getFirstInstallTime: () => Promise.resolve(1698249600000),
   getLastUpdateTime: () => Promise.resolve(1698336000000),
   getIpAddress: () => Promise.resolve('192.168.1.100'),

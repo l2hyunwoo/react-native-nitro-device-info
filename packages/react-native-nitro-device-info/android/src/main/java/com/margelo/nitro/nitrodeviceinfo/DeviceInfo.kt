@@ -795,6 +795,8 @@ class DeviceInfo : HybridDeviceInfoSpec() {
             }
         }
 
+    override fun getInstallEnvironment(): Promise<InstallEnvironment> = Promise.resolved(InstallEnvironment.UNKNOWN)
+
     override fun getInstallReferrer(): Promise<String> {
         return Promise.async {
             return@async suspendCancellableCoroutine { continuation ->

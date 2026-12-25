@@ -17,7 +17,7 @@ react-native-nitro-device-info의 80개 이상 기기 속성을 10개 범주로 
   - 네트워크 연결(`getIpAddress`, `getMacAddress`, `getCarrier`, `isLocationEnabled`, `isHeadphonesConnected`)
   - 플랫폼 기능(`apiLevel`, `supportedAbis`, `getHasGms`, `getHasHms`)
   - Android 빌드 정보(`bootloader`, `codename`, `device`, `display`, `fingerprint`, `hardware`, `host`, `product`, `tags`, `type`)
-  - 고급 기능(`getFirstInstallTime`, `getLastUpdateTime`, `getInstallReferrer`)
+  - 고급 기능(`getFirstInstallTime`, `getLastUpdateTime`, `getInstallEnvironment`, `getInstallReferrer`)
 - **접기·펼치기**: 모든 범주는 처음에 접혀 있으며 탭하면 펼침
 - **플랫폼 배지**: iOS/Android 전용 속성 표시
 - **타입별 형식**: 불리언은 ✓/✗, 바이트는 GB/MB, 타임스탬프는 날짜, 객체·배열은 JSON
