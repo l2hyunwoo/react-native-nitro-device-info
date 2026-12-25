@@ -2,6 +2,13 @@
 
 Entries before 2.x are for the 1.x package `@react-native-nitro-device-info/mcp-server`.
 
+## 2.0.0-next.3
+
+### Patch Changes
+
+- 382a56c: Update the bundled documentation with the 2.x Android `model` and `deviceId` values and the Swift Package Manager conversion command.
+- d87b0ba: The bundled specification and documentation now include `apiLevelFull` and `getInstallEnvironment()`.
+
 ## 2.0.0-next.2
 
 ### Patch Changes
