@@ -49,6 +49,8 @@ function subscribeAll(tag: string, device = DeviceInfoModule) {
     device.addHeadphonesListener(report('headphones')),
     device.addBrightnessListener(report('brightness')),
     device.addLocationEnabledListener(report('location')),
+    device.addThermalStateListener(report('thermal')),
+    device.addMemoryPressureListener(report('memoryPressure')),
   ];
 }
 
@@ -89,6 +91,15 @@ const commands: Record<string, () => unknown> = {
     location: DeviceInfoModule.getIsLocationEnabled(),
     brightness: DeviceInfoModule.getBrightness(),
     wired: DeviceInfoModule.getIsWiredHeadphonesConnected(),
+  }),
+  resources: () => ({
+    thermal: DeviceInfoModule.getThermalState(),
+    headroom: DeviceInfoModule.getThermalHeadroom(0),
+    // Android gives no value for a second call within 500 ms.
+    headroomTooSoon: DeviceInfoModule.getThermalHeadroom(0),
+    available: DeviceInfoModule.getAvailableMemory(),
+    total: DeviceInfoModule.totalMemory,
+    lowRam: DeviceInfoModule.isLowRamDevice,
   }),
   referrer: () => DeviceInfoModule.getInstallReferrer(),
 };

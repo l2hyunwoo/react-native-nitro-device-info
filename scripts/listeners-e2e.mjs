@@ -2,7 +2,9 @@
 /**
  * Changes real system state on an emulator or simulator and checks the native listeners and hooks.
  *
- * Usage: node scripts/listeners-e2e.mjs <android|ios>
+ * Usage: node scripts/listeners-e2e.mjs <android|ios> [--only thermal-memory]
+ *
+ * `--only thermal-memory` leaves out the other events, whose triggers need a recent Android version.
  *
  * Install the showcase Debug app first, then serve it with
  *   NITRO_SMOKE=listeners react-native start --port <METRO_PORT>
@@ -26,6 +28,7 @@ const PORT = 8135; // Also in example/showcase/src/smoke/ListenersApp.tsx.
 const METRO_PORT = process.env.METRO_PORT ?? '8081';
 const LIMIT_MS = 1000;
 const RELOADS = 10;
+const ONLY_THERMAL_MEMORY = process.argv.slice(3).join(' ') === '--only thermal-memory';
 
 const run = (cmd, args) =>
   execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -136,6 +139,29 @@ function android() {
   if (!serial.startsWith('emulator-')) throw new Error('Use an emulator: this script changes system settings');
   const adb = (...args) => run('adb', ['-s', serial, ...args]);
   const shell = (command) => adb('shell', command);
+  const sdk = Number(shell('getprop ro.build.version.sdk'));
+  const hasThermalStatus = sdk >= 29;
+  // After HOME, the system treats the app as a foreground process for a few more seconds. Returns the accepted attempt.
+  const trim = (level) => () => {
+    for (const end = Date.now() + 20000; ; ) {
+      const at = Date.now();
+      try {
+        shell(`am send-trim-memory ${APP} ${level}`);
+        return at;
+      } catch (error) {
+        if (at > end || !error.message.includes('on a foreground process')) throw error;
+      }
+    }
+  };
+  const thermal = (status) => () => shell(`cmd thermalservice override-status ${status}`);
+  const dumpHeap = (file) => {
+    if (sdk >= 28) return shell(`am dumpheap -g ${APP} ${file}`);
+    // Older versions have no -g, and the command returns before the file is complete.
+    shell(
+      `kill -USR1 $(pidof ${APP}); sleep 1; rm -f ${file}; am dumpheap ${APP} ${file}; ` +
+        `old=-1; new=0; until [ $new -gt 0 ] && [ $new = $old ]; do sleep 1; old=$new; new=$(stat -c %s ${file}); done`
+    );
+  };
   // A virtual input device with a headphone switch (EV_SW = 5, SW_HEADPHONE_INSERT = 2).
   let jack;
   const jackCommand = (command) => jack.stdin.write(`${JSON.stringify({ id: 1, ...command })}\n`);
@@ -169,7 +195,7 @@ function android() {
     start() {
       adb('root');
       adb('wait-for-device');
-      enableHeadphones();
+      if (!ONLY_THERMAL_MEMORY) enableHeadphones();
       shell(`am force-stop ${APP}`);
       server.listen(PORT);
       adb('reverse', `tcp:${METRO_PORT}`, `tcp:${METRO_PORT}`);
@@ -180,14 +206,58 @@ function android() {
       adb('emu', 'power', 'capacity', '80');
       adb('emu', 'power', 'ac', 'off');
       adb('emu', 'power', 'status', 'discharging');
-      shell('cmd location set-location-enabled true; settings put global low_power 0');
+      if (!ONLY_THERMAL_MEMORY) shell('cmd location set-location-enabled true; settings put global low_power 0');
+      if (hasThermalStatus) thermal(0)();
       shell(`am start -n ${APP}/.MainActivity`);
     },
     stop() {
       jack?.kill();
       adb('emu', 'power', 'ac', 'on');
       adb('emu', 'power', 'status', 'charging');
-      shell('settings put global low_power 0; cmd location set-location-enabled true');
+      if (!ONLY_THERMAL_MEMORY) shell('settings put global low_power 0; cmd location set-location-enabled true');
+      if (hasThermalStatus) shell('cmd thermalservice reset');
+    },
+    // [label, trigger (may return when the signal is due), listener, the values it must receive, getThermalState() afterwards]
+    // The system accepts only a trim level above the previous one, and the ones from HIDDEN up only in the background.
+    signals: [
+      ...(hasThermalStatus
+        ? [
+            ['thermal LIGHT', thermal(1), 'thermal', ['fair'], 'fair'],
+            ['thermal MODERATE', thermal(2), 'thermal', [], 'fair'],
+            ['thermal SEVERE', thermal(3), 'thermal', ['serious'], 'serious'],
+            ['thermal CRITICAL', thermal(4), 'thermal', ['critical'], 'critical'],
+            ['thermal EMERGENCY', thermal(5), 'thermal', [], 'critical'],
+            ['thermal SHUTDOWN', thermal(6), 'thermal', [], 'critical'],
+            ['thermal NONE', thermal(0), 'thermal', ['nominal'], 'nominal'],
+          ]
+        : []),
+      ['trim RUNNING_MODERATE', trim('RUNNING_MODERATE'), 'memoryPressure', ['moderate']],
+      ['trim RUNNING_LOW', trim('RUNNING_LOW'), 'memoryPressure', ['moderate']],
+      ['trim RUNNING_CRITICAL', trim('RUNNING_CRITICAL'), 'memoryPressure', ['critical']],
+      ['app to background', () => shell('input keyevent KEYCODE_HOME'), 'memoryPressure', []],
+      ['trim HIDDEN', trim('HIDDEN'), 'memoryPressure', []],
+      ['trim BACKGROUND', trim('BACKGROUND'), 'memoryPressure', ['moderate']],
+      ['trim MODERATE', trim('MODERATE'), 'memoryPressure', ['moderate']],
+      ['trim COMPLETE', trim('COMPLETE'), 'memoryPressure', ['critical']],
+      ['app to foreground', () => shell(`am start -n ${APP}/.MainActivity`), 'memoryPressure', []],
+    ],
+    async checkResources(read) {
+      const meminfo = shell('cat /proc/meminfo');
+      const bytes = (key) => Number(meminfo.match(new RegExp(`${key}:\\s+(\\d+)`))[1]) * 1024;
+      const value = await read();
+      check('available memory matches /proc/meminfo',
+        value.available > 0 && Math.abs(value.available - bytes('MemAvailable')) < 0.15 * bytes('MemTotal'),
+        `${value.available} and ${bytes('MemAvailable')}`);
+      const lowRam = shell('getprop ro.config.low_ram').trim() === 'true';
+      check('isLowRamDevice matches ro.config.low_ram', value.lowRam === lowRam, `${value.lowRam}`);
+      if (!hasThermalStatus) {
+        check('no thermal API below API 29', value.thermal === 'unknown' && value.headroom === -1, JSON.stringify(value));
+        return;
+      }
+      // The shell command exists from API 36.
+      const headroom = () => Number(shell('cmd thermalservice headroom 0').match(/: ([\d.]+|NaN)/)?.[1]);
+      check('a second headroom call within 500 ms gives -1', value.headroomTooSoon === -1);
+      check('headroom matches thermalservice', Math.abs(value.headroom - headroom()) < 0.05, `${value.headroom} and ${headroom()}`);
     },
     lowPower: (on) => shell(`settings put global low_power ${on ? 1 : 0}`),
     changes: [
@@ -216,21 +286,30 @@ function android() {
         .match(/Action: "[^"]*(BATTERY_CHANGED|POWER_SAVE_MODE_CHANGED|location\.MODE_CHANGED)"/g);
       const dir = mkdtempSync(join(tmpdir(), 'listeners-'));
       const remote = '/data/local/tmp/listeners.hprof';
+      // A removed thermal callback stays in the heap until system_server collects its binder proxy. SIGUSR1 forces that.
+      shell('kill -USR1 $(pidof system_server); sleep 2');
       // The first pass runs finalizers and the second one collects what they released.
-      shell(`am dumpheap -g ${APP} ${remote}`);
-      shell(`am dumpheap -g ${APP} ${remote}`);
+      dumpHeap(remote);
+      dumpHeap(remote);
       adb('pull', remote, join(dir, 'heap'));
       const instances = countHprofInstances(join(dir, 'heap'));
       rmSync(dir, { recursive: true });
       shell(`rm ${remote}`);
       const count = (pattern) =>
         instances.reduce((sum, [name, n]) => (pattern.test(name) ? sum + n : sum), 0);
+      const thermalListeners = hasThermalStatus
+        ? Number(shell('dumpsys thermalservice').match(/ThermalStatusListeners:\s+callbacks: (\d+)/)[1])
+        : 0;
       return {
-        registered: (receivers?.length ?? 0) + count(/DeviceEventsKt\$observeAudioDevices.*callback/),
+        registered:
+          (receivers?.length ?? 0) +
+          count(/DeviceEventsKt\$observe(AudioDevices|ThermalStatus|MemoryPressure).*callback/),
         instances: count(/nitrodeviceinfo[./]DeviceInfo$/),
+        thermalListeners,
       };
     },
-    expected: 5,
+    expected: hasThermalStatus ? 7 : 6,
+    expectedThermalListeners: hasThermalStatus ? 1 : undefined,
   };
 }
 
@@ -258,11 +337,20 @@ function ios() {
       await sleep(2000);
     },
   ];
-  const lowPower = (on) =>
-    simctl('spawn', udid, 'notifyutil', '-s', 'com.apple.system.lowpowermode', on ? '1' : '0', '-p', 'com.apple.system.lowpowermode');
+  const notify = (name, state) =>
+    simctl('spawn', udid, 'notifyutil', ...(state === undefined ? [] : ['-s', name, `${state}`]), '-p', name);
+  const lowPower = (on) => notify('com.apple.system.lowpowermode', on ? 1 : 0);
+  const thermal = (level) => () => notify('com.apple.system.thermalpressurelevel', level);
+  // What UIKit runs when the system reports low memory. simctl cannot trigger it, and attaching lldb takes
+  // seconds, so the app runs it after a delay. Returns the time it is due.
+  const memoryWarning = () => {
+    const output = lldb('[[UIApplication sharedApplication] performSelector:NSSelectorFromString(@"_performMemoryWarning") withObject:nil afterDelay:5], [NSString stringWithFormat:@"due %f", [[NSDate date] timeIntervalSince1970] + 5]');
+    return Math.floor(Number(output.match(/^due ([\d.]+)$/m)[1]) * 1000);
+  };
   return {
     start() {
       lowPower(false);
+      thermal(0)();
       setLocation(true);
       simctl('spawn', udid, 'defaults', 'write', APP, 'RCT_jsLocation', `localhost:${METRO_PORT}`);
       // `terminate` fails when the app is not running.
@@ -272,7 +360,21 @@ function ios() {
     },
     stop() {
       lowPower(false);
+      thermal(0)();
       setLocation(true);
+    },
+    signals: [
+      ['thermal level 10', thermal(10), 'thermal', ['fair'], 'fair'],
+      ['thermal level 20', thermal(20), 'thermal', ['serious'], 'serious'],
+      ['thermal level 30', thermal(30), 'thermal', ['critical'], 'critical'],
+      ['thermal level 40', thermal(40), 'thermal', [], 'critical'],
+      ['thermal level 0', thermal(0), 'thermal', ['nominal'], 'nominal'],
+      ['memory warning', memoryWarning, 'memoryPressure', ['critical']],
+      ['second memory warning', memoryWarning, 'memoryPressure', ['critical']],
+    ],
+    async checkResources(read) {
+      const value = await read();
+      check('simulator fallbacks', value.available === -1 && value.headroom === -1 && value.lowRam === false, JSON.stringify(value));
     },
     lowPower,
     changes: [
@@ -282,7 +384,7 @@ function ios() {
       location(true),
     ],
     registrations() {
-      const names = /UIDeviceBattery(Level|State)DidChange|NSProcessInfoPowerStateDidChange|AVAudioSessionRouteChange|UIScreenBrightnessDidChange|UIApplicationDidBecomeActive/;
+      const names = /UIDeviceBattery(Level|State)DidChange|NSProcessInfoPowerStateDidChange|AVAudioSessionRouteChange|UIScreenBrightnessDidChange|UIApplicationDidBecomeActive|NSProcessInfoThermalStateDidChange|UIApplicationDidReceiveMemoryWarning/;
       const observers = lldb('(id)[[NSNotificationCenter defaultCenter] debugDescription]')
         .split(/^\{$/m)
         .filter((observer) => names.test(observer) && observer.includes('<__NSObserver'));
@@ -293,12 +395,12 @@ function ios() {
         instances: count(/^\s*(\d+)\s.*\bDeviceInfo\s+Swift/m),
       };
     },
-    expected: 7,
+    expected: 9,
   };
 }
 
 const platform = { android, ios }[process.argv[2]]?.();
-if (!platform) throw new Error('Usage: node scripts/listeners-e2e.mjs <android|ios>');
+if (!platform) throw new Error('Usage: node scripts/listeners-e2e.mjs <android|ios> [--only thermal-memory]');
 
 try {
   platform.start();
@@ -310,7 +412,27 @@ try {
   await command('subscribe');
   await command('mountHooks');
   await sleep(500);
-  for (const [label, trigger, expected, prepare] of platform.changes) {
+  for (const [label, trigger, listener, expected, state] of platform.signals) {
+    const triggered = Date.now();
+    const due = trigger();
+    const triggerMs = Date.now() - triggered;
+    const start = typeof due === 'number' ? due : triggered;
+    if (expected.length) await waitFor((e) => e.type === 'event' && e.name === listener, start, Math.max(0, start - Date.now()) + 5000);
+    // Long enough to catch a repeated or unexpected call.
+    await sleep(700);
+    const received = events.filter((e) => e.type === 'event' && e.name === listener && e.at >= start);
+    const ms = received[0] && received[0].at - start;
+    check(`${label} -> ${listener} ${JSON.stringify(expected)}`,
+      JSON.stringify(received.map((e) => e.value)) === JSON.stringify(expected) && !(ms >= LIMIT_MS),
+      `${ms === undefined ? 'no event' : `${ms}ms`}, trigger command ${triggerMs}ms${received.length > expected.length ? ` ${JSON.stringify(received)}` : ''}`);
+    if (state) {
+      const { thermal } = await command('resources');
+      check(`${label} -> getThermalState()`, thermal === state, thermal);
+    }
+  }
+  await sleep(600);
+  await platform.checkResources(() => command('resources'));
+  for (const [label, trigger, expected, prepare] of ONLY_THERMAL_MEMORY ? [] : platform.changes) {
     await prepare?.();
     const start = Date.now();
     trigger();
@@ -325,6 +447,10 @@ try {
   console.log('getters', JSON.stringify(await command('read')));
   const during = platform.registrations();
   check('one registration per event with hooks and listeners', during.registered === platform.expected, JSON.stringify(during));
+  if (platform.expectedThermalListeners !== undefined) {
+    check('thermalservice has one more listener',
+      during.thermalListeners - before.thermalListeners === platform.expectedThermalListeners);
+  }
 
   await command('unsubscribe');
   await command('unmountHooks');
@@ -332,11 +458,12 @@ try {
   await command('dispose');
   await sleep(500);
   const after = platform.registrations();
-  check('nothing registered after unsubscribing', after.registered === 0, JSON.stringify(after));
+  check('nothing registered after unsubscribing', after.registered === 0 && after.thermalListeners === before.thermalListeners, JSON.stringify(after));
   const silentFrom = Date.now();
   platform.lowPower(false);
   await sleep(1000);
-  check('no events after unsubscribing', !events.some((e) => e.at >= silentFrom && e.type !== 'done'));
+  const late = events.filter((e) => e.at >= silentFrom && e.type !== 'done');
+  check('no events after unsubscribing', !late.length, late.length ? JSON.stringify(late) : '');
 
   // React Native clears its JS task queue on an uncaught error, so only the next change is guaranteed.
   await command('subscribeThrowing');
@@ -361,7 +488,8 @@ try {
   await sleep(1000);
   const reloaded = platform.registrations();
   check(`${RELOADS} reloads leave one instance and the same registrations`,
-    reloaded.instances === 1 && reloaded.registered === subscribed.registered,
+    reloaded.instances === 1 && reloaded.registered === subscribed.registered &&
+      reloaded.thermalListeners === subscribed.thermalListeners,
     `${JSON.stringify(subscribed)} -> ${JSON.stringify(reloaded)}`);
 } catch (error) {
   failures++;
