@@ -94,6 +94,14 @@ func observeNotifications(_ names: Notification.Name...) -> Observe {
   }
 }
 
+/// iOS posts the notification only to a process that read `thermalState` before it registered.
+func observeThermalState() -> Observe {
+  return { onSignal in
+    _ = ProcessInfo.processInfo.thermalState
+    return observeNotifications(ProcessInfo.thermalStateDidChangeNotification)(onSignal)
+  }
+}
+
 /// Location services can only be switched in Settings, so the app usually sees the change when it
 /// becomes active again. The delegate covers an app that stays active next to Settings on iPad.
 func observeLocationServices() -> Observe {

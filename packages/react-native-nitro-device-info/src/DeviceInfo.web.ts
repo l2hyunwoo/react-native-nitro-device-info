@@ -216,6 +216,9 @@ const webDeviceInfo: DeviceInfo = {
   },
   getUsedMemory: () => -1,
   maxMemory: -1,
+  getAvailableMemory: () => -1,
+  getThermalState: () => 'unknown',
+  getThermalHeadroom: () => -1,
   totalDiskCapacity: -1,
   getFreeDiskStorage: () => -1,
   getUptime: () => -1,
@@ -336,6 +339,8 @@ const webDeviceInfo: DeviceInfo = {
   addHeadphonesListener: neverChanges,
   addBrightnessListener: neverChanges,
   addLocationEnabledListener: neverChanges,
+  addThermalStateListener: neverChanges,
+  addMemoryPressureListener: neverChanges,
 
   // Windows platform (unsupported)
   isMouseConnected: false,
