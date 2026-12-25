@@ -77,6 +77,7 @@ than throwing.
 - Carrier / MCC / MNC information
 - Disk capacity, used-memory, and available-memory figures
 - Thermal state (`"unknown"`) and thermal headroom (`-1`)
+- Fold posture (`"unknown"`) and `getIsTabletSized()` (`false`)
 - Headphone, location, notch, and Dynamic Island checks
 - Airplane mode: `getIsAirplaneMode()` returns `false`; browsers cannot determine this state
 - Integrity checks — `isDeviceCompromised()` returns `false`

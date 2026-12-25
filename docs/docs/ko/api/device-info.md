@@ -137,7 +137,7 @@ const deviceName = DeviceInfoModule.deviceName;
 
 ---
 
-## 기기 기능(API 7개) {#device-capabilities-7-apis}
+## 기기 기능(API 9개) {#device-capabilities-9-apis}
 
 기기 기능과 하드웨어 사용 가능 여부를 불리언으로 확인합니다.
 
@@ -155,6 +155,64 @@ const isTablet = DeviceInfoModule.isTablet;
 
 - **iOS**: UIDevice.userInterfaceIdiom 기준
 - **Android**: 최소 화면 너비 >= 600dp 기준
+
+### `getIsTabletSized(): boolean` {#getistabletsized-boolean}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+`isTablet`과 같지만, 폴더블을 태블릿 크기로 펼친 동안에도 `true`입니다.
+
+```typescript
+const isTabletSized = DeviceInfoModule.getIsTabletSized();
+// iPhone Duo → 펼치면 true, 접으면 false
+// iPad → true
+```
+
+- `isTablet`이 `true`이거나 화면의 짧은 변이 600dp(Android) 또는 600포인트(iOS) 이상이면 `true`입니다.
+- 앱 창이 아니라 화면 크기를 보므로 분할 화면에서도 값이 바뀌지 않습니다.
+- iPhone Duo는 펼쳐도 `isTablet`이 `false`입니다. iOS가 계속 휴대폰으로 알려 주기 때문입니다.
+
+이 값은 기기를 접거나 펴면 바뀝니다. 컴포넌트에 반영하려면 창 크기가 바뀔 때 다시 읽으세요.
+
+```tsx
+import { useWindowDimensions } from 'react-native';
+
+function Screen() {
+  useWindowDimensions(); // 기기를 접거나 펴면 다시 렌더링합니다
+  return DeviceInfoModule.getIsTabletSized() ? <TwoPanes /> : <OnePane />;
+}
+```
+
+### `getFoldPosture(): Promise<FoldPosture>` {#getfoldposture-promisefoldposture}
+
+<span class="rp-badge rp-badge--info">iOS 27.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+폴더블 기기가 얼마나 펼쳐져 있는지 읽습니다. Promise는 거부되지 않습니다.
+
+```typescript
+const posture = await DeviceInfoModule.getFoldPosture();
+// 'closed' | 'halfOpen' | 'open' | 'unknown'
+```
+
+| 값 | iOS | Android |
+| --- | --- | --- |
+| `closed` | 접힘 | 앱이 커버 화면을 채우고, 기기에 힌지 각도 센서가 있음(Android 11, API 30) |
+| `halfOpen` | 일부 펼침 | 반쯤 펼침 |
+| `open` | 완전히 펼침 | 평평하게 펼침 |
+| `unknown` | 그 밖의 경우 | 그 밖의 경우 |
+
+다음 경우에는 `unknown`입니다.
+
+- 접히지 않는 기기입니다.
+- 앱이 시작되는 중처럼 아직 활성 상태가 아닙니다.
+- 기기가 iOS 27.0 이하이거나, iOS 27.2(Xcode 27.2)보다 낮은 SDK로 앱을 빌드했습니다.
+- Android에서 접히는 선이 앱 창을 지나지 않습니다. 분할 화면이 그 예입니다.
+
+Android에서는 [Jetpack Window](https://developer.android.com/jetpack/androidx/releases/window)를 사용합니다. React Native 0.86 이상에는 이미 들어 있어 앱에 추가되는 것이 없습니다. 더 낮은 버전에서는 이 라이브러리가 추가합니다.
+
+접히지 않는 iPhone(iOS 27.1 이상)에서는 iOS가 답을 주지 않으므로 결과가 200ms 뒤에 나옵니다.
+
+변화를 받으려면 [`addFoldPostureListener()`](#addfoldposturelistener)를 사용하세요.
 
 ### `isEmulator: boolean` {#isemulator-boolean}
 
@@ -989,7 +1047,7 @@ const providers = DeviceInfoModule.getAvailableLocationProviders();
 
 ---
 
-## 이벤트 리스너(API 7개) {#event-listeners-7-apis}
+## 이벤트 리스너(API 8개) {#event-listeners-8-apis}
 
 getter를 폴링하는 대신 네이티브 이벤트를 받습니다. React 컴포넌트에서는 [훅](/api/hooks)을 사용하세요.
 
@@ -1076,6 +1134,22 @@ const unsubscribe = DeviceInfoModule.addMemoryPressureListener((level) => {
 :::warning
 Android 14(API 34)부터 시스템은 백그라운드 앱에 `TRIM_MEMORY_BACKGROUND`만 보냅니다. 화면에 보이는 앱은 요청을 받지 않습니다. 이때는 무거운 작업을 하기 전에 `getAvailableMemory()`를 읽어 확인하세요.
 :::
+
+### `addFoldPostureListener(listener: (posture: FoldPosture) => void): () => void` {#addfoldposturelistener}
+
+<span class="rp-badge rp-badge--info">iOS 27.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+폴더블 기기를 접거나 펴면 호출됩니다. [`getFoldPosture()`](#getfoldposture-promisefoldposture)와 같은 값을 받습니다. 움직이는 동안에는 `closed` 전의 `halfOpen`처럼 중간 자세도 받을 수 있습니다.
+
+앱이 백그라운드에 있으면 리스너가 호출되지 않습니다. 접을 때 Android가 기기를 잠그면, 사용자가 잠금을 풀고 앱으로 돌아온 뒤에 `closed`를 받습니다.
+
+```typescript
+const unsubscribe = DeviceInfoModule.addFoldPostureListener((posture) => {
+  setTabletop(posture === 'halfOpen');
+});
+```
+
+화면 크기는 자세보다 조금 늦게 바뀔 수 있습니다. 레이아웃에는 React Native의 `useWindowDimensions()`를 사용하세요.
 
 ---
 

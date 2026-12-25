@@ -6,6 +6,7 @@ import {
   View,
   Platform,
   SafeAreaView,
+  useWindowDimensions,
 } from 'react-native';
 import {
   DeviceInfoModule,
@@ -16,6 +17,7 @@ import {
   useIsWiredHeadphonesConnected,
   useIsBluetoothHeadphonesConnected,
   useBrightness,
+  type FoldPosture,
   type MemoryPressureLevel,
   type ThermalState,
 } from 'react-native-nitro-device-info';
@@ -131,6 +133,20 @@ function useThermalState(): ThermalState | null {
   return state;
 }
 
+function useFoldPosture(): FoldPosture | null {
+  const [posture, setPosture] = useState<FoldPosture | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = DeviceInfoModule.addFoldPostureListener(setPosture);
+    DeviceInfoModule.getFoldPosture().then(first =>
+      setPosture(latest => latest ?? first)
+    );
+    return unsubscribe;
+  }, []);
+
+  return posture;
+}
+
 function useMemoryRequests() {
   const [requests, setRequests] = useState<{
     count: number;
@@ -161,6 +177,8 @@ export default function HooksDemo() {
   const locationEnabled = useLocationEnabled();
   const thermalState = useThermalState();
   const memoryRequests = useMemoryRequests();
+  const foldPosture = useFoldPosture();
+  useWindowDimensions();
 
   const batteryTs = useTimestampedValue(batteryLevel);
   const powerStateTs = useTimestampedValue(powerState);
@@ -244,6 +262,14 @@ export default function HooksDemo() {
           <Row label="Thermal State" value={thermalState ?? 'Loading...'} />
           <Row label="Requests to Free Memory" value={`${memoryRequests.count}`} />
           <Row label="Last Request" value={memoryRequests.last ?? 'None'} />
+        </Card>
+
+        <Card title="📖 Foldable (event listener)">
+          <Row label="Fold Posture" value={foldPosture ?? 'Loading...'} />
+          <Row
+            label="Tablet Sized"
+            value={DeviceInfoModule.getIsTabletSized() ? 'Yes' : 'No'}
+          />
         </Card>
 
         {/* Info Section */}

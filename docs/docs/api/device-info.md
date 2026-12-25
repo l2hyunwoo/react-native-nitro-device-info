@@ -132,7 +132,7 @@ const deviceName = DeviceInfoModule.deviceName;
 
 ---
 
-## Device Capabilities (7 APIs)
+## Device Capabilities (9 APIs)
 
 Boolean checks for device features and hardware availability.
 
@@ -150,6 +150,64 @@ const isTablet = DeviceInfoModule.isTablet;
 
 - **iOS**: Based on UIDevice.userInterfaceIdiom
 - **Android**: Based on smallest screen width >= 600dp
+
+### `getIsTabletSized(): boolean`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Same as `isTablet`, but also `true` while a foldable is open to the size of a tablet.
+
+```typescript
+const isTabletSized = DeviceInfoModule.getIsTabletSized();
+// iPhone Duo → true while open, false while closed
+// iPad → true
+```
+
+- It is `true` when `isTablet` is `true`, or when the short side of the screen is at least 600 dp (Android) or points (iOS).
+- It uses the screen, not the app window, so split screen does not change it.
+- An open iPhone Duo is not a tablet for `isTablet`, because iOS still reports a phone.
+
+The value changes when the device is opened or closed. To update a component, read it again when the window size changes:
+
+```tsx
+import { useWindowDimensions } from 'react-native';
+
+function Screen() {
+  useWindowDimensions(); // Renders again when the device is opened or closed
+  return DeviceInfoModule.getIsTabletSized() ? <TwoPanes /> : <OnePane />;
+}
+```
+
+### `getFoldPosture(): Promise<FoldPosture>`
+
+<span class="rp-badge rp-badge--info">iOS 27.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Get how far a foldable device is open. The promise never rejects.
+
+```typescript
+const posture = await DeviceInfoModule.getFoldPosture();
+// 'closed' | 'halfOpen' | 'open' | 'unknown'
+```
+
+| Value | iOS | Android |
+| --- | --- | --- |
+| `closed` | Closed | The app fills the cover screen, and the device has a hinge angle sensor (Android 11, API 30) |
+| `halfOpen` | Partially open | Half opened |
+| `open` | Fully open | Flat |
+| `unknown` | Any other case | Any other case |
+
+The value is `unknown` when:
+
+- The device does not fold.
+- The app is not active yet, for example while it starts.
+- The device has iOS 27.0 or below, or the app was built with an SDK below iOS 27.2 (Xcode 27.2).
+- On Android, the fold does not cross the app window, for example in split screen.
+
+On Android, the library uses [Jetpack Window](https://developer.android.com/jetpack/androidx/releases/window). React Native 0.86 and above already includes it, so it adds nothing to the app. With an older React Native, the library adds it.
+
+On an iPhone that does not fold, with iOS 27.1 or above, the result takes 200 ms, because iOS gives no answer there.
+
+To follow changes, use [`addFoldPostureListener()`](#addfoldposturelistenerlistener-posture-foldposture--void---void).
 
 ### `isEmulator: boolean`
 
@@ -984,7 +1042,7 @@ const providers = DeviceInfoModule.getAvailableLocationProviders();
 
 ---
 
-## Event Listeners (7 APIs)
+## Event Listeners (8 APIs)
 
 Listen to native events instead of polling a getter. In React components, prefer the [hooks](/api/hooks).
 
@@ -1071,6 +1129,22 @@ const unsubscribe = DeviceInfoModule.addMemoryPressureListener((level) => {
 :::warning
 Since Android 14 (API 34), the system sends only `TRIM_MEMORY_BACKGROUND`, to apps in the background. An app on screen gets no request. To check memory there, read `getAvailableMemory()` before heavy work.
 :::
+
+### `addFoldPostureListener(listener: (posture: FoldPosture) => void): () => void`
+
+<span class="rp-badge rp-badge--info">iOS 27.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Called when a foldable device is opened or closed. Receives the same value as [`getFoldPosture()`](#getfoldposture-promisefoldposture). While the device moves, you can also get the postures in between, such as `halfOpen` before `closed`.
+
+While the app is in the background, the listener is not called. If Android locks the device when it closes, you get `closed` after the user unlocks it and returns to the app.
+
+```typescript
+const unsubscribe = DeviceInfoModule.addFoldPostureListener((posture) => {
+  setTabletop(posture === 'halfOpen');
+});
+```
+
+The screen size can change a moment after the posture. For layout, use `useWindowDimensions()` from React Native.
 
 ---
 

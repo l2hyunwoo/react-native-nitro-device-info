@@ -59,7 +59,8 @@ iOS의 카메라 감지와 기기 인증 구현은 v1.9.0부터 사용할 수 �
 | --- | --- | --- |
 | 모델과 OS 확인 | `deviceId`, `model`, `systemVersion`, `deviceType` | [기본 기기 정보](/api/device-info#core-device-information-9-apis) |
 | 식별자 읽기 | `uniqueId`, `manufacturer`, `deviceName` | [기본 기기 정보](/api/device-info#core-device-information-9-apis) |
-| 하드웨어 확인 | `isTablet`, `isEmulator`, `isCameraPresent`, `isPinOrFingerprintSet` | [기기 기능](/api/device-info#device-capabilities-7-apis) |
+| 하드웨어 확인 | `isTablet`, `isEmulator`, `isCameraPresent`, `isPinOrFingerprintSet` | [기기 기능](/api/device-info#device-capabilities-9-apis) |
+| 폴더블 지원 | `getFoldPosture()`, `getIsTabletSized()` | [기기 기능](/api/device-info#device-capabilities-9-apis) |
 | 디스플레이 정보 읽기 | `getHasNotch()`, `getHasDynamicIsland()`, `getIsLandscape()`, `getBrightness()` | [디스플레이와 화면](/api/device-info#display--screen-7-apis) |
 | 메모리와 저장 공간 읽기 | `totalMemory`, `getUsedMemory()`, `totalDiskCapacity`, `getFreeDiskStorage()` | [시스템 리소스](/api/device-info#system-resources-10-apis) |
 | 발열과 여유 메모리 확인 | `getThermalState()`, `getThermalHeadroom()`, `getAvailableMemory()` | [시스템 리소스](/api/device-info#system-resources-10-apis) |

@@ -11,6 +11,7 @@ import type {
   HeadphonesState,
   ThermalState,
   MemoryPressureLevel,
+  FoldPosture,
   BatteryState,
   DeviceType,
   NavigationMode,
@@ -90,6 +91,14 @@ How urgently the system asks the app to free memory, passed to [`addMemoryPressu
 
 ```typescript
 type MemoryPressureLevel = 'moderate' | 'critical';
+```
+
+### FoldPosture
+
+How far a foldable device is open. See [`getFoldPosture()`](./device-info.md#getfoldposture-promisefoldposture) for each value.
+
+```typescript
+type FoldPosture = 'closed' | 'halfOpen' | 'open' | 'unknown';
 ```
 
 ### BatteryState
