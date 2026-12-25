@@ -48,7 +48,7 @@ function bundle(entry, platform = 'browser', conditions = []) {
   });
 }
 
-async function loadWeb(result, battery) {
+async function loadWeb(result, battery, nitro) {
   const effects = [];
   const states = [];
   const timers = new Map();
@@ -67,6 +67,7 @@ async function loadWeb(result, battery) {
     clearInterval: (id) => timers.delete(id),
     require(id) {
       if (id === 'react-native') return { Platform: { OS: 'web' } };
+      if (nitro && id === 'react-native-nitro-modules') return nitro;
       assert.equal(id, 'react', 'web package must not import Nitro bindings');
       return {
         useState(value) {
@@ -144,13 +145,40 @@ test('web entry remains import-safe without browser globals', async () => {
   cleanup();
 });
 
+for (const [label, platform, conditions] of [
+  ['browser', 'browser', []],
+  ['browser source', 'browser', ['source']],
+  ['server rendering without Nitro', 'node', []],
+]) {
+  test(`${name}/compat/expo: ${label} import yields null constants`, async () => {
+    // loadWeb rejects a Nitro import, so the server case stubs the binding instead.
+    const { api } = await loadWeb(
+      bundle(`${name}/compat/expo`, platform, conditions),
+      undefined,
+      platform === 'node' && {
+        NitroModules: {
+          createHybridObject() {
+            throw new Error('Nitro is not available');
+          },
+        },
+      }
+    );
+    assert.equal(api.isDevice, true);
+    for (const key of ['brand', 'modelName', 'osVersion', 'applicationId'])
+      assert.equal(api[key], null, key);
+    await assert.rejects(api.getAppleStoreEnvironmentAsync(), {
+      code: 'ERR_UNAVAILABLE',
+    });
+  });
+}
+
 for (const [platform, conditions] of [
   ['node', []],
   ['neutral', ['react-native']],
   ['neutral', ['react-native', 'source']],
 ]) {
   test(`native resolution retains native imports (${platform}, ${conditions})`, () => {
-    for (const entry of [name, `${name}/compat`]) {
+    for (const entry of [name, `${name}/compat`, `${name}/compat/expo`]) {
       const inputs = Object.keys(
         bundle(entry, platform, conditions).metafile.inputs
       );

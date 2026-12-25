@@ -114,9 +114,9 @@ jobs:
         if: ${{ needs.changes.outputs.library == 'true' || needs.changes.outputs.deps == 'true' }}
         run: yarn workspace react-native-nitro-device-info test --runInBand
 
-      - name: Check public DeviceType union
+      - name: Check public types
         if: ${{ needs.changes.outputs.library == 'true' || needs.changes.outputs.deps == 'true' }}
-        run: yarn tsc --noEmit --strict --skipLibCheck --module esnext --moduleResolution bundler --target es2022 --jsx react-jsx packages/react-native-nitro-device-info/src/__tests__/device-type.typetest.ts
+        run: yarn tsc --noEmit --strict --skipLibCheck --module esnext --moduleResolution bundler --target es2022 --jsx react-jsx packages/react-native-nitro-device-info/src/__tests__/device-type.typetest.ts packages/react-native-nitro-device-info/src/__tests__/compat-expo.typetest.ts
 
   build:
     name: Build Library

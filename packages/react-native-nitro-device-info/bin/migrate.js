@@ -5,8 +5,9 @@
  * CLI: `npx react-native-nitro-device-info migrate [path]`
  *
  * Stage 1 migration — rewrites `react-native-device-info` import specifiers to
- * `react-native-nitro-device-info/compat` across the target path. Call sites are
- * left untouched. Wraps the jscodeshift `rewrite-imports` transform.
+ * `react-native-nitro-device-info/compat` across the target path. `--expo` also
+ * rewrites `expo-device` and `expo-application`. Call sites are left untouched.
+ * Wraps the jscodeshift `rewrite-imports` transform.
  */
 
 const path = require('path');
@@ -16,7 +17,7 @@ const { run: jscodeshift } = require('jscodeshift/src/Runner');
 function printUsage() {
   console.log(
     [
-      'Usage: npx react-native-nitro-device-info migrate [path] [--dry] [--extensions=js,jsx,ts,tsx]',
+      'Usage: npx react-native-nitro-device-info migrate [path] [--expo] [--dry] [--extensions=js,jsx,ts,tsx]',
       '',
       'Rewrites `react-native-device-info` imports to',
       '`react-native-nitro-device-info/compat`. Call sites are not modified.',
@@ -25,6 +26,8 @@ function printUsage() {
       '  path                 File or directory to migrate (default: current directory).',
       '',
       'Options:',
+      '  --expo               Also rewrite `expo-device` and `expo-application` imports to',
+      '                       `react-native-nitro-device-info/compat/expo`.',
       '  --dry                Preview changes without writing files.',
       '  --extensions=LIST    Comma-separated file extensions (default: js,jsx,ts,tsx).',
       '  -h, --help           Show this help.',
@@ -44,17 +47,15 @@ function resolveTransformPath() {
 }
 
 const SOURCE_MODULE = 'react-native-device-info';
+const EXPO_SOURCE_MODULES = ['expo-device', 'expo-application'];
 const IGNORED_DIRS = new Set(['node_modules', '.git', 'lib', 'build', 'dist']);
 // jscodeshift ignore globs derived from IGNORED_DIRS so the pre-count and the
 // actual rewrite skip exactly the same directories.
 const IGNORE_PATTERNS = [...IGNORED_DIRS].map(dir => `**/${dir}/**`);
 
-/** Count `'react-native-device-info'` / `"react-native-device-info"` module references. */
-function countSpecifiers(target, extensions) {
-  const pattern = new RegExp(
-    `(['"])${SOURCE_MODULE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\1`,
-    'g'
-  );
+/** Count quoted references to the source modules. */
+function countSpecifiers(target, extensions, sources) {
+  const pattern = new RegExp(`(['"])(?:${sources.join('|')})\\1`, 'g');
   const exts = new Set(extensions.map(ext => '.' + ext.replace(/^\./, '')));
   let total = 0;
 
@@ -95,6 +96,8 @@ async function main() {
   }
 
   const dry = args.includes('--dry');
+  const expo = args.includes('--expo');
+  const sources = expo ? [SOURCE_MODULE, ...EXPO_SOURCE_MODULES] : [SOURCE_MODULE];
   const extensionsArg = args.find(arg => arg.startsWith('--extensions='));
   const extensions = extensionsArg
     ? extensionsArg.split('=')[1]
@@ -119,16 +122,17 @@ async function main() {
   }
 
   console.log(
-    `Rewriting react-native-device-info imports under: ${target}${dry ? ' (dry run)' : ''}`
+    `Rewriting ${sources.join(', ')} imports under: ${target}${dry ? ' (dry run)' : ''}`
   );
 
   // Count source-module references up front: this equals the number of
   // specifiers the transform will rewrite, and is reliable regardless of how
   // jscodeshift aggregates its own worker stats.
-  const specifiers = countSpecifiers(target, extensions.split(','));
+  const specifiers = countSpecifiers(target, extensions.split(','), sources);
 
   const result = await jscodeshift(transformPath, [target], {
     dry,
+    expo,
     silent: true,
     extensions,
     parser: 'tsx',
@@ -149,7 +153,7 @@ async function main() {
   console.log('');
   console.log('Next steps:');
   console.log(
-    '  1. Remove the old dependency:  npm uninstall react-native-device-info'
+    `  1. Remove the old dependencies you no longer use:  npm uninstall ${sources.join(' ')}`
   );
   console.log(
     '  2. Review documented caveats (stubs and async-only sync variants) in the'

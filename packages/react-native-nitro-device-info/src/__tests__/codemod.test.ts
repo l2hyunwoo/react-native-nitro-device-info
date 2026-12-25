@@ -1,10 +1,13 @@
+import { execFileSync } from 'child_process';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import jscodeshift from 'jscodeshift';
 import type { API, FileInfo } from 'jscodeshift';
 import transform, {
   SOURCE_MODULE,
   TARGET_MODULE,
+  EXPO_TARGET_MODULE,
 } from '../codemod/rewrite-imports';
 
 const FIXTURES_DIR = path.join(__dirname, '__testfixtures__');
@@ -99,5 +102,46 @@ describe('codemod: rewrite-imports', () => {
     // The call expression `DeviceInfo.getDeviceName()` must be preserved.
     expect(transformed).toContain('DeviceInfo.getDeviceName()');
     expect(transformed).not.toContain('.deviceName');
+  });
+
+  it('rewrites Expo imports only with the expo option', () => {
+    const source = [
+      "import * as Device from 'expo-device';",
+      "export { applicationId } from 'expo-application';",
+      "const { osName } = require('expo-device');",
+      "import { getModel } from 'react-native-device-info';",
+      "import Constants from 'expo-constants';",
+    ].join('\n');
+    const run = (options: object) =>
+      transform({ path: 'a.ts', source }, buildApi('tsx'), options) as string;
+
+    expect(run({})).toBe(source.replace(SOURCE_MODULE, TARGET_MODULE));
+    expect(run({ expo: true })).toBe(
+      source
+        .replace(SOURCE_MODULE, TARGET_MODULE)
+        .replace(/expo-(device|application)/g, EXPO_TARGET_MODULE)
+    );
+  });
+
+  it('passes --expo through the migrate CLI', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nitro-migrate-'));
+    const file = path.join(dir, 'a.ts');
+    const migrate = (...flags: string[]) =>
+      execFileSync(
+        process.execPath,
+        [path.join(__dirname, '../../bin/migrate.js'), 'migrate', dir, ...flags],
+        { encoding: 'utf8' }
+      );
+    try {
+      fs.writeFileSync(file, "import * as Device from 'expo-device';\n");
+      expect(migrate()).toMatch(/Specifiers rewritten: 0/);
+      expect(fs.readFileSync(file, 'utf8')).toContain("'expo-device'");
+      expect(migrate('--expo')).toMatch(/Specifiers rewritten: 1/);
+      expect(fs.readFileSync(file, 'utf8')).toContain(
+        `'${EXPO_TARGET_MODULE}'`
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
