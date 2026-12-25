@@ -90,6 +90,23 @@ for you (e.g. `getAvailableLocationProviders()` returns RNDI's `{ gps: true, net
 `getFreeDiskStorage(storageType?)` accepts and ignores the iOS storage-type argument, and the async
 accessory hooks return RNDI's `{ loading, result }` shape).
 
+### Android `getModel()` and `getDeviceId()` {#android-model-values}
+
+After version 1.9.4, the compat layer returns the same Android values as RNDI. Versions up to 1.9.4 returned other values. iOS values did not change.
+
+| Function | RNDI and compat after 1.9.4 | Compat up to 1.9.4 |
+|----------|-----------------------------|--------------------|
+| `getModel()` | `Build.MODEL` (`"Pixel 7"`) | `Build.DEVICE` (`"panther"`) |
+| `getDeviceId()` | `Build.BOARD` | `Build.MODEL` (`"Pixel 7"`) |
+
+If your app stored or reported values from an earlier compat version, expect different values after the update. `DeviceInfoModule.model` and `DeviceInfoModule.deviceId` keep their values in 1.x.
+
+### iOS `getUniqueId()` {#ios-unique-id}
+
+RNDI saves the first ID in the Keychain and `NSUserDefaults`, then returns the saved ID. This library returns the current `identifierForVendor` on every read and does not read the ID that RNDI saved. The two can differ after you migrate. The value can also change when the user removes all apps from your vendor and installs one again.
+
+If your app uses this ID to recognize a returning device, read the ID with RNDI and save it yourself before you remove RNDI.
+
 ## Native Migration (optional, for maximum performance)
 
 If you want direct property access and synchronous getters instead of the compat shims, import
@@ -133,9 +150,9 @@ const installTime = await DeviceInfoModule.getFirstInstallTime();
 
 | react-native-device-info | `react-native-nitro-device-info` | Notes |
 |---------------------------|--------------------------------|-------|
-| `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | Now a property |
+| `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | Now a property. On Android use `board` |
 | `DeviceInfo.getBrand()` | `DeviceInfoModule.brand` | Now a property |
-| `DeviceInfo.getModel()` | `DeviceInfoModule.model` | Now a property |
+| `DeviceInfo.getModel()` | `DeviceInfoModule.model` | Now a property. On Android use `deviceId` |
 | `DeviceInfo.getSystemName()` | `DeviceInfoModule.systemName` | Now a property |
 | `DeviceInfo.getSystemVersion()` | `DeviceInfoModule.systemVersion` | Now a property |
 | `await DeviceInfo.getUniqueId()` | `DeviceInfoModule.uniqueId` | Now sync property |
@@ -498,8 +515,8 @@ If you're migrating from `expo-device`, many APIs have compatible alternatives i
 |-------------|-------------------------------|-------|
 | `Device.brand` | `DeviceInfoModule.brand` | Same |
 | `Device.manufacturer` | `DeviceInfoModule.manufacturer` | Same |
-| `Device.modelName` | `DeviceInfoModule.model` | Different property name |
-| `Device.modelId` | `DeviceInfoModule.deviceId` | Different property name |
+| `Device.modelName` | `DeviceInfoModule.model` | On Android use `deviceId` |
+| `Device.modelId` | `DeviceInfoModule.deviceId` | iOS only |
 | `Device.designName` | `DeviceInfoModule.device` | Android only |
 | `Device.productName` | `DeviceInfoModule.product` | Android only |
 | `Device.deviceYearClass` | `DeviceInfoModule.deviceYearClass` | Same |

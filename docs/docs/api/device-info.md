@@ -25,7 +25,7 @@ Device model identifier.
 ```typescript
 const deviceId = DeviceInfoModule.deviceId;
 // iOS: "iPhone14,2"
-// Android: "SM-G998B"
+// Android: Build.MODEL, such as "SM-S921B" or "Pixel 7"
 ```
 
 ### `brand: string`
@@ -44,12 +44,14 @@ const brand = DeviceInfoModule.brand;
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Device model marketing name. Maps the hardware identifier to a human-readable name, falling back to a generic name for unknown devices.
+On iOS, the model marketing name. Maps the hardware identifier to a human-readable name, falling back to a generic name for unknown devices.
+
+On Android, the device code name (`Build.DEVICE`). Use [`deviceId`](#deviceid-string) for `Build.MODEL`.
 
 ```typescript
 const model = DeviceInfoModule.model;
 // iOS: "iPhone 18 Pro", "iPhone Duo", "iPad Pro 11-inch (M5)"
-// Android: Device-specific model name (e.g., "Pixel 7 Pro", "Galaxy S24")
+// Android: Build.DEVICE, such as "panther" for a Pixel 7
 ```
 
 ### `systemName: string`
