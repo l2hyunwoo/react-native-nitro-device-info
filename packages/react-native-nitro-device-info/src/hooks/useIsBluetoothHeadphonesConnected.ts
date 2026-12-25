@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { useNativeEvent } from './useNativeEvent';
 
 /**
  * Monitor Bluetooth headphone/audio device connection state.
@@ -28,23 +28,12 @@ import { DeviceInfoModule } from 'react-native-nitro-device-info';
  * @platform iOS, Android
  */
 export function useIsBluetoothHeadphonesConnected(): boolean {
-  const [isConnected, setIsConnected] = useState<boolean>(false);
-
-  useEffect(() => {
-    const updateStatus = () => {
-      const connected = DeviceInfoModule.getIsBluetoothHeadphonesConnected();
-      setIsConnected(prev => prev === connected ? prev : connected);
-    };
-
-    updateStatus();
-
-    // Poll for changes (Bluetooth events may have slight delay)
-    const intervalId = setInterval(updateStatus, 1000);
-
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, []);
-
-  return isConnected;
+  return useNativeEvent(
+    false,
+    () => DeviceInfoModule.getIsBluetoothHeadphonesConnected(),
+    (onChange) =>
+      DeviceInfoModule.addHeadphonesListener((state) =>
+        onChange(state.bluetooth)
+      )
+  );
 }

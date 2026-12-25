@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
+import { useNativeEvent } from './useNativeEvent';
 import { isLowBatteryLevel } from './utils';
 
 /**
@@ -35,26 +35,16 @@ import { isLowBatteryLevel } from './utils';
  * @platform iOS, Android
  */
 export function useBatteryLevelIsLow(): number | null {
-  const [batteryLevelIsLow, setBatteryLevelIsLow] = useState<number | null>(
-    null
+  return useNativeEvent<number | null>(
+    null,
+    () => toLowLevel(DeviceInfoModule.getBatteryLevel()),
+    (onChange) =>
+      DeviceInfoModule.addPowerStateListener((state) =>
+        onChange(toLowLevel(state.batteryLevel))
+      )
   );
+}
 
-  useEffect(() => {
-    const checkBatteryLevel = () => {
-      const level = DeviceInfoModule.getBatteryLevel();
-      const newValue = isLowBatteryLevel(level) ? level : null;
-      setBatteryLevelIsLow(prev => prev === newValue ? prev : newValue);
-    };
-
-    checkBatteryLevel();
-
-    // Poll for changes (no throttle for low battery alerts - important to detect quickly)
-    const intervalId = setInterval(checkBatteryLevel, 2000);
-
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, []);
-
-  return batteryLevelIsLow;
+function toLowLevel(level: number): number | null {
+  return isLowBatteryLevel(level) ? level : null;
 }
