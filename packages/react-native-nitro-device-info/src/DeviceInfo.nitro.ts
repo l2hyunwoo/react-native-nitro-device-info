@@ -37,6 +37,34 @@ export interface HeadphonesState {
 }
 
 /**
+ * How hot the device is, from the operating system
+ *
+ * - `nominal`: no thermal limits
+ * - `fair`: slightly hot. Postpone work that can wait
+ * - `serious`: hot enough to slow the device down. Do less work
+ * - `critical`: very hot. Stop everything that is not essential
+ * - `unknown`: not available, for example below Android 10 (API 29)
+ *
+ * Android has more steps: `LIGHT` and `MODERATE` are `fair`, `SEVERE` is `serious`,
+ * and `CRITICAL`, `EMERGENCY`, and `SHUTDOWN` are `critical`.
+ */
+export type ThermalState =
+  | 'nominal'
+  | 'fair'
+  | 'serious'
+  | 'critical'
+  | 'unknown';
+
+/**
+ * How urgently the operating system asks the app to free memory
+ *
+ * - `moderate`: free what is easy to load again
+ * - `critical`: free everything you can. The system may end the app next.
+ *   An iOS memory warning is always `critical`
+ */
+export type MemoryPressureLevel = 'moderate' | 'critical';
+
+/**
  * Device type categories
  */
 // Named with the Nitro prefix because nitrogen emits a header per type name and
@@ -54,6 +82,53 @@ export type NitroDeviceType =
  * Battery charging states
  */
 export type BatteryState = 'unknown' | 'unplugged' | 'charging' | 'full';
+
+/**
+ * What the battery does
+ *
+ * - `charging`: connected to power and charging
+ * - `notCharging`: connected to power but not charging, for example because the battery is
+ *   hot or reached a charge limit. Android only
+ * - `full`: fully charged
+ * - `discharging`: running on the battery
+ * - `unknown`: not available
+ */
+export type ChargingStatus =
+  | 'charging'
+  | 'notCharging'
+  | 'full'
+  | 'discharging'
+  | 'unknown';
+
+/**
+ * Where the device gets its power from
+ *
+ * - `battery`: not connected to power
+ * - `ac`: wall charger
+ * - `usb`: USB port, for example of a computer
+ * - `wireless`: wireless charger
+ * - `dock`: charging dock (Android 13, API 33)
+ * - `external`: connected to power, but the system does not tell the kind.
+ *   Always the case on iOS and web
+ * - `unknown`: not available
+ */
+export type PowerSource =
+  | 'battery'
+  | 'ac'
+  | 'usb'
+  | 'wireless'
+  | 'dock'
+  | 'external'
+  | 'unknown';
+
+/**
+ * Charging status together with the power source
+ */
+export interface ChargingState {
+  status: ChargingStatus;
+
+  powerSource: PowerSource;
+}
 
 /**
  * Android navigation mode types
@@ -416,6 +491,27 @@ export interface DeviceInfo
    */
   readonly isLiquidGlassAvailable: boolean;
 
+  /**
+   * Get the current refresh rate of the main display
+   *
+   * The system can lower it to save power. Returns -1 on iOS, which has no API for
+   * the current rate. Use `getMaxRefreshRate()` there.
+   *
+   * @returns Refresh rate in Hz, rounded to two decimals, or -1 if unavailable
+   * @example 120
+   * @platform Android
+   */
+  getRefreshRate(): number;
+
+  /**
+   * Get the highest refresh rate that the main display supports
+   *
+   * @returns Refresh rate in Hz, rounded to two decimals, or -1 if unavailable
+   * @example 120
+   * @platform iOS, Android
+   */
+  getMaxRefreshRate(): number;
+
   // SYSTEM RESOURCES
 
   /**
@@ -455,6 +551,50 @@ export interface DeviceInfo
    * In 2.x, this is `undefined` when there is no value.
    */
   readonly maxMemory: number;
+
+  /**
+   * Get available memory in bytes
+   *
+   * This value changes constantly.
+   *
+   * - Android: free memory of the whole device (`MemoryInfo.availMem`).
+   * - iOS: memory this app can still use before the system ends it
+   *   (`os_proc_available_memory()`). Returns -1 when no limit applies
+   *   (e.g. the Simulator) or the app has already exceeded its limit.
+   *
+   * @returns Available memory in bytes, or -1 if unavailable
+   * @example 2147483648 (2 GB)
+   * @platform iOS, Android
+   */
+  getAvailableMemory(): number;
+
+  /**
+   * Get the thermal state of the device
+   *
+   * This value changes with load and temperature.
+   *
+   * @returns Thermal state, or "unknown" below Android 10 (API 29)
+   * @platform iOS, Android API 29+
+   */
+  getThermalState(): ThermalState;
+
+  /**
+   * Get how close the device is to severe thermal throttling
+   *
+   * 1.0 is the point where throttling becomes severe (`serious` in
+   * `getThermalState()`). The value can be greater than 1.0. Android needs a few
+   * seconds of samples after the first call before it can forecast. Until then it
+   * returns the current headroom.
+   *
+   * Call this at most once per second. Android gives no value for faster calls,
+   * and this method then returns -1.
+   *
+   * @param forecastSeconds How far ahead to forecast, from 0 (now) to 60. Values outside this range use the nearest limit
+   * @returns Headroom from 0.0, or -1 if unavailable
+   * @example 0.75
+   * @platform Android API 30+ (returns -1 on iOS)
+   */
+  getThermalHeadroom(forecastSeconds: number): number;
 
   /**
    * Get total disk storage capacity in bytes
@@ -578,6 +718,36 @@ export interface DeviceInfo
    * @platform All
    */
   isLowBatteryLevel(threshold: number): boolean;
+
+  /**
+   * Get what the battery does and where the power comes from
+   *
+   * Has more detail than `getPowerState()`: it tells a device that is connected but does
+   * not charge from one that runs on the battery. iOS does not tell the kind of charger,
+   * so the source is "external" there.
+   *
+   * @returns Charging status and power source
+   * @example
+   * ```typescript
+   * const { status, powerSource } = DeviceInfoModule.getChargingState();
+   * if (status === 'charging' && powerSource === 'wireless') {
+   *   console.log('On a wireless charger');
+   * }
+   * ```
+   * @platform iOS, Android
+   */
+  getChargingState(): ChargingState;
+
+  /**
+   * Get how many full charge cycles the battery has gone through
+   *
+   * Some devices do not count cycles and report 0, which looks the same as a new battery.
+   *
+   * @returns Number of cycles, or -1 on iOS and below Android 14 (API 34)
+   * @example 128
+   * @platform Android
+   */
+  getBatteryCycleCount(): number;
 
   // APPLICATION METADATA
 
@@ -735,6 +905,20 @@ export interface DeviceInfo
    * @platform iOS (async), Android, Web
    */
   getUserAgent(): Promise<string>;
+
+  /**
+   * Get the version of the web engine that a WebView uses
+   *
+   * Does not load a WebView. The user can update the Android WebView without a system update.
+   *
+   * @returns Android: version of the WebView package, or "unknown" below Android 8 (API 26)
+   * or without a WebView. iOS: version of the WebKit framework
+   * @example
+   * Android: "133.0.6943.137"
+   * iOS: "8625.2.8.10.7"
+   * @platform iOS, Android
+   */
+  getWebViewVersion(): string;
 
   /**
    * Check if airplane mode is enabled.
@@ -1092,6 +1276,50 @@ export interface DeviceInfo
    * @platform Android (returns [] on iOS)
    */
   readonly supportedMediaTypeList: string[];
+
+  /**
+   * Get the media performance class that the manufacturer declares
+   *
+   * The value is the API level whose performance class requirements the device meets.
+   *
+   * @returns API level such as 33, 0 if the device declares none, or -1 on iOS and below
+   * Android 12 (API 31)
+   * @example
+   * ```typescript
+   * const canDecode4k = DeviceInfoModule.mediaPerformanceClass >= 33;
+   * ```
+   * @platform Android
+   */
+  readonly mediaPerformanceClass: number;
+
+  /**
+   * Get the manufacturer of the main chip (SoC)
+   *
+   * @returns Manufacturer, or "unknown" on iOS and below Android 12 (API 31)
+   * @example "Google", "QTI"
+   * @platform Android
+   */
+  readonly socManufacturer: string;
+
+  /**
+   * Get the model of the main chip (SoC)
+   *
+   * @returns Model, or "unknown" on iOS and below Android 12 (API 31)
+   * @example "Tensor G4", "SM8650"
+   * @platform Android
+   */
+  readonly socModel: string;
+
+  /**
+   * Check if the user turned on developer options
+   *
+   * Many developers and power users leave them on, so do not treat this as a sign of an
+   * unsafe device.
+   *
+   * @returns true if developer options are on, false otherwise and on iOS
+   * @platform Android
+   */
+  getIsDeveloperOptionsEnabled(): boolean;
 
   // Android Build Information
 
@@ -1515,6 +1743,15 @@ export interface DeviceInfo
   addPowerStateListener(listener: (state: PowerState) => void): () => void;
 
   /**
+   * Listen for changes to the charging status or the power source.
+   *
+   * @param listener Receives the same value as `getChargingState()`
+   * @returns Function that removes the listener
+   * @platform iOS, Android
+   */
+  addChargingStateListener(listener: (state: ChargingState) => void): () => void;
+
+  /**
    * Listen for iOS Low Power Mode or Android Battery Saver being turned on or off.
    *
    * @param listener Receives whether low power mode is enabled
@@ -1542,6 +1779,15 @@ export interface DeviceInfo
   addBrightnessListener(listener: (brightness: number) => void): () => void;
 
   /**
+   * Listen for changes to the refresh rate of the main display.
+   *
+   * @param listener Receives the same value as `getRefreshRate()`. Never called on iOS
+   * @returns Function that removes the listener
+   * @platform Android
+   */
+  addRefreshRateListener(listener: (refreshRate: number) => void): () => void;
+
+  /**
    * Listen for the system location services being turned on or off.
    *
    * On iOS the change arrives when the app returns from Settings.
@@ -1551,6 +1797,32 @@ export interface DeviceInfo
    * @platform iOS, Android
    */
   addLocationEnabledListener(listener: (enabled: boolean) => void): () => void;
+
+  /**
+   * Listen for thermal state changes.
+   *
+   * Never called below Android 10 (API 29).
+   *
+   * @param listener Receives the same value as `getThermalState()`
+   * @returns Function that removes the listener
+   * @platform iOS, Android API 29+
+   */
+  addThermalStateListener(listener: (state: ThermalState) => void): () => void;
+
+  /**
+   * Listen for the operating system asking the app to free memory.
+   *
+   * Unlike the other listeners, it is called for every request, even if the
+   * level is the same as before.
+   *
+   * Since Android 14 (API 34), the system only sends requests to apps in the
+   * background, and always as `moderate`. An app on screen gets none.
+   *
+   * @param listener Receives how urgent the request is
+   * @returns Function that removes the listener
+   * @platform iOS, Android
+   */
+  addMemoryPressureListener(listener: (level: MemoryPressureLevel) => void): () => void;
 
   // WINDOWS PLATFORM (Unsupported)
 

@@ -60,15 +60,16 @@ iOS의 카메라 감지와 기기 인증 구현은 v1.9.0부터 사용할 수 �
 | 모델과 OS 확인 | `deviceId`, `model`, `systemVersion`, `deviceType` | [기본 기기 정보](/api/device-info#core-device-information-9-apis) |
 | 식별자 읽기 | `uniqueId`, `manufacturer`, `deviceName` | [기본 기기 정보](/api/device-info#core-device-information-9-apis) |
 | 하드웨어 확인 | `isTablet`, `isEmulator`, `isCameraPresent`, `isPinOrFingerprintSet` | [기기 기능](/api/device-info#device-capabilities-7-apis) |
-| 디스플레이 정보 읽기 | `getHasNotch()`, `getHasDynamicIsland()`, `getIsLandscape()`, `getBrightness()` | [디스플레이와 화면](/api/device-info#display--screen-7-apis) |
-| 메모리와 저장 공간 읽기 | `totalMemory`, `getUsedMemory()`, `totalDiskCapacity`, `getFreeDiskStorage()` | [시스템 리소스](/api/device-info#system-resources-7-apis) |
-| 배터리 상태 읽기 | `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()` | [배터리와 전원](/api/device-info#battery--power-4-apis) |
+| 디스플레이 정보 읽기 | `getHasNotch()`, `getHasDynamicIsland()`, `getIsLandscape()`, `getBrightness()`, `getRefreshRate()` | [디스플레이와 화면](/api/device-info#display--screen-9-apis) |
+| 메모리와 저장 공간 읽기 | `totalMemory`, `getUsedMemory()`, `totalDiskCapacity`, `getFreeDiskStorage()` | [시스템 리소스](/api/device-info#system-resources-10-apis) |
+| 발열과 여유 메모리 확인 | `getThermalState()`, `getThermalHeadroom()`, `getAvailableMemory()` | [시스템 리소스](/api/device-info#system-resources-10-apis) |
+| 배터리 상태 읽기 | `getBatteryLevel()`, `getPowerState()`, `getChargingState()` | [배터리와 전원](/api/device-info#battery--power-6-apis) |
 | 앱 메타데이터 읽기 | `version`, `buildNumber`, `bundleId`, `getFirstInstallTime()` | [앱 메타데이터](/api/device-info#application-metadata-9-apis) |
-| 네트워크 정보 읽기 | `getIpAddress()`, `getIpAddressSync()`, `getMacAddress()` | [네트워크](/api/device-info#network-6-apis) |
+| 네트워크 정보 읽기 | `getIpAddress()`, `getIpAddressSync()`, `getMacAddress()` | [네트워크](/api/device-info#network-7-apis) |
 | 통신사 정보 읽기 | `getCarrier()`, `getCarrierSync()`, `mobileCountryCode` | [통신사 정보](/api/device-info#carrier-information-7-apis) |
 | 오디오 출력 확인 | `isHeadphonesConnected()`, `getIsWiredHeadphonesConnected()` | [오디오 기기](/api/device-info#audio-accessories-4-apis) |
 | 위치 서비스 확인 | `isLocationEnabled()`, `getIsLocationEnabled()`, `getAvailableLocationProviders()` | [위치 서비스](/api/device-info#location-services-3-apis) |
-| Android 기능 확인 | `apiLevel`, `getHasGms()`, `getHasHms()`, `hasSystemFeature(feature)` | [Android 플랫폼](/api/device-info#android-platform-20-apis) |
+| Android 기능 확인 | `apiLevel`, `getHasGms()`, `hasSystemFeature(feature)`, `socModel`, `mediaPerformanceClass` | [Android 플랫폼](/api/device-info#android-platform-20-apis) |
 | Apple DeviceCheck 요청 또는 Keychain에 ID 기록 | `getDeviceToken()`, `syncUniqueId()` | [iOS 플랫폼](/api/device-info#ios-platform-2-apis) |
 | 설치 정보 읽기 | `installerPackageName`, `getInstallEnvironment()`, `getInstallReferrer()`, `isSideLoadingEnabled()` | [설치와 배포](/api/device-info#installation--distribution-4-apis) |
 

@@ -258,7 +258,7 @@ const isLowRam = DeviceInfoModule.isLowRamDevice;
 
 ---
 
-## 디스플레이와 화면(API 7개) {#display--screen-7-apis}
+## 디스플레이와 화면(API 9개) {#display--screen-9-apis}
 
 화면과 디스플레이 정보입니다.
 
@@ -364,11 +364,35 @@ if (hasLiquidGlass) {
 
 Swift 6.2 이상 컴파일러가 필요합니다. 이전 컴파일러로 빌드하거나 `UIDesignRequiresCompatibility`를 켜면 `false`를 반환합니다.
 
+### `getRefreshRate(): number` {#getrefreshrate}
+
+<span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+기본 화면의 현재 주사율(Hz)을 읽습니다. 소수 둘째 자리로 반올림합니다. 시스템은 전력을 아끼려고 주사율을 낮출 수 있습니다.
+
+```typescript
+const refreshRate = DeviceInfoModule.getRefreshRate(); // 120
+```
+
+iOS와 웹에서는 `-1`입니다. iOS에는 현재 주사율을 읽는 API가 없으므로 [`getMaxRefreshRate()`](#getmaxrefreshrate)를 사용하세요. 변화를 받으려면 [`addRefreshRateListener()`](#addrefreshratelistener)를 사용하세요.
+
+### `getMaxRefreshRate(): number` {#getmaxrefreshrate}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+기본 화면이 지원하는 가장 높은 주사율(Hz)을 읽습니다.
+
+```typescript
+const isHighRefreshRate = DeviceInfoModule.getMaxRefreshRate() > 60;
+```
+
+웹에서는 `-1`입니다.
+
 ---
 
-## 시스템 리소스(API 7개) {#system-resources-7-apis}
+## 시스템 리소스(API 10개) {#system-resources-10-apis}
 
-메모리, 저장 공간, 가동 시간 정보입니다.
+메모리, 저장 공간, 발열, 가동 시간 정보입니다.
 
 ### `totalMemory: number` {#totalmemory-number}
 
@@ -435,6 +459,54 @@ const freeDisk = DeviceInfoModule.getFreeDiskStorage();
 console.log(`Free Storage: ${(freeDisk / 1024 / 1024 / 1024).toFixed(1)}GB`);
 ```
 
+### `getAvailableMemory(): number` {#getavailablememory-number}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+사용 가능한 메모리를 바이트로 읽습니다. 두 플랫폼의 기준이 다릅니다.
+
+- **Android**: 기기 전체의 여유 메모리(`MemoryInfo.availMem`)입니다.
+- **iOS**: 시스템이 앱을 종료하기 전까지 앱이 더 쓸 수 있는 메모리(`os_proc_available_memory()`)입니다. 제한이 없거나(예: 시뮬레이터) 이미 제한을 넘었으면 `-1`입니다.
+
+```typescript
+const available = DeviceInfoModule.getAvailableMemory();
+if (available >= 0) {
+  console.log(`Available: ${(available / 1024 / 1024).toFixed(0)}MB`);
+}
+```
+
+### `getThermalState(): ThermalState` {#getthermalstate-thermalstate}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 29+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+기기가 얼마나 뜨거운지 읽습니다. Android 10(API 29) 미만과 웹에서는 `"unknown"`입니다.
+
+| 값 | iOS | Android | 할 일 |
+| --- | --- | --- | --- |
+| `nominal` | `nominal` | `NONE` | 없음 |
+| `fair` | `fair` | `LIGHT`, `MODERATE` | 급하지 않은 작업을 미룹니다 |
+| `serious` | `serious` | `SEVERE` | 프레임 속도를 낮추는 등 작업을 줄입니다 |
+| `critical` | `critical` | `CRITICAL`, `EMERGENCY`, `SHUTDOWN` | 꼭 필요하지 않은 작업을 모두 멈춥니다 |
+
+변화를 받으려면 [`addThermalStateListener()`](#addthermalstatelistener)를 사용하세요.
+
+### `getThermalHeadroom(forecastSeconds: number): number` {#getthermalheadroom}
+
+<span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 30+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+심한 발열 제한(throttling)에 얼마나 가까운지 읽습니다. `0`은 지금, 최대 `60`초 뒤까지 예측합니다. `1.0`은 `getThermalState()`가 `serious`가 되는 지점이며 `1.0`보다 클 수 있습니다.
+
+```typescript
+const headroom = DeviceInfoModule.getThermalHeadroom(10);
+if (headroom >= 0.9) {
+  lowerFrameRate(); // Severe throttling is close
+}
+```
+
+- iOS, 웹, Android 11(API 30) 미만, 온도 정보가 없는 기기에서는 `-1`입니다.
+- 1초에 한 번까지만 호출하세요. 더 자주 호출하면 Android가 값을 주지 않아 `-1`이 됩니다.
+- Android는 첫 호출 뒤 몇 초 동안 온도를 모아야 예측할 수 있습니다. 그 전에는 현재 값을 반환합니다.
+
 ### `getUptime(): number` {#getuptime-number}
 
 <span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
@@ -475,7 +547,7 @@ console.log(`App event at: ${new Date(eventTimestamp).toISOString()}`);
 
 ---
 
-## 배터리와 전원(API 4개) {#battery--power-4-apis}
+## 배터리와 전원(API 6개) {#battery--power-6-apis}
 
 배터리와 전원 상태 정보입니다.
 
@@ -547,6 +619,49 @@ if (isLowBattery) {
   console.log('Battery is low, please charge');
 }
 ```
+
+### `getChargingState(): ChargingState` {#getchargingstate}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+
+배터리가 무엇을 하는지와 전원이 어디에서 오는지 읽습니다. `getPowerState()`와 달리 전원에 연결했지만 충전하지 않는 상태와 배터리로 동작하는 상태를 구분합니다.
+
+```typescript
+const { status, powerSource } = DeviceInfoModule.getChargingState();
+if (status === 'charging' && powerSource === 'wireless') {
+  console.log('On a wireless charger');
+}
+```
+
+| `status` | 의미 |
+| --- | --- |
+| `"charging"` | 연결했고 충전 중 |
+| `"notCharging"` | 연결했지만 충전하지 않음. 배터리가 뜨겁거나 충전 한도에 도달한 경우 등. Android 전용 |
+| `"full"` | 완전히 충전됨 |
+| `"discharging"` | 배터리로 동작 중 |
+| `"unknown"` | 알 수 없음. iOS 시뮬레이터 등 |
+
+| `powerSource` | 의미 |
+| --- | --- |
+| `"battery"` | 전원에 연결하지 않음 |
+| `"ac"`, `"usb"`, `"wireless"` | 벽면 충전기, USB 포트, 무선 충전기. Android 전용 |
+| `"dock"` | 충전 독. Android 13(API 33) 이상 |
+| `"external"` | 연결했지만 시스템이 종류를 알려 주지 않음. iOS와 웹은 항상 이 값 |
+| `"unknown"` | 알 수 없음 |
+
+웹에서는 Battery Status API가 필요합니다. 변화를 받으려면 [`addChargingStateListener()`](#addchargingstatelistener)를 사용하세요.
+
+### `getBatteryCycleCount(): number` {#getbatterycyclecount}
+
+<span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 34+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+배터리를 완전히 충전하고 쓴 횟수(사이클 수)를 읽습니다.
+
+```typescript
+const cycles = DeviceInfoModule.getBatteryCycleCount(); // 128
+```
+
+iOS, 웹, Android 14(API 34) 미만에서는 `-1`입니다. 사이클을 세지 않는 기기는 `0`을 알려 주며 새 배터리와 구분할 수 없습니다.
 
 ---
 
@@ -662,7 +777,7 @@ const lastUpdateTimeSync = DeviceInfoModule.lastUpdateTimeSync;
 
 ---
 
-## 네트워크(API 6개) {#network-6-apis}
+## 네트워크(API 7개) {#network-7-apis}
 
 통신사를 제외한 네트워크 연결 API입니다.
 
@@ -723,6 +838,20 @@ const userAgent = await DeviceInfoModule.getUserAgent();
 ```
 
 iOS는 WebView를 초기화하고 처음 성공한 결과를 캐시합니다. Android는 `WebSettings`를 비동기로 조회합니다. 두 플랫폼 모두 `Promise<string>`을 반환합니다.
+
+### `getWebViewVersion(): string` {#getwebviewversion}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 26+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+WebView가 쓰는 웹 엔진의 버전을 읽습니다. WebView를 로드하지 않습니다.
+
+```typescript
+const version = DeviceInfoModule.getWebViewVersion();
+// Android: "133.0.6943.137", the version of the WebView package
+// iOS: "8625.2.8.10.7", the version of the WebKit framework
+```
+
+Android WebView는 시스템 업데이트 없이도 업데이트할 수 있습니다. Android 8(API 26) 미만, WebView가 없는 기기, 웹에서는 `"unknown"`입니다.
 
 ### `getIsAirplaneMode(): boolean` {#getisairplanemode-boolean}
 
@@ -941,7 +1070,7 @@ const providers = DeviceInfoModule.getAvailableLocationProviders();
 
 ---
 
-## 이벤트 리스너(API 5개) {#event-listeners-5-apis}
+## 이벤트 리스너(API 9개) {#event-listeners-9-apis}
 
 getter를 폴링하는 대신 네이티브 이벤트를 받습니다. React 컴포넌트에서는 [훅](/api/hooks)을 사용하세요.
 
@@ -956,7 +1085,7 @@ unsubscribe();
 
 모든 리스너는 같은 규칙을 따릅니다.
 
-- 리스너는 JavaScript 스레드에서, 값이 바뀐 경우에만 실행됩니다.
+- 리스너는 JavaScript 스레드에서, 값이 바뀐 경우에만 실행됩니다. 예외로 `addMemoryPressureListener()`는 요청마다 실행됩니다.
 - 구독할 때 현재 값을 전달하지 않습니다. 먼저 구독한 다음 getter를 읽으세요.
 - 같은 함수를 전달해도 호출할 때마다 별도로 구독합니다.
 - 반환된 함수는 해당 구독을 제거하며 여러 번 호출해도 안전합니다. 이미 대기 중인 호출은 구독 해제 후에도 도착할 수 있습니다.
@@ -968,6 +1097,12 @@ unsubscribe();
 <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
 배터리 잔량, 충전 상태, 저전력 모드가 바뀌면 호출됩니다. `getPowerState()`와 같은 값을 받습니다. iOS는 배터리 잔량 변화를 최대 1분에 한 번 알립니다. 웹에서는 Battery Status API가 필요합니다.
+
+### `addChargingStateListener(listener: (state: ChargingState) => void): () => void` {#addchargingstatelistener}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+
+충전 상태나 전원 공급원이 바뀌면 호출됩니다. 배터리 잔량만 바뀌면 호출되지 않습니다. `getChargingState()`와 같은 값을 받습니다. 웹에서는 Battery Status API가 필요합니다.
 
 ### `addLowPowerModeListener(listener: (enabled: boolean) => void): () => void` {#addlowpowermodelistener}
 
@@ -993,11 +1128,47 @@ const unsubscribe = DeviceInfoModule.addHeadphonesListener(({ wired, bluetooth }
 
 화면 밝기가 바뀌면 호출됩니다. `getBrightness()`와 같은 값을 받습니다. Android와 웹에서는 호출되지 않습니다.
 
+### `addRefreshRateListener(listener: (refreshRate: number) => void): () => void` {#addrefreshratelistener}
+
+<span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+기본 화면의 주사율이 바뀌면 호출됩니다. `getRefreshRate()`와 같은 값을 받습니다. iOS와 웹에서는 호출되지 않습니다.
+
 ### `addLocationEnabledListener(listener: (enabled: boolean) => void): () => void` {#addlocationenabledlistener}
 
 <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 시스템 위치 서비스를 켜거나 끄면 호출됩니다. 앱의 위치 권한과는 다릅니다. iOS에서는 설정에서 앱으로 돌아올 때 변경 사항이 도착할 수 있습니다. 웹에서는 호출되지 않습니다.
+
+### `addThermalStateListener(listener: (state: ThermalState) => void): () => void` {#addthermalstatelistener}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 29+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+발열 상태가 바뀌면 호출됩니다. `getThermalState()`와 같은 값을 받습니다. Android의 `LIGHT`에서 `MODERATE`처럼 같은 값에 해당하는 단계 사이의 변화는 알리지 않습니다. Android 10(API 29) 미만과 웹에서는 호출되지 않습니다.
+
+### `addMemoryPressureListener(listener: (level: MemoryPressureLevel) => void): () => void` {#addmemorypressurelistener}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+: 제한적 지원</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+시스템이 앱에 메모리를 비우라고 요청하면 호출됩니다. 상태가 아니라 요청이므로 getter가 없고, 같은 단계가 이어져도 매번 호출됩니다. 웹에서는 호출되지 않습니다.
+
+```typescript
+const unsubscribe = DeviceInfoModule.addMemoryPressureListener((level) => {
+  imageCache.trim();
+  if (level === 'critical') {
+    imageCache.clear();
+  }
+});
+```
+
+| 단계 | iOS | Android |
+| --- | --- | --- |
+| `moderate` | 사용하지 않음 | `TRIM_MEMORY_RUNNING_MODERATE`, `RUNNING_LOW`, `BACKGROUND`, `MODERATE` |
+| `critical` | 메모리 경고 | `TRIM_MEMORY_RUNNING_CRITICAL`, `COMPLETE`, `onLowMemory()` |
+
+:::warning
+Android 14(API 34)부터 시스템은 백그라운드 앱에 `TRIM_MEMORY_BACKGROUND`만 보냅니다. 화면에 보이는 앱은 요청을 받지 않습니다. 이때는 무거운 작업을 하기 전에 `getAvailableMemory()`를 읽어 확인하세요.
+:::
 
 ---
 
@@ -1247,6 +1418,40 @@ const mediaTypes = DeviceInfoModule.supportedMediaTypeList;
 ```
 
 **플랫폼**: Android 전용
+
+### `mediaPerformanceClass: number` {#mediaperformanceclass}
+
+<span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+제조사가 선언한 [미디어 성능 등급](https://developer.android.com/topic/performance/performance-class)을 읽습니다. 값은 기기가 요건을 충족하는 API 레벨입니다.
+
+```typescript
+if (DeviceInfoModule.mediaPerformanceClass >= 33) {
+  enableHighQualityVideo();
+}
+```
+
+선언하지 않은 기기는 `0`, iOS, 웹, Android 12(API 31) 미만은 `-1`입니다.
+
+### `socManufacturer: string` {#socmanufacturer}
+
+<span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+메인 칩(SoC)의 제조사를 읽습니다. 예: `"Google"`, `"QTI"`. iOS, 웹, Android 12(API 31) 미만에서는 `"unknown"`입니다.
+
+### `socModel: string` {#socmodel}
+
+<span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+메인 칩(SoC)의 모델을 읽습니다. 예: `"SM8650"`. iOS, 웹, Android 12(API 31) 미만에서는 `"unknown"`입니다.
+
+### `getIsDeveloperOptionsEnabled(): boolean` {#getisdeveloperoptionsenabled}
+
+<span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+사용자가 개발자 옵션을 켰는지 확인합니다. iOS와 웹에서는 `false`입니다.
+
+개발자와 고급 사용자는 켜 둔 채로 쓰는 경우가 많으므로 안전하지 않은 기기라는 신호로 쓰지 마세요.
 
 ### Android 빌드 정보 {#android-build-information}
 

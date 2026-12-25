@@ -29,6 +29,15 @@ class DeviceInfo: HybridDeviceInfoSpec {
     )
   )
 
+  private lazy var chargingStateEvents = EventSource<ChargingState>(
+    read: { [weak self] in self?.getChargingState() },
+    isEqual: { a, b in
+      guard a.status == b.status else { return false }
+      return a.powerSource == b.powerSource
+    },
+    observe: observeNotifications(UIDevice.batteryStateDidChangeNotification)
+  )
+
   private lazy var lowPowerModeEvents = EventSource(
     read: { ProcessInfo.processInfo.isLowPowerModeEnabled },
     isEqual: ==,
@@ -62,6 +71,19 @@ class DeviceInfo: HybridDeviceInfoSpec {
     read: { [weak self] in self?.getIsLocationEnabled() },
     isEqual: ==,
     observe: observeLocationServices()
+  )
+
+  private lazy var thermalStateEvents = EventSource(
+    read: { [weak self] in self?.getThermalState() },
+    isEqual: ==,
+    observe: observeThermalState()
+  )
+
+  /// A request, not a state: every warning is reported, so no two values count as equal.
+  private lazy var memoryPressureEvents = EventSource<MemoryPressureLevel>(
+    read: { .critical },
+    isEqual: { _, _ in false },
+    observe: observeNotifications(UIApplication.didReceiveMemoryWarningNotification)
   )
 
   // MARK: - Private Properties & Caches
@@ -518,6 +540,14 @@ class DeviceInfo: HybridDeviceInfoSpec {
     return false
   }
 
+  func getRefreshRate() -> Double {
+    return -1
+  }
+
+  func getMaxRefreshRate() -> Double {
+    return Double(UIScreen.main.maximumFramesPerSecond)
+  }
+
   // MARK: - System Resources
 
   public var totalMemory: Double {
@@ -534,6 +564,30 @@ class DeviceInfo: HybridDeviceInfoSpec {
     let available = os_proc_available_memory()
     guard available > 0, let footprint = physFootprint() else { return -1 }
     return footprint + Double(available)
+  }
+
+  func getAvailableMemory() -> Double {
+    let available = os_proc_available_memory()
+    return available > 0 ? Double(available) : -1
+  }
+
+  func getThermalState() -> ThermalState {
+    switch ProcessInfo.processInfo.thermalState {
+    case .nominal:
+      return .nominal
+    case .fair:
+      return .fair
+    case .serious:
+      return .serious
+    case .critical:
+      return .critical
+    @unknown default:
+      return .unknown
+    }
+  }
+
+  func getThermalHeadroom(forecastSeconds: Double) -> Double {
+    return -1
   }
 
   /// `phys_footprint` is the value jetsam and Xcode's memory gauge use; `resident_size` excludes compressed memory.
@@ -618,6 +672,24 @@ class DeviceInfo: HybridDeviceInfoSpec {
   func isLowBatteryLevel(threshold: Double) -> Bool {
     let level = getBatteryLevel()
     return level >= 0 && level <= 1 && level < threshold
+  }
+
+  func getChargingState() -> ChargingState {
+    _ = batteryMonitoringInitializer
+    switch UIDevice.current.batteryState {
+    case .charging:
+      return ChargingState(status: .charging, powerSource: .external)
+    case .full:
+      return ChargingState(status: .full, powerSource: .external)
+    case .unplugged:
+      return ChargingState(status: .discharging, powerSource: .battery)
+    default:
+      return ChargingState(status: .unknown, powerSource: .unknown)
+    }
+  }
+
+  func getBatteryCycleCount() -> Double {
+    return -1
   }
 
   // MARK: - Application Metadata
@@ -761,6 +833,11 @@ class DeviceInfo: HybridDeviceInfoSpec {
         }
       }
     }
+  }
+
+  /// The user agent has a frozen WebKit version, so read the one of the framework.
+  func getWebViewVersion() -> String {
+    return Bundle(for: WKWebView.self).object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
   }
 
   func getIsAirplaneMode() -> Bool {
@@ -942,6 +1019,16 @@ class DeviceInfo: HybridDeviceInfoSpec {
   }
 
   // Android Build Information
+
+  var mediaPerformanceClass: Double { -1 }
+
+  var socManufacturer: String { "unknown" }
+
+  var socModel: String { "unknown" }
+
+  func getIsDeveloperOptionsEnabled() -> Bool {
+    return false
+  }
 
   var serialNumber: String { "unknown" }
 
@@ -1133,6 +1220,15 @@ class DeviceInfo: HybridDeviceInfoSpec {
     return listen(to: powerEvents, listener)
   }
 
+  func addChargingStateListener(listener: @escaping (ChargingState) -> Void) throws -> () -> Void {
+    return listen(to: chargingStateEvents, listener)
+  }
+
+  /// `getRefreshRate()` is always -1 on iOS, so there is never a change to report.
+  func addRefreshRateListener(listener: @escaping (Double) -> Void) throws -> () -> Void {
+    return {}
+  }
+
   func addLowPowerModeListener(listener: @escaping (Bool) -> Void) throws -> () -> Void {
     return listen(to: lowPowerModeEvents, listener)
   }
@@ -1149,12 +1245,23 @@ class DeviceInfo: HybridDeviceInfoSpec {
     return listen(to: locationEnabledEvents, listener)
   }
 
+  func addThermalStateListener(listener: @escaping (ThermalState) -> Void) throws -> () -> Void {
+    return listen(to: thermalStateEvents, listener)
+  }
+
+  func addMemoryPressureListener(listener: @escaping (MemoryPressureLevel) -> Void) throws -> () -> Void {
+    return listen(to: memoryPressureEvents, listener)
+  }
+
   func dispose() {
     powerEvents.removeAll()
+    chargingStateEvents.removeAll()
     lowPowerModeEvents.removeAll()
     headphonesEvents.removeAll()
     brightnessEvents.removeAll()
     locationEnabledEvents.removeAll()
+    thermalStateEvents.removeAll()
+    memoryPressureEvents.removeAll()
   }
 
   /// The returned closure keeps this instance alive, so the subscription lasts as long as JS can end it.

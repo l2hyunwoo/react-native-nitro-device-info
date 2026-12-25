@@ -253,7 +253,7 @@ const isLowRam = DeviceInfoModule.isLowRamDevice;
 
 ---
 
-## Display & Screen (7 APIs)
+## Display & Screen (9 APIs)
 
 Screen and display-related properties.
 
@@ -359,11 +359,35 @@ if (hasLiquidGlass) {
 
 Requires a Swift 6.2+ compiler. Returns `false` on older compiler builds or when `UIDesignRequiresCompatibility` is enabled.
 
+### `getRefreshRate(): number`
+
+<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Get the current refresh rate of the main display in Hz, rounded to two decimals. The system can lower it to save power.
+
+```typescript
+const refreshRate = DeviceInfoModule.getRefreshRate(); // 120
+```
+
+Returns `-1` on iOS and web. iOS has no API for the current rate; use [`getMaxRefreshRate()`](#getmaxrefreshrate-number) there. To follow changes, use [`addRefreshRateListener()`](#addrefreshratelistenerlistener-refreshrate-number--void---void).
+
+### `getMaxRefreshRate(): number`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Get the highest refresh rate that the main display supports, in Hz.
+
+```typescript
+const isHighRefreshRate = DeviceInfoModule.getMaxRefreshRate() > 60;
+```
+
+Returns `-1` on web.
+
 ---
 
-## System Resources (7 APIs)
+## System Resources (10 APIs)
 
-Memory, storage, and uptime information.
+Memory, storage, thermal, and uptime information.
 
 ### `totalMemory: number`
 
@@ -430,6 +454,54 @@ const freeDisk = DeviceInfoModule.getFreeDiskStorage();
 console.log(`Free Storage: ${(freeDisk / 1024 / 1024 / 1024).toFixed(1)}GB`);
 ```
 
+### `getAvailableMemory(): number`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Get available memory in bytes. The two platforms measure different things:
+
+- **Android**: free memory of the whole device (`MemoryInfo.availMem`).
+- **iOS**: memory this app can still use before the system ends it (`os_proc_available_memory()`). Returns `-1` when no limit applies (e.g. the Simulator) or the app has already exceeded its limit.
+
+```typescript
+const available = DeviceInfoModule.getAvailableMemory();
+if (available >= 0) {
+  console.log(`Available: ${(available / 1024 / 1024).toFixed(0)}MB`);
+}
+```
+
+### `getThermalState(): ThermalState`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 29+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Get how hot the device is. Below Android 10 (API 29) and on web, it returns `"unknown"`.
+
+| Value | iOS | Android | What to do |
+| --- | --- | --- | --- |
+| `nominal` | `nominal` | `NONE` | Nothing |
+| `fair` | `fair` | `LIGHT`, `MODERATE` | Postpone work that can wait |
+| `serious` | `serious` | `SEVERE` | Do less work, for example lower the frame rate |
+| `critical` | `critical` | `CRITICAL`, `EMERGENCY`, `SHUTDOWN` | Stop everything that is not essential |
+
+To follow changes, use [`addThermalStateListener()`](#addthermalstatelistenerlistener-state-thermalstate--void---void).
+
+### `getThermalHeadroom(forecastSeconds: number): number`
+
+<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 30+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Get how close the device is to severe thermal throttling, now (`0`) or up to `60` seconds ahead. `1.0` is the point where `getThermalState()` becomes `serious`. The value can be greater than `1.0`.
+
+```typescript
+const headroom = DeviceInfoModule.getThermalHeadroom(10);
+if (headroom >= 0.9) {
+  lowerFrameRate(); // Severe throttling is close
+}
+```
+
+- Returns `-1` on iOS, on web, below Android 11 (API 30), and on devices without thermal data.
+- Call it at most once per second. Android gives no value for faster calls, and the result is then `-1`.
+- Android needs a few seconds of samples after the first call before it can forecast. Until then you get the current headroom.
+
 ### `getUptime(): number`
 
 <span class="rp-badge rp-badge--tip">Since v1.4.2</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
@@ -470,7 +542,7 @@ This is the device boot time, not app startup time. See [iOS Privacy Manifest](.
 
 ---
 
-## Battery & Power (4 APIs)
+## Battery & Power (6 APIs)
 
 Battery and power state information.
 
@@ -542,6 +614,49 @@ if (isLowBattery) {
   console.log('Battery is low, please charge');
 }
 ```
+
+### `getChargingState(): ChargingState`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+
+Get what the battery does and where the power comes from. Unlike `getPowerState()`, it tells a device that is connected but does not charge from one that runs on the battery.
+
+```typescript
+const { status, powerSource } = DeviceInfoModule.getChargingState();
+if (status === 'charging' && powerSource === 'wireless') {
+  console.log('On a wireless charger');
+}
+```
+
+| `status` | Meaning |
+| --- | --- |
+| `"charging"` | Connected and charging |
+| `"notCharging"` | Connected but not charging, for example because the battery is hot or reached a charge limit. Android only |
+| `"full"` | Fully charged |
+| `"discharging"` | Running on the battery |
+| `"unknown"` | Not available, for example on the iOS Simulator |
+
+| `powerSource` | Meaning |
+| --- | --- |
+| `"battery"` | Not connected to power |
+| `"ac"`, `"usb"`, `"wireless"` | Wall charger, USB port, or wireless charger. Android only |
+| `"dock"` | Charging dock. Android 13 (API 33) and later |
+| `"external"` | Connected, but the system does not tell the kind. Always the case on iOS and web |
+| `"unknown"` | Not available |
+
+On web, it needs the Battery Status API. To follow changes, use [`addChargingStateListener()`](#addchargingstatelistenerlistener-state-chargingstate--void---void).
+
+### `getBatteryCycleCount(): number`
+
+<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 34+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Get how many full charge cycles the battery has gone through.
+
+```typescript
+const cycles = DeviceInfoModule.getBatteryCycleCount(); // 128
+```
+
+Returns `-1` on iOS, on web, and below Android 14 (API 34). Some devices do not count cycles and report `0`, which looks the same as a new battery.
 
 ---
 
@@ -657,7 +772,7 @@ const lastUpdateTimeSync = DeviceInfoModule.lastUpdateTimeSync;
 
 ---
 
-## Network (6 APIs)
+## Network (7 APIs)
 
 Network connectivity APIs (excluding carrier).
 
@@ -718,6 +833,20 @@ const userAgent = await DeviceInfoModule.getUserAgent();
 ```
 
 iOS initializes a WebView and caches the first successful result. Android queries `WebSettings` asynchronously. Both platforms return a `Promise<string>`.
+
+### `getWebViewVersion(): string`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 26+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Get the version of the web engine that a WebView uses. It does not load a WebView.
+
+```typescript
+const version = DeviceInfoModule.getWebViewVersion();
+// Android: "133.0.6943.137", the version of the WebView package
+// iOS: "8625.2.8.10.7", the version of the WebKit framework
+```
+
+The user can update the Android WebView without a system update. Returns `"unknown"` below Android 8 (API 26), on a device without a WebView, and on web.
 
 ### `getIsAirplaneMode(): boolean`
 
@@ -936,7 +1065,7 @@ const providers = DeviceInfoModule.getAvailableLocationProviders();
 
 ---
 
-## Event Listeners (5 APIs)
+## Event Listeners (9 APIs)
 
 Listen to native events instead of polling a getter. In React components, prefer the [hooks](/api/hooks).
 
@@ -951,7 +1080,7 @@ unsubscribe();
 
 All listeners follow the same rules:
 
-- The listener runs on the JavaScript thread, and only when the value changed.
+- The listener runs on the JavaScript thread, and only when the value changed. `addMemoryPressureListener()` is the exception: it reports every request.
 - The listener does not receive the current value when you subscribe. Subscribe first, then read the getter.
 - Each call adds its own subscription, even with the same function.
 - The returned function removes that subscription. You can call it more than once. A call that is already queued can still arrive after it.
@@ -963,6 +1092,12 @@ All listeners follow the same rules:
 <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
 Called when the battery level, charging state, or low power mode changes. Receives the same value as `getPowerState()`. iOS reports battery level changes at most once a minute. On web, it needs the Battery Status API.
+
+### `addChargingStateListener(listener: (state: ChargingState) => void): () => void`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+
+Called when the charging status or the power source changes, but not when only the battery level changes. Receives the same value as `getChargingState()`. On web, it needs the Battery Status API.
 
 ### `addLowPowerModeListener(listener: (enabled: boolean) => void): () => void`
 
@@ -988,11 +1123,47 @@ const unsubscribe = DeviceInfoModule.addHeadphonesListener(({ wired, bluetooth }
 
 Called when the screen brightness changes. Receives the same value as `getBrightness()`. Never called on Android or web.
 
+### `addRefreshRateListener(listener: (refreshRate: number) => void): () => void`
+
+<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Called when the refresh rate of the main display changes. Receives the same value as `getRefreshRate()`. Never called on iOS or web.
+
 ### `addLocationEnabledListener(listener: (enabled: boolean) => void): () => void`
 
 <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Called when the system location services are turned on or off. This is not the app's location permission. On iOS, the change can arrive when the app returns from Settings. Never called on web.
+
+### `addThermalStateListener(listener: (state: ThermalState) => void): () => void`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 29+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Called when the thermal state changes. Receives the same value as `getThermalState()`. An Android change between two steps with the same value, such as `LIGHT` to `MODERATE`, is not reported. Never called below Android 10 (API 29) or on web.
+
+### `addMemoryPressureListener(listener: (level: MemoryPressureLevel) => void): () => void`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+: limited</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Called when the system asks the app to free memory. This is a request, not a state, so there is no getter, and the listener is called every time, even with the same level. Never called on web.
+
+```typescript
+const unsubscribe = DeviceInfoModule.addMemoryPressureListener((level) => {
+  imageCache.trim();
+  if (level === 'critical') {
+    imageCache.clear();
+  }
+});
+```
+
+| Level | iOS | Android |
+| --- | --- | --- |
+| `moderate` | Not used | `TRIM_MEMORY_RUNNING_MODERATE`, `RUNNING_LOW`, `BACKGROUND`, `MODERATE` |
+| `critical` | Memory warning | `TRIM_MEMORY_RUNNING_CRITICAL`, `COMPLETE`, `onLowMemory()` |
+
+:::warning
+Since Android 14 (API 34), the system sends only `TRIM_MEMORY_BACKGROUND`, to apps in the background. An app on screen gets no request. To check memory there, read `getAvailableMemory()` before heavy work.
+:::
 
 ---
 
@@ -1242,6 +1413,40 @@ const mediaTypes = DeviceInfoModule.supportedMediaTypeList;
 ```
 
 **Platform**: Android only
+
+### `mediaPerformanceClass: number`
+
+<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Get the [media performance class](https://developer.android.com/topic/performance/performance-class) that the manufacturer declares. The value is the API level whose requirements the device meets.
+
+```typescript
+if (DeviceInfoModule.mediaPerformanceClass >= 33) {
+  enableHighQualityVideo();
+}
+```
+
+Returns `0` if the device declares none, and `-1` on iOS, on web, and below Android 12 (API 31).
+
+### `socManufacturer: string`
+
+<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Get the manufacturer of the main chip (SoC), such as `"Google"` or `"QTI"`. Returns `"unknown"` on iOS, on web, and below Android 12 (API 31).
+
+### `socModel: string`
+
+<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Get the model of the main chip (SoC), such as `"SM8650"`. Returns `"unknown"` on iOS, on web, and below Android 12 (API 31).
+
+### `getIsDeveloperOptionsEnabled(): boolean`
+
+<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Check if the user turned on developer options. Returns `false` on iOS and web.
+
+Many developers and power users leave them on, so do not treat this as a sign of an unsafe device.
 
 ### Android Build Information
 

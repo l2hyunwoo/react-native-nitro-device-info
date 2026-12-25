@@ -39,7 +39,7 @@ cd ios && pod install
 
 The operating system decides when to send an event. For example, iOS reports battery level changes [at most once a minute](https://developer.apple.com/documentation/uikit/uidevice/batteryleveldidchangenotification). On web, only the battery hooks update.
 
-To get the same events outside React, use the [event listeners](/api/device-info#event-listeners-5-apis).
+To get the same events outside React, use the [event listeners](/api/device-info#event-listeners-9-apis).
 
 The examples use root imports. Headphone hooks from `/compat` instead return `{ loading, result }`; see the [Migration Guide](/api/migration).
 

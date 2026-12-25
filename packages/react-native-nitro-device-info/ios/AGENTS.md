@@ -34,7 +34,7 @@ iOS native implementation of the DeviceInfo module in Swift. Implements `HybridD
 **Adding an event listener**:
 1. Add `addXxxListener(listener: (value: T) => void): () => void` to the event listeners section of `src/DeviceInfo.nitro.ts` and run `yarn nitrogen`
 2. iOS: add a lazy `EventSource` in `DeviceInfo.swift` with a read closure and an observer from `EventSource.swift`, implement the method with `listen(to:_:)`, and add the source to `dispose()`
-3. Android: add `events.source(read, observe)` in `DeviceInfo.kt` (observers are in `DeviceEvents.kt`) and implement the method with `listen`
+3. Android: add `events.source(read, observe)` in `DeviceInfo.kt`, or `events.source(observe)` for a signal without a state to read (observers are in `DeviceEvents.kt`), and implement the method with `listen`
 4. Web: add the method to `src/DeviceInfo.web.ts`; mock it in `jest.setup.js`
 5. Add the member to `example/showcase/src/smoke/SmokeApp.tsx`, and a trigger to `ListenersApp.tsx` and `scripts/listeners-e2e.mjs`
 

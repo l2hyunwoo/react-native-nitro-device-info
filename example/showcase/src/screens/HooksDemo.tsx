@@ -16,6 +16,9 @@ import {
   useIsWiredHeadphonesConnected,
   useIsBluetoothHeadphonesConnected,
   useBrightness,
+  type ChargingState,
+  type MemoryPressureLevel,
+  type ThermalState,
 } from 'react-native-nitro-device-info';
 
 interface TimestampedValue<T> {
@@ -117,6 +120,59 @@ function useLocationEnabled(): boolean | null {
   return enabled;
 }
 
+function useChargingState(): ChargingState | null {
+  const [state, setState] = useState<ChargingState | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = DeviceInfoModule.addChargingStateListener(setState);
+    setState(DeviceInfoModule.getChargingState());
+    return unsubscribe;
+  }, []);
+
+  return state;
+}
+
+function useRefreshRate(): number | null {
+  const [refreshRate, setRefreshRate] = useState<number | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = DeviceInfoModule.addRefreshRateListener(setRefreshRate);
+    setRefreshRate(DeviceInfoModule.getRefreshRate());
+    return unsubscribe;
+  }, []);
+
+  return refreshRate;
+}
+
+function useThermalState(): ThermalState | null {
+  const [state, setState] = useState<ThermalState | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = DeviceInfoModule.addThermalStateListener(setState);
+    setState(DeviceInfoModule.getThermalState());
+    return unsubscribe;
+  }, []);
+
+  return state;
+}
+
+function useMemoryRequests() {
+  const [requests, setRequests] = useState<{
+    count: number;
+    last?: MemoryPressureLevel;
+  }>({ count: 0 });
+
+  useEffect(
+    () =>
+      DeviceInfoModule.addMemoryPressureListener(last =>
+        setRequests(prev => ({ count: prev.count + 1, last }))
+      ),
+    []
+  );
+
+  return requests;
+}
+
 export default function HooksDemo() {
   const batteryLevel = useBatteryLevel();
   const lowBattery = useBatteryLevelIsLow();
@@ -128,6 +184,10 @@ export default function HooksDemo() {
 
   const brightness = useBrightness();
   const locationEnabled = useLocationEnabled();
+  const chargingState = useChargingState();
+  const refreshRate = useRefreshRate();
+  const thermalState = useThermalState();
+  const memoryRequests = useMemoryRequests();
 
   const batteryTs = useTimestampedValue(batteryLevel);
   const powerStateTs = useTimestampedValue(powerState);
@@ -205,6 +265,18 @@ export default function HooksDemo() {
             label="Enabled"
             value={locationEnabled === null ? 'Loading...' : locationEnabled ? 'Yes' : 'No'}
           />
+        </Card>
+
+        <Card title="🔌 Charging and Refresh Rate (event listeners)">
+          <Row label="Charging Status" value={chargingState?.status ?? 'Loading...'} />
+          <Row label="Power Source" value={chargingState?.powerSource ?? 'Loading...'} />
+          <Row label="Refresh Rate" value={refreshRate === -1 ? 'Not supported on iOS' : `${refreshRate} Hz`} />
+        </Card>
+
+        <Card title="🌡️ Thermal and Memory (event listeners)">
+          <Row label="Thermal State" value={thermalState ?? 'Loading...'} />
+          <Row label="Requests to Free Memory" value={`${memoryRequests.count}`} />
+          <Row label="Last Request" value={memoryRequests.last ?? 'None'} />
         </Card>
 
         {/* Info Section */}

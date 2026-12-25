@@ -30,6 +30,40 @@ describe('web fallback: DeviceInfo.web', () => {
     expect(webDeviceInfo.getAvailableLocationProviders()).toEqual([]);
   });
 
+  it('has no thermal or memory pressure information', () => {
+    expect(webDeviceInfo.getThermalState()).toBe('unknown');
+    expect(webDeviceInfo.getThermalHeadroom(10)).toBe(-1);
+    expect(webDeviceInfo.getAvailableMemory()).toBe(-1);
+    const listener = jest.fn();
+    const unsubscribes = [
+      webDeviceInfo.addThermalStateListener(listener),
+      webDeviceInfo.addMemoryPressureListener(listener),
+    ];
+    unsubscribes.forEach((unsubscribe) => {
+      unsubscribe();
+      unsubscribe();
+    });
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('has no charging, display, or chip information', () => {
+    expect(webDeviceInfo.getChargingState()).toEqual({
+      status: 'unknown',
+      powerSource: 'unknown',
+    });
+    expect(webDeviceInfo.getBatteryCycleCount()).toBe(-1);
+    expect(webDeviceInfo.getRefreshRate()).toBe(-1);
+    expect(webDeviceInfo.getMaxRefreshRate()).toBe(-1);
+    expect(webDeviceInfo.mediaPerformanceClass).toBe(-1);
+    expect(webDeviceInfo.socManufacturer).toBe('unknown');
+    expect(webDeviceInfo.socModel).toBe('unknown');
+    expect(webDeviceInfo.getIsDeveloperOptionsEnabled()).toBe(false);
+    expect(webDeviceInfo.getWebViewVersion()).toBe('unknown');
+    const listener = jest.fn();
+    webDeviceInfo.addRefreshRateListener(listener)();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
   it('implements the HybridObject base members', () => {
     expect(webDeviceInfo.name).toBe('DeviceInfo');
     expect(webDeviceInfo.toString()).toBe('[HybridObject DeviceInfo]');
