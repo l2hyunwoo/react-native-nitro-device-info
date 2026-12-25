@@ -38,7 +38,7 @@ function event<T>() {
   };
 }
 
-const power = (batteryLevel: number): PowerState => ({
+const power = (batteryLevel: number | undefined): PowerState => ({
   batteryLevel,
   batteryState: 'unplugged',
   lowPowerMode: false,
@@ -55,10 +55,11 @@ afterEach(() => {
 describe('hooks follow native events', () => {
   it.each([
     ['useBatteryLevel', null, 0.5, 0.5, 0.1, 0.1],
-    ['useBatteryLevel', null, 0.5, 0.5, -1, null],
+    ['useBatteryLevel', null, 0.5, 0.5, undefined, null],
     ['useBatteryLevelIsLow', null, 0.5, null, 0.1, 0.1],
-    ['useBatteryLevelIsLow', null, 0.1, 0.1, -1, null],
+    ['useBatteryLevelIsLow', null, 0.1, 0.1, undefined, null],
     ['usePowerState', {}, 0.5, power(0.5), 0.1, power(0.1)],
+    ['usePowerState', {}, undefined, power(undefined), 0.1, power(0.1)],
   ] as const)('%s: %p, then %p -> %p, then %p -> %p', (name, first, before, valueBefore, after, valueAfter) => {
     const { add, emit, unsubscribe } = event<PowerState>();
     const hook = mount(name, {
@@ -100,7 +101,7 @@ describe('hooks follow native events', () => {
     expect(unsubscribe).toHaveBeenCalledTimes(1);
   });
 
-  it('useBrightness follows the event on iOS and stays -1 on Android', () => {
+  it('useBrightness follows the event and stays null when there is no value', () => {
     const { add, emit, unsubscribe } = event<number>();
     const native = { getBrightness: () => 0.5, addBrightnessListener: add };
     const ios = mount('useBrightness', native);
@@ -110,7 +111,12 @@ describe('hooks follow native events', () => {
     expect(ios.current()).toBe(0.7);
     ios.unmount();
     expect(unsubscribe).toHaveBeenCalledTimes(1);
-    expect(mount('useBrightness', native, 'android').current()).toBe(-1);
+    const android = mount(
+      'useBrightness',
+      { getBrightness: () => undefined, addBrightnessListener: add },
+      'android'
+    );
+    expect(android.current()).toBeNull();
     expect(jest.getTimerCount()).toBe(0);
   });
 

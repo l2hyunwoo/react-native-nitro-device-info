@@ -17,12 +17,13 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 import {
   useBatteryLevel,
   useBatteryLevelIsLow,
-  usePowerState,
-  useBrightness,
   useIsHeadphonesConnected as useIsHeadphonesConnectedCore,
   useIsWiredHeadphonesConnected as useIsWiredHeadphonesConnectedCore,
   useIsBluetoothHeadphonesConnected as useIsBluetoothHeadphonesConnectedCore,
 } from '../hooks';
+import { useNativeEvent } from '../hooks/useNativeEvent';
+import { OS } from '../platform';
+import type { PowerState as CorePowerState } from '../DeviceInfo.nitro';
 import {
   asyncProp,
   syncProp,
@@ -37,12 +38,24 @@ import type {
   PowerState,
 } from './transforms';
 
+// RNDI's types have no `undefined`, so a missing value keeps the constant that
+// existing comparisons in an app already expect on each platform.
+const NO_ID = OS === 'web' ? 'unknown' : '';
+const NO_MAC_ADDRESS = OS === 'android' ? 'unknown' : '02:00:00:00:00:00';
+const NO_NETWORK_NAME = OS === 'android' ? '' : 'unknown';
+const NO_NUMBER = OS === 'ios' ? 0 : -1;
+
+const toPowerState = (state: CorePowerState): PowerState => ({
+  ...state,
+  batteryLevel: state.batteryLevel ?? -1,
+});
+
 // 1. Device identity & model
 
-export const getUniqueId = asyncProp(() => DeviceInfoModule.uniqueId);
-export const getUniqueIdSync = syncProp(() => DeviceInfoModule.uniqueId);
+export const getUniqueId = asyncProp(() => DeviceInfoModule.uniqueId ?? NO_ID);
+export const getUniqueIdSync = syncProp(() => DeviceInfoModule.uniqueId ?? NO_ID);
 export const syncUniqueId = (): Promise<string> =>
-  DeviceInfoModule.syncUniqueId();
+  DeviceInfoModule.syncUniqueId().then((value) => value ?? NO_ID);
 
 export const getDeviceId = (): string => DeviceInfoModule.deviceId;
 export const getModel = (): string => DeviceInfoModule.model;
@@ -53,24 +66,24 @@ export const getManufacturerSync = syncProp(
   () => DeviceInfoModule.manufacturer
 );
 
-export const getDeviceName = asyncProp(() => DeviceInfoModule.deviceName);
-export const getDeviceNameSync = syncProp(() => DeviceInfoModule.deviceName);
+export const getDeviceName = asyncProp(() => DeviceInfoModule.deviceName ?? 'unknown');
+export const getDeviceNameSync = syncProp(() => DeviceInfoModule.deviceName ?? 'unknown');
 
 export const getDeviceType = (): string => DeviceInfoModule.deviceType;
 export const getDeviceTypeSync = (): string => DeviceInfoModule.deviceType;
 
-export const getSerialNumber = asyncProp(() => DeviceInfoModule.serialNumber);
+export const getSerialNumber = asyncProp(() => DeviceInfoModule.serialNumber ?? 'unknown');
 export const getSerialNumberSync = syncProp(
-  () => DeviceInfoModule.serialNumber
+  () => DeviceInfoModule.serialNumber ?? 'unknown'
 );
 
-export const getAndroidId = asyncProp(() => DeviceInfoModule.androidId);
-export const getAndroidIdSync = syncProp(() => DeviceInfoModule.androidId);
+export const getAndroidId = asyncProp(() => DeviceInfoModule.androidId ?? 'unknown');
+export const getAndroidIdSync = syncProp(() => DeviceInfoModule.androidId ?? 'unknown');
 
 export const getMacAddress = (): Promise<string> =>
-  DeviceInfoModule.getMacAddress();
+  DeviceInfoModule.getMacAddress().then((value) => value ?? NO_MAC_ADDRESS);
 export const getMacAddressSync = (): string =>
-  DeviceInfoModule.getMacAddressSync();
+  DeviceInfoModule.getMacAddressSync() ?? NO_MAC_ADDRESS;
 
 /**
  * @remarks
@@ -99,60 +112,60 @@ export const getAppSetId = (): Promise<AppSetIdInfo> =>
 export const getSystemName = (): string => DeviceInfoModule.systemName;
 export const getSystemVersion = (): string => DeviceInfoModule.systemVersion;
 
-export const getApiLevel = asyncProp(() => DeviceInfoModule.apiLevel);
-export const getApiLevelSync = syncProp(() => DeviceInfoModule.apiLevel);
+export const getApiLevel = asyncProp(() => DeviceInfoModule.apiLevel ?? -1);
+export const getApiLevelSync = syncProp(() => DeviceInfoModule.apiLevel ?? -1);
 
-export const getBuildId = asyncProp(() => DeviceInfoModule.buildId);
-export const getBuildIdSync = syncProp(() => DeviceInfoModule.buildId);
+export const getBuildId = asyncProp(() => DeviceInfoModule.buildId ?? 'unknown');
+export const getBuildIdSync = syncProp(() => DeviceInfoModule.buildId ?? 'unknown');
 
-export const getBaseOs = asyncProp(() => DeviceInfoModule.baseOs);
-export const getBaseOsSync = syncProp(() => DeviceInfoModule.baseOs);
+export const getBaseOs = asyncProp(() => DeviceInfoModule.baseOs ?? '');
+export const getBaseOsSync = syncProp(() => DeviceInfoModule.baseOs ?? '');
 
-export const getBootloader = asyncProp(() => DeviceInfoModule.bootloader);
-export const getBootloaderSync = syncProp(() => DeviceInfoModule.bootloader);
+export const getBootloader = asyncProp(() => DeviceInfoModule.bootloader ?? 'unknown');
+export const getBootloaderSync = syncProp(() => DeviceInfoModule.bootloader ?? 'unknown');
 
-export const getCodename = asyncProp(() => DeviceInfoModule.codename);
-export const getCodenameSync = syncProp(() => DeviceInfoModule.codename);
+export const getCodename = asyncProp(() => DeviceInfoModule.codename ?? 'unknown');
+export const getCodenameSync = syncProp(() => DeviceInfoModule.codename ?? 'unknown');
 
-export const getDevice = asyncProp(() => DeviceInfoModule.device);
-export const getDeviceSync = syncProp(() => DeviceInfoModule.device);
+export const getDevice = asyncProp(() => DeviceInfoModule.device ?? 'unknown');
+export const getDeviceSync = syncProp(() => DeviceInfoModule.device ?? 'unknown');
 
-export const getDisplay = asyncProp(() => DeviceInfoModule.display);
-export const getDisplaySync = syncProp(() => DeviceInfoModule.display);
+export const getDisplay = asyncProp(() => DeviceInfoModule.display ?? 'unknown');
+export const getDisplaySync = syncProp(() => DeviceInfoModule.display ?? 'unknown');
 
-export const getFingerprint = asyncProp(() => DeviceInfoModule.fingerprint);
-export const getFingerprintSync = syncProp(() => DeviceInfoModule.fingerprint);
+export const getFingerprint = asyncProp(() => DeviceInfoModule.fingerprint ?? 'unknown');
+export const getFingerprintSync = syncProp(() => DeviceInfoModule.fingerprint ?? 'unknown');
 
-export const getHardware = asyncProp(() => DeviceInfoModule.hardware);
-export const getHardwareSync = syncProp(() => DeviceInfoModule.hardware);
+export const getHardware = asyncProp(() => DeviceInfoModule.hardware ?? 'unknown');
+export const getHardwareSync = syncProp(() => DeviceInfoModule.hardware ?? 'unknown');
 
-export const getHost = asyncProp(() => DeviceInfoModule.host);
-export const getHostSync = syncProp(() => DeviceInfoModule.host);
+export const getHost = asyncProp(() => DeviceInfoModule.host ?? 'unknown');
+export const getHostSync = syncProp(() => DeviceInfoModule.host ?? 'unknown');
 
-export const getProduct = asyncProp(() => DeviceInfoModule.product);
-export const getProductSync = syncProp(() => DeviceInfoModule.product);
+export const getProduct = asyncProp(() => DeviceInfoModule.product ?? 'unknown');
+export const getProductSync = syncProp(() => DeviceInfoModule.product ?? 'unknown');
 
-export const getTags = asyncProp(() => DeviceInfoModule.tags);
-export const getTagsSync = syncProp(() => DeviceInfoModule.tags);
+export const getTags = asyncProp(() => DeviceInfoModule.tags ?? 'unknown');
+export const getTagsSync = syncProp(() => DeviceInfoModule.tags ?? 'unknown');
 
-export const getType = asyncProp(() => DeviceInfoModule.type);
-export const getTypeSync = syncProp(() => DeviceInfoModule.type);
+export const getType = asyncProp(() => DeviceInfoModule.type ?? 'unknown');
+export const getTypeSync = syncProp(() => DeviceInfoModule.type ?? 'unknown');
 
-export const getIncremental = asyncProp(() => DeviceInfoModule.incremental);
-export const getIncrementalSync = syncProp(() => DeviceInfoModule.incremental);
+export const getIncremental = asyncProp(() => DeviceInfoModule.incremental ?? 'unknown');
+export const getIncrementalSync = syncProp(() => DeviceInfoModule.incremental ?? 'unknown');
 
-export const getSecurityPatch = asyncProp(() => DeviceInfoModule.securityPatch);
+export const getSecurityPatch = asyncProp(() => DeviceInfoModule.securityPatch ?? 'unknown');
 export const getSecurityPatchSync = syncProp(
-  () => DeviceInfoModule.securityPatch
+  () => DeviceInfoModule.securityPatch ?? 'unknown'
 );
 
-export const getPreviewSdkInt = asyncProp(() => DeviceInfoModule.previewSdkInt);
+export const getPreviewSdkInt = asyncProp(() => DeviceInfoModule.previewSdkInt ?? 0);
 export const getPreviewSdkIntSync = syncProp(
-  () => DeviceInfoModule.previewSdkInt
+  () => DeviceInfoModule.previewSdkInt ?? 0
 );
 
-export const getHostNames = asyncProp(() => DeviceInfoModule.hostNames);
-export const getHostNamesSync = syncProp(() => DeviceInfoModule.hostNames);
+export const getHostNames = asyncProp((): string[] => []);
+export const getHostNamesSync = syncProp((): string[] => []);
 
 // 3. App metadata
 
@@ -165,14 +178,14 @@ export const getReadableVersion = (): string =>
   DeviceInfoModule.readableVersion;
 
 export const getInstallerPackageName = asyncProp(
-  () => DeviceInfoModule.installerPackageName
+  () => DeviceInfoModule.installerPackageName ?? 'unknown'
 );
 export const getInstallerPackageNameSync = syncProp(
-  () => DeviceInfoModule.installerPackageName
+  () => DeviceInfoModule.installerPackageName ?? 'unknown'
 );
 
 export const getInstallReferrer = (): Promise<string> =>
-  DeviceInfoModule.getInstallReferrer();
+  DeviceInfoModule.getInstallReferrer().then((value) => value ?? 'unknown');
 
 /**
  * @remarks
@@ -183,15 +196,15 @@ export const getInstallReferrer = (): Promise<string> =>
 export const getInstallReferrerSync = syncProp((): string => 'unknown');
 
 export const getFirstInstallTime = (): Promise<number> =>
-  DeviceInfoModule.getFirstInstallTime();
+  DeviceInfoModule.getFirstInstallTime().then((value) => value ?? NO_NUMBER);
 export const getFirstInstallTimeSync = syncProp(
-  () => DeviceInfoModule.firstInstallTimeSync
+  () => DeviceInfoModule.firstInstallTimeSync ?? NO_NUMBER
 );
 
 export const getLastUpdateTime = (): Promise<number> =>
-  DeviceInfoModule.getLastUpdateTime();
+  DeviceInfoModule.getLastUpdateTime().then((value) => value ?? NO_NUMBER);
 export const getLastUpdateTimeSync = syncProp(
-  () => DeviceInfoModule.lastUpdateTimeSync
+  () => DeviceInfoModule.lastUpdateTimeSync ?? -1
 );
 
 /**
@@ -225,7 +238,7 @@ export const isCameraPresentSync = syncProp(
   () => DeviceInfoModule.isCameraPresent
 );
 
-export const hasNotch = (): boolean => DeviceInfoModule.getHasNotch();
+export const hasNotch = (): boolean => DeviceInfoModule.getHasNotch() ?? false;
 export const hasDynamicIsland = (): boolean =>
   DeviceInfoModule.getHasDynamicIsland();
 
@@ -259,21 +272,13 @@ export const isLandscapeSync = syncProp(() =>
   DeviceInfoModule.getIsLandscape()
 );
 
-export const isTabletMode = asyncProp(() => DeviceInfoModule.isTabletMode);
+export const isTabletMode = asyncProp((): boolean => false);
 
-export const isMouseConnected = asyncProp(
-  () => DeviceInfoModule.isMouseConnected
-);
-export const isMouseConnectedSync = syncProp(
-  () => DeviceInfoModule.isMouseConnected
-);
+export const isMouseConnected = asyncProp((): boolean => false);
+export const isMouseConnectedSync = syncProp((): boolean => false);
 
-export const isKeyboardConnected = asyncProp(
-  () => DeviceInfoModule.isKeyboardConnected
-);
-export const isKeyboardConnectedSync = syncProp(
-  () => DeviceInfoModule.isKeyboardConnected
-);
+export const isKeyboardConnected = asyncProp((): boolean => false);
+export const isKeyboardConnectedSync = syncProp((): boolean => false);
 
 // 5. CPU / ABIs
 
@@ -301,26 +306,26 @@ export const supported64BitAbisSync = syncProp(
 export const getTotalMemory = asyncProp(() => DeviceInfoModule.totalMemory);
 export const getTotalMemorySync = syncProp(() => DeviceInfoModule.totalMemory);
 
-export const getUsedMemory = asyncProp(() => DeviceInfoModule.getUsedMemory());
+export const getUsedMemory = asyncProp(() => DeviceInfoModule.getUsedMemory() ?? NO_NUMBER);
 export const getUsedMemorySync = syncProp(() =>
-  DeviceInfoModule.getUsedMemory()
+  DeviceInfoModule.getUsedMemory() ?? NO_NUMBER
 );
 
-export const getMaxMemory = asyncProp(() => DeviceInfoModule.maxMemory);
-export const getMaxMemorySync = syncProp(() => DeviceInfoModule.maxMemory);
+export const getMaxMemory = asyncProp(() => DeviceInfoModule.maxMemory ?? -1);
+export const getMaxMemorySync = syncProp(() => DeviceInfoModule.maxMemory ?? -1);
 
 export const getTotalDiskCapacity = asyncProp(
-  () => DeviceInfoModule.totalDiskCapacity
+  () => DeviceInfoModule.totalDiskCapacity ?? NO_NUMBER
 );
 export const getTotalDiskCapacitySync = syncProp(
-  () => DeviceInfoModule.totalDiskCapacity
+  () => DeviceInfoModule.totalDiskCapacity ?? NO_NUMBER
 );
 
 export const getTotalDiskCapacityOld = asyncProp(
-  () => DeviceInfoModule.totalDiskCapacityOld
+  () => DeviceInfoModule.totalDiskCapacityOld ?? NO_NUMBER
 );
 export const getTotalDiskCapacityOldSync = syncProp(
-  () => DeviceInfoModule.totalDiskCapacityOld
+  () => DeviceInfoModule.totalDiskCapacityOld ?? NO_NUMBER
 );
 
 /**
@@ -330,7 +335,7 @@ export const getTotalDiskCapacityOldSync = syncProp(
  */
 export const getFreeDiskStorage = (
   _storageType?: AvailableCapacityType
-): Promise<number> => Promise.resolve(DeviceInfoModule.getFreeDiskStorage());
+): Promise<number> => Promise.resolve(DeviceInfoModule.getFreeDiskStorage() ?? NO_NUMBER);
 
 /**
  * @remarks
@@ -338,29 +343,29 @@ export const getFreeDiskStorage = (
  */
 export const getFreeDiskStorageSync = (
   _storageType?: AvailableCapacityType
-): number => DeviceInfoModule.getFreeDiskStorage();
+): number => DeviceInfoModule.getFreeDiskStorage() ?? NO_NUMBER;
 
 export const getFreeDiskStorageOld = asyncProp(() =>
-  DeviceInfoModule.getFreeDiskStorageOld()
+  DeviceInfoModule.getFreeDiskStorageOld() ?? NO_NUMBER
 );
 export const getFreeDiskStorageOldSync = syncProp(() =>
-  DeviceInfoModule.getFreeDiskStorageOld()
+  DeviceInfoModule.getFreeDiskStorageOld() ?? NO_NUMBER
 );
 
 // 7. Battery & power
 
 export const getBatteryLevel = asyncProp(() =>
-  DeviceInfoModule.getBatteryLevel()
+  DeviceInfoModule.getBatteryLevel() ?? -1
 );
 export const getBatteryLevelSync = syncProp(() =>
-  DeviceInfoModule.getBatteryLevel()
+  DeviceInfoModule.getBatteryLevel() ?? -1
 );
 
 export const getPowerState = asyncProp(
-  (): Partial<PowerState> => DeviceInfoModule.getPowerState()
+  (): Partial<PowerState> => toPowerState(DeviceInfoModule.getPowerState())
 );
 export const getPowerStateSync = syncProp(
-  (): Partial<PowerState> => DeviceInfoModule.getPowerState()
+  (): Partial<PowerState> => toPowerState(DeviceInfoModule.getPowerState())
 );
 
 export const isBatteryCharging = asyncProp(() =>
@@ -376,22 +381,22 @@ export const isLowBatteryLevel = (level: number): boolean =>
 // 8. Network & carrier
 
 export const getIpAddress = (): Promise<string> =>
-  DeviceInfoModule.getIpAddress();
+  DeviceInfoModule.getIpAddress().then((value) => value ?? NO_NETWORK_NAME);
 export const getIpAddressSync = (): string =>
-  DeviceInfoModule.getIpAddressSync();
+  DeviceInfoModule.getIpAddressSync() ?? 'unknown';
 
-export const getCarrier = (): Promise<string> => DeviceInfoModule.getCarrier();
-export const getCarrierSync = (): string => DeviceInfoModule.getCarrierSync();
+export const getCarrier = (): Promise<string> => DeviceInfoModule.getCarrier().then((value) => value ?? NO_NETWORK_NAME);
+export const getCarrierSync = (): string => DeviceInfoModule.getCarrierSync() ?? NO_NETWORK_NAME;
 
 export const isAirplaneMode = asyncProp(() =>
-  DeviceInfoModule.getIsAirplaneMode()
+  DeviceInfoModule.getIsAirplaneMode() ?? false
 );
 export const isAirplaneModeSync = syncProp(() =>
-  DeviceInfoModule.getIsAirplaneMode()
+  DeviceInfoModule.getIsAirplaneMode() ?? false
 );
 
 export const getUserAgent = (): Promise<string> =>
-  DeviceInfoModule.getUserAgent();
+  DeviceInfoModule.getUserAgent().then((value) => value ?? 'unknown');
 
 /**
  * @remarks
@@ -442,9 +447,9 @@ export const getFontScaleSync = syncProp(() =>
   DeviceInfoModule.getFontScale()
 );
 
-export const getBrightness = asyncProp(() => DeviceInfoModule.getBrightness());
+export const getBrightness = asyncProp(() => DeviceInfoModule.getBrightness() ?? -1);
 export const getBrightnessSync = syncProp(() =>
-  DeviceInfoModule.getBrightness()
+  DeviceInfoModule.getBrightness() ?? -1
 );
 
 // 11. iOS-specific
@@ -457,9 +462,26 @@ export const getDeviceToken = (): Promise<string> =>
 export {
   useBatteryLevel,
   useBatteryLevelIsLow,
-  usePowerState,
-  useBrightness,
 };
+
+/** Unlike the core hook, `batteryLevel` is `-1` when unavailable, as in RNDI. */
+export function usePowerState(): Partial<PowerState> {
+  return useNativeEvent<Partial<PowerState>>(
+    {},
+    getPowerStateSync,
+    (onChange) =>
+      DeviceInfoModule.addPowerStateListener((state) =>
+        onChange(toPowerState(state))
+      )
+  );
+}
+
+/** Unlike the core hook, the value is `-1` when unavailable, as in RNDI. */
+export function useBrightness(): number | null {
+  return useNativeEvent<number | null>(null, getBrightnessSync, (onChange) =>
+    DeviceInfoModule.addBrightnessListener(onChange)
+  );
+}
 
 /**
  * RNDI returns `AsyncHookResult<boolean>`; the core hook returns a bare boolean.
@@ -493,7 +515,7 @@ export function useFirstInstallTime(): AsyncHookResult<number> {
 
   useEffect(() => {
     let mounted = true;
-    DeviceInfoModule.getFirstInstallTime()
+    getFirstInstallTime()
       .then(result => {
         if (mounted) {
           setState({ loading: false, result });
@@ -522,7 +544,7 @@ export function useDeviceName(): AsyncHookResult<string> {
   });
 
   useEffect(() => {
-    setState({ loading: false, result: DeviceInfoModule.deviceName });
+    setState({ loading: false, result: getDeviceNameSync() });
   }, []);
 
   return state;

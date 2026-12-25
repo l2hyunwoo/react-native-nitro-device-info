@@ -17,13 +17,13 @@ describe('web airplane mode fallback', () => {
     ['online', { onLine: true }],
     ['missing onLine', {}],
     ['SSR', undefined],
-  ])('returns false when %s', (_scenario, navigator) => {
+  ])('is undefined when %s', (_scenario, navigator) => {
     jest.resetModules();
     Object.defineProperty(globalThis, 'navigator', {
       configurable: true,
       value: navigator,
     });
     const { webDeviceInfo } = require('../DeviceInfo.web');
-    expect(webDeviceInfo.getIsAirplaneMode()).toBe(false);
+    expect(webDeviceInfo.getIsAirplaneMode()).toBeUndefined();
   });
 });

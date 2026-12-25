@@ -86,6 +86,6 @@ iOS에서는 라이브러리의 Swift 패키지가 privacy info manifest(`Privac
 
 웹 배터리 getter는 첫 요청이 resolve된 뒤 받아 둔 BatteryManager 객체에서 현재 값을 읽습니다. 잔량이나 충전 상태가 바뀌면 표시한 속성을 새로고침하세요. 미지원·접근 거부 시 fallback 값을 유지합니다.
 
-배터리 잔량을 읽을 수 없으면 getter는 `-1`, `useBatteryLevel()`은 `null`을 반환합니다. 조회 불가 값을 배터리 부족으로 판단하지 않습니다.
+배터리 잔량을 읽을 수 없으면 getter는 `undefined`, `useBatteryLevel()`은 `null`을 반환합니다. 조회 불가 값을 배터리 부족으로 판단하지 않습니다.
 
-브라우저는 오프라인에서도 비행기 모드를 판단할 수 없으므로 웹의 `getIsAirplaneMode()`는 항상 `false`입니다.
+브라우저는 오프라인에서도 비행기 모드를 판단할 수 없으므로 웹의 `getIsAirplaneMode()`는 항상 `undefined`입니다.

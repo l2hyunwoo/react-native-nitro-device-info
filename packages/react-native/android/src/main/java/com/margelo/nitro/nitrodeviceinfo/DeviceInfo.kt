@@ -44,21 +44,21 @@ import java.util.Locale
 import kotlin.coroutines.resume
 
 private data class BuildInfoCache(
-    val securityPatch: String,
-    val bootloader: String,
-    val codename: String,
-    val device: String,
-    val display: String,
-    val fingerprint: String,
-    val hardware: String,
-    val host: String,
-    val product: String,
-    val tags: String,
-    val type: String,
-    val baseOs: String,
+    val securityPatch: String?,
+    val bootloader: String?,
+    val codename: String?,
+    val device: String?,
+    val display: String?,
+    val fingerprint: String?,
+    val hardware: String?,
+    val host: String?,
+    val product: String?,
+    val tags: String?,
+    val type: String?,
+    val baseOs: String?,
     val previewSdkInt: Double,
-    val incremental: String,
-    val buildId: String,
+    val incremental: String?,
+    val buildId: String?,
 )
 
 @SuppressLint("HardwareIds")
@@ -129,7 +129,7 @@ class DeviceInfo : HybridDeviceInfoSpec() {
     }
 
     @SuppressLint("MissingPermission")
-    private fun getSerialNumberInternal(): String {
+    private fun getSerialNumberInternal(): String? {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 if (context.checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) ==
@@ -137,41 +137,41 @@ class DeviceInfo : HybridDeviceInfoSpec() {
                 ) {
                     Build.getSerial()
                 } else {
-                    "unknown"
+                    null
                 }
             } else {
                 @Suppress("DEPRECATION")
                 Build.SERIAL
             }
         } catch (e: SecurityException) {
-            "unknown"
+            null
         }
     }
 
     // Identifiers stay out of buildInfoCache so reading build fields never reads them.
-    private val cachedSerialNumber: String by lazy { getSerialNumberInternal() }
+    private val cachedSerialNumber: String? by lazy { known(getSerialNumberInternal()) }
 
-    private val cachedAndroidId: String by lazy {
-        Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: "unknown"
+    private val cachedAndroidId: String? by lazy {
+        known(Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID))
     }
 
     private val buildInfoCache: BuildInfoCache by lazy {
         BuildInfoCache(
-            securityPatch = Build.VERSION.SECURITY_PATCH,
-            bootloader = Build.BOOTLOADER,
-            codename = Build.VERSION.CODENAME,
-            device = Build.DEVICE,
-            display = Build.DISPLAY,
-            fingerprint = Build.FINGERPRINT,
-            hardware = Build.HARDWARE,
-            host = Build.HOST,
-            product = Build.PRODUCT,
-            tags = Build.TAGS,
-            type = Build.TYPE,
-            baseOs = Build.VERSION.BASE_OS ?: "",
+            securityPatch = known(Build.VERSION.SECURITY_PATCH),
+            bootloader = known(Build.BOOTLOADER),
+            codename = known(Build.VERSION.CODENAME),
+            device = known(Build.DEVICE),
+            display = known(Build.DISPLAY),
+            fingerprint = known(Build.FINGERPRINT),
+            hardware = known(Build.HARDWARE),
+            host = known(Build.HOST),
+            product = known(Build.PRODUCT),
+            tags = known(Build.TAGS),
+            type = known(Build.TYPE),
+            baseOs = known(Build.VERSION.BASE_OS),
             previewSdkInt = Build.VERSION.PREVIEW_SDK_INT.toDouble(),
-            incremental = Build.VERSION.INCREMENTAL,
-            buildId = Build.ID,
+            incremental = known(Build.VERSION.INCREMENTAL),
+            buildId = known(Build.ID),
         )
     }
 
@@ -211,15 +211,15 @@ class DeviceInfo : HybridDeviceInfoSpec() {
     }
 
     private val ipCacheDurationMs = 5000L
-    private var cachedIpAddress: String = "unknown"
+    private var cachedIpAddress: String? = null
     private var ipAddressCacheTime: Long = 0
-    private var cachedMacAddress: String = "unknown"
+    private var cachedMacAddress: String? = null
     private var macAddressCacheTime: Long = 0
-    private var cachedCarrier: String = "unknown"
+    private var cachedCarrier: String? = null
     private var carrierCacheTime: Long = 0
 
-    override val deviceYearClass: Double by lazy {
-        calculateYearClass().toDouble()
+    override val deviceYearClass: Double? by lazy {
+        calculateYearClass().takeIf { it > 0 }?.toDouble()
     }
 
     // Core Device Information
@@ -257,25 +257,23 @@ class DeviceInfo : HybridDeviceInfoSpec() {
             }
         }
 
-    override val uniqueId: String
-        get() = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
+    override val uniqueId: String?
+        get() = cachedAndroidId
 
     override val manufacturer: String
         get() = Build.MANUFACTURER
 
-    override val deviceName: String
+    override val deviceName: String?
         get() {
             return try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
-                    Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)
-                        ?: Settings.Secure.getString(context.contentResolver, "bluetooth_name")
-                        ?: "unknown"
+                    known(Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME))
+                        ?: known(Settings.Secure.getString(context.contentResolver, "bluetooth_name"))
                 } else {
-                    Settings.Secure.getString(context.contentResolver, "bluetooth_name")
-                        ?: "unknown"
+                    known(Settings.Secure.getString(context.contentResolver, "bluetooth_name"))
                 }
             } catch (e: Exception) {
-                "unknown"
+                null
             }
         }
 
@@ -329,7 +327,7 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     // Display & Screen
 
-    override fun getHasNotch(): Boolean = false
+    override fun getHasNotch(): Boolean? = null
 
     override fun getHasDynamicIsland(): Boolean = false
 
@@ -341,7 +339,7 @@ class DeviceInfo : HybridDeviceInfoSpec() {
         return orientation == Configuration.ORIENTATION_LANDSCAPE
     }
 
-    override fun getBrightness(): Double = -1.0
+    override fun getBrightness(): Double? = null
 
     override fun getFontScale(): Double = context.resources.configuration.fontScale.toDouble()
 
@@ -356,16 +354,16 @@ class DeviceInfo : HybridDeviceInfoSpec() {
             return memInfo.totalMem.toDouble()
         }
 
-    override fun getUsedMemory(): Double {
+    override fun getUsedMemory(): Double? {
         val memInfo = Debug.MemoryInfo()
         Debug.getMemoryInfo(memInfo)
         return (memInfo.totalPss * 1024).toDouble()
     }
 
-    override val maxMemory: Double
+    override val maxMemory: Double?
         get() = Runtime.getRuntime().maxMemory().toDouble()
 
-    override fun getAvailableMemory(): Double {
+    override fun getAvailableMemory(): Double? {
         val memInfo = ActivityManager.MemoryInfo()
         activityManager.getMemoryInfo(memInfo)
         return memInfo.availMem.toDouble()
@@ -385,21 +383,21 @@ class DeviceInfo : HybridDeviceInfoSpec() {
         }
     }
 
-    override fun getThermalHeadroom(forecastSeconds: Double): Double {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return -1.0
+    override fun getThermalHeadroom(forecastSeconds: Double): Double? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         val seconds = forecastSeconds.coerceIn(0.0, MAX_FORECAST_SECONDS).toInt()
         val headroom = context.getSystemService<PowerManager>()?.getThermalHeadroom(seconds)
-        return headroom?.takeUnless { it.isNaN() }?.toDouble() ?: -1.0
+        return headroom?.takeUnless { it.isNaN() }?.toDouble()
     }
 
-    override val totalDiskCapacity: Double
+    override val totalDiskCapacity: Double?
         get() {
             val path = Environment.getDataDirectory()
             val stat = StatFs(path.path)
             return (stat.blockCountLong * stat.blockSizeLong).toDouble()
         }
 
-    override fun getFreeDiskStorage(): Double {
+    override fun getFreeDiskStorage(): Double? {
         val path = Environment.getDataDirectory()
         val stat = StatFs(path.path)
         return (stat.availableBlocksLong * stat.blockSizeLong).toDouble()
@@ -417,9 +415,9 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     // Battery & Power
 
-    override fun getBatteryLevel(): Double {
+    override fun getBatteryLevel(): Double? {
         val level = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        return if (level in 0..100) level / 100.0 else -1.0
+        return if (level in 0..100) level / 100.0 else null
     }
 
     override fun getPowerState(): PowerState {
@@ -449,8 +447,8 @@ class DeviceInfo : HybridDeviceInfoSpec() {
     }
 
     override fun isLowBatteryLevel(threshold: Double): Boolean {
-        val level = getBatteryLevel()
-        return level >= 0 && level <= 1 && level < threshold
+        val level = getBatteryLevel() ?: return false
+        return level < threshold
     }
 
     // Application Metadata
@@ -480,49 +478,31 @@ class DeviceInfo : HybridDeviceInfoSpec() {
     override val readableVersion: String
         get() = "$version.$buildNumber"
 
-    override fun getFirstInstallTime(): Promise<Double> {
+    override fun getFirstInstallTime(): Promise<Double?> {
         return Promise.async {
             packageInfo.firstInstallTime.toDouble()
         }
     }
 
-    override fun getLastUpdateTime(): Promise<Double> {
+    override fun getLastUpdateTime(): Promise<Double?> {
         return Promise.async {
             packageInfo.lastUpdateTime.toDouble()
         }
     }
 
-    override val firstInstallTimeSync: Double
+    override val firstInstallTimeSync: Double?
         get() = packageInfo.firstInstallTime.toDouble()
 
-    override val lastUpdateTimeSync: Double
+    override val lastUpdateTimeSync: Double?
         get() = packageInfo.lastUpdateTime.toDouble()
 
     // Network
 
-    override fun getIpAddress(): Promise<String> {
-        return Promise.async {
-            try {
-                val en = NetworkInterface.getNetworkInterfaces()
-                while (en.hasMoreElements()) {
-                    val intf = en.nextElement()
-                    val enumIpAddr = intf.inetAddresses
-                    while (enumIpAddr.hasMoreElements()) {
-                        val inetAddress = enumIpAddr.nextElement()
-                        if (!inetAddress.isLoopbackAddress && inetAddress is Inet4Address) {
-                            return@async inetAddress.hostAddress ?: ""
-                        }
-                    }
-                }
-                ""
-            } catch (e: Exception) {
-                Log.e(NAME, "Failed to get IP address", e)
-                ""
-            }
-        }
+    override fun getIpAddress(): Promise<String?> {
+        return Promise.async { queryIpAddressInternal() }
     }
 
-    override fun getIpAddressSync(): String {
+    override fun getIpAddressSync(): String? {
         val now = System.currentTimeMillis()
         if (now - ipAddressCacheTime > ipCacheDurationMs) {
             cachedIpAddress = queryIpAddressInternal()
@@ -531,11 +511,11 @@ class DeviceInfo : HybridDeviceInfoSpec() {
         return cachedIpAddress
     }
 
-    override fun getMacAddress(): Promise<String> {
+    override fun getMacAddress(): Promise<String?> {
         return Promise.async { getMacAddressSync() }
     }
 
-    override fun getMacAddressSync(): String {
+    override fun getMacAddressSync(): String? {
         val now = System.currentTimeMillis()
         if (now - macAddressCacheTime > ipCacheDurationMs) {
             cachedMacAddress = queryMacAddressInternal()
@@ -544,17 +524,17 @@ class DeviceInfo : HybridDeviceInfoSpec() {
         return cachedMacAddress
     }
 
-    override fun getUserAgent(): Promise<String> {
+    override fun getUserAgent(): Promise<String?> {
         return Promise.async {
             return@async try {
-                WebSettings.getDefaultUserAgent(context)
+                known(WebSettings.getDefaultUserAgent(context))
             } catch (e: Exception) {
-                "unknown"
+                null
             }
         }
     }
 
-    override fun getIsAirplaneMode(): Boolean {
+    override fun getIsAirplaneMode(): Boolean? {
         return try {
             Settings.Global.getInt(
                 context.contentResolver,
@@ -568,50 +548,50 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     // Carrier Information
 
-    override fun getCarrier(): Promise<String> {
+    override fun getCarrier(): Promise<String?> {
         return Promise.async {
             val telephonyManager = context.getSystemService<TelephonyManager>()
-            telephonyManager?.networkOperatorName.orEmpty()
+            known(telephonyManager?.networkOperatorName)
         }
     }
 
-    override fun getCarrierSync(): String {
+    override fun getCarrierSync(): String? {
         val now = System.currentTimeMillis()
         if (now - carrierCacheTime > ipCacheDurationMs) {
             val telephonyManager =
                 context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
-            cachedCarrier = telephonyManager?.networkOperatorName ?: "unknown"
+            cachedCarrier = known(telephonyManager?.networkOperatorName)
             carrierCacheTime = now
         }
         return cachedCarrier
     }
 
-    override val carrierAllowsVOIP: Boolean
-        get() = true
+    override val carrierAllowsVOIP: Boolean?
+        get() = null
 
-    override val carrierIsoCountryCode: String
-        get() = carrierTelephonyManager?.simCountryIso?.uppercase() ?: ""
+    override val carrierIsoCountryCode: String?
+        get() = known(carrierTelephonyManager?.simCountryIso?.uppercase())
 
-    override val mobileCountryCode: String
+    override val mobileCountryCode: String?
         get() {
             val operator = carrierTelephonyManager?.simOperator
             if (operator.isNullOrEmpty() || operator.length < 3) {
-                return ""
+                return null
             }
             return operator.substring(0, 3)
         }
 
-    override val mobileNetworkCode: String
+    override val mobileNetworkCode: String?
         get() {
             val operator = carrierTelephonyManager?.simOperator
             if (operator.isNullOrEmpty() || operator.length < 5) {
-                return ""
+                return null
             }
             return operator.substring(3)
         }
 
-    override val mobileNetworkOperator: String
-        get() = carrierTelephonyManager?.simOperator ?: ""
+    override val mobileNetworkOperator: String?
+        get() = known(carrierTelephonyManager?.simOperator)
 
     // Audio Accessories
 
@@ -711,10 +691,10 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     // Android Platform
 
-    override val apiLevel: Double
+    override val apiLevel: Double?
         get() = Build.VERSION.SDK_INT.toDouble()
 
-    override val apiLevelFull: Double
+    override val apiLevelFull: Double?
         get() = sdkIntFull.toDouble()
 
     override val navigationMode: NavigationMode
@@ -775,62 +755,62 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     // Android Build Information
 
-    override val serialNumber: String
+    override val serialNumber: String?
         get() = cachedSerialNumber
 
     /** Android ID (unique per device/app/user combination) */
-    override val androidId: String
+    override val androidId: String?
         get() = cachedAndroidId
 
-    override val previewSdkInt: Double
+    override val previewSdkInt: Double?
         get() = buildInfoCache.previewSdkInt
 
-    override val securityPatch: String
+    override val securityPatch: String?
         get() = buildInfoCache.securityPatch
 
-    override val codename: String
+    override val codename: String?
         get() = buildInfoCache.codename
 
-    override val incremental: String
+    override val incremental: String?
         get() = buildInfoCache.incremental
 
-    override val board: String
-        get() = Build.BOARD
+    override val board: String?
+        get() = known(Build.BOARD)
 
-    override val bootloader: String
+    override val bootloader: String?
         get() = buildInfoCache.bootloader
 
-    override val device: String
+    override val device: String?
         get() = buildInfoCache.device
 
-    override val display: String
+    override val display: String?
         get() = buildInfoCache.display
 
-    override val fingerprint: String
+    override val fingerprint: String?
         get() = buildInfoCache.fingerprint
 
-    override val hardware: String
+    override val hardware: String?
         get() = buildInfoCache.hardware
 
-    override val host: String
+    override val host: String?
         get() = buildInfoCache.host
 
-    override val product: String
+    override val product: String?
         get() = buildInfoCache.product
 
-    override val tags: String
+    override val tags: String?
         get() = buildInfoCache.tags
 
-    override val type: String
+    override val type: String?
         get() = buildInfoCache.type
 
-    override val baseOs: String
+    override val baseOs: String?
         get() = buildInfoCache.baseOs
 
-    override val radioVersion: String
-        get() = Build.getRadioVersion() ?: "unknown"
+    override val radioVersion: String?
+        get() = known(Build.getRadioVersion())
 
-    override val buildId: String
+    override val buildId: String?
         get() = buildInfoCache.buildId
 
     // iOS Platform
@@ -839,7 +819,7 @@ class DeviceInfo : HybridDeviceInfoSpec() {
         return Promise.async { throw Exception("getDeviceToken() is only available on iOS") }
     }
 
-    override fun syncUniqueId(): Promise<String> {
+    override fun syncUniqueId(): Promise<String?> {
         return Promise.async {
             return@async uniqueId
         }
@@ -847,42 +827,41 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     // Installation & Distribution
 
-    override val installerPackageName: String
+    override val installerPackageName: String?
         get() {
             return try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     context.packageManager.getInstallSourceInfo(context.packageName)
                         .installingPackageName
-                        ?: "unknown"
                 } else {
                     @Suppress("DEPRECATION")
-                    context.packageManager.getInstallerPackageName(context.packageName) ?: "unknown"
+                    context.packageManager.getInstallerPackageName(context.packageName)
                 }
             } catch (e: Exception) {
-                "unknown"
+                null
             }
         }
 
     override fun getInstallEnvironment(): Promise<InstallEnvironment> = Promise.resolved(InstallEnvironment.UNKNOWN)
 
-    override fun getInstallReferrer(): Promise<String> {
+    override fun getInstallReferrer(): Promise<String?> {
         return Promise.async {
             // The library is absent when the app sets NitroDeviceInfo_enableInstallReferrer=false.
             val referrerClient =
                 try {
                     InstallReferrerClient.newBuilder(context).build()
                 } catch (e: NoClassDefFoundError) {
-                    return@async "unknown"
+                    return@async null
                 }
 
-            return@async suspendCancellableCoroutine { continuation ->
+            return@async suspendCancellableCoroutine<String?> { continuation ->
                 val handler = Handler(Looper.getMainLooper())
 
                 val timeoutRunnable =
                     Runnable {
                         if (continuation.context.isActive) {
                             referrerClient.endConnection()
-                            continuation.resume("unknown")
+                            continuation.resume(null)
                         }
                     }
 
@@ -895,24 +874,24 @@ class DeviceInfo : HybridDeviceInfoSpec() {
                                 InstallReferrerClient.InstallReferrerResponse.OK -> {
                                     try {
                                         val response = referrerClient.installReferrer
-                                        val referrer = response.installReferrer ?: "unknown"
+                                        val referrer = known(response.installReferrer)
                                         referrerClient.endConnection()
                                         continuation.resume(referrer)
                                     } catch (e: Exception) {
                                         referrerClient.endConnection()
-                                        continuation.resume("unknown")
+                                        continuation.resume(null)
                                     }
                                 }
                                 else -> {
                                     referrerClient.endConnection()
-                                    continuation.resume("unknown")
+                                    continuation.resume(null)
                                 }
                             }
                         }
 
                         override fun onInstallReferrerServiceDisconnected() {
                             handler.removeCallbacks(timeoutRunnable)
-                            continuation.resume("unknown")
+                            continuation.resume(null)
                         }
                     },
                 )
@@ -944,22 +923,22 @@ class DeviceInfo : HybridDeviceInfoSpec() {
 
     // Legacy Compatibility
 
-    override val totalDiskCapacityOld: Double
+    override val totalDiskCapacityOld: Double?
         get() {
             return try {
                 val stat = StatFs(Environment.getDataDirectory().path)
                 stat.blockCountLong * stat.blockSizeLong.toDouble()
             } catch (e: Exception) {
-                -1.0
+                null
             }
         }
 
-    override fun getFreeDiskStorageOld(): Double {
+    override fun getFreeDiskStorageOld(): Double? {
         return try {
             val stat = StatFs(Environment.getDataDirectory().path)
             stat.availableBlocksLong * stat.blockSizeLong.toDouble()
         } catch (e: Exception) {
-            -1.0
+            null
         }
     }
 
@@ -1005,7 +984,7 @@ class DeviceInfo : HybridDeviceInfoSpec() {
             listener,
         )
 
-    /** `getBrightness()` is always -1 on Android, so there is never a change to report. */
+    /** `getBrightness()` is always undefined on Android, so there is never a change to report. */
     override fun addBrightnessListener(listener: Callback<(brightness: Double) -> Unit>): Callback<() -> Unit> = Callback.native {}
 
     override fun addLocationEnabledListener(listener: Callback<(enabled: Boolean) -> Unit>): Callback<() -> Unit> =
@@ -1049,40 +1028,29 @@ class DeviceInfo : HybridDeviceInfoSpec() {
         token: Any,
     ) = source.remove(token)
 
-    // Windows Platform (Unsupported)
-
-    override val isMouseConnected: Boolean
-        get() = false
-
-    override val isKeyboardConnected: Boolean
-        get() = false
-
-    override val hostNames: Array<String>
-        get() = arrayOf()
-
-    override val isTabletMode: Boolean
-        get() = false
-
     // Helper Methods
 
-    private fun queryIpAddressInternal(): String {
+    /** Android reports [Build.UNKNOWN] or an empty string for a value the device does not provide. */
+    private fun known(value: String?): String? = value?.takeUnless { it.isEmpty() || it == Build.UNKNOWN }
+
+    private fun queryIpAddressInternal(): String? {
         return try {
             val interfaces = NetworkInterface.getNetworkInterfaces()
             for (intf in interfaces) {
                 val addrs = intf.inetAddresses
                 for (addr in addrs) {
                     if (!addr.isLoopbackAddress && addr is Inet4Address) {
-                        return addr.hostAddress ?: "unknown"
+                        return addr.hostAddress
                     }
                 }
             }
-            "unknown"
+            null
         } catch (e: Exception) {
-            "unknown"
+            null
         }
     }
 
-    private fun queryMacAddressInternal(): String {
+    private fun queryMacAddressInternal(): String? {
         return try {
             val interfaces = NetworkInterface.getNetworkInterfaces()
             for (intf in interfaces) {
@@ -1091,9 +1059,9 @@ class DeviceInfo : HybridDeviceInfoSpec() {
                     return mac.joinToString(":") { "%02X".format(it) }
                 }
             }
-            "unknown"
+            null
         } catch (e: Exception) {
-            "unknown"
+            null
         }
     }
 

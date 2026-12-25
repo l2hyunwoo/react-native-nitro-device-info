@@ -6,7 +6,7 @@
  * - `import * as Device from '@nitro-device-info/react-native/compat/expo'`
  * - `import * as Application from '@nitro-device-info/react-native/compat/expo'`
  *
- * Unavailable values are `null`, as in Expo, not the core sentinels.
+ * Unavailable values are `null`, as in Expo, not the core's `undefined`.
  */
 
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
@@ -21,7 +21,7 @@ const isNative = isAndroid || isIOS;
  * Expo exports constants, so they are read at import. Server rendering can load
  * this module without Nitro's bindings; only there is a failed read `null`.
  */
-function constant<T>(read: () => T): T | null {
+function constant<T>(read: () => T): NonNullable<T> | null {
   try {
     return known(read());
   } catch (error) {
@@ -30,9 +30,11 @@ function constant<T>(read: () => T): T | null {
   }
 }
 
-/** Convert a core sentinel to Expo's `null`. */
-function known<T>(value: T): T | null {
-  return value === 'unknown' || value === '' || value === -1 ? null : value;
+/** Convert a missing core value to Expo's `null`. */
+function known<T>(value: T): NonNullable<T> | null {
+  return value === 'unknown' || value === '' || value === -1
+    ? null
+    : (value ?? null);
 }
 
 function codedError(code: string, message: string): Error {
@@ -145,7 +147,7 @@ export async function getUptimeAsync(): Promise<number> {
 
 export async function getMaxMemoryAsync(): Promise<number> {
   if (!isAndroid) throw unavailable('expo-device', 'getMaxMemoryAsync');
-  return Math.min(DeviceInfoModule.maxMemory, Number.MAX_SAFE_INTEGER);
+  return Math.min(DeviceInfoModule.maxMemory ?? -1, Number.MAX_SAFE_INTEGER);
 }
 
 export async function isRootedExperimentalAsync(): Promise<boolean> {
@@ -209,7 +211,7 @@ export const applicationId: string | null = constant(
 
 export function getAndroidId(): string {
   if (!isAndroid) throw unavailable('expo-application', 'androidId');
-  return DeviceInfoModule.androidId;
+  return DeviceInfoModule.androidId ?? 'unknown';
 }
 
 export async function getInstallReferrerAsync(): Promise<string> {
@@ -300,10 +302,12 @@ export async function getIosPushNotificationServiceEnvironmentAsync(): Promise<P
 
 export async function getInstallationTimeAsync(): Promise<Date> {
   // Expo's web build resolves `new Date(null)`.
-  return new Date(isNative ? await DeviceInfoModule.getFirstInstallTime() : 0);
+  return new Date(
+    (isNative && (await DeviceInfoModule.getFirstInstallTime())) || 0
+  );
 }
 
 export async function getLastUpdateTimeAsync(): Promise<Date> {
   if (!isAndroid) throw unavailable('expo-application', 'getLastUpdateTimeAsync');
-  return new Date(await DeviceInfoModule.getLastUpdateTime());
+  return new Date((await DeviceInfoModule.getLastUpdateTime()) ?? 0);
 }

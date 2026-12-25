@@ -25,10 +25,10 @@ describe('web battery readings', () => {
   }
 
   function expectUnavailable(device: typeof WebDeviceInfo) {
-    expect(device.getBatteryLevel()).toBe(-1);
+    expect(device.getBatteryLevel()).toBeUndefined();
     expect(device.getIsBatteryCharging()).toBe(false);
     expect(device.getPowerState()).toEqual({
-      batteryLevel: -1,
+      batteryLevel: undefined,
       batteryState: 'unknown',
       lowPowerMode: false,
     });

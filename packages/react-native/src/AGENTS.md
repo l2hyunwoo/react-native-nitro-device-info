@@ -38,7 +38,7 @@ TypeScript source code for the library. Contains the Nitro interface contract (s
 - Async method: `methodName(): Promise<string>`
 - Platform-specific: annotated with `@platform ios` or `@platform android` JSDoc
 - Union types: `export type BatteryState = 'unknown' | 'unplugged' | 'charging' | 'full'`
-- Objects: `export interface PowerState { batteryLevel: number; ... }`
+- Objects: `export interface PowerState { batteryLevel: number | undefined; ... }`
 
 ## Dependencies
 

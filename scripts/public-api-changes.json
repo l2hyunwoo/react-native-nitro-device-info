@@ -1,1 +1,474 @@
-{}
+{
+  ". > DeviceInfo > interface > members > androidId": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > apiLevel": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  ". > DeviceInfo > interface > members > apiLevelFull": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  ". > DeviceInfo > interface > members > baseOs": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > board": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > bootloader": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > buildId": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > carrierAllowsVOIP": {
+    "base": "readonly property: boolean",
+    "head": "readonly property: boolean | undefined"
+  },
+  ". > DeviceInfo > interface > members > carrierIsoCountryCode": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > codename": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > device": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > deviceName": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > deviceYearClass": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  ". > DeviceInfo > interface > members > display": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > fingerprint": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > firstInstallTimeSync": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  ". > DeviceInfo > interface > members > getAvailableMemory": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  ". > DeviceInfo > interface > members > getBatteryLevel": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  ". > DeviceInfo > interface > members > getBrightness": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  ". > DeviceInfo > interface > members > getCarrier": {
+    "base": "method (): Promise<string>",
+    "head": "method (): Promise<string | undefined>"
+  },
+  ". > DeviceInfo > interface > members > getCarrierSync": {
+    "base": "method (): string",
+    "head": "method (): string | undefined"
+  },
+  ". > DeviceInfo > interface > members > getFirstInstallTime": {
+    "base": "method (): Promise<number>",
+    "head": "method (): Promise<number | undefined>"
+  },
+  ". > DeviceInfo > interface > members > getFreeDiskStorage": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  ". > DeviceInfo > interface > members > getFreeDiskStorageOld": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  ". > DeviceInfo > interface > members > getHasNotch": {
+    "base": "method (): boolean",
+    "head": "method (): boolean | undefined"
+  },
+  ". > DeviceInfo > interface > members > getInstallReferrer": {
+    "base": "method (): Promise<string>",
+    "head": "method (): Promise<string | undefined>"
+  },
+  ". > DeviceInfo > interface > members > getIpAddress": {
+    "base": "method (): Promise<string>",
+    "head": "method (): Promise<string | undefined>"
+  },
+  ". > DeviceInfo > interface > members > getIpAddressSync": {
+    "base": "method (): string",
+    "head": "method (): string | undefined"
+  },
+  ". > DeviceInfo > interface > members > getIsAirplaneMode": {
+    "base": "method (): boolean",
+    "head": "method (): boolean | undefined"
+  },
+  ". > DeviceInfo > interface > members > getLastUpdateTime": {
+    "base": "method (): Promise<number>",
+    "head": "method (): Promise<number | undefined>"
+  },
+  ". > DeviceInfo > interface > members > getMacAddress": {
+    "base": "method (): Promise<string>",
+    "head": "method (): Promise<string | undefined>"
+  },
+  ". > DeviceInfo > interface > members > getMacAddressSync": {
+    "base": "method (): string",
+    "head": "method (): string | undefined"
+  },
+  ". > DeviceInfo > interface > members > getThermalHeadroom": {
+    "base": "method (forecastSeconds: number): number",
+    "head": "method (forecastSeconds: number): number | undefined"
+  },
+  ". > DeviceInfo > interface > members > getUsedMemory": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  ". > DeviceInfo > interface > members > getUserAgent": {
+    "base": "method (): Promise<string>",
+    "head": "method (): Promise<string | undefined>"
+  },
+  ". > DeviceInfo > interface > members > hardware": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > host": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > hostNames": {
+    "base": "readonly property: string[]"
+  },
+  ". > DeviceInfo > interface > members > incremental": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > installerPackageName": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > isKeyboardConnected": {
+    "base": "readonly property: boolean"
+  },
+  ". > DeviceInfo > interface > members > isMouseConnected": {
+    "base": "readonly property: boolean"
+  },
+  ". > DeviceInfo > interface > members > isTabletMode": {
+    "base": "readonly property: boolean"
+  },
+  ". > DeviceInfo > interface > members > lastUpdateTimeSync": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  ". > DeviceInfo > interface > members > maxMemory": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  ". > DeviceInfo > interface > members > mobileCountryCode": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > mobileNetworkCode": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > mobileNetworkOperator": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > previewSdkInt": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  ". > DeviceInfo > interface > members > product": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > radioVersion": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > securityPatch": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > serialNumber": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > syncUniqueId": {
+    "base": "method (): Promise<string>",
+    "head": "method (): Promise<string | undefined>"
+  },
+  ". > DeviceInfo > interface > members > tags": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > totalDiskCapacity": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  ". > DeviceInfo > interface > members > totalDiskCapacityOld": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  ". > DeviceInfo > interface > members > type": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > DeviceInfo > interface > members > uniqueId": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  ". > PowerState > interface > members > batteryLevel": {
+    "base": "property: number",
+    "head": "property: number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > androidId": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > apiLevel": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > apiLevelFull": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > baseOs": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > board": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > bootloader": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > buildId": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > carrierAllowsVOIP": {
+    "base": "readonly property: boolean",
+    "head": "readonly property: boolean | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > carrierIsoCountryCode": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > codename": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > device": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > deviceName": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > deviceYearClass": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > display": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > fingerprint": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > firstInstallTimeSync": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getAvailableMemory": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getBatteryLevel": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getBrightness": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getCarrier": {
+    "base": "method (): Promise<string>",
+    "head": "method (): Promise<string | undefined>"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getCarrierSync": {
+    "base": "method (): string",
+    "head": "method (): string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getFirstInstallTime": {
+    "base": "method (): Promise<number>",
+    "head": "method (): Promise<number | undefined>"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getFreeDiskStorage": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getFreeDiskStorageOld": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getHasNotch": {
+    "base": "method (): boolean",
+    "head": "method (): boolean | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getInstallReferrer": {
+    "base": "method (): Promise<string>",
+    "head": "method (): Promise<string | undefined>"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getIpAddress": {
+    "base": "method (): Promise<string>",
+    "head": "method (): Promise<string | undefined>"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getIpAddressSync": {
+    "base": "method (): string",
+    "head": "method (): string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getIsAirplaneMode": {
+    "base": "method (): boolean",
+    "head": "method (): boolean | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getLastUpdateTime": {
+    "base": "method (): Promise<number>",
+    "head": "method (): Promise<number | undefined>"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getMacAddress": {
+    "base": "method (): Promise<string>",
+    "head": "method (): Promise<string | undefined>"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getMacAddressSync": {
+    "base": "method (): string",
+    "head": "method (): string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getThermalHeadroom": {
+    "base": "method (forecastSeconds: number): number",
+    "head": "method (forecastSeconds: number): number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getUsedMemory": {
+    "base": "method (): number",
+    "head": "method (): number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > getUserAgent": {
+    "base": "method (): Promise<string>",
+    "head": "method (): Promise<string | undefined>"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > hardware": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > host": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > hostNames": {
+    "base": "readonly property: string[]"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > incremental": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > installerPackageName": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > isKeyboardConnected": {
+    "base": "readonly property: boolean"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > isMouseConnected": {
+    "base": "readonly property: boolean"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > isTabletMode": {
+    "base": "readonly property: boolean"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > lastUpdateTimeSync": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > maxMemory": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > mobileCountryCode": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > mobileNetworkCode": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > mobileNetworkOperator": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > previewSdkInt": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > product": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > radioVersion": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > securityPatch": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > serialNumber": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > syncUniqueId": {
+    "base": "method (): Promise<string>",
+    "head": "method (): Promise<string | undefined>"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > tags": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > totalDiskCapacity": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > totalDiskCapacityOld": {
+    "base": "readonly property: number",
+    "head": "readonly property: number | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > type": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > uniqueId": {
+    "base": "readonly property: string",
+    "head": "readonly property: string | undefined"
+  },
+  "web (browser condition / .web.ts) > PowerState > interface > members > batteryLevel": {
+    "base": "property: number",
+    "head": "property: number | undefined"
+  }
+}

@@ -10,15 +10,15 @@ import { Platform } from 'react-native';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 describe('Edge Cases - No SIM Card', () => {
-  test('getCarrier returns string without crashing', async () => {
+  test('getCarrier does not crash', async () => {
     const carrier = await DeviceInfoModule.getCarrier();
-    expect(typeof carrier).toBe('string');
-    // May return "unknown" or empty string if no SIM
+    // undefined without a SIM
+    expect(['string', 'undefined']).toContain(typeof carrier);
   });
 
-  test('getCarrierSync returns string without crashing', () => {
+  test('getCarrierSync does not crash', () => {
     const carrier = DeviceInfoModule.getCarrierSync();
-    expect(typeof carrier).toBe('string');
+    expect(['string', 'undefined']).toContain(typeof carrier);
   });
 });
 
@@ -46,10 +46,8 @@ describe('Edge Cases - Location Services', () => {
 describe('Edge Cases - Simulator/Emulator Battery', () => {
   test('battery level handles simulator correctly', () => {
     const level = DeviceInfoModule.getBatteryLevel();
-    expect(typeof level).toBe('number');
-
-    expect(level === -1 || (level >= 0 && level <= 1)).toBe(true);
-    if (level === -1) {
+    expect(level === undefined || (level >= 0 && level <= 1)).toBe(true);
+    if (level === undefined) {
       expect(DeviceInfoModule.isLowBatteryLevel(0.2)).toBe(false);
     }
   });

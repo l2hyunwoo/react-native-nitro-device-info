@@ -19,11 +19,11 @@ describe('web fallback: DeviceInfo.web', () => {
     expect(createDeviceInfo()).toBe(instance);
   });
 
-  it('returns honest constants for platform-only values', () => {
+  it('returns undefined or an honest constant for platform-only values', () => {
     expect(webDeviceInfo.deviceId).toBe('unknown');
-    expect(webDeviceInfo.apiLevel).toBe(-1);
-    expect(webDeviceInfo.apiLevelFull).toBe(-1);
-    expect(webDeviceInfo.androidId).toBe('unknown');
+    expect(webDeviceInfo.apiLevel).toBeUndefined();
+    expect(webDeviceInfo.apiLevelFull).toBeUndefined();
+    expect(webDeviceInfo.androidId).toBeUndefined();
     expect(webDeviceInfo.isDeviceCompromised()).toBe(false);
     expect(webDeviceInfo.isTablet).toBe(false);
     expect(webDeviceInfo.supportedAbis).toEqual([]);
@@ -32,8 +32,8 @@ describe('web fallback: DeviceInfo.web', () => {
 
   it('has no thermal or memory pressure information', () => {
     expect(webDeviceInfo.getThermalState()).toBe('unknown');
-    expect(webDeviceInfo.getThermalHeadroom(10)).toBe(-1);
-    expect(webDeviceInfo.getAvailableMemory()).toBe(-1);
+    expect(webDeviceInfo.getThermalHeadroom(10)).toBeUndefined();
+    expect(webDeviceInfo.getAvailableMemory()).toBeUndefined();
     const listener = jest.fn();
     const unsubscribes = [
       webDeviceInfo.addThermalStateListener(listener),
@@ -55,16 +55,16 @@ describe('web fallback: DeviceInfo.web', () => {
 
   it('returns a well-formed PowerState', () => {
     const ps = webDeviceInfo.getPowerState();
-    expect(typeof ps.batteryLevel).toBe('number');
+    expect(ps.batteryLevel).toBeUndefined();
     expect(typeof ps.batteryState).toBe('string');
     expect(ps.lowPowerMode).toBe(false);
   });
 
   it('keeps Promise signatures and never rejects for fallbackable methods', async () => {
-    await expect(webDeviceInfo.getIpAddress()).resolves.toBe('unknown');
-    await expect(webDeviceInfo.getCarrier()).resolves.toBe('unknown');
+    await expect(webDeviceInfo.getIpAddress()).resolves.toBeUndefined();
+    await expect(webDeviceInfo.getCarrier()).resolves.toBeUndefined();
     await expect(webDeviceInfo.verifyDeviceIntegrity()).resolves.toBe(false);
-    await expect(webDeviceInfo.getFirstInstallTime()).resolves.toBe(-1);
+    await expect(webDeviceInfo.getFirstInstallTime()).resolves.toBeUndefined();
     await expect(webDeviceInfo.isHeadphonesConnected()).resolves.toBe(false);
     await expect(typeof (await webDeviceInfo.getUserAgent())).toBe('string');
   });
@@ -88,7 +88,7 @@ describe('web fallback: DeviceInfo.web', () => {
 
     it('battery getters fall back when the Battery Status API is unavailable', () => {
       // No getBattery() in the test environment, so the cache stays empty.
-      expect(webDeviceInfo.getBatteryLevel()).toBe(-1);
+      expect(webDeviceInfo.getBatteryLevel()).toBeUndefined();
       expect(webDeviceInfo.getIsBatteryCharging()).toBe(false);
       expect(webDeviceInfo.getPowerState().batteryState).toBe('unknown');
     });
