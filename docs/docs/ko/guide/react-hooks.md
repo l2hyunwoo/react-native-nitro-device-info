@@ -33,7 +33,7 @@ yarn add react-native-nitro-device-info react-native-nitro-modules
 cd ios && pod install
 ```
 
-## 갱신 시점과 초기값 {#update-intervals-and-initial-values}
+## 갱신 시점과 초기값 {#update-sources-and-initial-values}
 
 | 패키지 루트의 훅 | 갱신 시점 | 초기값 또는 조회 불가 값 |
 | --- | --- | --- |

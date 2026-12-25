@@ -35,7 +35,7 @@ async function readIpAddress() {
 
 이름이나 다른 기기 정보 라이브러리의 동작만으로 호출 방식을 판단하지 마세요. [API 레퍼런스](/api/)에서 속성, 동기 메서드, Promise 메서드를 구별하세요.
 
-## React 훅은 네이티브 이벤트를 구독합니다 {#react-hooks-use-polling}
+## React 훅은 네이티브 이벤트를 구독합니다 {#react-hooks-listen-to-native-events}
 
 제공하는 훅은 네이티브 기기 이벤트를 구독하고 컴포넌트를 마운트 해제할 때 구독을 해제합니다. 폴링하지 않습니다.
 

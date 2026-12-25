@@ -27,7 +27,7 @@ yarn add react-native-nitro-device-info react-native-nitro-modules
 cd ios && pod install
 ```
 
-## Update sources and initial values {#update-intervals-and-initial-values}
+## Update sources and initial values
 
 | Root hook | Updates when | Initial or unavailable value |
 | --- | --- | --- |

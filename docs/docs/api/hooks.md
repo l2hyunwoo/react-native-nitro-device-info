@@ -1,6 +1,6 @@
 # React Hooks
 
-React hooks for monitoring runtime device properties. They listen to native events and re-render when a value changes. See [update sources and initial values](/guide/react-hooks#update-intervals-and-initial-values).
+React hooks for monitoring runtime device properties. They listen to native events and re-render when a value changes. See [update sources and initial values](/guide/react-hooks#update-sources-and-initial-values).
 
 All seven hooks were introduced in v1.4.0. Native minimums are iOS 15.1 and Android API 24. Web requires v1.8.0 or later. See [availability badges](/api/#availability-badges).
 

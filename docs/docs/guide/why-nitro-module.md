@@ -30,7 +30,7 @@ Synchronous work still runs on the calling thread. A getter can query the operat
 
 Do not infer call behavior from a name or from another device-info library. Use the [API Reference](/api/) to check whether a member is a property, a synchronous method, or a Promise-based method.
 
-## React hooks listen to native events {#react-hooks-use-polling}
+## React hooks listen to native events
 
 The supplied hooks subscribe to native device events and unsubscribe on unmount. They do not poll.
 
