@@ -58,7 +58,9 @@ extension DeviceInfo {
     #if os(tvOS)
       return nil
     #else
-      return Double(UIScreen.main.brightness)
+      // -1 on Mac Catalyst.
+      let brightness = UIScreen.main.brightness
+      return brightness < 0 ? nil : Double(brightness)
     #endif
   }
 
