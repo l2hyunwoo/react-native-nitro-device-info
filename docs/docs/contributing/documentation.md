@@ -75,6 +75,8 @@ The MCP server bundles a separate documentation snapshot during its build. Websi
 
 Keep API names, import paths, platform fallbacks, and compatibility caveats explicit in each relevant section. Search results may contain a single section without the rest of the page.
 
+The tables in `api/platform-support.md` come from `packages/core/platform-support.json`. After changing that file, run `yarn docs:platforms --write`. CI compares them.
+
 ## Deployment
 
 Pull requests that change `docs/**` run the documentation validation workflow. It builds the site and uploads an artifact for review.

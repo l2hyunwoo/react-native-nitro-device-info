@@ -75,6 +75,7 @@ export const groups: readonly Group[] = [
       ['App and installation', '앱과 설치', 'api/application'],
       ['Event listeners', '이벤트 리스너', 'api/events'],
       ['Android, iOS, and legacy', 'Android, iOS, 레거시', 'api/platform-specific'],
+      ['Platform support', '플랫폼 지원', 'api/platform-support'],
       ['Hooks', 'React 훅', 'api/hooks'],
       ['Types', '타입', 'api/types'],
       ['Local integrity checks', '로컬 무결성 검사', 'api/device-integrity'],
