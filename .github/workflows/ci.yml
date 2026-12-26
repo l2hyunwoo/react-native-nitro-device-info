@@ -381,6 +381,10 @@ jobs:
       - name: Build library
         run: yarn prepare
 
+      - name: Run Kotlin unit tests
+        working-directory: example/showcase/android
+        run: ./gradlew :nitro-device-info_react-native:testDebugUnitTest -PreactNativeArchitectures=x86_64 --no-daemon --console=plain
+
       - name: Build Android app
         working-directory: example/showcase/android
         run: ./gradlew :app:assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon --console=plain
