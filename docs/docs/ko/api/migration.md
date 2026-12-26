@@ -320,7 +320,7 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 function DeviceInfoScreen() {
   const [ipAddress, setIpAddress] = useState('');
 
-  // Sync properties/methods - instant access, no state needed
+  // Synchronous: no state needed
   const deviceId = DeviceInfoModule.deviceId;
   const brand = DeviceInfoModule.brand;
   const uniqueId = DeviceInfoModule.uniqueId;
@@ -344,9 +344,9 @@ function DeviceInfoScreen() {
 }
 ```
 
-## 마이그레이션의 이점 {#benefits-of-migration}
+## 코드에서 달라지는 점 {#benefits-of-migration}
 
-### 1. 성능 비교 {#1-performance-improvement}
+### Promise 없이 읽는 값 {#1-performance-improvement}
 
 ```typescript
 // react-native-device-info: model and brand already return synchronously.
@@ -354,33 +354,13 @@ const brand = DeviceInfo.getBrand();
 const model = DeviceInfo.getModel();
 const memory = await DeviceInfo.getTotalMemory();
 
-// Native API: direct properties; measure latency in your app.
+// Native API: direct properties.
 const brand = DeviceInfoModule.brand;
 const model = DeviceInfoModule.model;
 const memory = DeviceInfoModule.totalMemory;
 ```
 
-### 2. 간단한 코드 {#2-simpler-code}
-
-단순 getter에는 `async`/`await`가 필요하지 않습니다.
-
-```typescript
-// Old - required async function
-async function getDeviceInfo() {
-  const brand = DeviceInfo.getBrand();
-  const model = DeviceInfo.getModel();
-  return `${brand} ${model}`;
-}
-
-// New - direct access
-function getDeviceInfo() {
-  return `${DeviceInfoModule.brand} ${DeviceInfoModule.model}`;
-}
-```
-
-### 3. TypeScript 지원 {#3-better-typescript-support}
-
-전체 타입 정의와 IntelliSense를 제공합니다.
+### 타입이 있는 반환값 {#3-better-typescript-support}
 
 ```typescript
 import type { PowerState, BatteryState } from '@nitro-device-info/react-native';
@@ -388,10 +368,6 @@ import type { PowerState, BatteryState } from '@nitro-device-info/react-native';
 const powerState: PowerState = DeviceInfoModule.getPowerState();
 // TypeScript knows: powerState.batteryLevel, powerState.batteryState, powerState.lowPowerMode
 ```
-
-### 4. New Architecture 기반 구조 {#4-future-proof-architecture}
-
-장기 지원을 위해 React Native의 New Architecture(Fabric + JSI)를 사용합니다.
 
 ## React 훅 마이그레이션 {#react-hooks-migration}
 
@@ -425,7 +401,7 @@ function BatteryWidget() {
 
 나머지 RNDI 훅(`useFirstInstallTime`, `useDeviceName`, `useHasSystemFeature`, `useIsEmulator`, `useManufacturer`)은 **호환 API에서만** 제공하며 RNDI의 `AsyncHookResult<T>` 형태를 반환합니다.
 
-전체 훅 설명은 [React 훅 가이드](/guide/react-hooks)를 참고하세요.
+전체 훅 설명은 [React 훅 가이드](/ko/guide/react-hooks)를 참고하세요.
 
 ### 네이티브 API로 전환할 때 달라지는 동작 {#behavioral-changes-native-path-only}
 
@@ -460,7 +436,7 @@ yarn install
 
 ### 메서드를 찾을 수 없는 경우 {#missing-methods}
 
-1. [API 레퍼런스](/api/device-info)에서 정확한 메서드 이름을 확인하세요.
+1. [API 레퍼런스](/ko/api/device-info)에서 정확한 메서드 이름을 확인하세요.
 2. 일부 메서드는 이름이 바뀌거나 통합됐을 수 있습니다.
 3. 필요한 메서드가 없으면 GitHub 이슈를 등록하세요.
 
@@ -505,7 +481,7 @@ Expo와 마찬가지로 읽을 수 없는 값은 `null`이고, 플랫폼이 지�
 | `getIosPushNotificationServiceEnvironmentAsync()` | 서명 종류로 판단합니다. 앱에 푸시 권한(entitlement)이 있는지는 알 수 없습니다. |
 | 웹 | 사용자 에이전트를 분석하지 않습니다. `manufacturer`, `modelName`, `osVersion`은 `null`이고 `deviceType`은 `UNKNOWN`입니다. |
 
-TestFlight와 개발 빌드를 구분하려면 [`getInstallEnvironment()`](./device-info.md#getinstallenvironment-promiseinstallenvironment)를 사용하세요. Expo는 둘 다 `sandbox`로 표시합니다.
+TestFlight와 개발 빌드를 구분하려면 [`getInstallEnvironment()`](./application.md#getinstallenvironment-promiseinstallenvironment)를 사용하세요. Expo는 둘 다 `sandbox`로 표시합니다.
 
 ### 네이티브 API로 전환하기(선택사항) {#expo-native-path}
 
@@ -679,8 +655,7 @@ function getCarrierDetails() {
 
 1. **async/await 불필요**: 모든 통신사 속성은 동기입니다.
 2. **단일 의존성**: 별도 carrier-info 패키지가 필요하지 않습니다.
-3. **JSI 직접 접근**: Nitro Modules로 네이티브 코드에 접근합니다.
-4. **통합 API**: 다른 80개 이상의 기기 속성과 통신사 정보를 함께 제공합니다.
+3. **통합 API**: 다른 80개 이상의 기기 속성과 통신사 정보를 함께 제공합니다.
 
 ### 플랫폼 참고 사항 {#platform-notes}
 
@@ -691,7 +666,7 @@ function getCarrierDetails() {
 
 ## 도움이 필요한 경우 {#need-help}
 
-- [전체 API 레퍼런스](/api/device-info)
-- [타입 정의](/api/types)
-- [예제](/examples/basic-usage)
+- [전체 API 레퍼런스](/ko/api/device-info)
+- [타입 정의](/ko/api/types)
+- [예제](/ko/examples/basic-usage)
 - [GitHub 이슈](https://github.com/l2hyunwoo/react-native-nitro-device-info/issues)

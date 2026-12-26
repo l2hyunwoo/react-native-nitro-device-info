@@ -5,9 +5,9 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 # 빠른 시작 {#quick-start}
 
-먼저 [시작하기](/guide/getting-started) 또는 [Expo 설정](/guide/expo-setup)을 완료하고 네이티브 앱을 다시 빌드하세요.
+먼저 [시작하기](/ko/guide/getting-started) 또는 [Expo 설정](/ko/guide/expo-setup)을 완료하고 네이티브 앱을 다시 빌드하세요.
 
-이 페이지는 패키지 루트의 네이티브 API를 사용합니다. `react-native-device-info` 형식의 함수는 [`/compat` API](/api/migration)을 사용하세요.
+이 페이지는 패키지 루트의 네이티브 API를 사용합니다. `react-native-device-info` 형식의 함수는 [`/compat` API](/ko/api/migration)을 사용하세요.
 
 ## 속성과 메서드, Promise 사용하기 {#read-a-property-call-a-method-await-a-promise}
 
@@ -70,7 +70,7 @@ export default function DeviceInfoScreen() {
 }
 ```
 
-`useBatteryLevel()`은 마운트 후 값을 읽고, 시스템이 변화를 알리면 갱신합니다. 처음 읽기 전이나 배터리 잔량을 읽을 수 없을 때는 `null`을 반환합니다. 갱신 시점과 훅별 반환 타입은 [React 훅](/guide/react-hooks)에서 확인하세요.
+`useBatteryLevel()`은 마운트 후 값을 읽고, 시스템이 변화를 알리면 갱신합니다. 처음 읽기 전이나 배터리 잔량을 읽을 수 없을 때는 `null`을 반환합니다. 갱신 시점과 훅별 반환 타입은 [React 훅](/ko/guide/react-hooks)에서 확인하세요.
 
 ## 단위와 미지원 값 확인 {#check-units-and-unsupported-values}
 
@@ -82,10 +82,10 @@ export default function DeviceInfoScreen() {
 | `apiLevel` | Android API 수준 | iOS에서는 `undefined`입니다. |
 | `uniqueId` | iOS IDFV 또는 Android ANDROID_ID | 바뀔 수 있습니다. 계정이나 영구 기기 식별자로 사용하지 마세요. |
 
-정확한 시그니처, 캐시, 권한, 플랫폼 동작은 [DeviceInfo 모듈](/api/device-info)을 참고하세요. 웹에서는 [fallback 값](/guide/web-support)을 사용합니다.
+정확한 시그니처, 캐시, 권한, 플랫폼 동작은 [DeviceInfo 모듈](/ko/api/device-info)을 참고하세요. 웹에서는 [fallback 값](/ko/guide/web-support)을 사용합니다.
 
 ## 다음 단계 {#next-steps}
 
-- [기본 사용법](/examples/basic-usage): 작업별 예제
-- [API 레퍼런스](/api/): 속성, 메서드, 훅, 타입 찾기
-- [마이그레이션 가이드](/api/migration): 호환 API와 네이티브 API 선택
+- [기본 사용법](/ko/examples/basic-usage): 작업별 예제
+- [API 레퍼런스](/ko/api/): 속성, 메서드, 훅, 타입 찾기
+- [마이그레이션 가이드](/ko/api/migration): 호환 API와 네이티브 API 선택

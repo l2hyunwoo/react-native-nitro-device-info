@@ -381,7 +381,7 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 export default function DeviceInfoScreen() {
   const [ipAddress, setIpAddress] = useState<string>('Loading...');
 
-  // Synchronous data - instant access
+  // Synchronous values
   const deviceId = DeviceInfoModule.deviceId;
   const brand = DeviceInfoModule.brand;
   const model = DeviceInfoModule.model;

@@ -4,7 +4,7 @@ node_modules/
 .pnp.*
 
 # Build outputs
-.rspress/dist/
+.vitepress/dist/
 dist/
 build/
 doc_build/
@@ -33,6 +33,5 @@ yarn-error.log*
 *.temp
 .cache/
 
-# RSPress
-.rspress/temp/
-.rspress/.cache/
+# VitePress
+.vitepress/cache/

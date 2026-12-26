@@ -1,6 +1,6 @@
 # Contributing to Documentation
 
-The documentation site uses Rspress. Source pages are in `docs/docs/`; the configuration is `docs/rspress.config.ts`.
+The documentation site uses VitePress. Source pages are in `docs/docs/`. The menu and site settings are in `docs/.vitepress/site.mts`.
 
 ## Run the site
 
@@ -12,7 +12,7 @@ yarn install --immutable
 yarn dev
 ```
 
-Open the URL printed by Rspress, including the `/react-native-nitro-device-info/` base path.
+Open the URL printed by VitePress, including the `/react-native-nitro-device-info/` base path.
 
 From the same directory, build and preview the production site:
 
@@ -21,7 +21,7 @@ yarn build
 yarn preview
 ```
 
-Build output is `doc_build/` inside this directory.
+Build output is `doc_build/` inside this directory. The build fails when a translation, link, or heading anchor is missing.
 
 ## Choose the right page
 
@@ -50,7 +50,7 @@ Use the exported TypeScript types. The signature source is [`DeviceInfo.nitro.ts
 
 ## Maintain availability badges
 
-Add introduction and platform badges to every new API section or grouped property row. Use the existing `rp-badge` spans from the Rspress theme. Keep the text inside each span so Markdown exports and MCP searches retain it.
+Add introduction and platform badges to every new API section or grouped property row. Use the existing `rp-badge` spans. Keep the text inside each span so Markdown exports and MCP searches retain it.
 
 Check the [badge definitions and version evidence](/api/#availability-badges). Confirm a published npm version and its source before replacing `Unreleased` with `Since v…`. A manifest version or declaration alone does not prove a released platform implementation.
 
@@ -59,17 +59,17 @@ When a platform replaces a constant fallback with a real implementation, update 
 ## Add or change a page
 
 1. Create or edit a Markdown file under the appropriate content directory.
-2. Add new pages to both `themeConfig.nav` and `themeConfig.sidebar` in `docs/rspress.config.ts`.
-3. Use content-root links such as `/guide/quick-start`, or relative Markdown links. Do not repeat the deployment base in internal links.
+2. Add new pages to `groups` in `docs/.vitepress/site.mts`, with an English and a Korean title.
+3. Use content-root links such as `/guide/quick-start`, or relative Markdown links. On Korean pages, start root links with `/ko/`. Do not repeat the deployment base in internal links.
 4. Preserve existing routes and heading anchors when possible.
 5. Update related examples and both READMEs if the change affects them.
 6. Build and preview the site. Check changed links and search results.
 
-English is the source language. Keep a Korean counterpart for every page under `docs/docs/ko/`, and update both locale menus when adding a page. Record `translationOf` and `sourceCommit` in Korean frontmatter. Preserve API names, commands, types, numbers, units, return values, permissions, requirements, exceptions, and explicit heading IDs. The language selector changes the path without checking for a translation; missing counterparts cause 404s. See [Korean translation maintenance](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/docs/I18N_PLAN.ko.md).
+English is the source language. Keep a Korean counterpart for every page under `docs/docs/ko/`. Record `translationOf` and `sourceCommit` in Korean frontmatter. Preserve API names, commands, types, numbers, units, return values, permissions, requirements, exceptions, and explicit heading IDs. See [Korean translation maintenance](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/docs/I18N_PLAN.ko.md).
 
 ## AI-readable documentation
 
-Rspress generates page Markdown, `llms.txt`, and `llms-full.txt` during the site build.
+The site build generates page Markdown, `llms.txt`, and `llms-full.txt` for each language.
 
 The MCP server bundles a separate documentation snapshot during its build. Website deployment alone does not refresh a published MCP package. Rebuild and test that package when updating its documentation corpus.
 
