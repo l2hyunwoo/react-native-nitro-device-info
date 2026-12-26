@@ -3,7 +3,11 @@ import { join } from 'path';
 
 import support from '../../platform-support.json';
 
-type Entry = { supported: string[]; fallback?: unknown };
+type Entry = {
+  supported: string[];
+  fallback?: unknown;
+  notes?: Record<string, string>;
+};
 
 const spec = readFileSync(join(__dirname, '../DeviceInfo.nitro.ts'), 'utf8')
   .split('export interface DeviceInfo\n')[1]!
@@ -11,6 +15,7 @@ const spec = readFileSync(join(__dirname, '../DeviceInfo.nitro.ts'), 'utf8')
 const declared = [...spec.matchAll(/^ {2}(?:readonly )?(\w+)[(:]/gm)].map(
   (match) => match[1]!
 );
+const platforms = Object.keys(support.platforms);
 const members = Object.entries(support.members as Record<string, Entry>);
 
 describe('platform-support.json', () => {
@@ -19,8 +24,11 @@ describe('platform-support.json', () => {
   });
 
   it.each(members)('%s names known platforms and a fallback', (name, entry) => {
-    expect(support.platforms).toEqual(expect.arrayContaining(entry.supported));
-    const partial = entry.supported.length < support.platforms.length;
+    expect(platforms).toEqual(expect.arrayContaining(entry.supported));
+    expect(platforms).toEqual(
+      expect.arrayContaining(Object.keys(entry.notes ?? {}))
+    );
+    const partial = entry.supported.length < platforms.length;
     const isListener = /^add\w+Listener$/.test(name);
     expect('fallback' in entry).toBe(partial && !isListener);
   });
