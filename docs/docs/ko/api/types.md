@@ -16,6 +16,7 @@ import type {
   HeadphonesState,
   ThermalState,
   MemoryPressureLevel,
+  FoldPosture,
   ChargingState,
   ChargingStatus,
   PowerSource,
@@ -98,6 +99,14 @@ type ThermalState = 'nominal' | 'fair' | 'serious' | 'critical' | 'unknown';
 
 ```typescript
 type MemoryPressureLevel = 'moderate' | 'critical';
+```
+
+### FoldPosture {#foldposture}
+
+폴더블 기기가 얼마나 펼쳐져 있는지 나타냅니다. 값의 뜻은 [`getFoldPosture()`](./device-info.md#getfoldposture-promisefoldposture)를 참고하세요.
+
+```typescript
+type FoldPosture = 'closed' | 'halfOpen' | 'open' | 'unknown';
 ```
 
 ### ChargingState {#chargingstate}

@@ -59,6 +59,7 @@ function subscribeAll(tag: string, device = DeviceInfoModule) {
     device.addLocationEnabledListener(report('location')),
     device.addThermalStateListener(report('thermal')),
     device.addMemoryPressureListener(report('memoryPressure')),
+    device.addFoldPostureListener(report('foldPosture')),
   ];
 }
 
@@ -108,6 +109,11 @@ const commands: Record<string, () => unknown> = {
     available: DeviceInfoModule.getAvailableMemory(),
     total: DeviceInfoModule.totalMemory,
     lowRam: DeviceInfoModule.isLowRamDevice,
+  }),
+  fold: async () => ({
+    posture: await DeviceInfoModule.getFoldPosture(),
+    isTablet: DeviceInfoModule.isTablet,
+    isTabletSized: DeviceInfoModule.getIsTabletSized(),
   }),
   smallInfo: () => ({
     charging: DeviceInfoModule.getChargingState(),

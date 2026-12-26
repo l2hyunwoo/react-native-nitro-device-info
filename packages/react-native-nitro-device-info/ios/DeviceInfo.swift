@@ -86,6 +86,14 @@ class DeviceInfo: HybridDeviceInfoSpec {
     observe: observeNotifications(UIApplication.didReceiveMemoryWarningNotification)
   )
 
+  private let foldPostureObserver = FoldPostureObserver()
+
+  private lazy var foldPostureEvents = EventSource(
+    read: { [foldPostureObserver] in foldPostureObserver.posture },
+    isEqual: ==,
+    observe: { [foldPostureObserver] in foldPostureObserver.observe($0) }
+  )
+
   // MARK: - Private Properties & Caches
 
   private lazy var cachedDeviceModelIdentifier: String = {
@@ -436,6 +444,17 @@ class DeviceInfo: HybridDeviceInfoSpec {
 
   public var isTablet: Bool {
     return UIDevice.current.userInterfaceIdiom == .pad
+  }
+
+  /// A foldable iPhone keeps the phone idiom when it is open, so only the size of its screen tells.
+  /// `UIScreen.main` is always the outer screen.
+  func getIsTabletSized() throws -> Bool {
+    let screen = (keyWindow?.screen ?? UIScreen.main).bounds
+    return isTablet || min(screen.width, screen.height) >= 600
+  }
+
+  func getFoldPosture() throws -> Promise<FoldPosture> {
+    return Promise.async { await currentFoldPosture() }
   }
 
   public var isEmulator: Bool {
@@ -1253,6 +1272,10 @@ class DeviceInfo: HybridDeviceInfoSpec {
     return listen(to: memoryPressureEvents, listener)
   }
 
+  func addFoldPostureListener(listener: @escaping (FoldPosture) -> Void) throws -> () -> Void {
+    return listen(to: foldPostureEvents, listener)
+  }
+
   func dispose() {
     powerEvents.removeAll()
     chargingStateEvents.removeAll()
@@ -1262,6 +1285,7 @@ class DeviceInfo: HybridDeviceInfoSpec {
     locationEnabledEvents.removeAll()
     thermalStateEvents.removeAll()
     memoryPressureEvents.removeAll()
+    foldPostureEvents.removeAll()
   }
 
   /// The returned closure keeps this instance alive, so the subscription lasts as long as JS can end it.

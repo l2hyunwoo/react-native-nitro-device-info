@@ -28,6 +28,7 @@ const CATEGORY_KEYWORDS: Record<string, ApiCategory> = {
   pinorfingerprint: 'device-capabilities',
   hardwarekeystore: 'device-capabilities',
   lowram: 'device-capabilities',
+  fold: 'device-capabilities',
 
   // Display & Screen
   notch: 'display-screen',

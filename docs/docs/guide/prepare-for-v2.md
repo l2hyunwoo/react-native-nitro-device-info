@@ -39,6 +39,8 @@ if (battery != null && battery >= 0) {
 
 Read `device` on Android if you need the current `model` value.
 
+`isTablet` keeps its value. It tells the type of the device. On a foldable, `getIsTabletSized()` is also `true` while the device is open to the size of a tablet. It does not follow split screen, so read the size of the app window from `useWindowDimensions()`.
+
 ## Development warnings
 
 A development build warns once per API when you read a value that 2.x changes. Release builds do not warn. These reads do not warn either:

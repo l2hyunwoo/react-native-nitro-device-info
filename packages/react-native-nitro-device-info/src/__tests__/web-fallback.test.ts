@@ -46,6 +46,16 @@ describe('web fallback: DeviceInfo.web', () => {
     expect(listener).not.toHaveBeenCalled();
   });
 
+  it('is never a foldable or a tablet', async () => {
+    await expect(webDeviceInfo.getFoldPosture()).resolves.toBe('unknown');
+    expect(webDeviceInfo.getIsTabletSized()).toBe(false);
+    const listener = jest.fn();
+    const unsubscribe = webDeviceInfo.addFoldPostureListener(listener);
+    unsubscribe();
+    unsubscribe();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
   it('has no charging, display, or chip information', () => {
     expect(webDeviceInfo.getChargingState()).toEqual({
       status: 'unknown',
