@@ -55,7 +55,7 @@ English pages keep their existing URLs. Korean pages use `/ko/` and the built-in
 4. Run `yarn build`, then `yarn preview`.
 5. Check changed routes, heading links, both directions of language switching, search results, and examples.
 
-This site follows `v2`; installed releases can differ. Keep property access, synchronous methods, Promise methods, and `/compat` imports distinct. Do not maintain a second copy of the full TypeScript interface in Markdown.
+The website shows the docs of the versions on npm, so a merged change appears after the next release. Keep property access, synchronous methods, Promise methods, and `/compat` imports distinct. Do not maintain a second copy of the full TypeScript interface in Markdown.
 
 `yarn build` also writes page Markdown, `llms.txt`, and `llms-full.txt` for each language. It then checks translations, links, heading anchors, and images.
 
@@ -74,4 +74,4 @@ Its documentation is a release snapshot, not a live fetch from this website. A d
 
 The workflows are `.github/workflows/docs-validation.yml` and `.github/workflows/docs-deploy.yml`. They install with `yarn install --immutable`, build the site, and use `docs/doc_build/`.
 
-A merge to `v2` starts the deployment workflow on `main`, which publishes this site under `/next/`. For a failed deployment, inspect the GitHub Actions logs before changing dependencies or rebuilding locally.
+A merge does not publish the site. When npm accepts a version from `v2`, the release workflow starts the deployment workflow on `main`, which publishes the docs of that version under `/next/`. To publish a docs fix before the next release, follow [Publishing the site](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/docs/README.md#publishing-the-site) on `main`. For a failed deployment, inspect the GitHub Actions logs before changing dependencies or rebuilding locally.
