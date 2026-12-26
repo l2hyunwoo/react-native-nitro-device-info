@@ -3,11 +3,9 @@
   --accent: #1c5f85;
   --accent-strong: #154b6a;
   --accent-soft: #dcebf4;
-  --accent-detail: #d9ab35;
 }
 .dark {
   --accent: #7fc4ea;
   --accent-strong: #a9daf5;
   --accent-soft: #123449;
-  --accent-detail: #d9ab35;
 }

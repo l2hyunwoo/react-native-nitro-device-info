@@ -3,7 +3,7 @@ translationOf: index.md
 layout: home
 title: React Native 기기 정보 라이브러리
 home:
-  title: React Native에서 기기 정보 읽기
+  title: "Nitro Modules로\n읽는 기기 정보 ⚡️"
   lead: 기기, 배터리, 네트워크, 앱 정보를 속성, 메서드, 훅으로 읽습니다. iOS, Android, tvOS, Mac Catalyst에서 동작하고 웹에서는 대체값을 반환합니다.
   install: npm install react-native-nitro-device-info react-native-nitro-modules
   mascot: { width: 334, height: 900 }

@@ -2,7 +2,7 @@
 layout: home
 title: Device information for React Native
 home:
-  title: Read device information in React Native
+  title: "Device Info at the\nSpeed of Nitro ⚡️"
   lead: Properties, methods, and hooks for device, battery, network, and app information. Runs on iOS, Android, tvOS, and Mac Catalyst, with fallback values on the web.
   install: npm install react-native-nitro-device-info react-native-nitro-modules
   mascot: { width: 334, height: 900 }

@@ -1,14 +1,18 @@
-import { slug } from 'github-slugger';
 import { defineConfig, type DefaultTheme, type HeadConfig } from 'vitepress';
 import { generateLlmDocs } from '../scripts/llms.mjs';
 import {
+  anchor,
+  content,
   description,
   editPattern,
   groups,
   name,
   nav,
+  output,
+  prerelease,
   repository,
   siteUrl,
+  versions,
 } from './site.mts';
 
 const base = new URL(siteUrl).pathname;
@@ -27,6 +31,18 @@ function theme(korean: boolean): DefaultTheme.Config {
         link: prefix + nav.reference,
         activeMatch: `^${prefix}${nav.reference}`,
       },
+      ...(versions.length > 1
+        ? [
+            {
+              text: versions.find(({ url }) => url === siteUrl)!.name,
+              items: versions.map((version) => ({
+                text: version.name,
+                link: korean ? `${version.url}ko/` : version.url,
+                target: '_self',
+              })),
+            },
+          ]
+        : []),
     ],
     sidebar: groups.map(([en, ko, pages]) => ({
       text: korean ? ko : en,
@@ -63,22 +79,25 @@ function theme(korean: boolean): DefaultTheme.Config {
 export default defineConfig({
   title: name,
   description: description.en,
-  srcDir: 'docs',
-  outDir: 'doc_build',
+  srcDir: content,
+  outDir: output,
   base,
   lastUpdated: true,
   sitemap: { hostname: siteUrl },
   head: [
     ['link', { rel: 'icon', type: 'image/png', href: `${base}mascot.png` }],
     ['meta', { property: 'og:image', content: `${siteUrl}mascot.png` }],
+    // Search results must lead to the stable docs.
+    ...(prerelease
+      ? [['meta', { name: 'robots', content: 'noindex' }] as HeadConfig]
+      : []),
   ],
   markdown: {
     theme: {
       light: 'github-light-high-contrast',
       dark: 'github-dark-high-contrast',
     },
-    // Keeps the heading anchors that existing links to this site use.
-    anchor: { slugify: (text: string) => slug(text) },
+    anchor,
   },
   transformHead({ pageData }) {
     const file = pageData.relativePath;

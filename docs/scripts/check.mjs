@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { siteUrl } from '../.vitepress/site.mts';
+import { output, siteUrl } from '../.vitepress/site.mts';
 
-const out = resolve(import.meta.dirname, '../doc_build');
+const out = resolve(import.meta.dirname, '..', output);
 const files = (await readdir(out, { recursive: true })).map((file) =>
   file.replaceAll('\\', '/')
 );

@@ -1,9 +1,19 @@
+import { slug } from 'github-slugger';
+
 // Site-specific values. Everything else in .vitepress is shared by the Nitro library sites.
 export const name = 'Nitro Device Info';
 export const repository =
   'https://github.com/l2hyunwoo/react-native-nitro-device-info';
 export const siteUrl =
   'https://l2hyunwoo.github.io/react-native-nitro-device-info/';
+/** Folders, relative to this project. */
+export const content = 'docs';
+export const output = 'doc_build';
+/** Keeps the heading anchors that existing links to this site use. */
+export const anchor = { slugify: (text: string) => slug(text) };
+/** True on the branch that builds the docs for the next major version. */
+export const prerelease = false;
+export const versions = [{ name: '1.x', url: siteUrl }];
 export const editPattern = `${repository}/edit/main/docs/docs/:path`;
 export const description = {
   en: 'Read device, battery, network, and app information in React Native with Nitro Modules.',

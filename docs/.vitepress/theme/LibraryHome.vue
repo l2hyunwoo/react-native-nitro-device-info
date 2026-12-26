@@ -5,6 +5,8 @@ import { computed } from 'vue';
 const { frontmatter, lang, site } = useData();
 const korean = computed(() => lang.value === 'ko');
 const home = computed(() => frontmatter.value.home);
+const page = (link) =>
+  withBase(link.replace(/^([^#]*[^/#])(#|$)/, '$1.html$2'));
 
 const libraries = [
   {
@@ -58,7 +60,7 @@ const siblings = computed(() =>
               v-for="(action, index) in home.actions"
               :key="action.link"
               :class="index === 0 ? 'home-primary' : 'home-secondary'"
-              :href="withBase(action.link)"
+              :href="page(action.link)"
               >{{ action.text }}</a
             >
           </div>
@@ -80,7 +82,7 @@ const siblings = computed(() =>
       <h2>{{ home.tasksTitle }}</h2>
       <ul class="home-tasks">
         <li v-for="task in home.tasks" :key="task.link">
-          <a :href="withBase(task.link)">{{ task.text }}</a>
+          <a :href="page(task.link)">{{ task.text }}</a>
           <p>{{ task.details }}</p>
         </li>
       </ul>
