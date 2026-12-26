@@ -119,6 +119,8 @@ const hasHms = DeviceInfoModule.getHasHms();
 
 **Platform**: Android (Huawei devices) only
 
+From Android 11, an app that targets API 30 or higher cannot find most other apps unless its manifest declares them. The library declares the packages that it checks, and the build adds them to your app's merged manifest as `<queries>`. You do not need to add anything.
+
 ### `hasSystemFeature(feature: string): boolean`
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
