@@ -381,6 +381,10 @@ jobs:
         working-directory: example/showcase/android
         run: ./gradlew :react-native-nitro-device-info:ktlintCheck --no-daemon
 
+      - name: Run Kotlin unit tests
+        working-directory: example/showcase/android
+        run: ./gradlew :react-native-nitro-device-info:testDebugUnitTest --no-daemon
+
       - name: Build Android app
         working-directory: example/showcase/android
         run: ./gradlew :app:assembleDebug --no-daemon
