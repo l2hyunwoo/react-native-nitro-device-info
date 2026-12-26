@@ -87,7 +87,7 @@ interface HeadphonesState {
 
 ### ThermalState {#thermalstate}
 
-기기의 발열 상태입니다. 값의 의미는 [`getThermalState()`](./device-info.md#getthermalstate-thermalstate)를 참고하세요.
+기기의 발열 상태입니다. 값의 의미는 [`getThermalState()`](./system.md#getthermalstate-thermalstate)를 참고하세요.
 
 ```typescript
 type ThermalState = 'nominal' | 'fair' | 'serious' | 'critical' | 'unknown';
@@ -95,7 +95,7 @@ type ThermalState = 'nominal' | 'fair' | 'serious' | 'critical' | 'unknown';
 
 ### MemoryPressureLevel {#memorypressurelevel}
 
-시스템이 메모리를 비우라고 요청하는 단계입니다. [`addMemoryPressureListener()`](./device-info.md#addmemorypressurelistener)의 리스너가 받습니다.
+시스템이 메모리를 비우라고 요청하는 단계입니다. [`addMemoryPressureListener()`](./events.md#addmemorypressurelistener)의 리스너가 받습니다.
 
 ```typescript
 type MemoryPressureLevel = 'moderate' | 'critical';
@@ -103,7 +103,7 @@ type MemoryPressureLevel = 'moderate' | 'critical';
 
 ### FoldPosture {#foldposture}
 
-폴더블 기기가 얼마나 펼쳐져 있는지 나타냅니다. 값의 뜻은 [`getFoldPosture()`](./device-info.md#getfoldposture-promisefoldposture)를 참고하세요.
+폴더블 기기가 얼마나 펼쳐져 있는지 나타냅니다. 값의 뜻은 [`getFoldPosture()`](./device.md#getfoldposture-promisefoldposture)를 참고하세요.
 
 ```typescript
 type FoldPosture = 'closed' | 'halfOpen' | 'open' | 'unknown';
@@ -111,7 +111,7 @@ type FoldPosture = 'closed' | 'halfOpen' | 'open' | 'unknown';
 
 ### ChargingState {#chargingstate}
 
-배터리가 무엇을 하는지와 전원이 어디에서 오는지 나타냅니다. 각 값은 [`getChargingState()`](./device-info.md#getchargingstate)를 참고하세요.
+배터리가 무엇을 하는지와 전원이 어디에서 오는지 나타냅니다. 각 값은 [`getChargingState()`](./system.md#getchargingstate)를 참고하세요.
 
 ```typescript
 type ChargingStatus = 'charging' | 'notCharging' | 'full' | 'discharging' | 'unknown';
@@ -162,7 +162,7 @@ switch (powerState.batteryState) {
 
 ### InstallEnvironment {#installenvironment}
 
-실행 중인 앱이 설치된 방법입니다. 값의 의미는 [`getInstallEnvironment()`](./device-info.md#getinstallenvironment-promiseinstallenvironment)를 참고하세요.
+실행 중인 앱이 설치된 방법입니다. 값의 의미는 [`getInstallEnvironment()`](./application.md#getinstallenvironment-promiseinstallenvironment)를 참고하세요.
 
 ```typescript
 type InstallEnvironment =

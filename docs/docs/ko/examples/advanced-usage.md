@@ -183,10 +183,10 @@ async function fetchAllNetworkInfo() {
 ```typescript
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
-// Prefer synchronous cached variants for better performance
-function getNetworkInfoFast() {
+// These variants return cached values. A refresh queries the OS.
+function getCachedNetworkInfo() {
   return {
-    // 5-second cache, instant access
+    // 5-second cache
     ipAddress: DeviceInfoModule.getIpAddressSync(),
     macAddress: DeviceInfoModule.getMacAddressSync(),
     carrier: DeviceInfoModule.getCarrierSync(),
@@ -269,7 +269,7 @@ type DeviceInfo = {
 export function useDeviceInfo(): DeviceInfo {
   const [ipAddress, setIpAddress] = useState<string | undefined>();
 
-  // Sync values - instant access
+  // Synchronous values
   const deviceId = DeviceInfoModule.deviceId;
   const brand = DeviceInfoModule.brand;
   const model = DeviceInfoModule.model;

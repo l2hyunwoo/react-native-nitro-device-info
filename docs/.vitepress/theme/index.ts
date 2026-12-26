@@ -6,7 +6,17 @@ import './site.css';
 
 export default {
   extends: DefaultTheme,
-  enhanceApp({ app }) {
+  async enhanceApp({ app }) {
     app.component('LibraryHome', LibraryHome);
+    // Links to a heading on the former single API page open the page that has it now.
+    if (!import.meta.env.SSR && location.hash) {
+      const match = location.pathname.match(/^(.*\/api\/)device-info(\.html)?$/);
+      if (match) {
+        const { data } = await import('./moved.data.mts');
+        const id = decodeURIComponent(location.hash.slice(1));
+        if (Object.hasOwn(data, id))
+          location.replace(`${match[1]}${data[id]}.html#${id}`);
+      }
+    }
   },
 } satisfies Theme;

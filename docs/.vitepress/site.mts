@@ -54,6 +54,12 @@ export const groups: readonly Group[] = [
     [
       ['Overview', '개요', 'api/'],
       ['DeviceInfoModule', 'DeviceInfoModule', 'api/device-info'],
+      ['Device and display', '기기와 화면', 'api/device'],
+      ['System, battery, and CPU', '시스템, 배터리, CPU', 'api/system'],
+      ['Network, carrier, audio, and location', '네트워크, 통신사, 오디오, 위치', 'api/connectivity'],
+      ['App and installation', '앱과 설치', 'api/application'],
+      ['Event listeners', '이벤트 리스너', 'api/events'],
+      ['Android, iOS, and legacy', 'Android, iOS, 레거시', 'api/platform-specific'],
       ['Hooks', 'React 훅', 'api/hooks'],
       ['Types', '타입', 'api/types'],
       ['Platform support', '플랫폼 지원', 'api/platform-support'],

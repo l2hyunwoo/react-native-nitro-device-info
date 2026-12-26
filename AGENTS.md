@@ -28,7 +28,7 @@
 
 ## Purpose
 
-Monorepo for `react-native-nitro-device-info` (version in the library package.json), a high-performance React Native library providing 80+ device information properties through Nitro's zero-overhead JSI bindings. Implements native code in Swift (iOS) and Kotlin (Android).
+Monorepo for `react-native-nitro-device-info` (version in the library package.json), a React Native library providing 80+ device information properties through Nitro's zero-overhead JSI bindings. Implements native code in Swift (iOS) and Kotlin (Android).
 
 ## Key Files
 
@@ -41,7 +41,7 @@ Monorepo for `react-native-nitro-device-info` (version in the library package.js
 | `tsconfig.json` | Root TypeScript configuration |
 | `README.md` | Main project documentation |
 | `CONTRIBUTING.md` | Development workflow and guidelines |
-| `docs/docs/api/device-info.md` | Native API reference; signatures are defined in `packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts` |
+| `docs/docs/api/device-info.md` | Lists the native API reference pages; signatures are defined in `packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts` |
 
 ## Subdirectories
 
@@ -80,7 +80,7 @@ A fresh worktree needs its own `yarn install` (node-modules linker) before `yarn
 ### Working In This Directory
 
 **Architecture Overview**:
-1. This is a **Nitro Module** - uses JSI for zero-overhead native communication
+1. This is a **Nitro Module** - JavaScript calls native code through JSI
 2. API surface defined in `packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts`
 3. Native: `ios/DeviceInfo.swift` (iOS) and `android/.../DeviceInfo.kt` (Android)
 4. **Nitrogen codegen**: Always run `yarn nitrogen` after modifying `.nitro.ts` files

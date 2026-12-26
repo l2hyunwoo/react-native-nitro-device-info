@@ -7,6 +7,7 @@
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "types": ["vitepress/client"],
     "allowImportingTsExtensions": true
   },
   "include": [".vitepress/*.mts", ".vitepress/theme/*.ts"]
