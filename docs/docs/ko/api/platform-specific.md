@@ -123,6 +123,8 @@ const hasHms = DeviceInfoModule.getHasHms();
 
 **플랫폼**: Android(Huawei 기기) 전용
 
+Android 11부터 앱은 매니페스트에 선언한 패키지만 찾을 수 있습니다. 라이브러리가 확인하는 패키지를 직접 선언하며, 빌드할 때 앱의 병합 매니페스트에 `<queries>`로 추가됩니다. 앱에서 따로 추가할 것은 없습니다.
+
 ### `hasSystemFeature(feature: string): boolean` {#hassystemfeaturefeature-string-boolean}
 
 <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
