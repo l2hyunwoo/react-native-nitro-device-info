@@ -84,6 +84,10 @@ describe('Core Device Properties', () => {
     // On iPad simulator, should be true
     // Just verify it's a boolean
   });
+
+  test('isiOSAppOnMac is false on simulators and emulators', () => {
+    expect(DeviceInfoModule.isiOSAppOnMac).toBe(false);
+  });
 });
 
 describe('Tier 1 Identifiers', () => {

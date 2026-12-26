@@ -84,4 +84,4 @@ MCP 서버는 빌드 중 별도의 문서 스냅샷을 포함합니다. 사이�
 
 `docs/**`를 바꾸는 PR에서는 문서 검증 워크플로가 실행되어 사이트를 빌드하고 검토용 산출물을 업로드합니다.
 
-`v2`에 병합하면 `main`의 배포 워크플로가 시작되고, 이 사이트가 `/next/`에 배포됩니다. 배포에 실패하면 [Actions 로그](https://github.com/l2hyunwoo/react-native-nitro-device-info/actions)와 GitHub Pages 설정을 확인하세요.
+병합만으로는 사이트가 공개되지 않습니다. npm 배포가 성공하면 그 버전의 문서가 공개됩니다. 문서 수정을 먼저 공개하려면 [사이트 공개](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/docs/README-ko.md#사이트-공개)를 따르세요. 배포에 실패하면 [Actions 로그](https://github.com/l2hyunwoo/react-native-nitro-device-info/actions)와 GitHub Pages 설정을 확인하세요.

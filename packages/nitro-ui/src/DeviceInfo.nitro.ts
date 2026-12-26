@@ -357,6 +357,17 @@ export declare class DeviceInfo extends HybridObject {
   readonly isEmulator: boolean;
 
   /**
+   * Check if this is an iPhone or iPad app that runs on a Mac with Apple silicon
+   *
+   * Apple calls this "Designed for iPad" or "Designed for iPhone". `deviceType` still
+   * reports the iPhone or iPad that the app sees, so use this property to detect the Mac.
+   *
+   * @returns true only for an unmodified iOS app on a Mac. Mac Catalyst apps return false
+   * @platform iOS (returns false on other platforms)
+   */
+  readonly isiOSAppOnMac: boolean;
+
+  /**
    * Get estimated device year class based on hardware specifications
    *
    * Returns an estimated "year class" representing when this device's

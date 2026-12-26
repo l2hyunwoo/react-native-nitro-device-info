@@ -63,6 +63,7 @@ import { DeviceInfoModule, createDeviceInfo } from '@nitro-device-info/react-nat
 - 발열 상태(`"unknown"`)와 thermal headroom
 - 주사율, 배터리 사이클 수, 미디어 성능 등급, 칩 정보, WebView 버전, 개발자 옵션
 - 폴더블 자세(`"unknown"`)와 `getIsTabletSized()`(`false`)
+- `isiOSAppOnMac`(`false`)
 - 헤드폰, 위치, 노치, Dynamic Island 검사
 - 비행기 모드: 브라우저에서 상태를 판단할 수 없으므로 `getIsAirplaneMode()`는 `undefined`
 - 무결성 검사: `isDeviceCompromised()`는 `false`

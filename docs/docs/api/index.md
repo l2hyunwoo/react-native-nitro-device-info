@@ -55,8 +55,8 @@ These members belong to `DeviceInfoModule`. Parentheses identify methods; entrie
 | --- | --- | --- |
 | Identify the model and OS | `deviceId`, `model`, `systemVersion`, `deviceType` | [Core Device Information](/api/device#core-device-information-9-apis) |
 | Read identifiers | `uniqueId`, `manufacturer`, `deviceName` | [Core Device Information](/api/device#core-device-information-9-apis) |
-| Check hardware | `isTablet`, `isEmulator`, `isCameraPresent`, `isPinOrFingerprintSet` | [Device Capabilities](/api/device#device-capabilities-9-apis) |
-| Support foldables | `getFoldPosture()`, `getIsTabletSized()` | [Device Capabilities](/api/device#device-capabilities-9-apis) |
+| Check hardware | `isTablet`, `isEmulator`, `isiOSAppOnMac`, `isCameraPresent`, `isPinOrFingerprintSet` | [Device Capabilities](/api/device#device-capabilities-10-apis) |
+| Support foldables | `getFoldPosture()`, `getIsTabletSized()` | [Device Capabilities](/api/device#device-capabilities-10-apis) |
 | Read display information | `getHasNotch()`, `getHasDynamicIsland()`, `getIsLandscape()`, `getBrightness()`, `getRefreshRate()` | [Display & Screen](/api/device#display--screen-9-apis) |
 | Read memory and storage | `totalMemory`, `getUsedMemory()`, `totalDiskCapacity`, `getFreeDiskStorage()` | [System Resources](/api/system#system-resources-10-apis) |
 | Check heat and memory | `getThermalState()`, `getThermalHeadroom()`, `getAvailableMemory()` | [System Resources](/api/system#system-resources-10-apis) |

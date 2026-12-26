@@ -79,6 +79,7 @@ than throwing.
 - Thermal state (`"unknown"`) and thermal headroom
 - Refresh rate, battery cycle count, media performance class, chip, WebView version, and developer options
 - Fold posture (`"unknown"`) and `getIsTabletSized()` (`false`)
+- `isiOSAppOnMac` (`false`)
 - Headphone, location, notch, and Dynamic Island checks
 - Airplane mode: `getIsAirplaneMode()` returns `undefined`; browsers cannot determine this state
 - Integrity checks — `isDeviceCompromised()` returns `false`

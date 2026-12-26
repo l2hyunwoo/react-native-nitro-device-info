@@ -321,6 +321,8 @@ class DeviceInfo : HybridDeviceInfoSpec() {
             )
         }
 
+    override val isiOSAppOnMac: Boolean = false
+
     override val isCameraPresent: Boolean
         get() = packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
 

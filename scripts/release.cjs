@@ -41,6 +41,8 @@ const sharedPackages = packages.filter((entry) => entry.shared);
 const prerelease = (version) => version.includes('-');
 const distTag = (version) => (prerelease(version) ? 'next' : 'latest');
 
+const docsPackage = '@nitro-device-info/react-native';
+
 function run(command, args, options = {}) {
   return execFileSync(command, args, {
     encoding: 'utf8',
@@ -425,6 +427,9 @@ async function publish(
         { cwd: root, env: { ...env, GH_TOKEN: env.RELEASE_TAG_TOKEN } }
       );
     }
+    // npm and the tag are enough to publish the docs, even if a later step fails.
+    if (pkg.name === docsPackage && env.GITHUB_OUTPUT)
+      fs.appendFileSync(env.GITHUB_OUTPUT, `docs_version=${pkg.version}\n`);
     if (!releases.has(tag)) {
       runner('gh', releaseArgs(root, pkg), { cwd: root, stdio: 'inherit' });
     }
