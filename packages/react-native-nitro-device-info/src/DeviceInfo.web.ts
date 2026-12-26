@@ -216,6 +216,7 @@ const webDeviceInfo: DeviceInfo = {
   getIsTabletSized: () => false,
   getFoldPosture: () => Promise.resolve('unknown'),
   isEmulator: false,
+  isiOSAppOnMac: false,
   deviceYearClass: -1,
   isCameraPresent: false,
   isPinOrFingerprintSet: false,

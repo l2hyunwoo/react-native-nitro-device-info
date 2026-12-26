@@ -124,6 +124,7 @@ const MEMBERS: Record<Member, readonly unknown[] | null> = {
   isPinOrFingerprintSet: null,
   isSideLoadingEnabled: [],
   isTablet: null,
+  isiOSAppOnMac: null,
   isTabletMode: null,
   lastUpdateTimeSync: null,
   manufacturer: null,

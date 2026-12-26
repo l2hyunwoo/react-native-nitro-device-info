@@ -53,6 +53,7 @@ Android reports level `0` for a TV without a battery. `getBatteryLevel()` is the
 | `getIsTabletSized` | ✅ | ✅ | ✅ | Mac Catalyst: Returns true, because UIKit uses the iPad idiom by default. |
 | `getFoldPosture` | ✅ | `"unknown"` | `"unknown"` | iOS: Needs iOS 27.1+. |
 | `isEmulator` | ✅ | ✅ | ✅ |  |
+| `isiOSAppOnMac` | ✅ | `false` | `false` |  |
 | `deviceYearClass` | ✅ | ✅ | ✅ |  |
 | `isCameraPresent` | ✅ | ✅ | ✅ | tvOS: Continuity Camera on tvOS 17+. |
 | `isPinOrFingerprintSet` | ✅ | ✅ | `false` | tvOS: No LocalAuthentication. |

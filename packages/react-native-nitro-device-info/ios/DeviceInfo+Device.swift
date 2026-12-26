@@ -73,6 +73,10 @@ extension DeviceInfo {
     #endif
   }
 
+  var isiOSAppOnMac: Bool {
+    return ProcessInfo.processInfo.isiOSAppOnMac
+  }
+
   var deviceYearClass: Double {
     return cachedDeviceYearClass
   }
