@@ -55,7 +55,7 @@ docs/
 4. `yarn build`, `yarn preview`를 실행하세요.
 5. 경로, 제목 링크, 언어 전환, 검색 결과, 예제를 확인하세요.
 
-웹사이트는 `main`을 따르며 설치한 릴리스와 다를 수 있습니다. 네이티브 속성·동기 메서드·Promise 메서드와 `/compat`에서 import하는 API를 구별하세요. 전체 TypeScript 인터페이스를 Markdown에 중복 관리하지 마세요.
+이 사이트는 `v2`를 따르며 설치한 릴리스와 다를 수 있습니다. 네이티브 속성·동기 메서드·Promise 메서드와 `/compat`에서 import하는 API를 구별하세요. 전체 TypeScript 인터페이스를 Markdown에 중복 관리하지 마세요.
 
 `yarn build`는 페이지 Markdown, `llms.txt`, `llms-full.txt`도 언어별로 만들고 번역, 링크, 제목 앵커, 이미지를 검사합니다.
 
@@ -74,4 +74,4 @@ MCP 문서는 릴리스 시점의 스냅샷이며 웹사이트를 실시간으�
 
 워크플로는 `.github/workflows/docs-validation.yml`과 `.github/workflows/docs-deploy.yml`입니다. `yarn install --immutable`로 설치한 뒤 사이트를 빌드하고 `docs/doc_build/`를 사용합니다.
 
-`main`에 문서 변경을 병합하면 배포합니다. 실패하면 의존성을 바꾸거나 로컬 재빌드를 하기 전에 GitHub Actions 로그를 확인하세요.
+`v2`에 병합하면 `main`의 배포 워크플로가 시작되고, 이 사이트가 `/next/`에 배포됩니다. 실패하면 의존성을 바꾸거나 로컬 재빌드를 하기 전에 GitHub Actions 로그를 확인하세요.

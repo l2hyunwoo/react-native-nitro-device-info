@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-/** Removes frontmatter and site-only markup, and makes root links absolute. Code stays unchanged. */
-export function markdownForAi(source, siteUrl) {
+/** Removes frontmatter and site-only markup, and makes site links absolute. Code stays unchanged. */
+export function markdownForAi(source, siteUrl, page) {
   const text = source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
   return text
     .split(/(^```[\s\S]*?^```$)/m)
@@ -19,11 +19,15 @@ export function markdownForAi(source, siteUrl) {
             .replace(/^::: *$/gm, '')
             .replace(/ \{#[\w-]+\}$/gm, '')
             .replace(
-              /\]\(\/([^)#\s]*)(#[^)\s]*)?\)/g,
+              /\]\((?![a-z]+:)([^)#\s]*)(#[^)\s]*)?\)/g,
               (_match, path, hash = '') => {
-                const file =
-                  !path || path.endsWith('/') ? `${path}index` : path;
-                return `](${siteUrl}${file}.md${hash})`;
+                const root = new URL(siteUrl);
+                const url = path.startsWith('/')
+                  ? new URL(path.slice(1), root)
+                  : new URL(path || page, new URL(path ? page : '', root));
+                if (url.pathname.endsWith('/')) url.pathname += 'index';
+                if (!/\.\w+$/.test(url.pathname)) url.pathname += '.md';
+                return `](${url.href}${hash})`;
               }
             )
     )
@@ -48,7 +52,8 @@ export async function generateLlmDocs(
         listed.push(file);
         const body = markdownForAi(
           await readFile(join(config.srcDir, file), 'utf8'),
-          siteUrl
+          siteUrl,
+          file
         );
         const destination = join(config.outDir, file);
         await mkdir(dirname(destination), { recursive: true });

@@ -17,7 +17,7 @@ For AI-assisted changes, specify these details:
 
 Use `get_api` for the exact signature, then `search_docs` for setup and platform caveats. A search result can contain only part of a page.
 
-The website also provides [llms.txt](https://l2hyunwoo.github.io/react-native-nitro-device-info/llms.txt) and [llms-full.txt](https://l2hyunwoo.github.io/react-native-nitro-device-info/llms-full.txt). These follow the website build rather than an installed npm release.
+The website also provides [llms.txt](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/llms.txt) and [llms-full.txt](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/llms-full.txt). These follow the website build rather than an installed npm release.
 
 ## What is MCP?
 

@@ -24,12 +24,12 @@ function theme(korean: boolean): DefaultTheme.Config {
       {
         text: korean ? '문서' : 'Docs',
         link: prefix + nav.docs,
-        activeMatch: `^${prefix}(guide|examples)/`,
+        activeMatch: `^${prefix}(start|concepts|guides?|examples)/`,
       },
       {
         text: korean ? 'API 레퍼런스' : 'API reference',
         link: prefix + nav.reference,
-        activeMatch: `^${prefix}${nav.reference}`,
+        activeMatch: `^${prefix}${nav.reference.split('/')[0]}/`,
       },
       ...(versions.length > 1
         ? [

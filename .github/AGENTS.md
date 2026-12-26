@@ -13,7 +13,7 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
 | `workflows/ci.yml` | Main CI: lint, typecheck, build, build-ios, build-android, validate-package, mcp-server (path-based change detection) |
 | `workflows/release.yml` | Changesets version PRs on main push; manual dry run or verified archive publication for all public packages |
 | `RELEASING.md` / `RELEASING-ko.md` | Maintainer setup, publication, first integrity release, and recovery |
-| `workflows/docs-deploy.yml` | Docs deployment to GitHub Pages on push to main (`docs/**` path filter) |
+| `workflows/docs-deploy.yml` | Docs build. A push to v2 starts the deployment on main (`docs/**` path filter) |
 | `workflows/docs-validation.yml` | Docs build validation on PRs (`docs/**` path filter) |
 | `CODEOWNERS` | Default reviewer: @l2hyunwoo (all files) |
 | `ISSUE_TEMPLATE/bug_report.yml` | Bug report template (library version, environment info, repro steps, repro repo required) |
