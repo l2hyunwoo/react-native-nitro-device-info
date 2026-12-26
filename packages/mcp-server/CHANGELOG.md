@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.5
+
+### Patch Changes
+
+- 8b9cbe2: Update the bundled README and documentation pages.
+- 8b9cbe2: Split the bundled `DeviceInfoModule` reference into one page per topic and remove performance claims that had no measurement.
+
 ## 1.2.4
 
 ### Patch Changes
