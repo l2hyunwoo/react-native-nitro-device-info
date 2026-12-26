@@ -119,7 +119,7 @@ const hasHms = DeviceInfoModule.getHasHms();
 
 **Platform**: Android (Huawei devices) only
 
-From Android 11, an app can find only the packages that it declares. The library declares the packages that it checks, and the build adds them to your app's merged manifest as `<queries>`. You do not need to add anything.
+From Android 11, an app that targets API 30 or higher cannot find most other apps unless its manifest declares them. The library declares the packages that it checks, and the build adds them to your app's merged manifest as `<queries>`. You do not need to add anything.
 
 ### `hasSystemFeature(feature: string): boolean`
 
