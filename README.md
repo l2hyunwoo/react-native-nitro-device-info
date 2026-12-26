@@ -83,6 +83,7 @@ The next major version changes what some APIs return when there is no value. See
 ## Use the docs with AI tools
 
 - [llms.txt](https://l2hyunwoo.github.io/react-native-nitro-device-info/llms.txt) and [llms-full.txt](https://l2hyunwoo.github.io/react-native-nitro-device-info/llms-full.txt)
+- [Skill for coding agents](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/getting-started#coding-agents): `npx skills sync`
 - [MCP server](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/mcp-integration): `npx @react-native-nitro-device-info/mcp-server init`
 
 ## Contributing

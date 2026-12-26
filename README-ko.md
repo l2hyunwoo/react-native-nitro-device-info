@@ -83,6 +83,7 @@ npx react-native-nitro-device-info migrate --expo
 ## AI 도구에서 문서 사용하기
 
 - [llms.txt](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/llms.txt), [llms-full.txt](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/llms-full.txt)
+- [코딩 에이전트용 스킬](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/guide/getting-started#coding-agents): `npx skills sync`
 - [MCP 서버](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/guide/mcp-integration): `npx @react-native-nitro-device-info/mcp-server init`
 
 ## 기여하기

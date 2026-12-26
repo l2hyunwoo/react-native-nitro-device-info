@@ -67,7 +67,15 @@ npm uninstall react-native-device-info
 
 호환 계층은 **RNDI 15.x API**를 대상으로 합니다. 이 라이브러리에 네이티브 대응 기능이 없는 일부 API는 fallback 값을 반환합니다. 아래 [호환 계층 주의 사항](#compat-layer-caveats)을 확인하세요. 앱에서 이 API를 쓰지 않으면 전환이 완료됩니다.
 
-호출 코드를 바꾸거나 `await`를 추가·제거할 필요가 없습니다.
+codemod는 마지막에 값이 달라지는 호출을 보여 줍니다. 목록을 다시 보거나 옮기기 전에 확인하려면 다음을 실행하세요.
+
+```bash
+npx react-native-nitro-device-info check
+```
+
+`check`는 파일을 읽기만 합니다. `getUniqueId`, `getInstanceId`, `getAppSetId`, `getUserAgentSync`, `getInstallReferrerSync` 호출마다 파일, 줄, 고칠 방법을 출력합니다. 도구에서 쓰려면 `--json`을 붙이세요. 종료 코드는 오류가 있으면 1, 검사를 끝내지 못하면 2입니다. `info`는 모듈 전체를 다른 코드에 넘기는 곳입니다. 그 뒤의 호출은 검사가 볼 수 없습니다. `build`, `dist`, 심볼릭 링크는 열지 않습니다.
+
+목록이 비어 있고 앱이 자체 모듈에서 이 함수들을 다시 내보내지 않으면, 호출 코드를 바꾸거나 `await`를 추가·제거할 필요가 없습니다.
 
 ## 호환 계층 주의 사항 {#compat-layer-caveats}
 
