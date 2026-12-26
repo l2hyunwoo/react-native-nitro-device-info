@@ -198,7 +198,9 @@ describe('the list of APIs that 2.x changes', () => {
     const changes = JSON.parse(
       fs.readFileSync(path.join(root, 'scripts/public-api-changes.json'), 'utf8')
     );
-    const members = Object.keys(changes).flatMap(
+    // An entry without a base is new in 2.x, so 1.x code cannot use it.
+    const changed = Object.keys(changes).filter((key) => 'base' in changes[key]);
+    const members = changed.flatMap(
       (key) => key.match(/^\. > (?:DeviceInfo|PowerState) > .* > (\w+)$/)?.[1] ?? []
     );
     // getPowerState changes through its return type, the model values only at run time.
