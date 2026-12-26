@@ -7,6 +7,7 @@ import PackageDescription
 let iosSources: [String] = [
   "ios/DeviceInfo.swift",
   "ios/EventSource.swift",
+  "ios/FoldPostureEvents.swift",
   "ios/InstallEnvironmentResolver.swift",
 ]
 

@@ -63,6 +63,22 @@ export const PROPERTY_CONFIGS: Omit<DeviceProperty, 'value' | 'errorState'>[] = 
     isSync: true,
   },
   {
+    key: 'getIsTabletSized',
+    label: 'Is Tablet Sized',
+    category: PropertyCategory.DEVICE_CAPABILITIES,
+    type: PropertyType.BOOLEAN,
+    platform: PlatformAvailability.ALL,
+    isSync: true,
+  },
+  {
+    key: 'getFoldPosture',
+    label: 'Fold Posture',
+    category: PropertyCategory.DEVICE_CAPABILITIES,
+    type: PropertyType.STRING,
+    platform: PlatformAvailability.ALL,
+    isSync: false,
+  },
+  {
     key: 'getHasNotch',
     label: 'Has Notch',
     category: PropertyCategory.DEVICE_CAPABILITIES,

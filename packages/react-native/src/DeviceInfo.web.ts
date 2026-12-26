@@ -212,6 +212,8 @@ const webDeviceInfo: DeviceInfo = {
 
   // Device capabilities
   isTablet: false,
+  getIsTabletSized: () => false,
+  getFoldPosture: () => Promise.resolve('unknown'),
   isEmulator: false,
   deviceYearClass: undefined,
   isCameraPresent: false,
@@ -371,6 +373,7 @@ const webDeviceInfo: DeviceInfo = {
   addLocationEnabledListener: neverChanges,
   addThermalStateListener: neverChanges,
   addMemoryPressureListener: neverChanges,
+  addFoldPostureListener: neverChanges,
 };
 
 /**

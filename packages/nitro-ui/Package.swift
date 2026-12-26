@@ -18,6 +18,7 @@ let cxxSettings: [CXXSetting] = [
 let iosSources: [String] = [
   "ios/DeviceInfo.swift",
   "ios/EventSource.swift",
+  "ios/FoldPostureEvents.swift",
   "ios/InstallEnvironmentResolver.swift",
 ]
 // Files, not the directory: a privacy manifest inside a source directory conflicts with its resource rule.
