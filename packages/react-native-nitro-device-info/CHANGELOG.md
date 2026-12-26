@@ -2,6 +2,31 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 1.11.0
+
+### Minor Changes
+
+- 4e3109d: Add charging details, refresh rate, chip, and WebView information.
+
+  - `getChargingState()` and `addChargingStateListener()` report the charging status, including `"notCharging"`, and the power source: AC, USB, wireless, or dock. iOS does not tell the kind of charger and reports `"external"`.
+  - `getRefreshRate()` and `addRefreshRateListener()` follow the refresh rate of the main display on Android. `getMaxRefreshRate()` also works on iOS.
+  - `getWebViewVersion()` returns the version of the Android WebView or of iOS WebKit.
+  - Android only: `getBatteryCycleCount()` (Android 14+), `mediaPerformanceClass`, `socManufacturer`, `socModel` (Android 12+), and `getIsDeveloperOptionsEnabled()`.
+
+- 9184f78: Add fold posture and a tablet check for foldables.
+
+  - `getFoldPosture()` and `addFoldPostureListener()` report whether a foldable is closed, half open, or open (iOS 27.1+ and Android).
+  - `getIsTabletSized()` is like `isTablet`, but is also `true` while a foldable is open to the size of a tablet. `isTablet` does not change.
+  - Android apps now include Jetpack Window. React Native 0.86 and above already includes the same version.
+
+- c1d6d68: Development builds warn once per API when you read a value that 2.x changes. Values, types, and release builds stay the same. See [Prepare for 2.x](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/prepare-for-v2).
+- 271e518: Add thermal state and memory pressure.
+
+  - `getThermalState()` and `addThermalStateListener()` report how hot the device is, with the same values on iOS and Android 10+.
+  - `getThermalHeadroom(forecastSeconds)` tells how close the device is to severe throttling (Android 11+, `-1` elsewhere).
+  - `getAvailableMemory()` returns available memory in bytes.
+  - `addMemoryPressureListener()` reports when the system asks the app to free memory. Since Android 14, the system does not ask apps on screen.
+
 ## 1.10.1
 
 ### Patch Changes
