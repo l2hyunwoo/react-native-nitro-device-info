@@ -79,6 +79,8 @@ The library package includes the English `guide/`, `api/`, and `examples/` pages
 
 `yarn docs:versions` compares the versions and peer ranges in the docs with `package.json`. CI runs it. Run `yarn docs:versions --write` to update them.
 
+The tables in `api/platform-support.md` come from `packages/react-native-nitro-device-info/platform-support.json`. After changing that file, run `yarn docs:platforms --write`. CI compares them.
+
 ## Deployment
 
 Pull requests that change `docs/**` run the documentation validation workflow. It builds the site and uploads an artifact for review.

@@ -7,7 +7,7 @@ npm install react-native-nitro-device-info react-native-nitro-modules
 ```
 
 Install iOS pods and rebuild your native app after installation. iOS needs CocoaPods; Swift Package Manager is [not supported in 1.x](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/getting-started#ios-configuration).
-This package supports iOS 15.1+ and Android API 24+. Your React Native and Nitro versions may require newer platforms.
+This package supports iOS 15.1+, tvOS 15.1+ (with `react-native-tvos`), and Android API 24+. Your React Native and Nitro versions may require newer platforms.
 
 See the [project README](https://github.com/l2hyunwoo/react-native-nitro-device-info#readme) for usage and migration examples.
 See the [API documentation](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/) for method signatures and platform support. The installed package includes the same English docs in `docs/`.
