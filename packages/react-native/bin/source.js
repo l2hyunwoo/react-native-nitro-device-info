@@ -171,7 +171,7 @@ const keyName = ({ computed, property, key = property }) =>
 
 /**
  * Follows names through the scopes of a file. `wholeNames` are exports that stand for
- * the module. A name that is assigned again has no known value.
+ * the module. The value of a name is unknown after it is assigned again.
  *
  * - `valueOf(node, ancestors)`: the exported name that an expression refers to, `ALL` for
  *   the module itself, or null.
@@ -191,8 +191,17 @@ function createResolver(ast, modules, wholeNames = ['default']) {
     const scope = ancestors.findLast((item) => scopes.get(item)?.has(name));
     return scope ? scopes.get(scope).get(name) : null;
   };
+  const knownBindingOf = (node, ancestors) => {
+    const binding = bindingOf(node, ancestors);
+    const change = binding?.change;
+    const isKnown =
+      !change ||
+      node.start < change.start ||
+      (node.start >= change.right.start && node.end <= change.right.end);
+    return isKnown ? binding : null;
+  };
   const definitionOf = (node, ancestors) =>
-    bindingOf(node, ancestors)?.definition ?? null;
+    knownBindingOf(node, ancestors)?.definition ?? null;
 
   /** `from` is the expression that is taken apart; `keys` are the keys that lead to `target`. */
   const bind = (scope, target, from = null, keys = []) => {
@@ -253,7 +262,7 @@ function createResolver(ast, modules, wholeNames = ['default']) {
         : null;
     }
     if (/^(JSX)?Identifier$/.test(node.type)) {
-      return valueOfBinding(bindingOf(node, ancestors));
+      return valueOfBinding(knownBindingOf(node, ancestors));
     }
     if (isMember(node)) {
       return valueOf(node.object, ancestors) === ALL
@@ -309,14 +318,12 @@ function createResolver(ast, modules, wholeNames = ['default']) {
   for (const { node, ancestors } of assignments) {
     const binding = bindingOf(node.left, ancestors);
     if (!binding) continue;
-    const from = binding.isUnset ? { node: node.right, ancestors } : null;
-    Object.assign(binding, {
-      value: null,
-      from,
-      keys: [],
-      definition: from,
-      isUnset: false,
-    });
+    if (binding.isUnset) {
+      const from = { node: node.right, ancestors };
+      Object.assign(binding, { from, definition: from, isUnset: false });
+    } else {
+      binding.change ??= node;
+    }
   }
   return { valueOf, bindingOf, definitionOf };
 }

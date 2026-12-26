@@ -130,7 +130,7 @@ describe('check CLI', () => {
   });
 
   it('forgets a name that is assigned again', () => {
-    const { found } = check({
+    const { status, found, errors } = check({
       'a.ts': [
         "import { getAppSetId } from 'react-native-device-info';",
         'const local = function getAppSetId(again) { return again && getAppSetId(false); };',
@@ -139,7 +139,28 @@ describe('check CLI', () => {
         'info.getInstanceId();',
       ].join('\n'),
     });
+    expect(status).toBe(0);
+    expect(errors).toEqual([]);
     expect(found).toEqual([]);
+  });
+
+  it('keeps the value that a name has before it is assigned again', () => {
+    const { found } = check({
+      'a.ts': [
+        "import DeviceInfo from 'react-native-device-info';",
+        'let info = DeviceInfo;',
+        'const read = info.getAppSetId;',
+        'info.getInstanceId();',
+        'info = other;',
+        'info.getUniqueId();',
+        'read();',
+      ].join('\n'),
+    });
+    expect(found).toEqual([
+      'a.ts:3 changed-value/getAppSetId',
+      'a.ts:4 changed-value/getInstanceId',
+      'a.ts:7 changed-value/getAppSetId',
+    ]);
   });
 
   it('only reads files', () => {
