@@ -82,7 +82,7 @@ Use a development build or EAS Build. Expo Go does not include this native modul
 
 ## Coding agents {#coding-agents}
 
-The package contains a [skill](https://agentskills.io) for the installed version: when to use the library, common mistakes, and how to migrate. Agents do not look inside `node_modules`, so link it into your project:
+Versions after 2.0.0-next.8 contain a `check` command and a [skill](https://agentskills.io) for coding agents. The skill matches the installed version: when to use the library, common mistakes, and how to migrate. Agents do not look inside `node_modules`, so link it into your project:
 
 ```sh
 npx skills sync
