@@ -2,6 +2,13 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 2.0.0-next.9
+
+### Patch Changes
+
+- 48deb37: The device tests in this repository now use only the simulator or device that you name. The package code did not change.
+- 60eee9b: Android: moved root detection and the year class into their own source files. The behavior and the API did not change.
+
 ## 2.0.0-next.8
 
 ### Patch Changes
