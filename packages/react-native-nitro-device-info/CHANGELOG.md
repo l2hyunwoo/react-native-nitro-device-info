@@ -2,6 +2,13 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 1.12.1
+
+### Patch Changes
+
+- 6d8a73e: Android: `getInstallReferrer()` now uses only the first answer from the install referrer service. A second answer could crash the app. It also closes the connection when the service disconnects or the call is cancelled.
+- 8b9cbe2: Split the bundled `DeviceInfoModule` reference into one page per topic and remove performance claims that had no measurement.
+
 ## 1.12.0
 
 ### Minor Changes
