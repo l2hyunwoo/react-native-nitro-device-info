@@ -491,7 +491,7 @@ As in Expo, unavailable values are `null`, and a method that the platform does n
 | --- | --- |
 | `deviceYearClass` | Estimated from RAM. The number can differ from Expo's. |
 | `modelId`, `modelName` | On an iOS simulator, the simulated device instead of `arm64`. |
-| `deviceType` | An iPad app running on a Mac is `TABLET`, not `DESKTOP`. |
+| `deviceType` | An iPad app running on a Mac is `TABLET`, not `DESKTOP`. Use [`DeviceInfoModule.isiOSAppOnMac`](/api/device#isiosapponmac-boolean) to detect the Mac. |
 | `applicationName` | On iOS, uses `CFBundleName` when `CFBundleDisplayName` is missing. Expo returns `null`. |
 | `isRootedExperimentalAsync()` | Runs the broader checks of `isDeviceCompromised()`. |
 | `isSideLoadingEnabledAsync()` | Resolves to `false` without the `REQUEST_INSTALL_PACKAGES` permission. Expo rejects. |
