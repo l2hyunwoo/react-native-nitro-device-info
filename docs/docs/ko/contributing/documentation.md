@@ -1,6 +1,6 @@
 ---
 translationOf: contributing/documentation.md
-sourceCommit: 5ca9b9ee3d58a958de9c0c3a4649e4cae065df77
+sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 ---
 
 # 문서 기여 {#contributing-to-documentation}
@@ -83,6 +83,8 @@ MCP 서버는 빌드 중 별도의 문서 스냅샷을 포함합니다. 사이�
 라이브러리 패키지의 `docs/`에는 영어 `guide/`, `api/`, `examples/` 페이지가 들어 있습니다. `yarn prepare`가 링크를 상대 경로로 바꾸고 배지 마크업을 뺀 뒤 복사합니다. 수정은 `docs/docs/`에서만 하세요.
 
 `yarn docs:versions`는 문서에 적힌 버전과 peer 범위를 `package.json`과 비교하며 CI에서 실행됩니다. 값을 갱신하려면 `yarn docs:versions --write`를 실행하세요.
+
+`api/platform-support.md`의 표는 `packages/react-native-nitro-device-info/platform-support.json`에서 만듭니다. 이 파일을 바꾼 뒤 `yarn docs:platforms --write`를 실행하세요. CI가 둘을 비교합니다.
 
 ## 배포 {#deployment}
 

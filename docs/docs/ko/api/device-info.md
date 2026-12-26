@@ -1,6 +1,6 @@
 ---
 translationOf: api/device-info.md
-sourceCommit: 311f650ce3195dc675349725f80b127f0123cdbf
+sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 ---
 
 # DeviceInfo 모듈 {#deviceinfo-module}
@@ -30,6 +30,8 @@ import { DeviceInfoModule } from 'react-native-nitro-device-info';
 ```typescript
 const deviceId = DeviceInfoModule.deviceId;
 // iOS: "iPhone14,2"
+// tvOS: "AppleTV14,1"
+// Mac Catalyst: "Mac16,5"
 // Android: Build.MODEL (예: "SM-S921B", "Pixel 7")
 ```
 
