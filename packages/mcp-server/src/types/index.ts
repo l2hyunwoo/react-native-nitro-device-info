@@ -31,6 +31,21 @@ export type ApiCategory =
   | 'legacy-compatibility'
   | 'device-integrity';
 
+/** Support on one Apple platform, from the library's platform-support.json */
+export interface ApplePlatformSupport {
+  id: string;
+
+  /** Display name, such as "tvOS" */
+  name: string;
+
+  supported: boolean;
+
+  /** Value returned when unsupported. Absent for a listener, which is never called. */
+  fallback?: unknown;
+
+  note?: string;
+}
+
 export interface ApiDefinition {
   /** HybridObject interface that owns this API */
   module?: string;
@@ -50,6 +65,8 @@ export interface ApiDefinition {
   parameters: Parameter[];
 
   platform: Platform;
+
+  applePlatforms?: ApplePlatformSupport[];
 
   /** Whether method is async (returns Promise) */
   isAsync: boolean;

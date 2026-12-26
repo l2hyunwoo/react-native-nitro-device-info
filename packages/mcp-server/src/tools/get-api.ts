@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import type { SearchIndex, ApiDefinition, Platform } from '../types/index.js';
+import type {
+  SearchIndex,
+  ApiDefinition,
+  ApplePlatformSupport,
+  Platform,
+} from '../types/index.js';
 import { findSimilarApis } from '../indexer/search.js';
 
 export const getApiInputSchema = z.object({
@@ -12,7 +17,19 @@ export const getApiInputSchema = z.object({
 
 export type GetApiInput = z.infer<typeof getApiInputSchema>;
 
-function formatPlatformSupport(platform: Platform): string {
+function formatApplePlatform({ name, supported, note, ...rest }: ApplePlatformSupport): string {
+  const suffix = note ? `. ${note}` : '';
+  if (supported) return `| ${name} | ✅ Supported${suffix} |`;
+  const result = 'fallback' in rest
+    ? `returns \`${JSON.stringify(rest.fallback)}\``
+    : 'never called';
+  return `| ${name} | ❌ Not supported (${result})${suffix} |`;
+}
+
+function formatPlatformSupport(
+  platform: Platform,
+  applePlatforms: ApplePlatformSupport[] = []
+): string {
   const lines: string[] = [];
   lines.push('| Platform | Support |');
   lines.push('|----------|---------|');
@@ -38,6 +55,12 @@ function formatPlatformSupport(platform: Platform): string {
       lines.push('| iOS | ❌ Not supported |');
       lines.push(`| Android | ✅ ${platform.minApiLevel ? `API ${platform.minApiLevel}+` : 'Full support'} |`);
       break;
+  }
+
+  for (const support of applePlatforms) {
+    // The JSDoc row has the minimum iOS version, so keep it unless iOS returns the fallback.
+    if (support.id !== 'ios') lines.push(formatApplePlatform(support));
+    else if (!support.supported) lines[2] = formatApplePlatform(support);
   }
 
   return lines.join('\n');
@@ -124,7 +147,7 @@ function formatApiDocumentation(api: ApiDefinition): string {
 
   lines.push('## Platform Support');
   lines.push('');
-  lines.push(formatPlatformSupport(api.platform));
+  lines.push(formatPlatformSupport(api.platform, api.applePlatforms));
   lines.push('');
 
   lines.push('## Example');
