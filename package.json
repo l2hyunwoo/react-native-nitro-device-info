@@ -74,6 +74,7 @@
     "example/benchmark"
   ],
   "resolutions": {
+    "zod@npm:^3.25.67": "^4.6.7",
     "glob@^10.4.1": "14.0.9",
     "glob@^13.0.0": "14.0.9",
     "glob@^13.0.6": "14.0.9",
@@ -82,7 +83,8 @@
     "braces@npm:^3.0.3": "patch:braces@npm%3A3.0.3#~/.yarn/patches/braces-npm-3.0.3-582c14023c.patch",
     "argparse@npm:^1.0.7": "2.0.1",
     "http-cache-semantics@npm:^4.1.1": "patch:http-cache-semantics@npm%3A4.3.0#~/.yarn/patches/http-cache-semantics-npm-4.3.0-ee45f76976.patch",
-    "http-cache-semantics@npm:4.3.0": "patch:http-cache-semantics@npm%3A4.3.0#~/.yarn/patches/http-cache-semantics-npm-4.3.0-ee45f76976.patch"
+    "http-cache-semantics@npm:4.3.0": "patch:http-cache-semantics@npm%3A4.3.0#~/.yarn/patches/http-cache-semantics-npm-4.3.0-ee45f76976.patch",
+    "@react-native-harness/config@npm:1.6.0": "patch:@react-native-harness/config@npm%3A1.6.0#~/.yarn/patches/@react-native-harness-config-npm-1.6.0-zod4.patch"
   },
   "dependenciesMeta": {
     "@evilmartians/lefthook": {
