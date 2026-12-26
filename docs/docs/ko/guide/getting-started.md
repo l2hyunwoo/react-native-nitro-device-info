@@ -33,7 +33,7 @@ yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-n
 pnpm add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
 
-NitroUI 앱에는 `@nitro-device-info/nitro-ui@next`를 설치하세요(`bun add @nitro-device-info/nitro-ui@next`). [2.x 안내](/guide/v2)를 참고하세요.
+NitroUI 앱에는 `@nitro-device-info/nitro-ui@next`를 설치하세요(`bun add @nitro-device-info/nitro-ui@next`). [2.x 안내](/ko/guide/v2)를 참고하세요.
 
 > **필수**: `react-native-nitro-modules`와 `nitro-core`는 정확히 `1.0.0-nightly.145.g8bde43445887`을 설치하세요. Nitro v1 nightly 버전끼리는 호환되지 않습니다.
 
@@ -51,7 +51,7 @@ npx react-native spm add --deintegrate --yes
 npx react-native spm update
 ```
 
-전환할 때 바뀌는 내용은 [2.x 안내](/guide/v2#react-native)를 참고하세요.
+전환할 때 바뀌는 내용은 [2.x 안내](/ko/guide/v2#react-native)를 참고하세요.
 
 패키지를 설정한 뒤 iOS 앱을 다시 빌드하세요. Metro만 재시작하면 네이티브 코드가 설치되지 않습니다.
 
@@ -69,7 +69,7 @@ privacy info manifest는 [Expo Device](https://github.com/expo/expo/blob/5729bef
 
 각 `approved reason`에는 [Apple이 정한 사용 제한](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)이 적용됩니다. 디스크 공간 데이터는 사용자에게 저장 공간을 보여 주거나 저장 공간에 따라 앱을 동작시키는 데 사용하며, 기기 밖으로 전송하는 데 제한이 있습니다.
 
-iOS에서 `getUptime()`과 `startupTime`은 표에 적힌 앱 이벤트 시간 측정 목적으로만 사용해야 합니다. 원시 기기 가동 시간과 부팅 타임스탬프를 일반 기기 정보로 표시·수집하거나 기기 밖으로 전송하거나 핑거프린팅에 사용하면 안 됩니다. `35F9.1`에서는 앱 내 이벤트 사이의 경과 시간만 기기 밖으로 전송할 수 있습니다. `8FFB.1`에서는 앱 내 이벤트를 변환한 절대 타임스탬프만 기기 밖으로 전송할 수 있습니다. [시간 측정 API 예제](../api/device-info.md#getuptime-number)를 참고하세요. Expo Device도 `35F9.1`을 선언하지만, 이 선언이 더 넓은 용도를 허용하지는 않습니다.
+iOS에서 `getUptime()`과 `startupTime`은 표에 적힌 앱 이벤트 시간 측정 목적으로만 사용해야 합니다. 원시 기기 가동 시간과 부팅 타임스탬프를 일반 기기 정보로 표시·수집하거나 기기 밖으로 전송하거나 핑거프린팅에 사용하면 안 됩니다. `35F9.1`에서는 앱 내 이벤트 사이의 경과 시간만 기기 밖으로 전송할 수 있습니다. `8FFB.1`에서는 앱 내 이벤트를 변환한 절대 타임스탬프만 기기 밖으로 전송할 수 있습니다. [시간 측정 API 예제](../api/system.md#getuptime-number)를 참고하세요. Expo Device도 `35F9.1`을 선언하지만, 이 선언이 더 넓은 용도를 허용하지는 않습니다.
 
 라이브러리 자체는 데이터 수집이나 추적을 선언하지 않습니다. 앱의 데이터 수집·추적과 다른 SDK에 필요한 선언은 앱에서 관리해야 합니다. 이 API를 기기 핑거프린팅에 사용하지 마세요.
 
@@ -77,13 +77,13 @@ iOS 앱을 빌드하거나 아카이브한 뒤 라이브러리의 `PrivacyInfo.x
 
 ### Android 설정 {#android-configuration}
 
-**React Native 0.89:** [2.x 안내](/guide/v2#react-native-089-on-android)의 임시 C++ 플래그를 `android/build.gradle`에 추가하세요. 없으면 `react-native-nitro-modules`가 빌드되지 않습니다.
+**React Native 0.89:** [2.x 안내](/ko/guide/v2#react-native-089-on-android)의 임시 C++ 플래그를 `android/build.gradle`에 추가하세요. 없으면 `react-native-nitro-modules`가 빌드되지 않습니다.
 
-Android 앱을 다시 빌드하면 Gradle의 autolinking으로 라이브러리를 등록합니다. 권한이 필요한 API에는 추가 설정이 필요할 수 있습니다. [Expo 설정](/guide/expo-setup)을 참고하세요.
+Android 앱을 다시 빌드하면 Gradle의 autolinking으로 라이브러리를 등록합니다. 권한이 필요한 API에는 추가 설정이 필요할 수 있습니다. [Expo 설정](/ko/guide/expo-setup)을 참고하세요.
 
 ### Expo 앱 {#expo-apps}
 
-개발 빌드 또는 EAS Build를 사용하세요. Expo Go에는 이 네이티브 모듈이 없습니다. 설치, 네이티브 설정, 재빌드 절차는 [Expo 설정](/guide/expo-setup)을 따르세요.
+개발 빌드 또는 EAS Build를 사용하세요. Expo Go에는 이 네이티브 모듈이 없습니다. 설치, 네이티브 설정, 재빌드 절차는 [Expo 설정](/ko/guide/expo-setup)을 따르세요.
 
 ## 설치 확인 {#verify-installation}
 
@@ -101,8 +101,8 @@ console.log('System Version:', DeviceInfoModule.systemVersion);
 
 ## 다음 단계 {#next-steps}
 
-앱에서 API를 사용하는 방법은 [빠른 시작](/guide/quick-start)에서 확인하세요.
+앱에서 API를 사용하는 방법은 [빠른 시작](/ko/guide/quick-start)에서 확인하세요.
 
-- [API 레퍼런스](/api/): 사용 가능한 전체 API
-- [예제](/examples/basic-usage): 자주 쓰는 활용 방법
-- [마이그레이션 가이드](/api/migration): `react-native-device-info`에서 전환하는 방법
+- [API 레퍼런스](/ko/api/): 사용 가능한 전체 API
+- [예제](/ko/examples/basic-usage): 자주 쓰는 활용 방법
+- [마이그레이션 가이드](/ko/api/migration): `react-native-device-info`에서 전환하는 방법

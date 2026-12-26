@@ -14,10 +14,10 @@ There are two ways to migrate. Pick based on how much you want to change:
 | Path | Effort | What you get |
 |------|--------|--------------|
 | **Drop-in (recommended)** | One command — rewrite imports only | Keep call sites; review placeholders and platform differences. |
-| **Native (optional)** | Manual rewrite of call sites | Direct property access + synchronous getters for maximum performance. |
+| **Native (optional)** | Manual rewrite of call sites | Direct property access and synchronous getters. |
 
-Start with the drop-in path. Move individual call sites to the native API later if you want the
-last bit of performance — the two can coexist.
+Start with the drop-in path. Move individual call sites to the native API later if you want
+to. The two can coexist.
 
 ## Drop-in Migration (recommended)
 
@@ -96,7 +96,7 @@ RNDI saves the first ID in the Keychain and `NSUserDefaults`, then returns the s
 
 If your app uses this ID to recognize a returning device, read the ID with RNDI and save it yourself before you remove RNDI.
 
-## Native Migration (optional, for maximum performance)
+## Native Migration (optional) {#native-migration-optional-for-maximum-performance}
 
 If you want direct property access and synchronous getters instead of the compat shims, import
 `DeviceInfoModule` from the package root and rewrite call sites using the tables below.
@@ -329,7 +329,7 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 function DeviceInfoScreen() {
   const [ipAddress, setIpAddress] = useState('');
 
-  // Sync properties/methods - instant access, no state needed
+  // Synchronous: no state needed
   const deviceId = DeviceInfoModule.deviceId;
   const brand = DeviceInfoModule.brand;
   const uniqueId = DeviceInfoModule.uniqueId;
@@ -353,9 +353,9 @@ function DeviceInfoScreen() {
 }
 ```
 
-## Benefits of Migration
+## What Changes in Your Code {#benefits-of-migration}
 
-### 1. Performance Improvement
+### Values that no longer need a Promise {#1-performance-improvement}
 
 ```typescript
 // react-native-device-info: model and brand already return synchronously.
@@ -363,33 +363,13 @@ const brand = DeviceInfo.getBrand();
 const model = DeviceInfo.getModel();
 const memory = await DeviceInfo.getTotalMemory();
 
-// Native API: direct properties; measure latency in your app.
+// Native API: direct properties.
 const brand = DeviceInfoModule.brand;
 const model = DeviceInfoModule.model;
 const memory = DeviceInfoModule.totalMemory;
 ```
 
-### 2. Simpler Code
-
-No need for `async`/`await` for simple getters:
-
-```typescript
-// Old - required async function
-async function getDeviceInfo() {
-  const brand = DeviceInfo.getBrand();
-  const model = DeviceInfo.getModel();
-  return `${brand} ${model}`;
-}
-
-// New - direct access
-function getDeviceInfo() {
-  return `${DeviceInfoModule.brand} ${DeviceInfoModule.model}`;
-}
-```
-
-### 3. Better TypeScript Support
-
-Full type definitions with excellent IntelliSense:
+### Typed return values {#3-better-typescript-support}
 
 ```typescript
 import type { PowerState, BatteryState } from '@nitro-device-info/react-native';
@@ -397,10 +377,6 @@ import type { PowerState, BatteryState } from '@nitro-device-info/react-native';
 const powerState: PowerState = DeviceInfoModule.getPowerState();
 // TypeScript knows: powerState.batteryLevel, powerState.batteryState, powerState.lowPowerMode
 ```
-
-### 4. Future-Proof Architecture
-
-Built on React Native's New Architecture (Fabric + JSI) for long-term support.
 
 ## React Hooks Migration
 
@@ -524,7 +500,7 @@ As in Expo, unavailable values are `null`, and a method that the platform does n
 | `getIosPushNotificationServiceEnvironmentAsync()` | Derived from the signing type. It does not show whether the app has the push entitlement. |
 | Web | No user agent parsing: `manufacturer`, `modelName`, and `osVersion` are `null`, and `deviceType` is `UNKNOWN`. |
 
-Use [`getInstallEnvironment()`](./device-info.md#getinstallenvironment-promiseinstallenvironment) to tell TestFlight from a development build. Expo reports both as `sandbox`.
+Use [`getInstallEnvironment()`](./application.md#getinstallenvironment-promiseinstallenvironment) to tell TestFlight from a development build. Expo reports both as `sandbox`.
 
 ### Native path (optional) {#expo-native-path}
 
@@ -694,8 +670,7 @@ function getCarrierDetails() {
 
 1. **No async/await**: All carrier properties are synchronous
 2. **Single dependency**: No need to install separate carrier-info package
-3. **JSI performance**: Zero-overhead native access via Nitro Modules
-4. **Unified API**: Carrier info alongside 80+ other device properties
+3. **Unified API**: Carrier info alongside 80+ other device properties
 
 ### Platform Notes
 

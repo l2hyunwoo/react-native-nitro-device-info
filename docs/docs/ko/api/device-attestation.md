@@ -11,7 +11,7 @@ sourceCommit: fe4734e26c07bb1ad819c34784ba0e69391db281
 
 이 패키지의 2.x는 prerelease이며 `next` 태그로 설치합니다. 이 페이지의 버전 배지는 1.x 패키지 `react-native-nitro-device-integrity`를 기준으로 합니다. npm의 [v0.1.0](https://www.npmjs.com/package/react-native-nitro-device-integrity/v/0.1.0)은 [이 소스](https://github.com/l2hyunwoo/react-native-nitro-device-info/tree/react-native-nitro-device-integrity%400.1.0/packages/react-native-nitro-device-integrity)에 해당합니다.
 
-[지원 여부 배지 설명](/api/#availability-badges)을 읽으세요. 2.x 패키지에는 iOS 16.0 이상과 Android API 24 이상이 필요합니다. 배지의 iOS 버전이 더 낮아도 같습니다. 웹용 entry point는 없습니다.
+[지원 여부 배지 설명](/ko/api/#availability-badges)을 읽으세요. 2.x 패키지에는 iOS 16.0 이상과 Android API 24 이상이 필요합니다. 배지의 iOS 버전이 더 낮아도 같습니다. 웹용 entry point는 없습니다.
 
 - **Android** → [Play Integrity API](https://developer.android.com/google/play/integrity)
 - **iOS** → [App Attest(`DCAppAttestService`)](https://developer.apple.com/documentation/devicecheck/dcappattestservice) + [DeviceCheck(`DCDevice`)](https://developer.apple.com/documentation/devicecheck/dcdevice)
@@ -60,7 +60,7 @@ npx react-native spm add --deintegrate --yes
 npx react-native spm update
 ```
 
-Android에서 React Native 0.89는 [설정 하나](/guide/v2#react-native-089-on-android)가 더 필요합니다. 패키지를 설치한 뒤 앱을 다시 빌드하세요. NitroUI 앱에서는 `@nitro-device-integrity/nitro-ui@next`를 대신 사용합니다.
+Android에서 React Native 0.89는 [설정 하나](/ko/guide/v2#react-native-089-on-android)가 더 필요합니다. 패키지를 설치한 뒤 앱을 다시 빌드하세요. NitroUI 앱에서는 `@nitro-device-integrity/nitro-ui@next`를 대신 사용합니다.
 
 React Native 0.88 이상, iOS 16.0 이상, Android API 24 이상이 필요합니다. Play Integrity에는 Google Play Services가 필요합니다.
 

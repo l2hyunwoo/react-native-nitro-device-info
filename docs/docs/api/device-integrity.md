@@ -45,8 +45,6 @@ isDeviceCompromised(): boolean
 
 **Returns:** `true` if device is compromised, `false` otherwise
 
-**Performance:** <50ms
-
 **Emulator Policy:** Returns `false` on emulators/simulators for development convenience.
 
 ---
@@ -63,12 +61,8 @@ verifyDeviceIntegrity(): Promise<boolean>
 
 **Returns:** Promise resolving to `true` if device is rooted/jailbroken
 
-**Performance:**
-- iOS: up to 200ms (includes SSH port scanning)
-- Android: <50ms (async wrapper for `isDeviceCompromised()`)
-
 **Platform Differences:**
-- **iOS:** Includes SSH port scanning (ports 22, 44) in addition to all checks performed by `isDeviceCompromised()`. This additional check can detect OpenSSH installed by jailbreak tools.
+- **iOS:** Includes SSH port scanning (ports 22, 44) in addition to all checks performed by `isDeviceCompromised()`. This additional check can detect OpenSSH installed by jailbreak tools. Each port check waits up to 100 ms.
 - **Android:** Same as `isDeviceCompromised()`, provided as async wrapper for API consistency.
 
 **Emulator Policy:** Returns `false` on emulators/simulators.
@@ -174,5 +168,5 @@ function DeviceAuthenticationLogin() {
 ## See Also
 
 - [Device Attestation](/api/device-attestation)
-- [isEmulator](/api/device-info#isemulator-boolean)
-- [isPinOrFingerprintSet](/api/device-info#ispinorfingerprintset-boolean)
+- [isEmulator](/api/device#isemulator-boolean)
+- [isPinOrFingerprintSet](/api/device#ispinorfingerprintset-boolean)

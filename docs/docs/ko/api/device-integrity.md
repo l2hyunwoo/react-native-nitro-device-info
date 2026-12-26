@@ -30,7 +30,7 @@ Android 루팅 또는 iOS 탈옥 기기를 탐지하는 **로컬 전용** 무결
 
 :::
 
-[지원 여부 배지 설명](/api/#availability-badges)을 읽으세요. 두 API는 핵심 패키지에 속하며 웹에서는 fallback 값만 반환합니다.
+[지원 여부 배지 설명](/ko/api/#availability-badges)을 읽으세요. 두 API는 핵심 패키지에 속하며 웹에서는 fallback 값만 반환합니다.
 
 ## API 레퍼런스 {#api-reference}
 
@@ -45,8 +45,6 @@ isDeviceCompromised(): boolean
 ```
 
 **반환값:** 루팅·탈옥 등 보안 침해 징후를 탐지하면 `true`, 그 외 `false`
-
-**성능:** <50ms
 
 **에뮬레이터 정책:** 개발 편의를 위해 에뮬레이터·시뮬레이터에서는 `false`를 반환합니다.
 
@@ -64,14 +62,9 @@ verifyDeviceIntegrity(): Promise<boolean>
 
 **반환값:** 루팅·탈옥을 탐지하면 `true`로 resolve되는 Promise
 
-**성능:**
-
-- iOS: 최대 200ms(SSH 포트 검사 포함)
-- Android: <50ms(`isDeviceCompromised()`의 비동기 래퍼)
-
 **플랫폼 차이:**
 
-- **iOS:** `isDeviceCompromised()`의 모든 검사에 SSH 포트 검사(22, 44)를 추가합니다. 탈옥 도구가 설치한 OpenSSH를 탐지할 수 있습니다.
+- **iOS:** `isDeviceCompromised()`의 모든 검사에 SSH 포트 검사(22, 44)를 추가합니다. 탈옥 도구가 설치한 OpenSSH를 탐지할 수 있습니다. 포트마다 최대 100ms를 기다립니다.
 - **Android:** API 형태를 맞추기 위해 비동기 래퍼로 제공하며 검사는 `isDeviceCompromised()`와 같습니다.
 
 **에뮬레이터 정책:** 에뮬레이터·시뮬레이터에서는 `false`를 반환합니다.
@@ -176,6 +169,6 @@ function DeviceAuthenticationLogin() {
 
 ## 관련 문서 {#see-also}
 
-- [device attestation](/api/device-attestation)
-- [isEmulator](/api/device-info#isemulator-boolean)
-- [isPinOrFingerprintSet](/api/device-info#ispinorfingerprintset-boolean)
+- [device attestation](/ko/api/device-attestation)
+- [isEmulator](/ko/api/device#isemulator-boolean)
+- [isPinOrFingerprintSet](/ko/api/device#ispinorfingerprintset-boolean)
