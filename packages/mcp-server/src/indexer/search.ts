@@ -445,19 +445,14 @@ export function buildSearchIndex(
 
   let totalLength = 0;
 
-  for (const api of apis) {
-    const docId = `api:${api.name}`;
-    index.apis.set(api.name, api);
-
-    const searchText = getApiSearchText(api);
+  const addDocument = (docId: string, searchText: string): void => {
     const terms = processText(searchText);
 
     index.documentLengths.set(docId, terms.length);
     totalLength += terms.length;
     index.documentCount++;
 
-    const uniqueTerms = new Set(terms);
-    for (const term of uniqueTerms) {
+    for (const term of new Set(terms)) {
       if (!index.invertedIndex.has(term)) {
         index.invertedIndex.set(term, new Set());
       }
@@ -468,31 +463,16 @@ export function buildSearchIndex(
         (index.termDocumentFrequencies.get(term) || 0) + 1
       );
     }
+  };
+
+  for (const api of apis) {
+    index.apis.set(api.name, api);
+    addDocument(getDocumentId(api, 'api'), getApiSearchText(api));
   }
 
   for (const chunk of chunks) {
-    const docId = `doc:${chunk.id}`;
     index.chunks.push(chunk);
-
-    const searchText = getChunkSearchText(chunk);
-    const terms = processText(searchText);
-
-    index.documentLengths.set(docId, terms.length);
-    totalLength += terms.length;
-    index.documentCount++;
-
-    const uniqueTerms = new Set(terms);
-    for (const term of uniqueTerms) {
-      if (!index.invertedIndex.has(term)) {
-        index.invertedIndex.set(term, new Set());
-      }
-      index.invertedIndex.get(term)!.add(docId);
-
-      index.termDocumentFrequencies.set(
-        term,
-        (index.termDocumentFrequencies.get(term) || 0) + 1
-      );
-    }
+    addDocument(getDocumentId(chunk, 'documentation'), getChunkSearchText(chunk));
   }
 
   index.averageDocumentLength =
