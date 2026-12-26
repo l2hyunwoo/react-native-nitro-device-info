@@ -16,9 +16,9 @@ sourceCommit: fe4734e26c07bb1ad819c34784ba0e69391db281
 | `@nitro-device-info/react-native/compat/expo`의 `* as Device` | `expo-device`, `expo-application`과 같은 이름과 타입 | `Device.modelName` |
 | `@nitro-device-info/react-native`의 `{ useBatteryLevel }` | 값을 반환하는 React 훅 | `number \| null` |
 | `@nitro-device-info/react-native/compat`의 `{ useIsHeadphonesConnected }` | 호환 훅 결과 | `{ loading, result }` |
-| `@nitro-device-integrity/react-native`의 `{ DeviceIntegrityModule }` | 백엔드에서 검증하는 device attestation | [device attestation](/api/device-attestation) 참고 |
+| `@nitro-device-integrity/react-native`의 `{ DeviceIntegrityModule }` | 백엔드에서 검증하는 device attestation | [device attestation](/ko/api/device-attestation) 참고 |
 
-루트의 `DeviceInfo`는 TypeScript 타입이며 런타임에 사용하는 기본 객체가 아닙니다. 호환성 주의 사항은 [마이그레이션](/api/migration)을 참고하세요.
+루트의 `DeviceInfo`는 TypeScript 타입이며 런타임에 사용하는 기본 객체가 아닙니다. 호환성 주의 사항은 [마이그레이션](/ko/api/migration)을 참고하세요.
 
 ## 지원 여부 배지 {#availability-badges}
 
@@ -58,24 +58,24 @@ iOS의 카메라 감지와 기기 인증 구현은 v1.9.0부터 사용할 수 �
 
 | 작업 | 주요 멤버 | 레퍼런스 |
 | --- | --- | --- |
-| 모델과 OS 확인 | `deviceId`, `model`, `systemVersion`, `deviceType` | [기본 기기 정보](/api/device-info#core-device-information-9-apis) |
-| 식별자 읽기 | `uniqueId`, `manufacturer`, `deviceName` | [기본 기기 정보](/api/device-info#core-device-information-9-apis) |
-| 하드웨어 확인 | `isTablet`, `isEmulator`, `isCameraPresent`, `isPinOrFingerprintSet` | [기기 기능](/api/device-info#device-capabilities-9-apis) |
-| 폴더블 지원 | `getFoldPosture()`, `getIsTabletSized()` | [기기 기능](/api/device-info#device-capabilities-9-apis) |
-| 디스플레이 정보 읽기 | `getHasNotch()`, `getHasDynamicIsland()`, `getIsLandscape()`, `getBrightness()`, `getRefreshRate()` | [디스플레이와 화면](/api/device-info#display--screen-9-apis) |
-| 메모리와 저장 공간 읽기 | `totalMemory`, `getUsedMemory()`, `totalDiskCapacity`, `getFreeDiskStorage()` | [시스템 리소스](/api/device-info#system-resources-10-apis) |
-| 발열과 여유 메모리 확인 | `getThermalState()`, `getThermalHeadroom()`, `getAvailableMemory()` | [시스템 리소스](/api/device-info#system-resources-10-apis) |
-| 배터리 상태 읽기 | `getBatteryLevel()`, `getPowerState()`, `getChargingState()` | [배터리와 전원](/api/device-info#battery--power-6-apis) |
-| 앱 메타데이터 읽기 | `version`, `buildNumber`, `bundleId`, `getFirstInstallTime()` | [앱 메타데이터](/api/device-info#application-metadata-9-apis) |
-| 네트워크 정보 읽기 | `getIpAddress()`, `getIpAddressSync()`, `getMacAddress()` | [네트워크](/api/device-info#network-7-apis) |
-| 통신사 정보 읽기 | `getCarrier()`, `getCarrierSync()`, `mobileCountryCode` | [통신사 정보](/api/device-info#carrier-information-7-apis) |
-| 오디오 출력 확인 | `isHeadphonesConnected()`, `getIsWiredHeadphonesConnected()` | [오디오 기기](/api/device-info#audio-accessories-4-apis) |
-| 위치 서비스 확인 | `isLocationEnabled()`, `getIsLocationEnabled()`, `getAvailableLocationProviders()` | [위치 서비스](/api/device-info#location-services-3-apis) |
-| Android 기능 확인 | `apiLevel`, `getHasGms()`, `hasSystemFeature(feature)`, `socModel`, `mediaPerformanceClass` | [Android 플랫폼](/api/device-info#android-platform-20-apis) |
-| Apple DeviceCheck 요청 또는 Keychain에 ID 기록 | `getDeviceToken()`, `syncUniqueId()` | [iOS 플랫폼](/api/device-info#ios-platform-2-apis) |
-| 설치 정보 읽기 | `installerPackageName`, `getInstallEnvironment()`, `getInstallReferrer()`, `isSideLoadingEnabled()` | [설치와 배포](/api/device-info#installation--distribution-4-apis) |
+| 모델과 OS 확인 | `deviceId`, `model`, `systemVersion`, `deviceType` | [기본 기기 정보](/ko/api/device#core-device-information-9-apis) |
+| 식별자 읽기 | `uniqueId`, `manufacturer`, `deviceName` | [기본 기기 정보](/ko/api/device#core-device-information-9-apis) |
+| 하드웨어 확인 | `isTablet`, `isEmulator`, `isCameraPresent`, `isPinOrFingerprintSet` | [기기 기능](/ko/api/device#device-capabilities-9-apis) |
+| 폴더블 지원 | `getFoldPosture()`, `getIsTabletSized()` | [기기 기능](/ko/api/device#device-capabilities-9-apis) |
+| 디스플레이 정보 읽기 | `getHasNotch()`, `getHasDynamicIsland()`, `getIsLandscape()`, `getBrightness()`, `getRefreshRate()` | [디스플레이와 화면](/ko/api/device#display--screen-9-apis) |
+| 메모리와 저장 공간 읽기 | `totalMemory`, `getUsedMemory()`, `totalDiskCapacity`, `getFreeDiskStorage()` | [시스템 리소스](/ko/api/system#system-resources-10-apis) |
+| 발열과 여유 메모리 확인 | `getThermalState()`, `getThermalHeadroom()`, `getAvailableMemory()` | [시스템 리소스](/ko/api/system#system-resources-10-apis) |
+| 배터리 상태 읽기 | `getBatteryLevel()`, `getPowerState()`, `getChargingState()` | [배터리와 전원](/ko/api/system#battery--power-6-apis) |
+| 앱 메타데이터 읽기 | `version`, `buildNumber`, `bundleId`, `getFirstInstallTime()` | [앱 메타데이터](/ko/api/application#application-metadata-9-apis) |
+| 네트워크 정보 읽기 | `getIpAddress()`, `getIpAddressSync()`, `getMacAddress()` | [네트워크](/ko/api/connectivity#network-7-apis) |
+| 통신사 정보 읽기 | `getCarrier()`, `getCarrierSync()`, `mobileCountryCode` | [통신사 정보](/ko/api/connectivity#carrier-information-7-apis) |
+| 오디오 출력 확인 | `isHeadphonesConnected()`, `getIsWiredHeadphonesConnected()` | [오디오 기기](/ko/api/connectivity#audio-accessories-4-apis) |
+| 위치 서비스 확인 | `isLocationEnabled()`, `getIsLocationEnabled()`, `getAvailableLocationProviders()` | [위치 서비스](/ko/api/connectivity#location-services-3-apis) |
+| Android 기능 확인 | `apiLevel`, `getHasGms()`, `hasSystemFeature(feature)`, `socModel`, `mediaPerformanceClass` | [Android 플랫폼](/ko/api/platform-specific#android-platform-20-apis) |
+| Apple DeviceCheck 요청 또는 Keychain에 ID 기록 | `getDeviceToken()`, `syncUniqueId()` | [iOS 플랫폼](/ko/api/platform-specific#ios-platform-2-apis) |
+| 설치 정보 읽기 | `installerPackageName`, `getInstallEnvironment()`, `getInstallReferrer()`, `isSideLoadingEnabled()` | [설치와 배포](/ko/api/application#installation--distribution-4-apis) |
 
-나머지 멤버는 [전체 DeviceInfo 레퍼런스](/api/device-info)를 참고하세요.
+나머지 멤버는 [전체 DeviceInfo 레퍼런스](/ko/api/device-info)를 참고하세요.
 
 ## 속성·메서드·훅은 어떻게 사용하나요? {#call-and-return-contracts}
 
@@ -93,13 +93,13 @@ async function readIpAddress(): Promise<string | undefined> {
 - **속성**: 괄호 없이 읽습니다. 속성도 OS를 조회할 수 있습니다. `readonly`가 상수라는 뜻은 아닙니다.
 - **동기 메서드**: 직접 호출합니다. 동기 실행이 고정 지연 시간을 보장하지는 않습니다.
 - **Promise 메서드**: 비동기 함수에서 await로 결과를 기다리고 실패할 수 있는 API의 reject를 처리하세요.
-- **React 훅**: React 컴포넌트 또는 커스텀 훅 안에서 호출하세요. 초기값과 갱신 시점은 [훅 API](/api/hooks)를 참고하세요.
+- **React 훅**: React 컴포넌트 또는 커스텀 훅 안에서 호출하세요. 초기값과 갱신 시점은 [훅 API](/ko/api/hooks)를 참고하세요.
 
 메모리와 저장 공간 단위는 바이트입니다. 배터리와 밝기는 조회할 수 있을 때 `0`~`1`의 비율입니다. 예를 들어 배터리 잔량을 읽을 수 없으면 `getBatteryLevel()`은 `undefined`, `useBatteryLevel()`은 `null`을 반환합니다.
 
 ## 플랫폼과 보안 제한 {#platform-and-security-limits}
 
-지원하지 않는 API는 `undefined`, `false`, 빈 배열을 반환하거나 reject됩니다. `false`는 플랫폼에 구현이 없다는 뜻일 수도 있습니다. 개별 API와 [웹 지원 가이드](/guide/web-support)를 확인하세요.
+지원하지 않는 API는 `undefined`, `false`, 빈 배열을 반환하거나 reject됩니다. `false`는 플랫폼에 구현이 없다는 뜻일 수도 있습니다. 개별 API와 [웹 지원 가이드](/ko/guide/web-support)를 확인하세요.
 
 ### Google Play 데이터 보안 양식 {#data-safety}
 
@@ -116,16 +116,16 @@ async function readIpAddress(): Promise<string | undefined> {
 
 | 필요한 기능 | 사용할 것 |
 | --- | --- |
-| 서버에서 검증할 수 있는 루팅·탈옥·모의 위치 검사 | [`@nitro-device-integrity/react-native`](/api/device-attestation) |
+| 서버에서 검증할 수 있는 루팅·탈옥·모의 위치 검사 | [`@nitro-device-integrity/react-native`](/ko/api/device-attestation) |
 | 네트워크 종류와 연결 변화 | `@react-native-community/netinfo` |
 | 시간대와 자동 시간 설정 | `react-native-localize` |
 | 디스플레이 컷아웃의 위치와 크기 | `react-native-safe-area-context`(safe area inset) |
 | 전화번호 | 사용자에게 입력받으세요 |
 
-이 패키지의 [로컬 기기 무결성 검사](/api/device-integrity)는 특정 징후로 판단하는 검사이며 우회할 수 있습니다. [device attestation](/api/device-attestation)은 별도 `@nitro-device-integrity/react-native` 패키지와 백엔드 검증이 필요합니다.
+이 패키지의 [로컬 기기 무결성 검사](/ko/api/device-integrity)는 특정 징후로 판단하는 검사이며 우회할 수 있습니다. [device attestation](/ko/api/device-attestation)은 별도 `@nitro-device-integrity/react-native` 패키지와 백엔드 검증이 필요합니다.
 
 ## 타입과 소스 {#types-and-source}
 
-`DeviceInfo`, `PowerState`, `BatteryState`, `DeviceType`, `NavigationMode`, `InstallEnvironment`는 `import type`으로 import하세요. [타입 정의](/api/types)를 참고하세요.
+`DeviceInfo`, `PowerState`, `BatteryState`, `DeviceType`, `NavigationMode`, `InstallEnvironment`는 `import type`으로 import하세요. [타입 정의](/ko/api/types)를 참고하세요.
 
 현재 웹사이트는 레포지터리의 `main` 브랜치를 기준으로 작성합니다. 이전 릴리스를 설치했다면 해당 릴리스의 선언을 확인하세요. API 시그니처의 원본은 [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts)이며 네이티브 구현이 플랫폼 동작을 정의합니다.

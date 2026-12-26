@@ -1,9 +1,9 @@
-name: Deploy Documentation
+name: Documentation
 
 on:
   push:
     branches:
-      - main
+      - v2
     paths:
       - 'docs/**'
       - '.github/workflows/docs-deploy.yml'
@@ -14,12 +14,10 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: 'pages'
-  cancel-in-progress: false
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -38,9 +36,6 @@ jobs:
           cache: 'yarn'
           cache-dependency-path: 'docs/yarn.lock'
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
       - name: Install dependencies
         working-directory: docs
         run: yarn install --immutable
@@ -49,22 +44,17 @@ jobs:
         working-directory: docs
         run: yarn build
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs/doc_build
-
-  deploy:
-    # Fork PRs get no OIDC token, and PRs must not publish the site.
+  # GitHub Pages accepts deployments only from main, which builds this branch under /next/.
+  publish:
+    name: Publish from main
     if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-26.04
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
+    timeout-minutes: 5
+    permissions:
+      actions: write
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Start the workflow on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run docs-deploy.yml --ref main --repo "$GITHUB_REPOSITORY"

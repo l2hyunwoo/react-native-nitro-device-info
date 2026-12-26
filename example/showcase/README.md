@@ -69,7 +69,7 @@ yarn android  # Android
 
 On iOS, the library's Swift package copies its privacy manifest (`PrivacyInfo.xcprivacy`) into the built app. The showcase's app-level manifest remains separate. See [iOS Privacy Manifest](../../docs/docs/guide/getting-started.md#ios-privacy-manifest) for the declared reasons and usage limits.
 
-The iOS property list omits raw device uptime because the library supports it only for app-event timing and timers. See the [elapsed-time example](../../docs/docs/api/device-info.md#getuptime-number).
+The iOS property list omits raw device uptime because the library supports it only for app-event timing and timers. See the [elapsed-time example](../../docs/docs/api/system.md#getuptime-number).
 
 ## Usage
 

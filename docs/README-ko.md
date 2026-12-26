@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어**
 
-사이트는 `@rspress/core` 2.x를 사용합니다. CI에서 사용하는 버전은 `docs/yarn.lock`으로 고정합니다.
+사이트는 VitePress를 사용합니다. CI에서 사용하는 버전은 `docs/yarn.lock`으로 고정합니다.
 
 ## 로컬 실행
 
@@ -14,7 +14,7 @@ yarn install --immutable
 yarn dev
 ```
 
-Rspress가 출력하는 URL을 사용하세요. 사이트 base 경로는 `/react-native-nitro-device-info/`이며 한국어 홈은 그 아래 `ko/`입니다.
+VitePress가 출력하는 URL을 사용하세요. 사이트 base 경로는 `/react-native-nitro-device-info/`이며 한국어 홈은 그 아래 `ko/`입니다.
 
 ```bash
 # From docs/
@@ -28,7 +28,11 @@ yarn preview
 
 ```text
 docs/
-├── rspress.config.ts         # Site settings, navigation, sidebar, llms output
+├── .vitepress/
+│   ├── site.mts              # Name, URLs, and menu
+│   ├── config.mts
+│   └── theme/                # family.css is shared; site.css has the accent colors
+├── scripts/                  # AI text output and checks on the built site
 ├── package.json
 ├── yarn.lock                 # Docs have their own dependency installation
 └── docs/                     # Content root
@@ -46,14 +50,14 @@ docs/
 ## 편집과 검증
 
 1. `docs/docs/`의 영어 원문과 `docs/docs/ko/`의 대응 페이지를 편집하세요.
-2. 새 페이지라면 `rspress.config.ts`에서 두 언어의 상단 메뉴와 사이드바를 갱신하세요.
+2. 새 페이지라면 `.vitepress/site.mts`의 `groups`에 두 언어의 제목을 추가하세요.
 3. API 예제를 소스 인터페이스와 플랫폼 구현에 대조하세요. 필요하면 영어·한국어 README도 갱신하세요.
 4. `yarn build`, `yarn preview`를 실행하세요.
 5. 경로, 제목 링크, 언어 전환, 검색 결과, 예제를 확인하세요.
 
-웹사이트는 `main`을 따르며 설치한 릴리스와 다를 수 있습니다. 네이티브 속성·동기 메서드·Promise 메서드와 `/compat`에서 import하는 API를 구별하세요. 전체 TypeScript 인터페이스를 Markdown에 중복 관리하지 마세요.
+이 사이트는 `v2`를 따르며 설치한 릴리스와 다를 수 있습니다. 네이티브 속성·동기 메서드·Promise 메서드와 `/compat`에서 import하는 API를 구별하세요. 전체 TypeScript 인터페이스를 Markdown에 중복 관리하지 마세요.
 
-`llms: true`는 Rspress의 페이지 Markdown, `llms.txt`, `llms-full.txt` 출력을 켭니다. 빌드 후 `doc_build/`와 `doc_build/ko/`에서 언어별 파일을 확인하세요.
+`yarn build`는 페이지 Markdown, `llms.txt`, `llms-full.txt`도 언어별로 만들고 번역, 링크, 제목 앵커, 이미지를 검사합니다.
 
 ## MCP 문서 모음
 
@@ -70,4 +74,4 @@ MCP 문서는 릴리스 시점의 스냅샷이며 웹사이트를 실시간으�
 
 워크플로는 `.github/workflows/docs-validation.yml`과 `.github/workflows/docs-deploy.yml`입니다. `yarn install --immutable`로 설치한 뒤 사이트를 빌드하고 `docs/doc_build/`를 사용합니다.
 
-`main`에 문서 변경을 병합하면 배포합니다. 실패하면 의존성을 바꾸거나 로컬 재빌드를 하기 전에 GitHub Actions 로그를 확인하세요.
+`v2`에 병합하면 `main`의 배포 워크플로가 시작되고, 이 사이트가 `/next/`에 배포됩니다. 실패하면 의존성을 바꾸거나 로컬 재빌드를 하기 전에 GitHub Actions 로그를 확인하세요.
