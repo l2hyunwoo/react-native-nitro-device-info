@@ -16,6 +16,17 @@ let cxxSettings: [CXXSetting] = [
 // Written by scripts/materialize.mjs. SwiftPM caches the evaluated manifest until this file changes,
 // so listing the directory here would miss files that a package upgrade adds.
 let iosSources: [String] = [
+  "ios/DeviceInfo+Application.swift",
+  "ios/DeviceInfo+AudioAndLocation.swift",
+  "ios/DeviceInfo+Battery.swift",
+  "ios/DeviceInfo+Device.swift",
+  "ios/DeviceInfo+Display.swift",
+  "ios/DeviceInfo+Events.swift",
+  "ios/DeviceInfo+Model.swift",
+  "ios/DeviceInfo+Network.swift",
+  "ios/DeviceInfo+OtherPlatforms.swift",
+  "ios/DeviceInfo+Security.swift",
+  "ios/DeviceInfo+SystemResources.swift",
   "ios/DeviceInfo.swift",
   "ios/EventSource.swift",
   "ios/FoldPostureEvents.swift",
