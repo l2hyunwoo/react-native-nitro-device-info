@@ -100,12 +100,43 @@ describe('check CLI', () => {
   });
 
   it('ignores keys, types, and other variables with the same name', () => {
-    const { found } = check({
+    const { status, found, errors } = check({
       'a.ts': [
         "import { getUniqueId } from 'react-native-device-info';",
         'interface Ids { getUniqueId(): string }',
         'class Repo { getUniqueId() {} }',
         'export const f = (getUniqueId: () => string) => getUniqueId();',
+      ].join('\n'),
+    });
+    expect(status).toBe(0);
+    expect(errors).toEqual([]);
+    expect(found).toEqual([]);
+  });
+
+  it('does not depend on the order of declarations', () => {
+    const { found } = check({
+      'a.ts': [
+        'function load() { const { getAppSetId } = info; return getAppSetId(); }',
+        'const info = DeviceInfo;',
+        "import DeviceInfo from 'react-native-device-info';",
+      ].join('\n'),
+      'b.js':
+        "var info = require('react-native-device-info');\nvar info;\ninfo.getAppSetId();",
+    });
+    expect(found).toEqual([
+      'a.ts:1 changed-value/getAppSetId',
+      'b.js:3 changed-value/getAppSetId',
+    ]);
+  });
+
+  it('forgets a name that is assigned again', () => {
+    const { found } = check({
+      'a.ts': [
+        "import { getAppSetId } from 'react-native-device-info';",
+        'const local = function getAppSetId(again) { return again && getAppSetId(false); };',
+        "let info = require('react-native-device-info');",
+        'info = other;',
+        'info.getInstanceId();',
       ].join('\n'),
     });
     expect(found).toEqual([]);
