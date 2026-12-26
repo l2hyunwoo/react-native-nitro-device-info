@@ -2,6 +2,12 @@
 
 Entries before 2.x are for the 1.x package `@react-native-nitro-device-info/mcp-server`.
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- 77a790d: The server now reports the version of the installed package to MCP clients. It always reported `1.0.0` before.
+
 ## 2.0.0-next.7
 
 ### Patch Changes
