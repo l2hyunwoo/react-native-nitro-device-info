@@ -36,7 +36,6 @@ import com.facebook.proguard.annotations.DoNotStrip
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.margelo.nitro.core.Promise
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.net.Inet4Address
 import java.net.NetworkInterface
@@ -956,48 +955,39 @@ class DeviceInfo : HybridDeviceInfoSpec() {
                 }
 
             return@async suspendCancellableCoroutine { continuation ->
+                // Only this call posts to the handler, so clearing it removes just the timeout.
                 val handler = Handler(Looper.getMainLooper())
 
-                val timeoutRunnable =
-                    Runnable {
-                        if (continuation.context.isActive) {
-                            referrerClient.endConnection()
-                            continuation.resume("unknown")
-                        }
-                    }
+                fun finish(referrer: String) {
+                    if (!continuation.isActive) return
+                    handler.removeCallbacksAndMessages(null)
+                    referrerClient.endConnection()
+                    continuation.resume(referrer)
+                }
 
                 referrerClient.startConnection(
                     object : InstallReferrerStateListener {
                         override fun onInstallReferrerSetupFinished(responseCode: Int) {
-                            handler.removeCallbacks(timeoutRunnable)
-
-                            when (responseCode) {
-                                InstallReferrerClient.InstallReferrerResponse.OK -> {
-                                    try {
-                                        val response = referrerClient.installReferrer
-                                        val referrer = response.installReferrer ?: "unknown"
-                                        referrerClient.endConnection()
-                                        continuation.resume(referrer)
-                                    } catch (e: Exception) {
-                                        referrerClient.endConnection()
-                                        continuation.resume("unknown")
-                                    }
+                            val referrer =
+                                if (responseCode == InstallReferrerClient.InstallReferrerResponse.OK) {
+                                    runCatching { referrerClient.installReferrer.installReferrer }.getOrNull()
+                                } else {
+                                    null
                                 }
-                                else -> {
-                                    referrerClient.endConnection()
-                                    continuation.resume("unknown")
-                                }
-                            }
+                            finish(referrer ?: "unknown")
                         }
 
-                        override fun onInstallReferrerServiceDisconnected() {
-                            handler.removeCallbacks(timeoutRunnable)
-                            continuation.resume("unknown")
-                        }
+                        override fun onInstallReferrerServiceDisconnected() = finish("unknown")
                     },
                 )
 
-                handler.postDelayed(timeoutRunnable, 5000)
+                handler.postDelayed({ finish("unknown") }, 5000)
+
+                continuation.invokeOnCancellation {
+                    handler.removeCallbacksAndMessages(null)
+                    // The client is not thread-safe, and its callbacks run on the main thread.
+                    handler.post { referrerClient.endConnection() }
+                }
             }
         }
     }
