@@ -245,6 +245,7 @@ function checkPackage(filename) {
         requireFile(file);
       // Contributor notes stay in the repository. Only the guide for app developers is published.
       requireFile('AGENTS.md');
+      requireFile('skills/nitro-device-info/SKILL.md');
       assert.deepEqual(
         [...files].filter((file) => file.endsWith('AGENTS.md')),
         ['AGENTS.md'],

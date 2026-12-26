@@ -71,7 +71,15 @@ The compat layer targets the RNDI **15.x API surface**. A small number of APIs r
 values because they have no native equivalent in this library — see
 [Compat Layer Caveats](#compat-layer-caveats) below. If your app doesn't use those APIs, you're done.
 
-That's it — no call sites to change, no `await` to add or remove.
+The codemod ends with a list of the calls whose value changes. To see the list again, or before you migrate, run:
+
+```bash
+npx react-native-nitro-device-info check
+```
+
+`check` only reads files. It prints the file, line, and fix for each call to `getUniqueId`, `getInstanceId`, `getAppSetId`, `getUserAgentSync`, and `getInstallReferrerSync`. Add `--json` for tools. The exit code is 1 for errors and 2 if the check did not finish. `info` marks code that passes the whole module on, because the check cannot see the calls there. The check does not open `build`, `dist`, or symbolic links.
+
+If the list is empty and your app does not re-export these functions from its own module, you do not need to change call sites or `await`.
 
 ## Compat Layer Caveats
 
