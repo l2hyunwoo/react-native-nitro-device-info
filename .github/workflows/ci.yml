@@ -155,7 +155,9 @@ jobs:
         run: yarn typecheck
 
       - name: Check host copies of packages/core
-        run: node scripts/materialize.mjs --check
+        run: |
+          node --test scripts/materialize.test.mjs
+          node scripts/materialize.mjs --check
 
       - name: Setup Java
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
@@ -380,6 +382,10 @@ jobs:
 
       - name: Build library
         run: yarn prepare
+
+      - name: Run Kotlin unit tests
+        working-directory: example/showcase/android
+        run: ./gradlew :nitro-device-info_react-native:testDebugUnitTest -PreactNativeArchitectures=x86_64 --no-daemon --console=plain
 
       - name: Build Android app
         working-directory: example/showcase/android

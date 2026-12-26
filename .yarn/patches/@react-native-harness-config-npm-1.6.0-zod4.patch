@@ -1,0 +1,59 @@
+diff --git a/dist/reader.js b/dist/reader.js
+index 12229163814e3a479d2e17931654bcc031e4d1a0..1b48f8971f66e675599a1947dce3d12c0a65e489 100644
+--- a/dist/reader.js
++++ b/dist/reader.js
+@@ -34,7 +34,7 @@ const importUp = async (dir, name) => {
+             }
+             catch (error) {
+                 if (error instanceof ZodError) {
+-                    const validationErrors = error.errors.map((err) => {
++                    const validationErrors = error.issues.map((err) => {
+                         const path = err.path.length > 0 ? ` at "${err.path.join('.')}"` : '';
+                         return `${err.message}${path}`;
+                     });
+diff --git a/dist/types.js b/dist/types.js
+index 3ef24805b792ff02075e6afd09658f8b809cc9bd..a10b15d56c644506d6ee78c5bb10a0581d2eb4f8 100644
+--- a/dist/types.js
++++ b/dist/types.js
+@@ -24,9 +24,7 @@ const RunnerSchema = z.object({
+     // than per platform. A bare `z.object()` strips unknown keys, so without
+     // this the harness always fell back to `${platformId}:${name}`.
+     getResourceLockKey: z
+-        .function()
+-        .args()
+-        .returns(z.union([z.string(), z.promise(z.string())]))
++        .custom((value) => typeof value === 'function', 'getResourceLockKey must be a function')
+         .optional(),
+ });
+ const PluginSchema = z.custom((value) => isHarnessPlugin(value), 'Invalid Harness plugin');
+diff --git a/src/reader.ts b/src/reader.ts
+index 1a3c5220ec8001d35a1b6beaa144d1fb5f551071..c4dbee18992cccc0d23b50798006b38c90e70778 100644
+--- a/src/reader.ts
++++ b/src/reader.ts
+@@ -52,7 +52,7 @@ const importUp = async (
+         return { config, filePathWithExt, configDir: dir };
+       } catch (error) {
+         if (error instanceof ZodError) {
+-          const validationErrors = error.errors.map((err) => {
++          const validationErrors = error.issues.map((err) => {
+             const path =
+               err.path.length > 0 ? ` at "${err.path.join('.')}"` : '';
+             return `${err.message}${path}`;
+diff --git a/src/types.ts b/src/types.ts
+index b55ed142c9fed60745bd7075fff55d2aefc21a74..c1eaa28d2102d257ff209e87f12aae18fcf69fac 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -31,9 +31,10 @@ const RunnerSchema = z.object({
+   // than per platform. A bare `z.object()` strips unknown keys, so without
+   // this the harness always fell back to `${platformId}:${name}`.
+   getResourceLockKey: z
+-    .function()
+-    .args()
+-    .returns(z.union([z.string(), z.promise(z.string())]))
++    .custom<() => string | Promise<string>>(
++      (value) => typeof value === 'function',
++      'getResourceLockKey must be a function'
++    )
+     .optional(),
+ });
+ 

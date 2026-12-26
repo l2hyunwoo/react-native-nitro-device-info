@@ -65,6 +65,11 @@ jobs:
       - name: Test release scripts
         run: yarn test:release
 
+      - name: Show the planned latest tags
+        env:
+          DRY_RUN: 'true'
+        run: node scripts/move-latest.mjs packages/react-native packages/nitro-ui packages/mcp-server
+
   version:
     name: Create Release PR
     if: github.event_name == 'push'
@@ -213,3 +218,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG_TOKEN: ${{ secrets.RELEASE_TAG_TOKEN }}
         run: node scripts/release.cjs publish
+
+      # Last, because the release is complete without it. The script never moves a stable latest.
+      - name: Move the latest tag
+        run: node scripts/move-latest.mjs packages/react-native packages/nitro-ui packages/mcp-server

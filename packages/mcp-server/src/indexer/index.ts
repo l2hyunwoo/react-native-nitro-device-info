@@ -160,12 +160,3 @@ export function validateIndex(index: SearchIndex): {
     warnings,
   };
 }
-
-/**
- * Create index from DeviceInfo content string (for embedded content)
- */
-export function createEmbeddedIndex(deviceInfoContent: string): SearchIndex {
-  const apis = parseDeviceInfoContent(deviceInfoContent);
-  const chunks = createPlatformLimitationChunks();
-  return buildSearchIndex(apis, chunks);
-}

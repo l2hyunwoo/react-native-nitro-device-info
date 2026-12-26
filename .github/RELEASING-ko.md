@@ -18,6 +18,7 @@ changeset 작성 방법은 [기여 안내](../CONTRIBUTING-ko.md#npm-배포)를 
 - `npm` GitHub environment와 필요한 reviewer를 설정합니다. 배포 브랜치에 `v2`가 포함되어야 합니다. 그렇지 않으면 publish job이 시작되지 않습니다.
 - 패키지마다 [trusted publisher](https://docs.npmjs.com/trusted-publishers/)를 owner `l2hyunwoo`, repository `react-native-nitro-device-info`, workflow `release-next.yml`, environment `npm`으로 설정합니다. npm은 이미 존재하는 패키지에만 trusted publisher를 허용하므로 [최초 배포](#최초-배포)를 먼저 합니다.
 - publish job은 Node 22.14 이상, npm 11.5.1 이상과 `id-token: write`를 사용합니다. 장기 `NPM_TOKEN` 없이 OIDC와 provenance로 배포합니다.
+- 같은 trusted publisher 설정에서 **Allow npm dist-tag**를 선택합니다. workflow가 `latest`를 옮길 때 필요합니다.
 
 ## 릴리스 순서
 
@@ -28,6 +29,7 @@ changeset 작성 방법은 [기여 안내](../CONTRIBUTING-ko.md#npm-배포)를 
    - `npm publish <archive> --provenance --access public --tag next`
    - Git 태그 `<package-name>@<version>`
    - `gh release create <tag> --prerelease`(본문은 해당 버전의 CHANGELOG 섹션)
+   - `npm dist-tag add <package-name>@<version> latest`. `latest`가 이전 prerelease일 때만 실행합니다. npm이 거부하면 job이 경고와 함께 직접 실행할 명령을 출력합니다.
 
 배포 조건은 `v2` push, 남은 changeset 없음, clean checkout에서 만든 archive입니다. 배포 중인 실행은 concurrency로 취소되지 않습니다.
 
@@ -50,7 +52,7 @@ npm publish .release/<archive>.tgz --access public --tag next --ignore-scripts  
 
 그다음 해당 패키지의 trusted publisher를 위와 같이 설정합니다. 이후 버전은 workflow가 배포합니다.
 
-`--tag next`로 배포해도 npm은 첫 배포 버전에 `latest`도 붙입니다. npm은 `latest`를 지울 수 없게 하므로, 정식 버전을 배포할 때까지 `latest`는 prerelease를 가리킵니다.
+`--tag next`로 배포해도 npm은 첫 배포 버전에 `latest`도 붙입니다. npm은 `latest`를 지울 수 없게 하므로, 정식 버전을 배포할 때까지 workflow가 `latest`를 새 prerelease로 옮깁니다.
 
 ## MCP 서버
 

@@ -23,3 +23,11 @@ The documentation site uses VitePress and no longer depends on either package.
 
 `react-native-nitro-modules` `1.0.0-nightly.145.g8bde43445887`: add the C++ flags that React Native 0.89 needs on
 Android. It applies only to this repository. Remove it when a Nitro release sets the flags.
+
+## Compatibility patches
+
+- **@react-native-harness/config 1.6.0 — zod 4:** Harness requires zod 3, and every
+  zod 3 release is affected by GHSA-mrhx-c7xc-m3w5. A `resolutions` entry installs
+  zod 4 for the `^3.25.67` range that Harness asks for. The patch replaces the two zod 3
+  APIs that zod 4 removed: `z.function().args()` and `ZodError.errors`.
+  Remove the patch and the `zod@npm:^3.25.67` resolution when Harness supports zod 4.
