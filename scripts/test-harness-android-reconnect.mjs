@@ -18,15 +18,20 @@ const adb = (...args) =>
     encoding: 'utf8',
     timeout: 15000,
   }).trim();
-const emulatorName = adb('emu', 'avd', 'name').split(/\r?\n/)[0];
 const appRoot = path.resolve(import.meta.dirname, '..', 'example', app);
 process.chdir(appRoot);
+
+const cli = path.join(
+  appRoot,
+  'node_modules/@react-native-harness/cli/dist/index.js'
+);
+// The harness config reads both to select its device.
+process.env.ANDROID_SERIAL = serial;
+process.argv = [process.execPath, cli, '--harnessRunner', 'android'];
 
 const { default: config } = await import(
   pathToFileURL(path.join(appRoot, 'rn-harness.config.mjs'))
 );
-const runner = config.runners.find(({ name }) => name === 'android');
-runner.config.device = { type: 'emulator', name: emulatorName };
 config.resetEnvironmentBetweenTestFiles = true;
 config.diagnostics = true;
 
@@ -71,9 +76,4 @@ config.plugins = [
   },
 ];
 
-const cli = path.join(
-  appRoot,
-  'node_modules/@react-native-harness/cli/dist/index.js'
-);
-process.argv = [process.execPath, cli, '--harnessRunner', 'android'];
 await import(pathToFileURL(cli));
