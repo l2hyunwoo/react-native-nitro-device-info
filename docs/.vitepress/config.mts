@@ -1,4 +1,4 @@
-import { defineConfig, type DefaultTheme, type HeadConfig } from 'vitepress';
+import { defineConfigWithTheme, type DefaultTheme, type HeadConfig } from 'vitepress';
 import { generateLlmDocs } from '../scripts/llms.mjs';
 import {
   anchor,
@@ -76,7 +76,9 @@ function theme(korean: boolean): DefaultTheme.Config {
   };
 }
 
-export default defineConfig({
+type ThemeConfig = DefaultTheme.Config & { stable?: string }
+
+export default defineConfigWithTheme<ThemeConfig>({
   title: name,
   description: description.en,
   srcDir: content,
@@ -126,6 +128,8 @@ export default defineConfig({
     },
   },
   themeConfig: {
+    // The notice on prerelease pages links to the stable docs.
+    stable: prerelease ? versions[0].url : undefined,
     logo: { src: '/mascot.png', alt: '', width: 36, height: 36 },
     socialLinks: [{ icon: 'github', link: repository }],
     search: {

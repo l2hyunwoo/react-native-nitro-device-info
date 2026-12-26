@@ -44,6 +44,8 @@ function check(from, href) {
   // Other sites on the same host are external links.
   if (target.origin !== root.origin) return;
   if (!target.pathname.startsWith(root.pathname)) return;
+  // The deploy workflow builds the prerelease docs separately.
+  if (target.pathname.startsWith(`${root.pathname}next/`)) return;
   let file = decodeURIComponent(target.pathname.slice(root.pathname.length));
   if (!file || file.endsWith('/')) file += 'index.html';
   else if (!/\.\w+$/.test(file)) file += '.html';
