@@ -19,7 +19,7 @@
     "release:prepare": "node scripts/release.cjs prepare",
     "release:verify": "node scripts/release.cjs verify",
     "release:publish": "node scripts/release.cjs publish",
-    "test:release": "node --test scripts/release.test.cjs scripts/check-package.test.cjs",
+    "test:release": "node --test scripts/release.test.cjs scripts/check-package.test.cjs scripts/move-latest.test.mjs",
     "clean": "del-cli packages/react-native/lib packages/react-native/nitrogen/generated packages/react-native/android/build example/showcase/android/build example/showcase/android/app/build example/showcase/ios/build",
     "materialize": "node scripts/materialize.mjs"
   },
