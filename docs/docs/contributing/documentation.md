@@ -79,4 +79,4 @@ Keep API names, import paths, platform fallbacks, and compatibility caveats expl
 
 Pull requests that change `docs/**` run the documentation validation workflow. It builds the site and uploads an artifact for review.
 
-A merge to `v2` starts the deployment workflow on `main`, which publishes this site under `/next/`. If publication fails, check the [Actions logs](https://github.com/l2hyunwoo/react-native-nitro-device-info/actions) and GitHub Pages settings.
+A merge does not publish the site. The docs of a version are published after npm accepts that version. To publish a docs fix earlier, follow [Publishing the site](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/docs/README.md#publishing-the-site). If publication fails, check the [Actions logs](https://github.com/l2hyunwoo/react-native-nitro-device-info/actions) and GitHub Pages settings.

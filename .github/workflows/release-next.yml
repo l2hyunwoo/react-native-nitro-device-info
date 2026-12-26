@@ -189,6 +189,8 @@ jobs:
     permissions:
       contents: write
       id-token: write
+    outputs:
+      docs_version: ${{ steps.release.outputs.docs_version }}
     steps:
       - name: Checkout release commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -213,6 +215,7 @@ jobs:
           merge-multiple: true
 
       - name: Revalidate and publish archives with the next tag, then create prereleases
+        id: release
         env:
           RELEASE_PUBLISH: 'true'
           GH_TOKEN: ${{ github.token }}
@@ -222,3 +225,19 @@ jobs:
       # Last, because the release is complete without it. The script never moves a stable latest.
       - name: Move the latest tag
         run: node scripts/move-latest.mjs packages/react-native packages/nitro-ui packages/mcp-server
+
+  # GITHUB_TOKEN tags and releases start no workflows, but workflow_dispatch does.
+  publish-docs:
+    name: Publish the documentation
+    if: ${{ !cancelled() && needs.publish.outputs.docs_version != '' }}
+    needs: publish
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start the documentation workflow on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.publish.outputs.docs_version }}
+        run: gh workflow run docs-deploy.yml --ref main --repo "$GITHUB_REPOSITORY" -f next_version="$VERSION"
