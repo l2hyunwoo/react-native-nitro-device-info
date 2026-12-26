@@ -87,6 +87,8 @@ const deviceType = DeviceInfoModule.deviceType;
 // "Handset" | "Tablet" | "Tv" | "Desktop" | "GamingConsole" | "unknown"
 ```
 
+iPhone·iPad 앱을 Apple silicon Mac에서 실행하면 값은 `"Desktop"`이 아닙니다. [iOS가 알려 주는 idiom](https://developer.apple.com/documentation/apple-silicon/adapting-ios-code-to-run-in-the-macos-environment)에 따라 iPad를 지원하는 앱은 `"Tablet"`, iPhone만 지원하는 앱은 `"Handset"`입니다. Mac인지 확인하려면 [`isiOSAppOnMac`](#isiosapponmac-boolean)을 사용하세요.
+
 ### `uniqueId: string | undefined` {#uniqueid-string}
 
 <span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
@@ -128,7 +130,7 @@ const deviceName = DeviceInfoModule.deviceName;
 // Example: "John's iPhone", "My Galaxy S21"
 ```
 
-## 기기 기능 {#device-capabilities-9-apis}
+## 기기 기능 {#device-capabilities-10-apis}
 
 기기 기능과 하드웨어 사용 가능 여부를 불리언으로 확인합니다.
 
@@ -214,6 +216,29 @@ Android에서는 [Jetpack Window](https://developer.android.com/jetpack/androidx
 ```typescript
 const isEmulator = DeviceInfoModule.isEmulator;
 ```
+
+### `isiOSAppOnMac: boolean` {#isiosapponmac-boolean}
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+
+iPhone·iPad 앱이 Apple silicon Mac에서 실행 중인지 확인합니다. Apple은 이를 "Designed for iPad" 또는 "Designed for iPhone"이라고 부릅니다.
+
+```typescript
+if (DeviceInfoModule.isiOSAppOnMac) {
+  // iPhone이나 iPad 하드웨어가 필요한 기능을 끕니다
+}
+```
+
+[`ProcessInfo.isiOSAppOnMac`](https://developer.apple.com/documentation/foundation/processinfo/isiosapponmac)을 읽습니다. iPhone, iPad, tvOS, visionOS, Android, 웹에서는 `false`입니다.
+
+Mac용으로 따로 빌드하는 Mac Catalyst 앱에서도 `false`입니다. Apple의 `ProcessInfo.isMacCatalystApp`은 두 경우 모두 `true`이므로 둘을 구분할 수 없습니다.
+
+| Mac에서 실행하는 앱 | `isiOSAppOnMac` | Apple의 `isMacCatalystApp` |
+| --- | --- | --- |
+| Mac용으로 바꾸지 않은 iPhone·iPad 앱 | `true` | `true` |
+| Mac Catalyst 앱 | `false` | `true` |
+
+Mac에서 실행하는 iPhone·iPad 앱의 [`deviceType`](#devicetype-devicetype)은 `"Tablet"` 또는 `"Handset"`입니다. Mac Catalyst 앱에서는 `"Tablet"`이고, [Mac idiom](https://developer.apple.com/documentation/uikit/choosing-a-user-interface-idiom-for-your-mac-app)을 쓰는 앱에서는 `"Desktop"`입니다.
 
 ### `deviceYearClass: number | undefined` {#deviceyearclass-number}
 

@@ -29,6 +29,7 @@ const CATEGORY_KEYWORDS: Record<string, ApiCategory> = {
   hardwarekeystore: 'device-capabilities',
   lowram: 'device-capabilities',
   fold: 'device-capabilities',
+  iosapponmac: 'device-capabilities',
 
   // Display & Screen
   notch: 'display-screen',

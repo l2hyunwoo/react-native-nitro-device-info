@@ -259,6 +259,7 @@ if (deviceType === 'Tablet') {
 **플랫폼 동작**:
 
 - **iOS**: iPhone, iPad, Apple TV 감지
+- **Mac에서 실행하는 iOS 앱**: `"Tablet"`. iPhone만 지원하는 앱은 `"Handset"`. Mac인지 확인하려면 [`isiOSAppOnMac`](/ko/api/device#isiosapponmac-boolean) 사용
 - **Android**: 화면 크기로 판단(최소 너비 >= 600dp이면 Tablet)
 
 ## DeviceInfo 인터페이스 {#deviceinfo-interface}

@@ -20,6 +20,7 @@ const fakeDeviceInfo = {
   deviceName: "Tester's iPhone",
   isTablet: false,
   isEmulator: true,
+  isiOSAppOnMac: false,
   deviceYearClass: 2023,
   isCameraPresent: true,
   isPinOrFingerprintSet: true,

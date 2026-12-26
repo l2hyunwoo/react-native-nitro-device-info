@@ -254,6 +254,7 @@ if (deviceType === 'Tablet') {
 **Platform Behavior**:
 
 - **iOS**: Accurately detects iPhone, iPad, Apple TV
+- **iOS app on a Mac**: `"Tablet"`, or `"Handset"` for an app that supports only iPhone. Use [`isiOSAppOnMac`](/api/device#isiosapponmac-boolean) to detect the Mac
 - **Android**: Uses screen size heuristics (>= 600dp smallest width = Tablet)
 
 ## DeviceInfo Interface

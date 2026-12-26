@@ -83,6 +83,8 @@ const deviceType = DeviceInfoModule.deviceType;
 // "Handset" | "Tablet" | "Tv" | "Desktop" | "GamingConsole" | "unknown"
 ```
 
+When an iPhone or iPad app runs on a Mac with Apple silicon, the value is not `"Desktop"`. It is `"Tablet"` if the app supports iPad, and `"Handset"` if it supports only iPhone, because [iOS reports those idioms](https://developer.apple.com/documentation/apple-silicon/adapting-ios-code-to-run-in-the-macos-environment). Use [`isiOSAppOnMac`](#isiosapponmac-boolean) to detect the Mac.
+
 ### `uniqueId: string | undefined` {#uniqueid-string}
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
@@ -124,7 +126,7 @@ const deviceName = DeviceInfoModule.deviceName;
 // Example: "John's iPhone", "My Galaxy S21"
 ```
 
-## Device Capabilities {#device-capabilities-9-apis}
+## Device Capabilities {#device-capabilities-10-apis}
 
 Boolean checks for device features and hardware availability.
 
@@ -210,6 +212,29 @@ Check if running in simulator/emulator.
 ```typescript
 const isEmulator = DeviceInfoModule.isEmulator;
 ```
+
+### `isiOSAppOnMac: boolean`
+
+<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+Check if this is an iPhone or iPad app that runs on a Mac with Apple silicon. Apple calls this "Designed for iPad" or "Designed for iPhone".
+
+```typescript
+if (DeviceInfoModule.isiOSAppOnMac) {
+  // Turn off features that need iPhone or iPad hardware
+}
+```
+
+It reads [`ProcessInfo.isiOSAppOnMac`](https://developer.apple.com/documentation/foundation/processinfo/isiosapponmac). It is `false` on iPhone, iPad, tvOS, visionOS, Android, and web.
+
+It is also `false` in a Mac Catalyst app, which is a separate build for the Mac. Apple's `ProcessInfo.isMacCatalystApp` is `true` in both cases, so it cannot tell them apart:
+
+| App on a Mac | `isiOSAppOnMac` | Apple's `isMacCatalystApp` |
+| --- | --- | --- |
+| iPhone or iPad app, not changed for the Mac | `true` | `true` |
+| Mac Catalyst app | `false` | `true` |
+
+[`deviceType`](#devicetype-devicetype) is `"Tablet"` or `"Handset"` for an iPhone or iPad app on a Mac. For a Mac Catalyst app, it is `"Tablet"`, or `"Desktop"` if the app uses the [Mac idiom](https://developer.apple.com/documentation/uikit/choosing-a-user-interface-idiom-for-your-mac-app).
 
 ### `deviceYearClass: number | undefined` {#deviceyearclass-number}
 

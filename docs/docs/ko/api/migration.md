@@ -472,7 +472,7 @@ Expo와 마찬가지로 읽을 수 없는 값은 `null`이고, 플랫폼이 지�
 | --- | --- |
 | `deviceYearClass` | RAM으로 추정하므로 Expo의 값과 다를 수 있습니다. |
 | `modelId`, `modelName` | iOS 시뮬레이터에서 `arm64` 대신 시뮬레이션 중인 기기를 반환합니다. |
-| `deviceType` | Mac에서 실행한 iPad 앱은 `DESKTOP`이 아니라 `TABLET`입니다. |
+| `deviceType` | Mac에서 실행한 iPad 앱은 `DESKTOP`이 아니라 `TABLET`입니다. Mac인지 확인하려면 [`DeviceInfoModule.isiOSAppOnMac`](/ko/api/device#isiosapponmac-boolean)을 사용하세요. |
 | `applicationName` | iOS에서 `CFBundleDisplayName`이 없으면 `CFBundleName`을 사용합니다. Expo는 `null`을 반환합니다. |
 | `isRootedExperimentalAsync()` | 검사 범위가 더 넓은 `isDeviceCompromised()`를 실행합니다. |
 | `isSideLoadingEnabledAsync()` | `REQUEST_INSTALL_PACKAGES` 권한이 없으면 `false`를 반환합니다. Expo는 거부합니다. |
