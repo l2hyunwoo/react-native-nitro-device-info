@@ -2,6 +2,13 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- b8395d0: Android: `getInstallReferrer()` now uses only the first answer from the install referrer service. A second answer could crash the app. It also closes the connection when the service disconnects or the call is cancelled.
+- 1d014a8: iOS: split the native source into one file per feature. The behavior and the API did not change.
+
 ## 2.0.0-next.7
 
 ### Minor Changes
