@@ -19,6 +19,8 @@ const packages = [
   },
 ];
 
+const docsPackage = 'react-native-nitro-device-info';
+
 function run(command, args, options = {}) {
   return execFileSync(command, args, {
     encoding: 'utf8',
@@ -478,6 +480,9 @@ async function publish(
         { cwd: root }
       );
     }
+    // npm and the tag are enough to publish the docs, even if a later step fails.
+    if (pkg.name === docsPackage && env.GITHUB_OUTPUT)
+      fs.appendFileSync(env.GITHUB_OUTPUT, `docs_version=${pkg.version}\n`);
     if (!releases.has(tag)) {
       runner(
         'gh',
