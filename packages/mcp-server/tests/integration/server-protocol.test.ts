@@ -4,6 +4,7 @@ import { parseDeviceInfoContent } from '../../src/indexer/api-parser';
 import { createPlatformLimitationChunks } from '../../src/indexer/doc-parser';
 import { buildSearchIndex } from '../../src/indexer/search';
 import { SAMPLE_DEVICE_INFO_CONTENT } from '../fixtures/sample-device-info';
+import { version } from '../../package.json';
 
 const sampleIndex = buildSearchIndex(
   parseDeviceInfoContent(SAMPLE_DEVICE_INFO_CONTENT),
@@ -61,6 +62,11 @@ describe('MCP server protocol', () => {
     await Promise.all(clients.splice(0).map((client) => client.close()));
     process.argv = argv;
     jest.restoreAllMocks();
+  });
+
+  it('reports the version of the package', async () => {
+    const client = await start({ buildIndex: () => sampleIndex });
+    expect(client.getServerVersion()?.version).toBe(version);
   });
 
   it('publishes the input schema of every tool', async () => {

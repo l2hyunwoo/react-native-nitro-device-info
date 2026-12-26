@@ -26,6 +26,9 @@ import { searchDocsInputSchema, executeSearchDocs } from './tools/search-docs.js
 import { getApiInputSchema, executeGetApi } from './tools/get-api.js';
 import { listApisInputSchema, executeListApis } from './tools/list-apis.js';
 
+// `import` would put package.json outside of the TypeScript rootDir.
+const { version } = require('../package.json') as { version: string };
+
 function textResult(text: string, isError: boolean): CallToolResult {
   return { content: [{ type: 'text', text }], isError };
 }
@@ -52,7 +55,7 @@ async function createServer(): Promise<Server> {
   const server = new Server(
     {
       name: 'react-native-nitro-device-info',
-      version: '1.0.0',
+      version,
     },
     {
       capabilities: {
