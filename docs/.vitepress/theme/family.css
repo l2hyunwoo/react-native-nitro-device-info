@@ -58,6 +58,12 @@ pre:focus-visible {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+:lang(ko) .vp-doc :is(th, td) {
+  overflow-wrap: break-word;
+}
+:lang(ko) .vp-doc td code {
+  overflow-wrap: anywhere;
+}
 
 /* Version and platform labels in the API reference. */
 .rp-badge {
