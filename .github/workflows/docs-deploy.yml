@@ -43,18 +43,3 @@ jobs:
       - name: Build documentation
         working-directory: docs
         run: yarn build
-
-  # GitHub Pages accepts deployments only from main, which builds this branch under /next/.
-  publish:
-    name: Publish from main
-    if: github.event_name == 'push'
-    needs: build
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
-      - name: Start the workflow on main
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run docs-deploy.yml --ref main --repo "$GITHUB_REPOSITORY"

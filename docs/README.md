@@ -74,4 +74,4 @@ Its documentation is a release snapshot, not a live fetch from this website. A d
 
 The workflows are `.github/workflows/docs-validation.yml` and `.github/workflows/docs-deploy.yml`. They install with `yarn install --immutable`, build the site, and use `docs/doc_build/`.
 
-A merge to `v2` starts the deployment workflow on `main`, which publishes this site under `/next/`. For a failed deployment, inspect the GitHub Actions logs before changing dependencies or rebuilding locally.
+A merge does not publish the site. When npm accepts a version from `v2`, the release workflow starts the deployment workflow on `main`, which publishes the docs of that version under `/next/`. To publish a docs fix before the next release, follow [Publishing the site](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/docs/README.md#publishing-the-site) on `main`. For a failed deployment, inspect the GitHub Actions logs before changing dependencies or rebuilding locally.

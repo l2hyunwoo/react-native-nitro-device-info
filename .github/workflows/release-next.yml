@@ -222,3 +222,27 @@ jobs:
       # Last, because the release is complete without it. The script never moves a stable latest.
       - name: Move the latest tag
         run: node scripts/move-latest.mjs packages/react-native packages/nitro-ui packages/mcp-server
+
+  # GITHUB_TOKEN tags and releases start no workflows, but workflow_dispatch does.
+  publish-docs:
+    name: Publish the documentation
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    needs: publish
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Checkout release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Start the documentation workflow on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./packages/react-native/package.json').version")
+          gh workflow run docs-deploy.yml --ref main --repo "$GITHUB_REPOSITORY" -f version="$version"

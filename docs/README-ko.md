@@ -74,4 +74,4 @@ MCP 문서는 릴리스 시점의 스냅샷이며 웹사이트를 실시간으�
 
 워크플로는 `.github/workflows/docs-validation.yml`과 `.github/workflows/docs-deploy.yml`입니다. `yarn install --immutable`로 설치한 뒤 사이트를 빌드하고 `docs/doc_build/`를 사용합니다.
 
-`v2`에 병합하면 `main`의 배포 워크플로가 시작되고, 이 사이트가 `/next/`에 배포됩니다. 실패하면 의존성을 바꾸거나 로컬 재빌드를 하기 전에 GitHub Actions 로그를 확인하세요.
+병합만으로는 사이트가 공개되지 않습니다. `v2`의 버전이 npm에 배포되면 릴리스 워크플로가 `main`의 배포 워크플로를 시작하고, 그 버전의 문서가 `/next/`에 공개됩니다. 다음 릴리스 전에 문서 수정을 공개하려면 `main`의 [사이트 공개](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/docs/README-ko.md#사이트-공개)를 따르세요. 실패하면 의존성을 바꾸거나 로컬 재빌드를 하기 전에 GitHub Actions 로그를 확인하세요.
