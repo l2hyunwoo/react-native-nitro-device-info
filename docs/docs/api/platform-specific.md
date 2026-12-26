@@ -109,12 +109,12 @@ const hasGms = DeviceInfoModule.getHasGms();
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check if Huawei Mobile Services is available.
+Check if the HMS Core (Huawei Mobile Services) package is installed. This method does not check whether the services can be used.
 
 ```typescript
 const hasHms = DeviceInfoModule.getHasHms();
-// Huawei devices → true
-// Other Android/iOS → false
+// HMS Core is installed → true
+// Otherwise, and on iOS → false
 ```
 
 **Platform**: Android (Huawei devices) only

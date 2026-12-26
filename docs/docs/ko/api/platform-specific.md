@@ -113,12 +113,12 @@ const hasGms = DeviceInfoModule.getHasGms();
 
 <span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
-Huawei Mobile Services 사용 가능 여부를 확인합니다.
+HMS Core(Huawei Mobile Services) 패키지가 설치되어 있는지 확인합니다. 서비스를 실제로 쓸 수 있는지는 확인하지 않습니다.
 
 ```typescript
 const hasHms = DeviceInfoModule.getHasHms();
-// Huawei devices → true
-// Other Android/iOS → false
+// HMS Core is installed → true
+// Otherwise, and on iOS → false
 ```
 
 **플랫폼**: Android(Huawei 기기) 전용
