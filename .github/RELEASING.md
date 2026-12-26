@@ -18,6 +18,7 @@ For changeset authoring, see [CONTRIBUTING](../CONTRIBUTING.md#publishing-to-npm
 - Configure the `npm` GitHub environment and any required reviewers. Its deployment branches must include `v2`; otherwise the publish job cannot start.
 - For each package, configure a [trusted publisher](https://docs.npmjs.com/trusted-publishers/) with owner `l2hyunwoo`, repository `react-native-nitro-device-info`, workflow `release-next.yml`, and environment `npm`. npm accepts a trusted publisher only for a package that exists, so do the [first publication](#first-publication) first.
 - The publish job uses Node 22.14+ and npm 11.5.1+ with `id-token: write`. It uses OIDC and provenance. It does not use a long-lived `NPM_TOKEN`.
+- In the same trusted publisher settings, select **Allow npm dist-tag**. The workflow needs it to move `latest`.
 
 ## Release sequence
 
@@ -28,6 +29,7 @@ For changeset authoring, see [CONTRIBUTING](../CONTRIBUTING.md#publishing-to-npm
    - `npm publish <archive> --provenance --access public --tag next`
    - Git tag `<package-name>@<version>`
    - `gh release create <tag> --prerelease`, with notes from the CHANGELOG section of that version
+   - `npm dist-tag add <package-name>@<version> latest`, only while `latest` is an older prerelease. If npm refuses it, the job prints a warning with the command to run by hand.
 
 Publication requires a push to `v2`, no pending changesets, and archives from a clean checkout. Release concurrency never cancels a run that publishes.
 
@@ -50,7 +52,7 @@ npm publish .release/<archive>.tgz --access public --tag next --ignore-scripts  
 
 Then configure the trusted publisher of the package as above. Later versions are published by the workflow.
 
-npm also points `latest` at the first published version, even with `--tag next`. npm does not let you remove `latest`, so it stays on the prerelease until a stable version is published.
+npm also points `latest` at the first published version, even with `--tag next`. npm does not let you remove `latest`, so the workflow moves it to each new prerelease until a stable version is published.
 
 ## MCP server
 
