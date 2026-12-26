@@ -38,7 +38,7 @@ pnpm add react-native-nitro-device-info react-native-nitro-modules
 
 | 패키지 | 버전 |
 | --- | --- |
-| `react-native-nitro-device-info` | `1.12.1` |
+| `react-native-nitro-device-info` | `1.12.2` |
 | `react-native-nitro-modules`(필수 peer) | `>=0.35.0 <1.0.0` |
 | `react-native`(peer) | `*` |
 | `react`(peer) | `*` |
