@@ -145,4 +145,6 @@ dependencies {
   // module's gradle.properties because that file would override the app's value.
   def installReferrer = getExtOrDefault("enableInstallReferrer")?.toString() == "false" ? "compileOnly" : "implementation"
   add(installReferrer, "com.android.installreferrer:installreferrer:2.2")
+
+  testImplementation "junit:junit:4.13.2"
 }

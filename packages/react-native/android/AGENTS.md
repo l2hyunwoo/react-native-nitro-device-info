@@ -10,7 +10,9 @@ Android native implementation of the DeviceInfo module in Kotlin. Extends `Hybri
 
 | File | Description |
 |------|-------------|
-| `src/main/java/com/margelo/nitro/nitrodeviceinfo/DeviceInfo.kt` | Main implementation (~1376 lines). Extends HybridDeviceInfoSpec. |
+| `src/main/java/com/margelo/nitro/nitrodeviceinfo/DeviceInfo.kt` | Main implementation. Extends HybridDeviceInfoSpec. |
+| `src/main/java/com/margelo/nitro/nitrodeviceinfo/RootDetection.kt` | Root checks for `isDeviceCompromised()` |
+| `src/main/java/com/margelo/nitro/nitrodeviceinfo/YearClass.kt` | `deviceYearClass`. `yearClass()` takes its inputs as parameters; `src/test` covers its limits |
 | `src/main/java/com/margelo/nitro/nitrodeviceinfo/DeviceEvents.kt` | Shares one system observer between listeners; removes it with the last listener and on reload |
 | `src/main/java/com/margelo/nitro/nitrodeviceinfo/NitroDeviceInfoPackage.kt` | React Native package registration |
 | `build.gradle` | Android library build configuration |
