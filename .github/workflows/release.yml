@@ -171,6 +171,8 @@ jobs:
     permissions:
       contents: write
       id-token: write
+    outputs:
+      docs_version: ${{ steps.release.outputs.docs_version }}
     steps:
       - name: Checkout release commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -195,7 +197,24 @@ jobs:
           merge-multiple: true
 
       - name: Revalidate and publish archives, then create package releases
+        id: release
         env:
           RELEASE_PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
           GH_TOKEN: ${{ github.token }}
         run: node scripts/release.cjs publish
+
+  # GITHUB_TOKEN tags and releases start no workflows, but workflow_dispatch does.
+  publish-docs:
+    name: Publish the documentation
+    if: ${{ !cancelled() && needs.publish.outputs.docs_version != '' }}
+    needs: publish
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start the documentation workflow on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.publish.outputs.docs_version }}
+        run: gh workflow run docs-deploy.yml --ref main --repo "$GITHUB_REPOSITORY" -f stable_version="$VERSION"

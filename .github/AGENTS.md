@@ -14,7 +14,7 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
 | `workflows/release.yml` | Changesets version PRs on main push; manual dry run or verified archive publication for all public packages |
 | `workflows/rerun-unacquired-jobs.yml` | Reruns CI jobs that no hosted runner picked up, at most twice per run and only for the latest commit. Runs from the default branch and covers every branch |
 | `RELEASING.md` / `RELEASING-ko.md` | Maintainer setup, publication, and recovery |
-| `workflows/docs-deploy.yml` | Docs deployment to GitHub Pages on push to main (`docs/**` path filter) |
+| `workflows/docs-deploy.yml` | Docs build on pushes and pull requests (`docs/**` path filter). Deploys the docs of the versions on npm when a release workflow or a person starts it |
 | `workflows/docs-validation.yml` | Docs build validation on PRs (`docs/**` path filter) |
 | `CODEOWNERS` | Default reviewer: @l2hyunwoo (all files) |
 | `ISSUE_TEMPLATE/bug_report.yml` | Bug report template (library version, environment info, repro steps, repro repo required) |
