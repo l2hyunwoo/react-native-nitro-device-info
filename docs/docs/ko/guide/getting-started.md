@@ -72,7 +72,7 @@ Pod 설치 후 iOS 앱을 다시 빌드하세요. Metro만 재시작하면 네�
 
 ### tvOS 설정 {#tvos-configuration}
 
-<span class="rp-badge rp-badge--warning">미배포</span>
+<span class="rp-badge rp-badge--tip">v1.12.0부터</span>
 
 React Native 자체는 tvOS를 지원하지 않습니다. 앱의 `package.json`에서 [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos)로 바꾸세요.
 

@@ -11,7 +11,7 @@ sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 
 ## tvOS {#tvos}
 
-<span class="rp-badge rp-badge--warning">미배포</span> <span class="rp-badge rp-badge--info">tvOS 15.1+</span>
+<span class="rp-badge rp-badge--tip">v1.12.0부터</span> <span class="rp-badge rp-badge--info">tvOS 15.1+</span>
 
 앱에서 `react-native` 대신 [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos)를 사용하고 CocoaPods로 설치해야 합니다. [tvOS 설정](/ko/guide/getting-started#tvos-configuration)을 참고하세요.
 

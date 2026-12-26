@@ -67,7 +67,7 @@ Rebuild the iOS app after installing the pods. Restarting Metro alone does not i
 
 ### tvOS Configuration
 
-<span class="rp-badge rp-badge--warning">Unreleased</span>
+<span class="rp-badge rp-badge--tip">Since v1.12.0</span>
 
 React Native itself does not support tvOS. Use [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos) in its place in the `package.json` of your app:
 
