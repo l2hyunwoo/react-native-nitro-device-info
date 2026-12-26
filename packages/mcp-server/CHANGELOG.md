@@ -2,6 +2,15 @@
 
 Entries before 2.x are for the 1.x package `@react-native-nitro-device-info/mcp-server`.
 
+## 2.0.0-next.6
+
+### Patch Changes
+
+- e029915: Index the charging, refresh rate, chip, and WebView APIs.
+- 9bdca7f: Index the fold posture APIs.
+- 912890c: Index the thermal state and memory pressure APIs.
+- 8b54cdf: Describe the values that are `undefined` on a platform, and show how to check for a missing battery level.
+
 ## 2.0.0-next.5
 
 ### Patch Changes

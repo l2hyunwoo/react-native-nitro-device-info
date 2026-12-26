@@ -2,6 +2,44 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 2.0.0-next.7
+
+### Minor Changes
+
+- e029915: Add charging details, refresh rate, chip, and WebView information.
+
+  - `getChargingState()` and `addChargingStateListener()` report the charging status, including `"notCharging"`, and the power source: AC, USB, wireless, or dock. iOS does not tell the kind of charger and reports `"external"`.
+  - `getRefreshRate()` and `addRefreshRateListener()` follow the refresh rate of the main display on Android. `getMaxRefreshRate()` also works on iOS.
+  - `getWebViewVersion()` returns the version of the Android WebView or of iOS WebKit.
+  - Android only: `getBatteryCycleCount()` (Android 14+), `mediaPerformanceClass`, `socManufacturer`, `socModel` (Android 12+), and `getIsDeveloperOptionsEnabled()`.
+
+- 9bdca7f: Add fold posture and a tablet check for foldables.
+
+  - `getFoldPosture()` and `addFoldPostureListener()` report whether a foldable is closed, half open, or open (iOS 27.1+ and Android).
+  - `getIsTabletSized()` is like `isTablet`, but is also `true` while a foldable is open to the size of a tablet. `isTablet` does not change.
+  - NitroUI apps on Android now include Jetpack Window. React Native already includes the same version.
+
+- 912890c: Add thermal state and memory pressure.
+
+  - `getThermalState()` and `addThermalStateListener()` report how hot the device is, with the same values on iOS and Android 10+.
+  - `getThermalHeadroom(forecastSeconds)` tells how close the device is to severe throttling (Android 11+, `undefined` elsewhere).
+  - `getAvailableMemory()` returns available memory in bytes.
+  - `addMemoryPressureListener()` reports when the system asks the app to free memory. Since Android 14, the system does not ask apps on screen.
+
+- 8b54cdf: **Breaking:** return `undefined` when there is no value, instead of a placeholder such as `"unknown"`, `""`, `-1`, or `0`.
+
+  - The types of the affected members now include `undefined`, so TypeScript shows where to handle it. Real values are the same. See the list in the 2.x guide.
+  - `getIsAirplaneMode()`, `getIsDeveloperOptionsEnabled()`, and `previewSdkInt` on iOS, and `carrierAllowsVOIP` and `getHasNotch()` on Android, return `undefined`, because the platform does not tell the answer.
+  - `useBrightness` returns `null` on Android, and `batteryLevel` in `usePowerState` can be `undefined`.
+  - `isMouseConnected`, `isKeyboardConnected`, `hostNames`, and `isTabletMode` are removed. They were for Windows, which this package does not support.
+  - `/compat` and `/compat/expo` keep the 1.x values, except for the iOS carrier placeholder `"--"`, which is now `"unknown"`, and `getCarrierSync()` on Android devices without telephony, which is now `""`.
+  - `nitro-device-info migrate --from-1x` changes 1.x imports and lists the lines to check.
+  - The `react` peer dependency is now `>=19.3.0`, the lowest version that is tested.
+
+### Patch Changes
+
+- ffce522: Importing the package no longer throws where Nitro is not installed, such as in server rendering. Nitro now loads when you first read a value.
+
 ## 2.0.0-next.6
 
 ### Minor Changes
