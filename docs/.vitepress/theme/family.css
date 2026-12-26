@@ -1,0 +1,306 @@
+/* Shared by the Nitro library sites. Put library-specific colors in site.css. */
+:root {
+  --ink: #0d1c2b;
+  --on-accent: #ffffff;
+  --vp-c-text-1: var(--ink);
+  --vp-c-text-2: #485a6b;
+  --vp-c-text-3: #5f7081;
+  --vp-c-divider: #d3dce4;
+  --vp-c-gutter: #d3dce4;
+  --vp-c-bg-alt: #f4f7f9;
+  --vp-c-bg-soft: #f4f7f9;
+  --vp-c-brand-1: var(--accent);
+  --vp-c-brand-2: var(--accent-strong);
+  --vp-c-brand-3: var(--accent);
+  --vp-c-brand-soft: var(--accent-soft);
+  --vp-code-block-bg: #f4f7f9;
+  --vp-code-lang-color: #485a6b;
+  --vp-code-color: var(--accent-strong);
+  --vp-sidebar-width: 280px;
+}
+.dark {
+  --ink: #e9f0f6;
+  --on-accent: #0d1c2b;
+  --vp-c-bg: #101a24;
+  --vp-c-bg-alt: #15212d;
+  --vp-c-bg-elv: #1a2835;
+  --vp-c-bg-soft: #1a2835;
+  --vp-c-text-2: #b1c0cd;
+  --vp-c-text-3: #94a5b4;
+  --vp-c-divider: #2c3d4d;
+  --vp-c-gutter: #2c3d4d;
+  --vp-code-block-bg: #15212d;
+  --vp-code-lang-color: #b1c0cd;
+}
+a:focus-visible,
+button:focus-visible,
+pre:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.VPNavBarTitle .logo {
+  object-fit: contain;
+}
+.VPSkipLink {
+  min-height: 44px;
+}
+.vp-doc [class*='language-'] > button.copy {
+  width: 44px;
+  height: 44px;
+}
+.vp-doc h1 {
+  font-weight: 750;
+}
+.vp-doc table {
+  font-size: 15px;
+}
+:lang(ko) .VPContent {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:lang(ko) .vp-doc :is(th, td) {
+  overflow-wrap: break-word;
+}
+:lang(ko) .vp-doc td code {
+  overflow-wrap: anywhere;
+}
+
+/* Version and platform labels in the API reference. */
+.rp-badge {
+  display: inline-block;
+  margin: 0 4px 4px 0;
+  padding: 1px 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--vp-c-text-2);
+}
+.rp-badge--tip {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.rp-badge--warning {
+  border-style: dashed;
+}
+
+/* Home */
+.VPHome {
+  margin-bottom: 0 !important;
+}
+.VPHome > .vp-doc.container,
+.VPHome .vp-doc > div {
+  max-width: none !important;
+  padding: 0 !important;
+}
+.home h1,
+.home h2,
+.home p,
+.home ul {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.home ul {
+  list-style: none;
+}
+.home-inner {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+.home-hero {
+  background: var(--accent-soft);
+  border-bottom: 3px solid var(--ink);
+}
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 64px;
+  align-items: end;
+}
+.home-hero-grid > div {
+  padding: 72px 0;
+}
+.home h1 {
+  white-space: pre-line;
+  font-size: clamp(36px, 5vw, 60px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.home .home-lead {
+  max-width: 52ch;
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.home-install {
+  overflow-x: auto;
+  width: fit-content;
+  max-width: 100%;
+  margin: 28px 0 0;
+  padding: 14px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--vp-c-bg);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.home .home-install code {
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font-size: inherit;
+}
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.home .home-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.home .home-actions .home-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.home .home-actions .home-primary:hover {
+  background: var(--accent-strong);
+}
+.home .home-actions .home-secondary {
+  background: var(--vp-c-bg);
+  color: var(--ink);
+}
+.home .home-actions .home-secondary:hover {
+  background: var(--vp-c-bg-soft);
+}
+/* The mascot stands on the hero's bottom edge. */
+.home-mascot {
+  justify-self: center;
+  width: auto;
+  max-height: 440px;
+  margin-top: 40px;
+  object-fit: contain;
+}
+.home-sample,
+.home-section {
+  padding-top: 72px;
+}
+.home-section:last-child {
+  padding-bottom: 88px;
+}
+.home .home-section h2,
+.home .home-sample h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 28px;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.home-sample {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px 40px;
+  align-items: end;
+}
+.home .home-sample > div > p {
+  max-width: 60ch;
+  margin: 12px 0 20px;
+}
+.home .home-sample > div > div[class*='language-'] {
+  margin-bottom: 0;
+}
+.home .home-sample table {
+  margin: 0;
+}
+.home .home-sample td code {
+  white-space: nowrap;
+}
+.home-tasks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 64px;
+  margin-top: 20px !important;
+}
+.home .home-tasks li {
+  margin: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--vp-c-divider);
+}
+.home-family {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 12px !important;
+}
+.home .home-family li {
+  margin: 0;
+}
+.home .home-tasks a,
+.home .home-family a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.home .home-tasks a:hover,
+.home .home-family a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.home .home-tasks p,
+.home .home-family p {
+  color: var(--vp-c-text-2);
+  line-height: 1.6;
+}
+@media (max-width: 767px) {
+  .home-inner {
+    padding: 0 24px;
+  }
+  .home-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .home-hero-grid > div {
+    padding: 40px 0 0;
+  }
+  .home-mascot {
+    max-height: 240px;
+    margin-top: 32px;
+  }
+  .home-sample,
+  .home-section {
+    padding-top: 48px;
+  }
+  .home-sample,
+  .home-tasks,
+  .home-family {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-family {
+    gap: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -6,7 +6,7 @@ An API without a value on a platform does not throw. It returns the fallback val
 
 ## tvOS
 
-<span class="rp-badge rp-badge--warning">Unreleased</span> <span class="rp-badge rp-badge--info">tvOS 15.1+</span>
+<span class="rp-badge rp-badge--tip">Since v1.12.0</span> <span class="rp-badge rp-badge--info">tvOS 15.1+</span>
 
 Your app must use [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos) in place of `react-native`, and install with CocoaPods. See [tvOS Configuration](/guide/getting-started#tvos-configuration).
 

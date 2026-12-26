@@ -87,7 +87,7 @@ interface HeadphonesState {
 
 ### ThermalState {#thermalstate}
 
-기기의 발열 상태입니다. 값의 의미는 [`getThermalState()`](./device-info.md#getthermalstate-thermalstate)를 참고하세요.
+기기의 발열 상태입니다. 값의 의미는 [`getThermalState()`](./system.md#getthermalstate-thermalstate)를 참고하세요.
 
 ```typescript
 type ThermalState = 'nominal' | 'fair' | 'serious' | 'critical' | 'unknown';
@@ -95,7 +95,7 @@ type ThermalState = 'nominal' | 'fair' | 'serious' | 'critical' | 'unknown';
 
 ### MemoryPressureLevel {#memorypressurelevel}
 
-시스템이 메모리를 비우라고 요청하는 단계입니다. [`addMemoryPressureListener()`](./device-info.md#addmemorypressurelistener)의 리스너가 받습니다.
+시스템이 메모리를 비우라고 요청하는 단계입니다. [`addMemoryPressureListener()`](./events.md#addmemorypressurelistener)의 리스너가 받습니다.
 
 ```typescript
 type MemoryPressureLevel = 'moderate' | 'critical';
@@ -103,7 +103,7 @@ type MemoryPressureLevel = 'moderate' | 'critical';
 
 ### FoldPosture {#foldposture}
 
-폴더블 기기가 얼마나 펼쳐져 있는지 나타냅니다. 값의 뜻은 [`getFoldPosture()`](./device-info.md#getfoldposture-promisefoldposture)를 참고하세요.
+폴더블 기기가 얼마나 펼쳐져 있는지 나타냅니다. 값의 뜻은 [`getFoldPosture()`](./device.md#getfoldposture-promisefoldposture)를 참고하세요.
 
 ```typescript
 type FoldPosture = 'closed' | 'halfOpen' | 'open' | 'unknown';
@@ -111,7 +111,7 @@ type FoldPosture = 'closed' | 'halfOpen' | 'open' | 'unknown';
 
 ### ChargingState {#chargingstate}
 
-배터리가 무엇을 하는지와 전원이 어디에서 오는지 나타냅니다. 각 값은 [`getChargingState()`](./device-info.md#getchargingstate)를 참고하세요.
+배터리가 무엇을 하는지와 전원이 어디에서 오는지 나타냅니다. 각 값은 [`getChargingState()`](./system.md#getchargingstate)를 참고하세요.
 
 ```typescript
 type ChargingStatus = 'charging' | 'notCharging' | 'full' | 'discharging' | 'unknown';
@@ -162,7 +162,7 @@ switch (powerState.batteryState) {
 
 ### InstallEnvironment {#installenvironment}
 
-실행 중인 앱이 설치된 방법입니다. 값의 의미는 [`getInstallEnvironment()`](./device-info.md#getinstallenvironment-promiseinstallenvironment)를 참고하세요.
+실행 중인 앱이 설치된 방법입니다. 값의 의미는 [`getInstallEnvironment()`](./application.md#getinstallenvironment-promiseinstallenvironment)를 참고하세요.
 
 ```typescript
 type InstallEnvironment =
@@ -276,7 +276,7 @@ const hasGms: boolean = deviceInfo.getHasGms();
 
 `DeviceInfo`는 타입이며 런타임 싱글턴이 아닙니다. 값을 읽을 때는 `DeviceInfoModule`을 사용하세요.
 
-전체 시그니처 원본은 [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts)입니다. 현재 웹사이트가 설치한 릴리스와 다르면 설치한 버전의 타입 선언을 확인하세요. 반환값과 플랫폼 동작은 [DeviceInfo 모듈](/api/device-info)을 참고하세요.
+전체 시그니처 원본은 [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts)입니다. 현재 웹사이트가 설치한 릴리스와 다르면 설치한 버전의 타입 선언을 확인하세요. 반환값과 플랫폼 동작은 [DeviceInfo 모듈](/ko/api/device-info)을 참고하세요.
 
 ## 사용 예제 {#usage-examples}
 
@@ -420,6 +420,6 @@ function checkBatteryState(state: BatteryState): string {
 
 ## 다음 단계 {#next-steps}
 
-- [전체 API 레퍼런스](/api/device-info)에서 사용 가능한 메서드 확인
-- [사용 예제](/examples/basic-usage) 확인
-- 다른 라이브러리에서 전환하려면 [마이그레이션 가이드](/api/migration) 확인
+- [전체 API 레퍼런스](/ko/api/device-info)에서 사용 가능한 메서드 확인
+- [사용 예제](/ko/examples/basic-usage) 확인
+- 다른 라이브러리에서 전환하려면 [마이그레이션 가이드](/ko/api/migration) 확인

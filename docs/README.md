@@ -2,7 +2,7 @@
 
 [English](README.md) | [한국어](README-ko.md)
 
-The site uses `@rspress/core` 2.x. `docs/yarn.lock` pins the version used by CI.
+The site uses VitePress. `docs/yarn.lock` pins the version used by CI.
 
 ## Run locally
 
@@ -14,7 +14,7 @@ yarn install --immutable
 yarn dev
 ```
 
-Use the URL printed by Rspress. The site base path is `/react-native-nitro-device-info/`.
+Use the URL printed by VitePress. The site base path is `/react-native-nitro-device-info/`.
 
 ```bash
 # From docs/
@@ -28,7 +28,11 @@ Production output is `docs/doc_build/`, relative to the repository root. Do not 
 
 ```text
 docs/
-├── rspress.config.ts         # Site settings, navigation, sidebar, llms output
+├── .vitepress/
+│   ├── site.mts              # Name, URLs, and menu
+│   ├── config.mts
+│   └── theme/                # family.css is shared; site.css has the accent colors
+├── scripts/                  # AI text output and checks on the built site
 ├── package.json
 ├── yarn.lock                 # Docs have their own dependency installation
 └── docs/                     # Content root
@@ -46,14 +50,14 @@ English pages keep their existing URLs. Korean pages use `/ko/` and the built-in
 ## Edit and verify
 
 1. Edit the English Markdown page in `docs/docs/` and its Korean counterpart in `docs/docs/ko/`.
-2. For a new page, update navigation and sidebar for both locales in `rspress.config.ts`.
+2. For a new page, add it to `groups` in `.vitepress/site.mts` with both titles.
 3. Match API examples against the source interface and platform implementations. Update the English and Korean READMEs when relevant.
 4. Run `yarn build`, then `yarn preview`.
 5. Check changed routes, heading links, both directions of language switching, search results, and examples.
 
 The website follows `main`; installed releases can differ. Keep property access, synchronous methods, Promise methods, and `/compat` imports distinct. Do not maintain a second copy of the full TypeScript interface in Markdown.
 
-`llms: true` enables Rspress's built-in page Markdown, `llms.txt`, and `llms-full.txt` output. Verify the English files under `doc_build/` and Korean files under `doc_build/ko/` after building.
+`yarn build` also writes page Markdown, `llms.txt`, and `llms-full.txt` for each language. It then checks translations, links, heading anchors, and images.
 
 ## MCP corpus
 

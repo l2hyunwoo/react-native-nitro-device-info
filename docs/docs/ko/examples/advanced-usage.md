@@ -183,10 +183,10 @@ async function fetchAllNetworkInfo() {
 ```typescript
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
-// Prefer synchronous cached variants for better performance
-function getNetworkInfoFast() {
+// These variants return cached values. A refresh queries the OS.
+function getCachedNetworkInfo() {
   return {
-    // 5-second cache, instant access
+    // 5-second cache
     ipAddress: DeviceInfoModule.getIpAddressSync(),
     macAddress: DeviceInfoModule.getMacAddressSync(),
     carrier: DeviceInfoModule.getCarrierSync(),
@@ -244,7 +244,7 @@ function DeviceMonitor() {
 }
 ```
 
-전체 문서는 [React 훅 가이드](/guide/react-hooks)를 참고하세요.
+전체 문서는 [React 훅 가이드](/ko/guide/react-hooks)를 참고하세요.
 
 ### 커스텀 훅으로 기능 확장 {#custom-hooks-for-extended-functionality}
 
@@ -269,7 +269,7 @@ type DeviceInfo = {
 export function useDeviceInfo(): DeviceInfo {
   const [ipAddress, setIpAddress] = useState<string | undefined>();
 
-  // Sync values - instant access
+  // Synchronous values
   const deviceId = DeviceInfoModule.deviceId;
   const brand = DeviceInfoModule.brand;
   const model = DeviceInfoModule.model;
@@ -740,7 +740,7 @@ const styles = StyleSheet.create({
 
 ## 다음 단계 {#next-steps}
 
-- [React 훅](/guide/react-hooks): 상태 변화 관찰
-- [API 레퍼런스](/api/device-info): 사용 가능한 전체 메서드
-- [타입 정의](/api/types): TypeScript 타입
-- [마이그레이션 가이드](/api/migration): 다른 라이브러리에서 전환
+- [React 훅](/ko/guide/react-hooks): 상태 변화 관찰
+- [API 레퍼런스](/ko/api/device-info): 사용 가능한 전체 메서드
+- [타입 정의](/ko/api/types): TypeScript 타입
+- [마이그레이션 가이드](/ko/api/migration): 다른 라이브러리에서 전환

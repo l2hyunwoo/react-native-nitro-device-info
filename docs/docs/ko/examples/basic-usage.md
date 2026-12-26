@@ -386,7 +386,7 @@ import { DeviceInfoModule } from 'react-native-nitro-device-info';
 export default function DeviceInfoScreen() {
   const [ipAddress, setIpAddress] = useState<string>('Loading...');
 
-  // Synchronous data - instant access
+  // Synchronous values
   const deviceId = DeviceInfoModule.deviceId;
   const brand = DeviceInfoModule.brand;
   const model = DeviceInfoModule.model;
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
 
 ## 다음 단계 {#next-steps}
 
-- [고급 사용법](/examples/advanced-usage): 복잡한 사용 패턴
-- [React 훅](/guide/react-hooks): 상태 변화 관찰
-- [API 레퍼런스](/api/device-info): 사용 가능한 전체 메서드
-- [타입 정의](/api/types): TypeScript 지원
+- [고급 사용법](/ko/examples/advanced-usage): 복잡한 사용 패턴
+- [React 훅](/ko/guide/react-hooks): 상태 변화 관찰
+- [API 레퍼런스](/ko/api/device-info): 사용 가능한 전체 메서드
+- [타입 정의](/ko/api/types): TypeScript 지원

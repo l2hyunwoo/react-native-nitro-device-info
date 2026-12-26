@@ -5,7 +5,7 @@ sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 
 # 문서 기여 {#contributing-to-documentation}
 
-문서 사이트는 Rspress를 사용합니다. 원문 페이지는 `docs/docs/`에, 설정은 `docs/rspress.config.ts`에 있습니다.
+문서 사이트는 VitePress를 사용합니다. 원문 페이지는 `docs/docs/`에, 메뉴와 사이트 설정은 `docs/.vitepress/site.mts`에 있습니다.
 
 ## 사이트 실행 {#run-the-site}
 
@@ -17,7 +17,7 @@ yarn install --immutable
 yarn dev
 ```
 
-Rspress가 출력하는 URL을 여세요. `/react-native-nitro-device-info/` base 경로를 포함해야 합니다.
+VitePress가 출력하는 URL을 여세요. `/react-native-nitro-device-info/` base 경로를 포함해야 합니다.
 
 같은 디렉터리에서 프로덕션 사이트를 빌드하고 미리 볼 수 있습니다.
 
@@ -26,7 +26,7 @@ yarn build
 yarn preview
 ```
 
-빌드 결과는 이 디렉터리의 `doc_build/`에 생성됩니다.
+빌드 결과는 이 디렉터리의 `doc_build/`에 생성됩니다. 번역, 링크, 제목 앵커가 빠지면 빌드가 실패합니다.
 
 ## 문서 위치 선택 {#choose-the-right-page}
 
@@ -55,26 +55,26 @@ export한 TypeScript 타입을 사용하세요. 시그니처 원본은 [`DeviceI
 
 ## 지원 여부 배지 관리 {#maintain-availability-badges}
 
-새 API 섹션이나 여러 속성을 묶은 표의 행마다 도입 버전과 플랫폼 배지를 추가하세요. 기존 Rspress 테마의 `rp-badge` span을 사용하세요. Markdown으로 출력하거나 MCP로 검색할 때도 문구가 남도록 span 안에 쓰세요.
+새 API 섹션이나 여러 속성을 묶은 표의 행마다 도입 버전과 플랫폼 배지를 추가하세요. 기존 `rp-badge` span을 사용하세요. Markdown으로 출력하거나 MCP로 검색할 때도 문구가 남도록 span 안에 쓰세요.
 
-[배지 정의와 버전 근거](/api/#availability-badges)를 확인하세요. `Unreleased`를 `Since v…`로 바꾸기 전에 실제 npm 배포 버전과 소스를 확인하세요. 매니페스트의 버전이나 API 선언만으로 플랫폼 구현이 배포됐다고 확인할 수는 없습니다.
+[배지 정의와 버전 근거](/ko/api/#availability-badges)를 확인하세요. `Unreleased`를 `Since v…`로 바꾸기 전에 실제 npm 배포 버전과 소스를 확인하세요. 매니페스트의 버전이나 API 선언만으로 플랫폼 구현이 배포됐다고 확인할 수는 없습니다.
 
 특정 플랫폼에서 고정 fallback 값을 반환하던 API를 실제로 구현했다면 배지를 수정하고 이 구현을 처음 배포한 릴리스를 설명하세요. API 자체의 최초 도입 버전은 유지하세요. Swift, Kotlin, 웹 구현을 각각 확인하세요.
 
 ## 페이지 추가 또는 수정 {#add-or-change-a-page}
 
 1. 알맞은 콘텐츠 디렉터리에서 Markdown 파일을 만들거나 수정하세요.
-2. 새 페이지는 `docs/rspress.config.ts`의 `themeConfig.nav`와 `themeConfig.sidebar`, 한국어 locale 메뉴에 모두 추가하세요.
-3. `/guide/quick-start` 같은 콘텐츠 루트 링크 또는 상대 Markdown 링크를 사용하세요. 내부 링크에 배포 base를 반복하지 마세요.
+2. 새 페이지는 `docs/.vitepress/site.mts`의 `groups`에 영어와 한국어 제목을 함께 추가하세요.
+3. `/guide/quick-start` 같은 콘텐츠 루트 링크 또는 상대 Markdown 링크를 사용하세요. 한국어 페이지의 루트 링크는 `/ko/`로 시작합니다. 내부 링크에 배포 base를 반복하지 마세요.
 4. 기존 경로와 제목 앵커를 가능한 한 유지하세요.
 5. 관련 예제와 README가 영향을 받으면 함께 수정하세요.
 6. 사이트를 빌드하고 미리 보세요. 바꾼 링크와 검색 결과를 확인하세요.
 
-영어를 기준 문서로 유지합니다. 모든 영어 페이지에는 `ko/`의 한국어 대응 페이지가 있어야 합니다. 한국어 frontmatter의 `translationOf`와 `sourceCommit`으로 원문과 번역 기준 커밋을 기록하세요. API 이름, 명령, 타입, 수치, 단위, 반환값, 권한, 필수 조건과 예외를 원문과 대조하세요. 한국어 페이지의 명시적 제목 ID도 유지하세요. 언어 선택기는 같은 경로로 이동하므로 대응 페이지를 빠뜨리면 404가 발생합니다. [한국어 문서 운영 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/docs/I18N_PLAN.ko.md)를 참고하세요.
+영어를 기준 문서로 유지합니다. 모든 영어 페이지에는 `ko/`의 한국어 대응 페이지가 있어야 합니다. 한국어 frontmatter의 `translationOf`와 `sourceCommit`으로 원문과 번역 기준 커밋을 기록하세요. API 이름, 명령, 타입, 수치, 단위, 반환값, 권한, 필수 조건과 예외를 원문과 대조하세요. 한국어 페이지의 명시적 제목 ID도 유지하세요. [한국어 문서 운영 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/docs/I18N_PLAN.ko.md)를 참고하세요.
 
 ## AI가 읽는 문서 {#ai-readable-documentation}
 
-Rspress는 사이트 빌드 중 페이지 Markdown, `llms.txt`, `llms-full.txt`를 언어별로 생성합니다.
+사이트를 빌드하면 페이지 Markdown, `llms.txt`, `llms-full.txt`가 언어별로 생성됩니다.
 
 MCP 서버는 빌드 중 별도의 문서 스냅샷을 포함합니다. 사이트 배포만으로 이미 배포한 MCP 패키지가 갱신되지는 않습니다. 문서 모음을 바꾸면 패키지를 다시 빌드하고 테스트하세요.
 

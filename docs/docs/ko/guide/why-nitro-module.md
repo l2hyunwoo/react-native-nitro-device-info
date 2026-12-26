@@ -33,19 +33,19 @@ async function readIpAddress() {
 
 동기 작업도 호출한 스레드에서 실행합니다. getter가 운영체제를 조회하거나 조회한 값을 캐시에 저장할 수 있습니다. JSI가 1밀리초 이내의 완료를 보장하지는 않습니다.
 
-이름이나 다른 기기 정보 라이브러리의 동작만으로 호출 방식을 판단하지 마세요. [API 레퍼런스](/api/)에서 속성, 동기 메서드, Promise 메서드를 구별하세요.
+이름이나 다른 기기 정보 라이브러리의 동작만으로 호출 방식을 판단하지 마세요. [API 레퍼런스](/ko/api/)에서 속성, 동기 메서드, Promise 메서드를 구별하세요.
 
 ## React 훅은 네이티브 이벤트를 구독합니다 {#react-hooks-listen-to-native-events}
 
 제공하는 훅은 네이티브 기기 이벤트를 구독하고 컴포넌트를 마운트 해제할 때 구독을 해제합니다. 폴링하지 않습니다.
 
-구독자가 있을 때만 시스템 옵저버를 등록합니다. 마지막 리스너를 제거하면 옵저버도 함께 제거합니다. 훅별 갱신 시점은 [React 훅 가이드](/guide/react-hooks)에서 확인하세요.
+구독자가 있을 때만 시스템 옵저버를 등록합니다. 마지막 리스너를 제거하면 옵저버도 함께 제거합니다. 훅별 갱신 시점은 [React 훅 가이드](/ko/guide/react-hooks)에서 확인하세요.
 
 ## 패키지 루트와 `/compat` API의 차이 {#migration-uses-a-separate-entry-point}
 
 패키지 루트에서 export하는 API에서는 `DeviceInfoModule.model`처럼 속성을 읽습니다. `/compat`에서 export하는 API에서는 `DeviceInfo.getModel()`처럼 함수를 호출합니다.
 
-호환 계층은 `react-native-device-info` 15.x를 대상으로 합니다. 일부 메서드는 fallback 값을 반환하며 네이티브 플랫폼 동작도 다를 수 있습니다. import 경로를 바꾸기 전에 [마이그레이션 가이드](/api/migration)를 확인하세요.
+호환 계층은 `react-native-device-info` 15.x를 대상으로 합니다. 일부 메서드는 fallback 값을 반환하며 네이티브 플랫폼 동작도 다를 수 있습니다. import 경로를 바꾸기 전에 [마이그레이션 가이드](/ko/api/migration)를 확인하세요.
 
 ## 앱에서 성능 측정하기 {#measure-in-your-app}
 
@@ -55,6 +55,6 @@ async function readIpAddress() {
 
 ## 다음 단계 {#next-steps}
 
-- [시작하기](/guide/getting-started): 의존성과 네이티브 설정
-- [빠른 시작](/guide/quick-start): 속성, 메서드, React 사용법
-- [API 레퍼런스](/api/): 시그니처와 플랫폼 제한
+- [시작하기](/ko/guide/getting-started): 의존성과 네이티브 설정
+- [빠른 시작](/ko/guide/quick-start): 속성, 메서드, React 사용법
+- [API 레퍼런스](/ko/api/): 시그니처와 플랫폼 제한

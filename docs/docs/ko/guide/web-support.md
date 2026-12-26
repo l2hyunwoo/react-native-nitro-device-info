@@ -7,7 +7,7 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 <span class="rp-badge rp-badge--tip">v1.8.0부터</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원 / fallback</span>
 
-웹용 entry point는 v1.8.0에 도입했습니다. 각 [API 레퍼런스 섹션](/api/#availability-badges)은 브라우저에서 얻는 값과 고정 fallback 값을 구별합니다.
+웹용 entry point는 v1.8.0에 도입했습니다. 각 [API 레퍼런스 섹션](/ko/api/#availability-badges)은 브라우저에서 얻는 값과 고정 fallback 값을 구별합니다.
 
 `react-native-nitro-device-info`는 JSI/네이티브 기술인 [Nitro](https://nitro.margelo.com/)를 사용합니다. 브라우저에는 네이티브 모듈이 없으므로 웹에서는 **패키지를 오류 없이 import하고 지원하지 않는 값은 명시적인 fallback 값으로 반환하는 것**을 목표로 합니다. 모든 기기 API를 재현하지는 않습니다.
 
