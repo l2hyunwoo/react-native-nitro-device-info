@@ -17,7 +17,7 @@ const libraries = [
   },
   {
     name: 'Nitro Device Integrity',
-    url: 'https://github.com/l2hyunwoo/react-native-nitro-device-integrity',
+    url: 'https://l2hyunwoo.github.io/react-native-nitro-device-integrity/',
     en: 'Play Integrity, App Attest, and DeviceCheck tokens',
     ko: 'Play Integrity, App Attest, DeviceCheck 토큰',
   },
