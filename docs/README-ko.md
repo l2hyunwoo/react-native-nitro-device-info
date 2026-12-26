@@ -74,4 +74,41 @@ MCP 문서는 릴리스 시점의 스냅샷이며 웹사이트를 실시간으�
 
 워크플로는 `.github/workflows/docs-validation.yml`과 `.github/workflows/docs-deploy.yml`입니다. `yarn install --immutable`로 설치한 뒤 사이트를 빌드하고 `docs/doc_build/`를 사용합니다.
 
-`main`에 문서 변경을 병합하면 배포합니다. 실패하면 의존성을 바꾸거나 로컬 재빌드를 하기 전에 GitHub Actions 로그를 확인하세요.
+배포에 실패하면 의존성을 바꾸거나 로컬 재빌드를 하기 전에 GitHub Actions 로그를 확인하세요.
+
+### 사이트 공개
+
+PR과 병합에서는 사이트를 빌드하고 검사하기만 합니다. 공개 사이트는 npm에 버전을 배포할 때 바뀝니다.
+
+- `/react-native-nitro-device-info/`에는 `react-native-nitro-device-info`의 `latest` 버전 문서가 표시됩니다.
+- `/react-native-nitro-device-info/next/`에는 `@nitro-device-info/react-native`의 `next` 버전 문서가 표시됩니다.
+
+npm 배포가 성공하면 릴리스 워크플로가 `main`의 `docs-deploy.yml`을 시작합니다. 두 문서를 각각의 릴리스 태그에서 빌드하므로, 릴리스 뒤에 병합한 문서는 다음 릴리스 때 공개됩니다. 배포에 실패하면 사이트는 바뀌지 않습니다.
+
+다음 릴리스 전에 문서 수정을 공개하려면 다음과 같이 합니다.
+
+1. 수정을 `main`에 병합합니다. 사전 배포판 문서는 `v2`에 병합합니다. 그래야 다음 버전에도 수정이 남습니다.
+2. 해당 커밋만 배포된 버전의 `docs/v<버전>` 브랜치로 옮깁니다. GitHub에 브랜치가 이미 있으면 새로 만들지 말고 `git switch "docs/v$version"`을 사용합니다.
+
+   ```sh
+   git fetch origin --tags
+   version=$(npm view react-native-nitro-device-info dist-tags.latest)
+   git switch --no-track -c "docs/v$version" "react-native-nitro-device-info@$version"
+   git cherry-pick -x <커밋>
+   git push origin "docs/v$version"
+   ```
+
+   사전 배포판 문서는 사전 배포 버전과 그 태그를 사용합니다.
+
+   ```sh
+   version=$(npm view @nitro-device-info/react-native dist-tags.next)
+   git switch --no-track -c "docs/v$version" "@nitro-device-info/react-native@$version"
+   ```
+
+3. 워크플로를 시작합니다. 태그 대신 `docs/v<버전>` 브랜치를 사용합니다.
+
+   ```sh
+   gh workflow run docs-deploy.yml --ref main
+   ```
+
+이 브랜치에서는 `docs/`만 바꿀 수 있습니다. 다른 파일이 바뀌면 워크플로가 중단됩니다. 다음 릴리스에는 새 태그가 있으므로 이 브랜치는 더 이상 쓰이지 않습니다.

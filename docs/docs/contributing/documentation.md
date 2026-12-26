@@ -85,4 +85,4 @@ The tables in `api/platform-support.md` come from `packages/react-native-nitro-d
 
 Pull requests that change `docs/**` run the documentation validation workflow. It builds the site and uploads an artifact for review.
 
-Changes merged to `main` trigger the deployment workflow. If publication fails, check the [Actions logs](https://github.com/l2hyunwoo/react-native-nitro-device-info/actions) and GitHub Pages settings.
+A merge does not publish the site. The docs of a version are published after npm accepts that version. To publish a docs fix earlier, follow [Publishing the site](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/docs/README.md#publishing-the-site). If publication fails, check the [Actions logs](https://github.com/l2hyunwoo/react-native-nitro-device-info/actions) and GitHub Pages settings.

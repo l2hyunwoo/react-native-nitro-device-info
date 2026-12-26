@@ -199,3 +199,27 @@ jobs:
           RELEASE_PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
           GH_TOKEN: ${{ github.token }}
         run: node scripts/release.cjs publish
+
+  # GITHUB_TOKEN tags and releases start no workflows, but workflow_dispatch does.
+  publish-docs:
+    name: Publish the documentation
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    needs: publish
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Checkout release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Start the documentation workflow on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./packages/react-native-nitro-device-info/package.json').version")
+          gh workflow run docs-deploy.yml --ref main --repo "$GITHUB_REPOSITORY" -f version="$version"

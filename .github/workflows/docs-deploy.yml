@@ -11,20 +11,24 @@ on:
     paths:
       - 'docs/**'
       - '.github/workflows/docs-deploy.yml'
-  # The v2 branch starts this workflow when its docs change.
+  # The release workflows start this after npm accepts a version.
+  # Run it by hand to publish docs fixes; see docs/README.md.
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version that was just published to npm. Leave empty to use the versions npm serves now.'
+        type: string
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: 'pages'
-  cancel-in-progress: false
+  group: docs-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-26.04
 
     steps:
@@ -33,23 +37,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Checkout the prerelease docs
-        uses: actions/checkout@v7
-        with:
-          ref: v2
-          path: next
-          fetch-depth: 0
-          persist-credentials: false
-
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'yarn'
           cache-dependency-path: 'docs/yarn.lock'
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
 
       - name: Install dependencies
         working-directory: docs
@@ -58,28 +51,63 @@ jobs:
       - name: Build documentation
         working-directory: docs
         env:
-          NEXT_DOCS: ${{ hashFiles('next/docs/.vitepress/site.mts') != '' }}
+          NEXT_DOCS: 'true'
         run: yarn build
 
-      # Until the prerelease branch has this site, only the stable docs are published.
+  # The published site shows only versions that are on npm, not the tips of main and v2.
+  build-released:
+    name: Build the released docs
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # The release tags, the docs branches, and the commit dates for lastUpdated.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Checkout the released docs
+        env:
+          STABLE_VERSION: ${{ !contains(inputs.version, '-') && inputs.version || '' }}
+          NEXT_VERSION: ${{ contains(inputs.version, '-') && inputs.version || '' }}
+        run: |
+          scripts/checkout-released-docs.sh react-native-nitro-device-info latest react-native-nitro-device-info@ docs stable "$STABLE_VERSION"
+          scripts/checkout-released-docs.sh @nitro-device-info/react-native next @nitro-device-info/react-native@ docs next "$NEXT_VERSION"
+
+      - name: Build the stable docs
+        working-directory: stable/docs
+        env:
+          NEXT_DOCS: 'true'
+        run: |
+          yarn install --immutable
+          yarn build
+
       - name: Build the prerelease docs
-        if: hashFiles('next/docs/.vitepress/site.mts') != ''
         working-directory: next/docs
         run: |
           yarn install --immutable
           yarn build
-          mv doc_build "$GITHUB_WORKSPACE/docs/doc_build/next"
+          mv doc_build "$GITHUB_WORKSPACE/stable/docs/doc_build/next"
 
-      - name: Upload Pages artifact
+      - name: Upload the site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs/doc_build
+          path: stable/docs/doc_build
 
   deploy:
-    # Fork PRs get no OIDC token, and PRs must not publish the site.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    if: github.ref == 'refs/heads/main'
+    needs: build-released
     runs-on: ubuntu-26.04
+    permissions:
+      pages: write
+      id-token: write
 
     environment:
       name: github-pages
