@@ -2,6 +2,16 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 1.12.0
+
+### Minor Changes
+
+- 5fd8855: Support tvOS 15.1+ in apps that use `react-native-tvos` with CocoaPods. APIs without a value on tvOS, such as the battery getters, return their documented fallback. On Mac Catalyst, `deviceId` is now the Mac model identifier instead of the CPU architecture, and the jailbreak checks no longer report every Mac as compromised. The MCP server shows the support of each API on iOS, Mac Catalyst, and tvOS.
+
+### Patch Changes
+
+- 1154722: iOS: split the native source into one file per feature. The behavior and the API did not change.
+
 ## 1.11.0
 
 ### Minor Changes
