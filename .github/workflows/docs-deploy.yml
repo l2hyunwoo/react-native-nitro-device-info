@@ -15,20 +15,27 @@ on:
   # Run it by hand to publish docs fixes; see docs/README.md.
   workflow_dispatch:
     inputs:
-      version:
-        description: 'Version that was just published to npm. Leave empty to use the versions npm serves now.'
+      stable_version:
+        description: 'Stable version that was just published to npm. Leave empty to use the version npm serves now.'
+        type: string
+      next_version:
+        description: 'Prerelease version that was just published to npm. Leave empty to use the version npm serves now.'
         type: string
 
 permissions:
   contents: read
 
+# Publishing runs go one at a time, and none is dropped: each one waits for its own version on npm.
 concurrency:
-  group: docs-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: docs-${{ github.event_name == 'workflow_dispatch' && github.ref || github.run_id }}
+  queue: max
 
 jobs:
   build:
     if: github.event_name != 'workflow_dispatch'
+    concurrency:
+      group: docs-check-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-26.04
 
     steps:
@@ -75,8 +82,8 @@ jobs:
 
       - name: Checkout the released docs
         env:
-          STABLE_VERSION: ${{ !contains(inputs.version, '-') && inputs.version || '' }}
-          NEXT_VERSION: ${{ contains(inputs.version, '-') && inputs.version || '' }}
+          STABLE_VERSION: ${{ inputs.stable_version }}
+          NEXT_VERSION: ${{ inputs.next_version }}
         run: |
           scripts/checkout-released-docs.sh react-native-nitro-device-info latest react-native-nitro-device-info@ docs stable "$STABLE_VERSION"
           scripts/checkout-released-docs.sh @nitro-device-info/react-native next @nitro-device-info/react-native@ docs next "$NEXT_VERSION"
