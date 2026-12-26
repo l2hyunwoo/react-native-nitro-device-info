@@ -7,6 +7,7 @@
 # from Metro started with NITRO_SMOKE=1.
 # nitro-ui: builds example-nitro-ui in Release with the NitroUI CLI (Bun on PATH, after
 # `bun install` in packages/nitro-ui and example-nitro-ui).
+# Both runners share the member table, checks and report format in example-shared/smoke.ts.
 # Then launches the app, reads `SMOKE ...` lines from the device log and exits 0 only
 # when fail=0 and pass equals the expected item count.
 #

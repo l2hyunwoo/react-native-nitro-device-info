@@ -51,6 +51,7 @@ Monorepo for `react-native-nitro-device-info` (version in the library package.js
 | `packages/mcp-server/` | MCP server for AI tools (see `packages/mcp-server/AGENTS.md`) |
 | `example/showcase/` | Demo app displaying all properties (see `example/showcase/AGENTS.md`) |
 | `example/benchmark/` | Performance benchmark app (see `example/benchmark/AGENTS.md`) |
+| `example-shared/` | Checks shared by the React Native (`example/showcase/src/smoke/`) and NitroUI (`example-nitro-ui/src/`) smoke and listeners apps; type imports only |
 | `docs/` | VitePress documentation site (see `docs/AGENTS.md`) |
 | `.github/` | CI/CD workflows (see `.github/AGENTS.md`) |
 

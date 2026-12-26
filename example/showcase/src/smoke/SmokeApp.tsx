@@ -2,261 +2,25 @@
 // started with NITRO_SMOKE=1 (see metro.config.js); the normal app is unchanged.
 import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Text } from 'react-native';
-import {
-  DeviceInfoModule,
-  useBatteryLevel,
-  useBatteryLevelIsLow,
-  useBrightness,
-  useIsBluetoothHeadphonesConnected,
-  useIsHeadphonesConnected,
-  useIsWiredHeadphonesConnected,
-  usePowerState,
-  type DeviceInfo,
-} from '@nitro-device-info/react-native';
+import * as DeviceInfo from '@nitro-device-info/react-native';
 import Compat from '@nitro-device-info/react-native/compat';
 import * as Expo from '@nitro-device-info/react-native/compat/expo';
-import type { HybridObject } from 'nitro-core';
+import {
+  createSmoke,
+  errorMessage,
+  HOOK_WINDOW_MS,
+  hookProbes,
+  stableJson,
+  type HookProbe,
+  type HookResult,
+} from '../../../../example-shared/smoke';
 
-type Member = Exclude<keyof DeviceInfo, keyof HybridObject>;
-
-const CALL_TIMEOUT_MS = 5000;
-const HOOK_WINDOW_MS = 12000;
-// Keeps each log line below the iOS unified-log and logcat truncation limits.
-const CHUNK = 800;
-
-// null = property read; array = method call with these fixed arguments.
-// Record<Member, ...> makes TypeScript reject a missing or unknown member.
-const MEMBERS: Record<Member, readonly unknown[] | null> = {
-  addBrightnessListener: [() => {}],
-  addChargingStateListener: [() => {}],
-  addHeadphonesListener: [() => {}],
-  addLocationEnabledListener: [() => {}],
-  addLowPowerModeListener: [() => {}],
-  addMemoryPressureListener: [() => {}],
-  addPowerStateListener: [() => {}],
-  addFoldPostureListener: [() => {}],
-  addRefreshRateListener: [() => {}],
-  addThermalStateListener: [() => {}],
-  androidId: null,
-  apiLevel: null,
-  apiLevelFull: null,
-  applicationName: null,
-  baseOs: null,
-  board: null,
-  bootloader: null,
-  brand: null,
-  buildId: null,
-  buildNumber: null,
-  bundleId: null,
-  carrierAllowsVOIP: null,
-  carrierIsoCountryCode: null,
-  codename: null,
-  device: null,
-  deviceId: null,
-  deviceName: null,
-  deviceType: null,
-  deviceYearClass: null,
-  display: null,
-  fingerprint: null,
-  firstInstallTimeSync: null,
-  getAvailableLocationProviders: [],
-  getAvailableMemory: [],
-  getBatteryLevel: [],
-  getBatteryCycleCount: [],
-  getBrightness: [],
-  getCarrier: [],
-  getCarrierSync: [],
-  getChargingState: [],
-  getDeviceToken: [],
-  getFirstInstallTime: [],
-  getFontScale: [],
-  getFreeDiskStorage: [],
-  getFreeDiskStorageOld: [],
-  getHasDynamicIsland: [],
-  getHasGms: [],
-  getHasHms: [],
-  getHasNotch: [],
-  getInstallEnvironment: [],
-  getInstallReferrer: [],
-  getIpAddress: [],
-  getIpAddressSync: [],
-  getIsAirplaneMode: [],
-  getIsBatteryCharging: [],
-  getIsBluetoothHeadphonesConnected: [],
-  getIsDeveloperOptionsEnabled: [],
-  getIsHeadphonesConnected: [],
-  getIsLandscape: [],
-  getIsLocationEnabled: [],
-  getIsWiredHeadphonesConnected: [],
-  getLastUpdateTime: [],
-  getMacAddress: [],
-  getMacAddressSync: [],
-  getMaxRefreshRate: [],
-  getPowerState: [],
-  getFoldPosture: [],
-  getIsTabletSized: [],
-  getRefreshRate: [],
-  getThermalHeadroom: [0],
-  getThermalState: [],
-  getUptime: [],
-  getUsedMemory: [],
-  getUserAgent: [],
-  getWebViewVersion: [],
-  hardware: null,
-  hasSystemFeature: ['android.hardware.camera'],
-  host: null,
-  incremental: null,
-  installerPackageName: null,
-  isCameraPresent: null,
-  isDeviceCompromised: [],
-  isDisplayZoomed: null,
-  isEmulator: null,
-  isHardwareKeyStoreAvailable: null,
-  isHeadphonesConnected: [],
-  isLiquidGlassAvailable: null,
-  isLocationEnabled: [],
-  isLowBatteryLevel: [0.2],
-  isLowRamDevice: null,
-  isPinOrFingerprintSet: null,
-  isSideLoadingEnabled: [],
-  isTablet: null,
-  lastUpdateTimeSync: null,
-  manufacturer: null,
-  maxMemory: null,
-  mediaPerformanceClass: null,
-  mobileCountryCode: null,
-  mobileNetworkCode: null,
-  mobileNetworkOperator: null,
-  model: null,
-  navigationMode: null,
-  previewSdkInt: null,
-  product: null,
-  radioVersion: null,
-  readableVersion: null,
-  securityPatch: null,
-  serialNumber: null,
-  socManufacturer: null,
-  socModel: null,
-  startupTime: null,
-  supported32BitAbis: null,
-  supported64BitAbis: null,
-  supportedAbis: null,
-  supportedMediaTypeList: null,
-  syncUniqueId: [],
-  systemAvailableFeatures: null,
-  systemLanguage: null,
-  systemName: null,
-  systemVersion: null,
-  tags: null,
-  totalDiskCapacity: null,
-  totalDiskCapacityOld: null,
-  totalMemory: null,
-  type: null,
-  uniqueId: null,
-  verifyDeviceIntegrity: [],
-  version: null,
-};
-
-type Value<T> = T extends (...args: never[]) => infer R ? Awaited<R> : T;
-type OptionalMember = {
-  [K in Member]: undefined extends Value<DeviceInfo[K]> ? K : never;
-}[Member];
-
-// Members that can be undefined, with the platforms where they always are.
-const UNDEFINED_ON: Record<OptionalMember, readonly string[]> = {
-  androidId: ['ios'],
-  apiLevel: ['ios'],
-  apiLevelFull: ['ios'],
-  baseOs: ['ios'],
-  board: ['ios'],
-  bootloader: ['ios'],
-  buildId: [],
-  carrierAllowsVOIP: ['android'],
-  carrierIsoCountryCode: [],
-  codename: ['ios'],
-  device: ['ios'],
-  deviceName: [],
-  deviceYearClass: [],
-  display: ['ios'],
-  fingerprint: ['ios'],
-  firstInstallTimeSync: [],
-  getAvailableMemory: [],
-  getBatteryCycleCount: ['ios'],
-  getBatteryLevel: [],
-  getBrightness: ['android'],
-  getCarrier: [],
-  getCarrierSync: [],
-  getFirstInstallTime: [],
-  getFreeDiskStorage: [],
-  getFreeDiskStorageOld: [],
-  getHasNotch: ['android'],
-  getInstallReferrer: ['ios'],
-  getIpAddress: [],
-  getIpAddressSync: [],
-  getIsAirplaneMode: ['ios'],
-  getIsDeveloperOptionsEnabled: ['ios'],
-  getLastUpdateTime: [],
-  getMacAddress: ['ios'],
-  getMacAddressSync: ['ios'],
-  getMaxRefreshRate: [],
-  getRefreshRate: ['ios'],
-  getThermalHeadroom: ['ios'],
-  getUsedMemory: [],
-  getUserAgent: [],
-  getWebViewVersion: [],
-  hardware: ['ios'],
-  host: ['ios'],
-  incremental: ['ios'],
-  installerPackageName: [],
-  lastUpdateTimeSync: ['ios'],
-  maxMemory: [],
-  mediaPerformanceClass: ['ios'],
-  mobileCountryCode: [],
-  mobileNetworkCode: [],
-  mobileNetworkOperator: [],
-  previewSdkInt: ['ios'],
-  product: ['ios'],
-  radioVersion: ['ios'],
-  securityPatch: ['ios'],
-  serialNumber: ['ios'],
-  socManufacturer: ['ios'],
-  socModel: ['ios'],
-  syncUniqueId: [],
-  tags: ['ios'],
-  totalDiskCapacity: [],
-  totalDiskCapacityOld: [],
-  type: ['ios'],
-  uniqueId: [],
-};
-const PLACEHOLDERS: unknown[] = [
-  'unknown',
-  '',
-  '--',
-  '65535',
-  '02:00:00:00:00:00',
-  -1,
-];
-
-function isValid(name: Member, value: unknown) {
-  if (name === 'getPowerState') {
-    return (value as { batteryLevel: unknown }).batteryLevel !== -1;
-  }
-  if (!(name in UNDEFINED_ON)) return true;
-  return UNDEFINED_ON[name as OptionalMember].includes(Platform.OS)
-    ? value === undefined
-    : !PLACEHOLDERS.includes(value);
-}
-
-// Errors that count as ok, per platform. getDeviceToken: documented to throw on
-// Android; DeviceCheck reports featureUnsupported (code 1) on the iOS simulator.
-const EXPECTED_ERRORS: Partial<
-  Record<Member, Partial<Record<string, { pattern: RegExp }>>>
-> = {
-  getDeviceToken: {
-    android: { pattern: /getDeviceToken\(\) is only available on iOS/ },
-    ios: { pattern: /com\.apple\.devicecheck\.error Code=1\b/ },
-  },
-};
+const smoke = createSmoke({
+  host: 'rn',
+  os: Platform.OS,
+  device: DeviceInfo.DeviceInfoModule,
+  log: (line) => console.log(line),
+});
 
 // The /compat/expo methods that must fail on each platform, with the error code.
 const EXPO_ERRORS: Record<
@@ -278,10 +42,6 @@ const EXPO_ERRORS: Record<
   },
 };
 
-type HookProbe = { use: () => unknown; valid: (v: unknown) => boolean };
-const isNumberOrNull = (v: unknown) =>
-  v === null || (typeof v === 'number' && v >= 0);
-const isBoolean = (v: unknown) => typeof v === 'boolean';
 const HOOKS: Record<string, HookProbe> = {
   'compat:useBrightness': {
     use: Compat.useBrightness,
@@ -294,129 +54,8 @@ const HOOKS: Record<string, HookProbe> = {
       stableJson(v) === '{}' ||
       typeof (v as { batteryLevel: unknown }).batteryLevel === 'number',
   },
-  useBatteryLevel: { use: useBatteryLevel, valid: isNumberOrNull },
-  useBatteryLevelIsLow: { use: useBatteryLevelIsLow, valid: isNumberOrNull },
-  useBrightness: { use: useBrightness, valid: isNumberOrNull },
-  useIsBluetoothHeadphonesConnected: {
-    use: useIsBluetoothHeadphonesConnected,
-    valid: isBoolean,
-  },
-  useIsHeadphonesConnected: { use: useIsHeadphonesConnected, valid: isBoolean },
-  useIsWiredHeadphonesConnected: {
-    use: useIsWiredHeadphonesConnected,
-    valid: isBoolean,
-  },
-  usePowerState: {
-    use: usePowerState,
-    valid: (v) =>
-      typeof v === 'object' &&
-      v !== null &&
-      (v as { batteryLevel?: number }).batteryLevel !== -1,
-  },
+  ...hookProbes(DeviceInfo),
 };
-
-function stableJson(value: unknown): string {
-  return (
-    JSON.stringify(value, (_key, v) =>
-      v && typeof v === 'object' && !Array.isArray(v)
-        ? Object.fromEntries(
-            Object.keys(v)
-              .sort()
-              .map((k) => [k, v[k]])
-          )
-        : v === undefined
-          ? '<undefined>'
-          : v
-    ) ?? 'null'
-  );
-}
-
-let pass = 0;
-let fail = 0;
-
-function report(
-  item: string,
-  mode: 'sync' | 'async',
-  ok: boolean,
-  ms: number,
-  payload: unknown
-) {
-  if (ok) pass++;
-  else fail++;
-  const json = stableJson(payload);
-  console.log(
-    `SMOKE rn ${item} ${mode} ${ok ? 'ok' : 'fail'} ${ms.toFixed(2)} ${json.slice(0, CHUNK)}`
-  );
-  for (let i = CHUNK; i < json.length; i += CHUNK) {
-    console.log(`SMOKE+ rn ${item} ${json.slice(i, i + CHUNK)}`);
-  }
-}
-
-// First line only: Android errors carry a stack trace.
-const errorMessage = (e: unknown) =>
-  (e instanceof Error ? e.message : String(e)).split('\n')[0]!;
-
-function reportError(
-  name: Member,
-  mode: 'sync' | 'async',
-  ms: number,
-  e: unknown,
-  prefix = ''
-) {
-  const error = errorMessage(e);
-  const expected = EXPECTED_ERRORS[name]?.[Platform.OS];
-  const ok =
-    !!expected && !(e instanceof SmokeTimeout) && expected.pattern.test(error);
-  report(prefix + name, mode, ok, ms, {
-    error,
-    ...(ok ? { expectedError: true } : {}),
-  });
-}
-
-class SmokeTimeout extends Error {}
-
-async function callMember(name: Member) {
-  const args = MEMBERS[name];
-  const target = DeviceInfoModule as unknown as Record<string, unknown>;
-  const start = performance.now();
-  let value: unknown;
-  try {
-    value =
-      args === null
-        ? target[name]
-        : (target[name] as (...a: unknown[]) => unknown)(...args);
-  } catch (e) {
-    reportError(name, 'sync', performance.now() - start, e);
-    return;
-  }
-  if (!(value instanceof Promise)) {
-    report(name, 'sync', isValid(name, value), performance.now() - start, {
-      value,
-    });
-    return;
-  }
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new SmokeTimeout(`timeout after ${CALL_TIMEOUT_MS}ms`)),
-      CALL_TIMEOUT_MS
-    );
-  });
-  try {
-    const resolved = await Promise.race([value, timeout]);
-    report(
-      name,
-      'async',
-      isValid(name, resolved),
-      performance.now() - start,
-      { value: resolved }
-    );
-  } catch (e) {
-    reportError(name, 'async', performance.now() - start, e);
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 // Reads every /compat function, so the values can be compared with 1.x.
 async function callCompat(name: keyof typeof Compat) {
@@ -426,7 +65,7 @@ async function callCompat(name: keyof typeof Compat) {
   const start = performance.now();
   try {
     const value = await read(...args);
-    report(
+    smoke.report(
       `compat:${name}`,
       'async',
       value !== undefined,
@@ -434,13 +73,7 @@ async function callCompat(name: keyof typeof Compat) {
       { value }
     );
   } catch (e) {
-    reportError(
-      name as Member,
-      'async',
-      performance.now() - start,
-      e,
-      'compat:'
-    );
+    smoke.reportError(name, 'async', performance.now() - start, e, 'compat:');
   }
 }
 
@@ -452,13 +85,17 @@ async function callExpo(name: keyof typeof Expo) {
   const member: unknown = Expo[name];
   if (typeof member !== 'function') {
     const ok = !['unknown', '', -1, undefined].includes(member as string);
-    report(item, 'sync', ok, performance.now() - start, { value: member });
+    smoke.report(item, 'sync', ok, performance.now() - start, {
+      value: member,
+    });
     return;
   }
   const expected = EXPO_ERRORS[Platform.OS]?.[name];
   try {
     const value = await member('android.hardware.camera');
-    report(item, 'async', !expected, performance.now() - start, { value });
+    smoke.report(item, 'async', !expected, performance.now() - start, {
+      value,
+    });
   } catch (e) {
     const code = (e as { code?: unknown }).code;
     // An emulator without a signed-in Play Store has no install referrer.
@@ -466,7 +103,7 @@ async function callExpo(name: keyof typeof Expo) {
       ? code === expected
       : Platform.OS === 'android' &&
         code === 'ERR_APPLICATION_INSTALL_REFERRER';
-    report(item, 'async', ok, performance.now() - start, {
+    smoke.report(item, 'async', ok, performance.now() - start, {
       error: errorMessage(e),
       code,
       ...(ok ? { expectedError: true } : {}),
@@ -489,13 +126,6 @@ class Boundary extends Component<
     return this.state.failed ? null : this.props.children;
   }
 }
-
-type HookResult = {
-  first?: { value: unknown; ms: number };
-  last?: unknown;
-  invalid?: { value: unknown };
-  error?: unknown;
-};
 
 function HookProbeView({
   probe,
@@ -522,25 +152,7 @@ function HookProbes({ onDone }: { onDone: () => void }) {
   const mountedAt = useRef(performance.now()).current;
   useEffect(() => {
     const timer = setTimeout(() => {
-      for (const name of Object.keys(HOOKS)) {
-        const r = results[name]!;
-        const ms = r.first?.ms ?? HOOK_WINDOW_MS;
-        if (r.error !== undefined) {
-          report(`hook:${name}`, 'sync', false, ms, {
-            error: errorMessage(r.error),
-          });
-        } else if (!r.first || r.invalid) {
-          report(`hook:${name}`, 'sync', false, ms, {
-            error: 'unexpected value type',
-            value: r.invalid?.value,
-          });
-        } else {
-          report(`hook:${name}`, 'sync', true, ms, {
-            value: r.first.value,
-            last: r.last,
-          });
-        }
-      }
+      smoke.reportHooks(Object.keys(HOOKS), results);
       onDone();
     }, HOOK_WINDOW_MS);
     return () => clearTimeout(timer);
@@ -569,23 +181,22 @@ export default function SmokeApp() {
   const [phase, setPhase] = useState<'members' | 'hooks' | 'done'>('members');
   useEffect(() => {
     (async () => {
-      for (const name of Object.keys(MEMBERS).sort() as Member[]) {
-        await callMember(name);
-      }
+      await smoke.callMembers();
       for (const name of Object.keys(
         Compat
       ).sort() as (keyof typeof Compat)[]) {
         if (!name.startsWith('use')) await callCompat(name);
       }
       for (const name of Object.keys(Expo).sort() as (keyof typeof Expo)[]) {
-        if (name === 'DeviceType' || name === 'ApplicationReleaseType') continue;
+        if (name === 'DeviceType' || name === 'ApplicationReleaseType')
+          continue;
         await callExpo(name);
       }
       setPhase('hooks');
     })();
   }, []);
   useEffect(() => {
-    if (phase === 'done') console.log(`SMOKE DONE pass=${pass} fail=${fail}`);
+    if (phase === 'done') smoke.reportDone();
   }, [phase]);
   return (
     <>
