@@ -1,7 +1,11 @@
+#if !os(tvOS)
 import CoreTelephony
+#endif
 import Foundation
 import NitroModules
+#if !os(tvOS)
 import WebKit
+#endif
 
 extension DeviceInfo {
 
@@ -67,6 +71,16 @@ extension DeviceInfo {
     return "02:00:00:00:00:00"
   }
 
+  #if os(tvOS)
+  // tvOS has no WebKit.
+  func getUserAgent() throws -> Promise<String> {
+    return Promise.resolved(withResult: "unknown")
+  }
+
+  func getWebViewVersion() -> String {
+    return "unknown"
+  }
+  #else
   func getUserAgent() throws -> Promise<String> {
     return Promise.async { [weak self] in
       if let cached = self?.cachedUserAgent {
@@ -93,6 +107,7 @@ extension DeviceInfo {
   func getWebViewVersion() -> String {
     return Bundle(for: WKWebView.self).object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
   }
+  #endif
 
   func getIsAirplaneMode() -> Bool {
     return false
@@ -149,6 +164,18 @@ extension DeviceInfo {
     return Promise.resolved(withResult: getCarrierSync())
   }
 
+  #if os(tvOS)
+  // tvOS has no CoreTelephony, so these are the values of an iPhone without a SIM.
+  func getCarrierSync() -> String { "unknown" }
+
+  var carrierAllowsVOIP: Bool { true }
+
+  var carrierIsoCountryCode: String { "" }
+
+  var mobileCountryCode: String { "" }
+
+  var mobileNetworkCode: String { "" }
+  #else
   func getCarrierSync() -> String {
     let now = Date().timeIntervalSince1970
     if now - carrierCacheTime > CARRIER_CACHE_DURATION {
@@ -180,6 +207,15 @@ extension DeviceInfo {
     return cachedCarrierObject?.mobileNetworkCode ?? ""
   }
 
+  private var cachedCarrierObject: CTCarrier? {
+    let networkInfo = CTTelephonyNetworkInfo()
+    if let providers = networkInfo.serviceSubscriberCellularProviders {
+      return providers.values.first
+    }
+    return nil
+  }
+  #endif
+
   var mobileNetworkOperator: String {
     let mcc = mobileCountryCode
     let mnc = mobileNetworkCode
@@ -187,13 +223,5 @@ extension DeviceInfo {
       return ""
     }
     return mcc + mnc
-  }
-
-  private var cachedCarrierObject: CTCarrier? {
-    let networkInfo = CTTelephonyNetworkInfo()
-    if let providers = networkInfo.serviceSubscriberCellularProviders {
-      return providers.values.first
-    }
-    return nil
   }
 }

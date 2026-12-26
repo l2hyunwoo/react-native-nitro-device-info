@@ -8,7 +8,7 @@ enum StoreEnvironment {
 /// The verified `AppTransaction.environment`, or nil below iOS 16 and when StoreKit
 /// returns no verified transaction.
 func verifiedStoreEnvironment() async -> StoreEnvironment? {
-  guard #available(iOS 16.0, *),
+  guard #available(iOS 16.0, tvOS 16.0, *),
         case .verified(let transaction)? = try? await AppTransaction.shared
   else { return nil }
   switch transaction.environment {

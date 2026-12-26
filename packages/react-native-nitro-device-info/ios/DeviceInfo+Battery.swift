@@ -5,33 +5,56 @@ extension DeviceInfo {
 
   // MARK: - Battery & Power
 
+  #if os(tvOS)
+  // UIDevice has no battery API on tvOS.
+  var batteryLevelNotifications: [Notification.Name] { [] }
+
+  var batteryStateNotifications: [Notification.Name] { [] }
+
+  private var currentBatteryState: BatteryState { .unknown }
+
+  public func getBatteryLevel() -> Double {
+    return -1
+  }
+  #else
+  var batteryLevelNotifications: [Notification.Name] { [UIDevice.batteryLevelDidChangeNotification] }
+
+  var batteryStateNotifications: [Notification.Name] { [UIDevice.batteryStateDidChangeNotification] }
+
+  private var currentBatteryState: BatteryState {
+    _ = batteryMonitoringInitializer
+    switch UIDevice.current.batteryState {
+    case .unknown:
+      return .unknown
+    case .unplugged:
+      return .unplugged
+    case .charging:
+      return .charging
+    case .full:
+      return .full
+    @unknown default:
+      return .unknown
+    }
+  }
+
   public func getBatteryLevel() -> Double {
     _ = batteryMonitoringInitializer
     let level = UIDevice.current.batteryLevel
     return level >= 0 && level <= 1 ? Double(level) : -1
   }
+  #endif
 
   public func getPowerState() -> PowerState {
-    _ = batteryMonitoringInitializer
-
-    let batteryLevel = getBatteryLevel()
-    let batteryState = self.getBatteryStateEnum(UIDevice.current.batteryState)
-
-    var lowPowerMode = false
-    if #available(iOS 9.0, *) {
-      lowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
-    }
-
     return PowerState(
-      batteryLevel: batteryLevel,
-      batteryState: batteryState,
-      lowPowerMode: lowPowerMode
+      batteryLevel: getBatteryLevel(),
+      batteryState: currentBatteryState,
+      lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled
     )
   }
 
   public func getIsBatteryCharging() -> Bool {
-    _ = batteryMonitoringInitializer
-    return UIDevice.current.batteryState == .charging || UIDevice.current.batteryState == .full
+    let state = currentBatteryState
+    return state == .charging || state == .full
   }
 
   func isLowBatteryLevel(threshold: Double) -> Bool {
@@ -40,8 +63,7 @@ extension DeviceInfo {
   }
 
   func getChargingState() -> ChargingState {
-    _ = batteryMonitoringInitializer
-    switch UIDevice.current.batteryState {
+    switch currentBatteryState {
     case .charging:
       return ChargingState(status: .charging, powerSource: .external)
     case .full:
@@ -55,20 +77,5 @@ extension DeviceInfo {
 
   func getBatteryCycleCount() -> Double {
     return -1
-  }
-
-  private func getBatteryStateEnum(_ state: UIDevice.BatteryState) -> BatteryState {
-    switch state {
-    case .unknown:
-      return .unknown
-    case .unplugged:
-      return .unplugged
-    case .charging:
-      return .charging
-    case .full:
-      return .full
-    @unknown default:
-      return .unknown
-    }
   }
 }
