@@ -12,24 +12,30 @@ export type Platform =
   | { type: 'ios-only'; minVersion?: string }
   | { type: 'android-only'; minApiLevel?: number };
 
-export type ApiCategory =
-  | 'core-device-info'
-  | 'device-capabilities'
-  | 'display-screen'
-  | 'system-resources'
-  | 'battery-power'
-  | 'application-metadata'
-  | 'network'
-  | 'carrier-info'
-  | 'audio-accessories'
-  | 'location-services'
-  | 'localization'
-  | 'cpu-architecture'
-  | 'android-platform'
-  | 'ios-platform'
-  | 'installation-distribution'
-  | 'legacy-compatibility'
-  | 'device-integrity';
+/** Display name of each API category, in the order that `list_apis` prints them */
+export const CATEGORY_NAMES = {
+  'core-device-info': 'Core Device Information',
+  'device-capabilities': 'Device Capabilities',
+  'display-screen': 'Display & Screen',
+  'system-resources': 'System Resources',
+  'battery-power': 'Battery & Power',
+  'application-metadata': 'Application Metadata',
+  'network': 'Network',
+  'carrier-info': 'Carrier Information',
+  'audio-accessories': 'Audio Accessories',
+  'location-services': 'Location Services',
+  'localization': 'Localization',
+  'cpu-architecture': 'CPU & Architecture',
+  'android-platform': 'Android Platform',
+  'ios-platform': 'iOS Platform',
+  'installation-distribution': 'Installation & Distribution',
+  'legacy-compatibility': 'Legacy Compatibility',
+  'device-integrity': 'Device Integrity',
+} as const;
+
+export type ApiCategory = keyof typeof CATEGORY_NAMES;
+
+export const API_CATEGORIES = Object.keys(CATEGORY_NAMES) as ApiCategory[];
 
 export interface ApiDefinition {
   /** HybridObject interface that owns this API */
@@ -134,22 +140,4 @@ export interface SearchFilters {
   category?: ApiCategory | 'all';
 
   kind?: 'all' | 'method' | 'property';
-}
-
-export type DeviceType =
-  | 'Handset'
-  | 'Tablet'
-  | 'Tv'
-  | 'Desktop'
-  | 'GamingConsole'
-  | 'unknown';
-
-export type BatteryState = 'unknown' | 'unplugged' | 'charging' | 'full';
-
-export type NavigationMode = 'gesture' | 'buttons' | 'twobuttons' | 'unknown';
-
-export interface PowerState {
-  batteryLevel: number | undefined;
-  batteryState: BatteryState;
-  lowPowerMode: boolean;
 }

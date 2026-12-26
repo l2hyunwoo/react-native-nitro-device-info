@@ -1,28 +1,15 @@
 import { z } from 'zod';
-import type { SearchIndex, ApiDefinition, ApiCategory } from '../types/index.js';
+import {
+  API_CATEGORIES,
+  CATEGORY_NAMES,
+  type SearchIndex,
+  type ApiDefinition,
+  type ApiCategory,
+} from '../types/index.js';
 
 export const listApisInputSchema = z.object({
   category: z
-    .enum([
-      'all',
-      'core-device-info',
-      'device-capabilities',
-      'display-screen',
-      'system-resources',
-      'battery-power',
-      'application-metadata',
-      'network',
-      'carrier-info',
-      'audio-accessories',
-      'location-services',
-      'localization',
-      'cpu-architecture',
-      'android-platform',
-      'ios-platform',
-      'installation-distribution',
-      'legacy-compatibility',
-      'device-integrity',
-    ])
+    .enum(['all', ...API_CATEGORIES])
     .default('all')
     .describe('Filter by API category'),
   platform: z
@@ -36,26 +23,6 @@ export const listApisInputSchema = z.object({
 });
 
 export type ListApisInput = z.infer<typeof listApisInputSchema>;
-
-const CATEGORY_NAMES: Record<ApiCategory, string> = {
-  'core-device-info': 'Core Device Information',
-  'device-capabilities': 'Device Capabilities',
-  'display-screen': 'Display & Screen',
-  'system-resources': 'System Resources',
-  'battery-power': 'Battery & Power',
-  'application-metadata': 'Application Metadata',
-  'network': 'Network',
-  'carrier-info': 'Carrier Information',
-  'audio-accessories': 'Audio Accessories',
-  'location-services': 'Location Services',
-  'localization': 'Localization',
-  'cpu-architecture': 'CPU & Architecture',
-  'android-platform': 'Android Platform',
-  'ios-platform': 'iOS Platform',
-  'installation-distribution': 'Installation & Distribution',
-  'legacy-compatibility': 'Legacy Compatibility',
-  'device-integrity': 'Device Integrity',
-};
 
 function formatPlatformShort(api: ApiDefinition): string {
   const platform = api.platform;
@@ -94,12 +61,11 @@ function matchesPlatform(api: ApiDefinition, filter: string): boolean {
 
 function formatApisByCategory(
   apis: ApiDefinition[],
-  category: string
+  category: ApiCategory
 ): string {
   const lines: string[] = [];
-  const displayName = CATEGORY_NAMES[category as ApiCategory] || category;
 
-  lines.push(`## ${displayName}`);
+  lines.push(`## ${CATEGORY_NAMES[category]}`);
   lines.push('');
   lines.push('| API | Kind | Platform | Description |');
   lines.push('|-----|------|----------|-------------|');
@@ -177,27 +143,7 @@ export function executeListApis(
     lines.push(`**Total**: ${filteredApis.length} APIs`);
     lines.push('');
 
-    const categoryOrder: ApiCategory[] = [
-      'core-device-info',
-      'device-capabilities',
-      'display-screen',
-      'system-resources',
-      'battery-power',
-      'application-metadata',
-      'network',
-      'carrier-info',
-      'audio-accessories',
-      'location-services',
-      'localization',
-      'cpu-architecture',
-      'android-platform',
-      'ios-platform',
-      'installation-distribution',
-      'legacy-compatibility',
-      'device-integrity',
-    ];
-
-    for (const cat of categoryOrder) {
+    for (const cat of API_CATEGORIES) {
       const apis = byCategory.get(cat);
       if (apis && apis.length > 0) {
         lines.push(formatApisByCategory(apis, cat));
