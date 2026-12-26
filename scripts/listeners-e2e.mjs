@@ -554,8 +554,12 @@ function ios() {
   const simctl = (...args) => run('xcrun', ['simctl', ...args]);
   const pid = (name = APP) =>
     simctl('spawn', udid, 'launchctl', 'list').split('\n').find((line) => line.includes(name)).split('\t')[0];
+  // React Native leaves an observer for an `RCTAccessibilityManager` that a reload frees, and reading the
+  // description of NSNotificationCenter then crashes. `finalize` does nothing, so the object stays valid.
+  const keepAccessibilityManager =
+    '(void *)class_replaceMethod(NSClassFromString(@"RCTAccessibilityManager"), NSSelectorFromString(@"dealloc"), [NSObject instanceMethodForSelector:NSSelectorFromString(@"finalize")], "v@:")';
   const lldb = (expression) =>
-    run('xcrun', ['lldb', '--batch', '-p', pid(), '-o', 'expr -l objc -- @import UIKit', '-o', `expr -l objc -O -- ${expression}`, '-o', 'detach']);
+    run('xcrun', ['lldb', '--batch', '-p', pid(), '-o', 'expr -l objc -- @import UIKit', '-o', `expr -l objc -- ${keepAccessibilityManager}`, '-o', `expr -l objc -O -- ${expression}`, '-o', 'detach']);
   const setLocation = (on) => {
     for (const key of ['LocationServicesEnabled', 'LocationServicesEnabledIn8.0'])
       simctl('spawn', udid, 'defaults', 'write', 'com.apple.locationd', key, '-bool', `${on}`);
