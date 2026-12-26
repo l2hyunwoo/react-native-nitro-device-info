@@ -155,7 +155,9 @@ jobs:
         run: yarn typecheck
 
       - name: Check host copies of packages/core
-        run: node scripts/materialize.mjs --check
+        run: |
+          node --test scripts/materialize.test.mjs
+          node scripts/materialize.mjs --check
 
       - name: Setup Java
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
