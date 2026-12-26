@@ -2,6 +2,12 @@
 
 Entries before 2.x are for the 1.x package `@react-native-nitro-device-info/mcp-server`.
 
+## 2.0.0-next.7
+
+### Patch Changes
+
+- 08ed776: Split the bundled `DeviceInfoModule` reference into one page per topic.
+
 ## 2.0.0-next.6
 
 ### Patch Changes
