@@ -221,7 +221,7 @@ const isEmulator = DeviceInfoModule.isEmulator;
 
 <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
-iPhone·iPad 앱이 Apple silicon Mac에서 실행 중인지 확인합니다. Xcode와 App Store Connect에서는 "Designed for iPad" 또는 "Designed for iPhone"이라고 합니다.
+iPhone·iPad 앱이 Apple silicon Mac에서 실행 중인지 확인합니다. Apple은 이를 "Designed for iPad" 또는 "Designed for iPhone"이라고 부릅니다.
 
 ```typescript
 if (DeviceInfoModule.isiOSAppOnMac) {
@@ -238,7 +238,7 @@ Mac용으로 따로 빌드하는 Mac Catalyst 앱에서도 `false`입니다. App
 | Mac용으로 바꾸지 않은 iPhone·iPad 앱 | `true` | `true` |
 | Mac Catalyst 앱 | `false` | `true` |
 
-[`deviceType`](#devicetype-devicetype)으로는 앱이 Mac에서 실행 중인지 알 수 없습니다.
+Mac에서 실행하는 iPhone·iPad 앱의 [`deviceType`](#devicetype-devicetype)은 `"Tablet"` 또는 `"Handset"`입니다. Mac Catalyst 앱에서는 `"Tablet"`이고, [Mac idiom](https://developer.apple.com/documentation/uikit/choosing-a-user-interface-idiom-for-your-mac-app)을 쓰는 앱에서는 `"Desktop"`입니다.
 
 ### `deviceYearClass: number | undefined` {#deviceyearclass-number}
 

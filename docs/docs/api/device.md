@@ -217,7 +217,7 @@ const isEmulator = DeviceInfoModule.isEmulator;
 
 <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check if this is an iPhone or iPad app that runs on a Mac with Apple silicon. Xcode and App Store Connect call this "Designed for iPad" or "Designed for iPhone".
+Check if this is an iPhone or iPad app that runs on a Mac with Apple silicon. Apple calls this "Designed for iPad" or "Designed for iPhone".
 
 ```typescript
 if (DeviceInfoModule.isiOSAppOnMac) {
@@ -234,7 +234,7 @@ It is also `false` in a Mac Catalyst app, which is a separate build for the Mac.
 | iPhone or iPad app, not changed for the Mac | `true` | `true` |
 | Mac Catalyst app | `false` | `true` |
 
-[`deviceType`](#devicetype-devicetype) does not tell you that the app runs on a Mac.
+[`deviceType`](#devicetype-devicetype) is `"Tablet"` or `"Handset"` for an iPhone or iPad app on a Mac. For a Mac Catalyst app, it is `"Tablet"`, or `"Desktop"` if the app uses the [Mac idiom](https://developer.apple.com/documentation/uikit/choosing-a-user-interface-idiom-for-your-mac-app).
 
 ### `deviceYearClass: number | undefined` {#deviceyearclass-number}
 
