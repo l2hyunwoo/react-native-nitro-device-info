@@ -132,6 +132,7 @@ export interface DeviceInfo extends HybridObject<{}> {
       ['getFoldPosture(): Promise<FoldPosture>;', 'device-capabilities'],
       ['addFoldPostureListener(listener: (posture: FoldPosture) => void): () => void;', 'device-capabilities'],
       ['getIsTabletSized(): boolean;', 'device-capabilities'],
+      ['readonly isiOSAppOnMac: boolean;', 'device-capabilities'],
     ])('should categorize by name: %s', (member, category) => {
       const [api] = parseDeviceInfoContent(`
 export interface DeviceInfo extends HybridObject<{}> {
