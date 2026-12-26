@@ -1,31 +1,53 @@
 #!/usr/bin/env bash
 # Smoke-tests every DeviceInfo member and hook on a simulator/emulator.
 #
-# Usage: bash scripts/smoke.sh <rn|nitro-ui> <ios|android>
+# Usage: bash scripts/smoke.sh <rn|nitro-ui> <ios|tvos|android>
 #
 # rn: builds the showcase Debug app and serves the smoke runner (example/showcase/src/smoke)
 # from Metro started with NITRO_SMOKE=1.
+# rn tvos: runs the same smoke runner in the app of .github/fixtures/tvos. NitroUI has no tvOS support.
 # nitro-ui: builds example-nitro-ui in Release with the NitroUI CLI (Bun on PATH, after
 # `bun install` in packages/nitro-ui and example-nitro-ui).
 # Then launches the app, reads `SMOKE ...` lines from the device log and exits 0 only
-# when fail=0 and pass equals the expected item count.
+# when fail=0, pass equals the expected item count, and the values the simulator/emulator
+# knows (model, OS version, app ID) are the same.
 #
 # Environment:
 #   SMOKE_METRO_PORT   Metro port for rn (default 8082)
+#   SMOKE_CONFIG       debug (default) or release for rn ios|tvos; release embeds the smoke runner instead of using Metro
 #   SMOKE_IOS_UDID     simulator UDID (default: first booted iPhone simulator)
+#   SMOKE_TVOS_UDID    simulator UDID (default: first booted Apple TV simulator)
 #   SMOKE_ANDROID_AVD  AVD to use (default nitro_release_verify); booted if not running
 #   SMOKE_LOG_DIR      where logs go (default $TMPDIR/nitro-device-info-smoke)
 set -euo pipefail
 
-[[ "${1:-}" =~ ^(rn|nitro-ui)$ && "${2:-}" =~ ^(ios|android)$ ]] || {
-  echo "Usage: bash scripts/smoke.sh <rn|nitro-ui> <ios|android>" >&2
+[[ "${1:-} ${2:-}" =~ ^(rn\ (ios|tvos|android)|nitro-ui\ (ios|android))$ ]] || {
+  echo "Usage: bash scripts/smoke.sh <rn|nitro-ui> <ios|tvos|android> (tvos: rn only)" >&2
   exit 2
 }
 host=$1
 platform=$2
 root=$(cd "$(dirname "$0")/.." && pwd)
 app=$root/example/showcase
+project=NitroDeviceInfoExample
+simulator_sdk=iphonesimulator
+simulator_name=iPhone
+simulator_udid=${SMOKE_IOS_UDID:-}
+if [[ $platform == tvos ]]; then
+  app=$root/.github/fixtures/tvos
+  project=NitroDeviceInfoTv
+  simulator_sdk=appletvsimulator
+  simulator_name="Apple TV"
+  simulator_udid=${SMOKE_TVOS_UDID:-}
+fi
 bundle_id=nitrodeviceinfo.example
+config=${SMOKE_CONFIG:-debug}
+case "$config $host $platform" in
+  debug\ *) configuration=Debug ;;
+  release\ rn\ ios | release\ rn\ tvos) configuration=Release ;;
+  *) echo "SMOKE_CONFIG must be debug, or release for rn ios|tvos" >&2; exit 2 ;;
+esac
+export NITRO_SMOKE=1
 port=${SMOKE_METRO_PORT:-8082}
 log_dir=${SMOKE_LOG_DIR:-${TMPDIR:-/tmp}/nitro-device-info-smoke}
 mkdir -p "$log_dir"
@@ -60,20 +82,31 @@ expected=$(node "$root/scripts/compare-public-api.mjs" | node -e '
   console.log(members + hooks + compat);' "$host")
 echo "smoke: expecting $expected items"
 
-if [[ $host == rn ]]; then
+if [[ $platform == tvos ]]; then
+  if ! cmp -s "$app/package-lock.json" "$app/node_modules/.smoke-lock.json"; then
+    echo "smoke: npm ci"
+    (cd "$app" && npm ci --no-audit --no-fund) >"$log_dir/npm-ci.log" 2>&1 || die "npm ci failed"
+    cp "$app/package-lock.json" "$app/node_modules/.smoke-lock.json"
+  fi
+  echo "smoke: setting up Swift packages (log: $log_dir/spm-tvos.log)"
+  (bash "$app/spm-artifacts.sh" && cd "$app" && npx react-native spm --yes) >"$log_dir/spm-tvos.log" 2>&1 ||
+    die "Swift package setup failed"
+fi
+
+if [[ $host == rn && $config == debug ]]; then
   if curl -sf "http://localhost:$port/status" >/dev/null; then
     die "port $port is already in use; stop that server or set SMOKE_METRO_PORT"
   fi
-  (cd "$app" && NITRO_SMOKE=1 exec npx react-native start --port "$port" --reset-cache) \
+  (cd "$app" && exec npx react-native start --port "$port" --reset-cache) \
     >"$log_dir/metro-$platform.log" 2>&1 &
   pids+=($!)
 fi
 
-if [[ $platform == ios ]]; then
-  udid=${SMOKE_IOS_UDID:-$(xcrun simctl list devices booted -j | node -e '
+if [[ $platform != android ]]; then
+  udid=${simulator_udid:-$(xcrun simctl list devices booted -j | node -e '
     const d = Object.values(JSON.parse(require("fs").readFileSync(0, "utf8")).devices).flat();
-    console.log(d.find((x) => x.name.startsWith("iPhone"))?.udid ?? "")')}
-  [[ -n $udid ]] || die "no booted iPhone simulator; boot one or set SMOKE_IOS_UDID"
+    console.log(d.find((x) => x.deviceTypeIdentifier.includes(process.argv[1].replace(" ", "-")))?.udid ?? "")' "$simulator_name")}
+  [[ -n $udid ]] || die "no booted $simulator_name simulator; boot one or set its UDID"
   xcrun simctl boot "$udid" 2>/dev/null || true
   xcrun simctl bootstatus "$udid" -b >/dev/null
   if [[ $host == nitro-ui ]]; then
@@ -87,14 +120,14 @@ if [[ $platform == ios ]]; then
       --predicate "subsystem == \"$bundle_id\"" >"$raw_log" 2>&1 &
     pids+=($!)
   else
-  echo "smoke: building iOS (log: $log_dir/build-ios.log)"
-  xcodebuild -project "$app/ios/NitroDeviceInfoExample.xcodeproj" \
-    -scheme NitroDeviceInfoExample -configuration Debug -sdk iphonesimulator \
+  echo "smoke: building $platform (log: $log_dir/build-$platform.log)"
+  xcodebuild -project "$app/ios/$project.xcodeproj" \
+    -scheme "$project" -configuration "$configuration" -sdk "$simulator_sdk" \
     -destination "id=$udid" -derivedDataPath "$app/ios/build" \
-    RCT_METRO_PORT="$port" build >"$log_dir/build-ios.log" 2>&1 ||
-    die "iOS build failed"
+    RCT_METRO_PORT="$port" build >"$log_dir/build-$platform.log" 2>&1 ||
+    die "$platform build failed"
   xcrun simctl install "$udid" \
-    "$app/ios/build/Build/Products/Debug-iphonesimulator/NitroDeviceInfoExample.app"
+    "$app/ios/build/Build/Products/$configuration-$simulator_sdk/$project.app"
   xcrun simctl terminate "$udid" "$bundle_id" 2>/dev/null || true
   # The prebuilt React core ignores RCT_METRO_PORT; this user default selects the server.
   # Restore the previous value on exit so normal debug launches use their usual server.
@@ -156,7 +189,7 @@ else
   alive() { [[ -n $(adb -s "$serial" shell pidof "$bundle_id" | tr -d '\r') ]]; }
 fi
 
-if [[ $host == rn ]]; then
+if [[ $host == rn && $config == debug ]]; then
   for _ in $(seq 60); do curl -sf "http://localhost:$port/status" >/dev/null && break; sleep 1; done
   curl -sf "http://localhost:$port/status" >/dev/null || die "Metro did not start (see $log_dir/metro-$platform.log)"
 fi
@@ -182,8 +215,45 @@ grep -o "SMOKE[+]\{0,1\} $host .*" "$raw_log" | sed -E -e 's/[[:space:]]+$//' -e
 echo "$done_line" >>"$result_log"
 
 grep ' fail ' "$result_log" || true
+
+mismatches=0
+expect_value() {
+  local line
+  line=$(grep "^SMOKE $host $1 " "$result_log" || true)
+  [[ $line == *" {\"value\":$2}" ]] && return
+  echo "smoke: $1 should be $2, got: $line"
+  mismatches=$((mismatches + 1))
+}
+expect_value bundleId "\"$bundle_id\""
+if [[ $platform == android ]]; then
+  prop() { adb -s "$serial" shell getprop "$1" | tr -d '\r'; }
+  expect_value model "\"$(prop ro.product.model)\""
+  expect_value systemVersion "\"$(prop ro.build.version.release)\""
+  if [[ ,$(prop ro.build.characteristics), == *,tv,* ]]; then expect_value deviceType '"Tv"'; fi
+else
+  # Tab-separated: model identifier, model name, OS version.
+  IFS=$'\t' read -r model_id model_name os_version < <(xcrun simctl list -j | node -e '
+    const list = JSON.parse(require("fs").readFileSync(0, "utf8"));
+    for (const [runtime, devices] of Object.entries(list.devices)) {
+      const device = devices.find((d) => d.udid === process.argv[1]);
+      if (!device) continue;
+      const type = list.devicetypes.find((t) => t.identifier === device.deviceTypeIdentifier);
+      const { version } = list.runtimes.find((r) => r.identifier === runtime);
+      console.log([type.modelIdentifier, type.name.replace(" (at 1080p)", ""), version].join("\t"));
+    }' "$udid")
+  expect_value deviceId "\"$model_id\""
+  expect_value systemVersion "\"$os_version\""
+  if [[ $platform == tvos ]]; then
+    expect_value model "\"$model_name\""
+    expect_value systemName '"tvOS"'
+    expect_value deviceType '"Tv"'
+    # At the default text size.
+    expect_value getFontScale 1
+    expect_value getAvailableLocationProviders '["network"]'
+  fi
+fi
 pass=$(sed -E 's/.*pass=([0-9]+).*/\1/' <<<"$done_line")
 fail=$(sed -E 's/.*fail=([0-9]+).*/\1/' <<<"$done_line")
-echo "smoke: $done_line expected=$expected (results: $result_log)"
-[[ $fail == 0 && $pass == "$expected" ]] || die "FAILED"
+echo "smoke: $done_line expected=$expected mismatches=$mismatches (results: $result_log)"
+[[ $fail == 0 && $pass == "$expected" && $mismatches == 0 ]] || die "FAILED"
 echo "smoke: PASSED"
