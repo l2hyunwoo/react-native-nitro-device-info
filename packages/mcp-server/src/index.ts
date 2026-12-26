@@ -16,33 +16,46 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
+  type CallToolResult,
 } from '@modelcontextprotocol/sdk/types.js';
+import type { ZodType } from 'zod';
 import { runInit } from './cli/init.js';
 import type { SearchIndex } from './types/index.js';
 import { buildIndex, getIndexStats, validateIndex } from './indexer/index.js';
-import {
-  searchDocsInputSchema,
-  executeSearchDocs,
-  type SearchDocsInput,
-} from './tools/search-docs.js';
-import {
-  getApiInputSchema,
-  executeGetApi,
-  type GetApiInput,
-} from './tools/get-api.js';
-import {
-  listApisInputSchema,
-  executeListApis,
-  type ListApisInput,
-} from './tools/list-apis.js';
+import { searchDocsInputSchema, executeSearchDocs } from './tools/search-docs.js';
+import { getApiInputSchema, executeGetApi } from './tools/get-api.js';
+import { listApisInputSchema, executeListApis } from './tools/list-apis.js';
 
-const TOOL_TIMEOUT_MS = 2000;
+// `import` would put package.json outside of the TypeScript rootDir.
+const { version } = require('../package.json') as { version: string };
+
+function textResult(text: string, isError: boolean): CallToolResult {
+  return { content: [{ type: 'text', text }], isError };
+}
+
+function runTool<Input>(
+  index: SearchIndex,
+  schema: ZodType<Input>,
+  args: unknown,
+  execute: (
+    index: SearchIndex,
+    input: Input
+  ) => { content: string; isError: boolean }
+): CallToolResult {
+  const parseResult = schema.safeParse(args);
+  if (!parseResult.success) {
+    return textResult(`Invalid input: ${parseResult.error.message}`, true);
+  }
+
+  const result = execute(index, parseResult.data);
+  return textResult(result.content, result.isError);
+}
 
 async function createServer(): Promise<Server> {
   const server = new Server(
     {
       name: 'react-native-nitro-device-info',
-      version: '1.0.0',
+      version,
     },
     {
       capabilities: {
@@ -183,151 +196,31 @@ async function createServer(): Promise<Server> {
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
 
-    const executeWithTimeout = async <T>(
-      fn: () => T,
-      timeoutMs: number
-    ): Promise<T> => {
-      return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
-          reject(new Error(`Tool execution timed out after ${timeoutMs}ms`));
-        }, timeoutMs);
-
-        try {
-          const result = fn();
-          clearTimeout(timer);
-          resolve(result);
-        } catch (error) {
-          clearTimeout(timer);
-          reject(error);
-        }
-      });
-    };
-
     try {
       if (index.apis.size === 0 || index.documentCount === 0) {
-        return {
-          content: [
-            {
-              type: 'text',
-              text: 'Error: API documentation is missing. Rebuild or reinstall the MCP server package with its bundled data directory.',
-            },
-          ],
-          isError: true,
-        };
+        return textResult(
+          'Error: API documentation is missing. Rebuild or reinstall the MCP server package with its bundled data directory.',
+          true
+        );
       }
 
       switch (name) {
-        case 'search_docs': {
-          const parseResult = searchDocsInputSchema.safeParse(args);
-          if (!parseResult.success) {
-            return {
-              content: [
-                {
-                  type: 'text',
-                  text: `Invalid input: ${parseResult.error.message}`,
-                },
-              ],
-              isError: true,
-            };
-          }
-
-          const result = await executeWithTimeout(
-            () => executeSearchDocs(index, parseResult.data as SearchDocsInput),
-            TOOL_TIMEOUT_MS
-          );
-
-          return {
-            content: [{ type: 'text', text: result.content }],
-            isError: result.isError,
-          };
-        }
-
-        case 'get_api': {
-          const parseResult = getApiInputSchema.safeParse(args);
-          if (!parseResult.success) {
-            return {
-              content: [
-                {
-                  type: 'text',
-                  text: `Invalid input: ${parseResult.error.message}`,
-                },
-              ],
-              isError: true,
-            };
-          }
-
-          const result = await executeWithTimeout(
-            () => executeGetApi(index, parseResult.data as GetApiInput),
-            TOOL_TIMEOUT_MS
-          );
-
-          return {
-            content: [{ type: 'text', text: result.content }],
-            isError: result.isError,
-          };
-        }
-
-        case 'list_apis': {
-          const parseResult = listApisInputSchema.safeParse(args ?? {});
-          if (!parseResult.success) {
-            return {
-              content: [
-                {
-                  type: 'text',
-                  text: `Invalid input: ${parseResult.error.message}`,
-                },
-              ],
-              isError: true,
-            };
-          }
-
-          const result = await executeWithTimeout(
-            () => executeListApis(index, parseResult.data as ListApisInput),
-            TOOL_TIMEOUT_MS
-          );
-
-          return {
-            content: [{ type: 'text', text: result.content }],
-            isError: result.isError,
-          };
-        }
-
+        case 'search_docs':
+          return runTool(index, searchDocsInputSchema, args, executeSearchDocs);
+        case 'get_api':
+          return runTool(index, getApiInputSchema, args, executeGetApi);
+        case 'list_apis':
+          return runTool(index, listApisInputSchema, args ?? {}, executeListApis);
         default:
-          return {
-            content: [
-              {
-                type: 'text',
-                text: `Unknown tool: ${name}. Available tools: search_docs, get_api, list_apis`,
-              },
-            ],
-            isError: true,
-          };
+          return textResult(
+            `Unknown tool: ${name}. Available tools: search_docs, get_api, list_apis`,
+            true
+          );
       }
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-
-      if (errorMessage.includes('timed out')) {
-        return {
-          content: [
-            {
-              type: 'text',
-              text: `Request timed out after ${TOOL_TIMEOUT_MS}ms. Please try a simpler query.`,
-            },
-          ],
-          isError: true,
-        };
-      }
-
-      return {
-        content: [
-          {
-            type: 'text',
-            text: `Error executing tool: ${errorMessage}`,
-          },
-        ],
-        isError: true,
-      };
+      return textResult(`Error executing tool: ${errorMessage}`, true);
     }
   });
 
