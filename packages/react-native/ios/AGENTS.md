@@ -50,7 +50,7 @@ iOS native implementation of the DeviceInfo module in Swift. Implements `HybridD
 3. Android: add `events.source(read, observe)` in `DeviceInfo.kt`, or `events.source(observe)` for a signal without a state to read (observers are in `DeviceEvents.kt`) and implement the method with `listen`
 4. Web: add the method to `src/DeviceInfo.web.ts`; mock it in `jest.setup.js`
 5. Edit shared code in `packages/core` only, then run `node scripts/materialize.mjs` and `yarn nitrogen`
-6. Add the member to `SmokeApp.tsx` (`example/showcase/src/smoke`) and `smoke.tsx` (`example-nitro-ui/src`), and a trigger to `ListenersApp.tsx`, `listeners.tsx`, and `scripts/listeners-e2e.mjs`
+6. Add the member to `example-shared/smoke.ts`, and a trigger to `example-shared/listeners.ts` and `scripts/listeners-e2e.mjs`
 
 **Caching Patterns**:
 - IP address: 5-second cache
