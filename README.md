@@ -228,6 +228,7 @@ DeviceInfoModule.model; // "iPhone 13 Pro"
 // Device Info
 DeviceInfoModule.uniqueId; // Sync
 DeviceInfoModule.isTablet; // Sync
+DeviceInfoModule.isiOSAppOnMac; // Sync - iPhone or iPad app on a Mac (2.x)
 DeviceInfoModule.totalMemory; // Sync
 DeviceInfoModule.getBatteryLevel(); // Sync method
 DeviceInfoModule.deviceYearClass; // Sync - estimated device year class

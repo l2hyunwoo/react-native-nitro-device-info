@@ -26,6 +26,7 @@ describe('web fallback: DeviceInfo.web', () => {
     expect(webDeviceInfo.androidId).toBeUndefined();
     expect(webDeviceInfo.isDeviceCompromised()).toBe(false);
     expect(webDeviceInfo.isTablet).toBe(false);
+    expect(webDeviceInfo.isiOSAppOnMac).toBe(false);
     expect(webDeviceInfo.supportedAbis).toEqual([]);
     expect(webDeviceInfo.getAvailableLocationProviders()).toEqual([]);
   });

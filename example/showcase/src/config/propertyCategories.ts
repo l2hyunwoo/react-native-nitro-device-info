@@ -119,6 +119,14 @@ export const PROPERTY_CONFIGS: Omit<DeviceProperty, 'value' | 'errorState'>[] = 
     isSync: true,
   },
   {
+    key: 'isiOSAppOnMac',
+    label: 'Is iOS App on Mac',
+    category: PropertyCategory.DEVICE_CAPABILITIES,
+    type: PropertyType.BOOLEAN,
+    platform: PlatformAvailability.IOS_ONLY,
+    isSync: true,
+  },
+  {
     key: 'deviceYearClass',
     label: 'Device Year Class',
     category: PropertyCategory.DEVICE_CAPABILITIES,
