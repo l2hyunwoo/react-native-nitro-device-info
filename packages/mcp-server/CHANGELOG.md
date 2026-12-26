@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.3
+
+### Patch Changes
+
+- 4e3109d: Index the charging, refresh rate, chip, and WebView APIs.
+- 9184f78: Index the fold posture APIs.
+- c1d6d68: Update the bundled docs with the changes that 2.x makes.
+- 271e518: Index the thermal state and memory pressure APIs.
+
 ## 1.2.2
 
 ### Patch Changes
