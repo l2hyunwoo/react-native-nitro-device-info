@@ -49,6 +49,10 @@ The pod includes `PrivacyInfo.xcprivacy` in `NitroDeviceInfo_privacy.bundle`, in
 
 > **Upgrading to v1.9.0**: An unavailable iOS battery reading changes from `0` to `-1`; a known empty battery remains `0`. `useBatteryLevel()` and `useBatteryLevelIsLow()` return `null` when unavailable. Reinstall pods and rebuild native apps for the iOS capability, privacy-manifest, and Android audio fixes. See the [release notes](CHANGELOG.md).
 
+### tvOS Setup
+
+Use `react-native-tvos` in place of `react-native`, and set `platform :tvos` in the Podfile. See [tvOS Configuration](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/getting-started#tvos-configuration).
+
 ### Android Setup
 
 No additional configuration needed! Gradle auto-linking handles everything.
@@ -436,9 +440,12 @@ For complete MCP server documentation, see [packages/mcp-server/README.md](packa
 
 ## Platform Support
 
-- **iOS**: 15.1+
-- **Android**: API 24+ (Android 7.0 Nougat)
+- **iOS**: 15.1+, also as a Mac Catalyst app
+- **tvOS**: 15.1+ with `react-native-tvos`
+- **Android**: API 24+ (Android 7.0 Nougat), including Android TV
 - **Web**: import-safe fallback (see below)
+
+Some APIs have no value on tvOS or Mac Catalyst. See [Platform Support](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/platform-support) for their fallback values and notes on Android TV.
 
 ## Web support
 

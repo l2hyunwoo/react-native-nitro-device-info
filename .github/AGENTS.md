@@ -28,9 +28,9 @@ GitHub-specific configuration: CI/CD workflows, issue templates, and repository 
 - A push to `main` that adds an unpublished version skips `build-ios` in CI, because `release.yml` validates the same commit and publishes only after that validation passes. `scripts/release.cjs validated-by-release` decides; any error runs the iOS build. With `full_validation`, `CI gate` also fails on skipped jobs.
 - Workflows use Node.js 22 and `yarn install --immutable`. Release jobs follow the Node.js 22 release line and pin npm 11.5.1; the CLI enforces Node.js 22.14.0+ and npm 11.5.1+.
 - CI jobs (triggered on push to main/develop and PRs):
-  - **lint**: oxlint + TypeScript typecheck (runs when library, mcp-server, or deps change)
+  - **lint**: oxlint + TypeScript typecheck + documented versions and platform tables (runs when library, mcp-server, or deps change)
   - **build**: TypeScript build via `yarn prepare`, verifies `lib/module`, `lib/typescript`, `nitrogen/generated` outputs
-  - **build-ios**: CocoaPods install + xcodebuild on `xcode-27` (showcase app, Release config, iphonesimulator), once with static and once with dynamic linkage. The job resets `example/showcase/ios` between the two builds
+  - **build-ios**: CocoaPods install + xcodebuild on `xcode-27` (showcase app, Release config, iphonesimulator), once with static and once with dynamic linkage. The job resets `example/showcase/ios` between the two builds. Then it runs `scripts/smoke.sh rn tvos` with the app in `.github/fixtures/tvos`
   - **build-android**: ktlint check + Gradle assembleDebug on `ubuntu-26.04` (Java 17 temurin)
   - **validate-package**: build and pack both public packages; run release/checker tests, archive validation, isolated Expo/MCP smoke checks, and web package regressions
   - **mcp-server**: typecheck + build + test when the server or its bundled source/documentation inputs change

@@ -108,7 +108,7 @@ final class EventSource<Value> {
   }
 }
 
-func observeNotifications(_ names: Notification.Name...) -> Observe {
+func observeNotifications(_ names: [Notification.Name]) -> Observe {
   return { onSignal in
     let observers = names.map {
       NotificationCenter.default.addObserver(forName: $0, object: nil, queue: nil) { _ in onSignal() }
@@ -121,7 +121,7 @@ func observeNotifications(_ names: Notification.Name...) -> Observe {
 func observeThermalState() -> Observe {
   return { onSignal in
     _ = ProcessInfo.processInfo.thermalState
-    return observeNotifications(ProcessInfo.thermalStateDidChangeNotification)(onSignal)
+    return observeNotifications([ProcessInfo.thermalStateDidChangeNotification])(onSignal)
   }
 }
 
@@ -129,7 +129,7 @@ func observeThermalState() -> Observe {
 /// becomes active again. The delegate covers an app that stays active next to Settings on iPad.
 func observeLocationServices() -> Observe {
   return { onSignal in
-    let stopNotifications = observeNotifications(UIApplication.didBecomeActiveNotification)(onSignal)
+    let stopNotifications = observeNotifications([UIApplication.didBecomeActiveNotification])(onSignal)
     let observer = LocationAuthorizationObserver(onSignal: onSignal)
     DispatchQueue.main.async { observer.start() }
     return {

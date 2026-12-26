@@ -57,6 +57,7 @@ jobs:
             mcp-server:
               - 'packages/mcp-server/**'
               - 'packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts'
+              - 'packages/react-native-nitro-device-info/platform-support.json'
               - 'docs/**'
               - 'README.md'
               - 'README-ko.md'
@@ -93,7 +94,7 @@ jobs:
               - '!packages/mcp-server/{src,tests}/**'
               - '!example/benchmark/{android,ios,src}/**'
               - '!packages/react-native-nitro-device-info/src/__tests__/**'
-              - '!scripts/**'
+              - '!scripts/!(smoke.sh)'
               - '!eslint.config.mjs'
               - '!.oxlintrc.json'
               - '!jest.config.js'
@@ -119,6 +120,7 @@ jobs:
               - '!packages/react-native-nitro-device-info/ios/**'
               - '!packages/react-native-nitro-device-info/*.podspec'
               - '!example/showcase/ios/**'
+              - '!.github/fixtures/tvos/**'
 
       # The Release workflow validates a new version commit, iOS included, before it publishes.
       # On any error, build iOS here too.
@@ -163,6 +165,9 @@ jobs:
 
       - name: Check documented versions
         run: yarn docs:versions
+
+      - name: Check documented platform support
+        run: yarn docs:platforms
 
       - name: Run oxlint
         run: yarn lint
@@ -210,11 +215,11 @@ jobs:
           test -d packages/react-native-nitro-device-info/lib/typescript || exit 1
           test -d packages/react-native-nitro-device-info/nitrogen/generated || exit 1
 
-  # One job builds both linkages because macOS runners are scarce.
+  # One job builds both iOS linkages and tvOS because macOS runners are scarce.
   build-ios:
     name: Build iOS
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     needs: changes
     if: ${{ needs.changes.outputs.ios == 'true' && needs.changes.outputs.validated_by_release != 'true' }}
     steps:
@@ -306,6 +311,28 @@ jobs:
           echo "$manifests"
           test "$manifests" = ./Frameworks/NitroDeviceInfo.framework/NitroDeviceInfo_privacy.bundle/PrivacyInfo.xcprivacy
           plutil -lint "$manifests"
+
+      # Builds the tvOS app, calls every member in the simulator, and compares the fallback values.
+      - name: Smoke-test tvOS
+        if: ${{ !cancelled() }}
+        env:
+          SMOKE_CONFIG: release
+          SMOKE_LOG_DIR: ${{ runner.temp }}/smoke
+        run: |
+          if ! xcrun simctl list runtimes available | grep -q tvOS; then
+            xcodebuild -downloadPlatform tvOS
+          fi
+          runtime=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "tvOS")] | last | .identifier')
+          SMOKE_TVOS_UDID=$(xcrun simctl create smoke-tvos com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K "$runtime")
+          export SMOKE_TVOS_UDID
+          bash scripts/smoke.sh rn tvos
+
+      - name: Upload tvOS smoke logs
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tvos-smoke-logs
+          path: ${{ runner.temp }}/smoke
 
   build-android:
     name: Build Android

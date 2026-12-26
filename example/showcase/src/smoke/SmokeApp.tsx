@@ -16,6 +16,7 @@ import {
 import Compat from 'react-native-nitro-device-info/compat';
 import * as Expo from 'react-native-nitro-device-info/compat/expo';
 import type { HybridObject } from 'react-native-nitro-modules';
+import support from '../../../../packages/react-native-nitro-device-info/platform-support.json';
 
 type Member = Exclude<keyof DeviceInfo, keyof HybridObject<{}>>;
 
@@ -192,6 +193,48 @@ const EXPO_ERRORS: Record<
   },
 };
 
+const { isMacCatalyst } = Platform as { isMacCatalyst?: boolean };
+const applePlatform = isMacCatalyst
+  ? 'catalyst'
+  : Platform.isTV
+    ? 'tvos'
+    : 'ios';
+
+// The value differs from the fallback of platform-support.json. An object lists
+// only the fields that fall back.
+function wrongFallback(name: Member, value: unknown): boolean {
+  if (Platform.OS !== 'ios') return false;
+  const entry: { supported: string[]; fallback?: unknown } =
+    support.members[name];
+  if (entry.supported.includes(applePlatform) || !('fallback' in entry)) {
+    return false;
+  }
+  const { fallback } = entry;
+  const actual =
+    fallback && typeof fallback === 'object' && !Array.isArray(fallback)
+      ? Object.fromEntries(
+          Object.keys(fallback).map((key) => [
+            key,
+            (value as Record<string, unknown>)[key],
+          ])
+        )
+      : value;
+  return stableJson(actual) !== stableJson(fallback);
+}
+
+function reportMember(
+  name: Member,
+  mode: 'sync' | 'async',
+  ms: number,
+  value: unknown
+) {
+  if (wrongFallback(name, value)) {
+    report(name, mode, false, ms, { error: 'not the fallback', value });
+  } else {
+    report(name, mode, true, ms, { value });
+  }
+}
+
 type HookProbe = { use: () => unknown; valid: (v: unknown) => boolean };
 const isNumberOrNull = (v: unknown) => v === null || typeof v === 'number';
 const isBoolean = (v: unknown) => typeof v === 'boolean';
@@ -285,12 +328,17 @@ async function callMember(name: Member) {
       args === null
         ? target[name]
         : (target[name] as (...a: unknown[]) => unknown)(...args);
+    if (/^add\w+Listener$/.test(name)) {
+      const unsubscribe = value as () => void;
+      unsubscribe();
+      unsubscribe();
+    }
   } catch (e) {
     reportError(name, 'sync', performance.now() - start, e);
     return;
   }
   if (!(value instanceof Promise)) {
-    report(name, 'sync', true, performance.now() - start, { value });
+    reportMember(name, 'sync', performance.now() - start, value);
     return;
   }
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -302,7 +350,7 @@ async function callMember(name: Member) {
   });
   try {
     const resolved = await Promise.race([value, timeout]);
-    report(name, 'async', true, performance.now() - start, { value: resolved });
+    reportMember(name, 'async', performance.now() - start, resolved);
   } catch (e) {
     reportError(name, 'async', performance.now() - start, e);
   } finally {

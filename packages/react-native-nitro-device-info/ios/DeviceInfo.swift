@@ -16,9 +16,7 @@ class DeviceInfo: HybridDeviceInfoSpec {
       return a.lowPowerMode == b.lowPowerMode
     },
     observe: observeNotifications(
-      UIDevice.batteryLevelDidChangeNotification,
-      UIDevice.batteryStateDidChangeNotification,
-      .NSProcessInfoPowerStateDidChange
+      batteryLevelNotifications + batteryStateNotifications + [.NSProcessInfoPowerStateDidChange]
     )
   )
 
@@ -28,13 +26,13 @@ class DeviceInfo: HybridDeviceInfoSpec {
       guard a.status == b.status else { return false }
       return a.powerSource == b.powerSource
     },
-    observe: observeNotifications(UIDevice.batteryStateDidChangeNotification)
+    observe: observeNotifications(batteryStateNotifications)
   )
 
   lazy var lowPowerModeEvents = EventSource(
     read: { ProcessInfo.processInfo.isLowPowerModeEnabled },
     isEqual: ==,
-    observe: observeNotifications(.NSProcessInfoPowerStateDidChange)
+    observe: observeNotifications([.NSProcessInfoPowerStateDidChange])
   )
 
   lazy var headphonesEvents = EventSource<HeadphonesState>(
@@ -50,13 +48,13 @@ class DeviceInfo: HybridDeviceInfoSpec {
       guard a.wired == b.wired else { return false }
       return a.bluetooth == b.bluetooth
     },
-    observe: observeNotifications(AVAudioSession.routeChangeNotification)
+    observe: observeNotifications([AVAudioSession.routeChangeNotification])
   )
 
   lazy var brightnessEvents = EventSource(
     read: { [weak self] in self?.getBrightness() },
     isEqual: ==,
-    observe: observeNotifications(UIScreen.brightnessDidChangeNotification)
+    observe: observeNotifications(brightnessNotifications)
   )
 
   lazy var locationEnabledEvents = EventSource(
@@ -76,7 +74,7 @@ class DeviceInfo: HybridDeviceInfoSpec {
   lazy var memoryPressureEvents = EventSource<MemoryPressureLevel>(
     read: { .critical },
     isEqual: { _, _ in false },
-    observe: observeNotifications(UIApplication.didReceiveMemoryWarningNotification)
+    observe: observeNotifications([UIApplication.didReceiveMemoryWarningNotification])
   )
 
   private let foldPostureObserver = FoldPostureObserver()
@@ -93,10 +91,12 @@ class DeviceInfo: HybridDeviceInfoSpec {
     return getDeviceModelIdentifier()
   }()
 
+  #if !os(tvOS)
   /// Enable battery monitoring once and keep it enabled
   let batteryMonitoringInitializer: Void = {
     UIDevice.current.isBatteryMonitoringEnabled = true
   }()
+  #endif
 
   let logger = OSLog(subsystem: "com.nitro.deviceinfo", category: "DeviceInfo")
 

@@ -488,3 +488,22 @@ export function getDeviceInfoPath(packageRoot: string): string {
     'DeviceInfo.nitro.ts'
   );
 }
+
+/** Resolve a file at the library root: packaged in `data/`, or in the monorepo. */
+export function resolveLibraryFile(packageRoot: string, fileName: string): string {
+  const library = 'react-native-nitro-device-info';
+  const possiblePaths = [
+    path.join(packageRoot, '..', 'data', fileName),
+    path.join(packageRoot, 'data', fileName),
+    path.join(packageRoot, '..', '..', library, fileName),
+    path.join(packageRoot, '..', library, fileName),
+    path.join(packageRoot, 'packages', library, fileName),
+  ];
+  const found = possiblePaths.find((p) => fs.existsSync(p));
+  if (!found) {
+    throw new Error(
+      `Could not find ${fileName}. Searched: ${possiblePaths.join(', ')}`
+    );
+  }
+  return found;
+}

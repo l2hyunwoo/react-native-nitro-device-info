@@ -1,6 +1,6 @@
 ---
 translationOf: api/index.md
-sourceCommit: fe4734e26c07bb1ad819c34784ba0e69391db281
+sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 ---
 
 # API 레퍼런스 개요 {#api-reference-overview}
@@ -27,6 +27,7 @@ sourceCommit: fe4734e26c07bb1ad819c34784ba0e69391db281
 
 - **v…부터(Since)**: 이 멤버 이름과 속성·메서드 형태를 처음 배포한 버전입니다. 이전 릴리스는 반환 타입이나 동작이 다를 수 있습니다. 모든 플랫폼이 같은 릴리스에서 기능을 구현했다는 뜻은 아닙니다.
 - **iOS / Android**: 동작하는 네이티브 구현을 뜻합니다. 숫자는 패키지 버전이 아닌 최소 OS 버전입니다. 플랫폼 배지 안의 별도 `v…부터(since v…)`는 실제 구현을 나중에 도입한 버전입니다. 현재 핵심 패키지는 iOS 15.1 이상과 Android API 24 이상이 필요합니다. 의존성에 따라 더 높은 최소 버전이 필요할 수 있습니다.
+- **tvOS와 Mac Catalyst**: 배지를 표시하지 않습니다. fallback 값을 반환하는 API는 [플랫폼 지원](/api/platform-support)에서 확인하세요.
 - **제한적 지원(Limited)**: 추정값, 제한된 구현, 브라우저 API 의존성을 뜻합니다. 사용 전에 해당 섹션의 제한을 읽으세요.
 - **fallback**: 지원하지 않는 작업에서 고정 기본값을 반환합니다. **reject**는 해당 플랫폼에서 메서드의 Promise가 reject된다는 뜻입니다.
 - **미배포(Unreleased)**: `main`에는 있지만 npm에 배포하지 않은 구현입니다. 버전 번호가 아닙니다.

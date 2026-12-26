@@ -25,6 +25,8 @@ Device model identifier.
 ```typescript
 const deviceId = DeviceInfoModule.deviceId;
 // iOS: "iPhone14,2"
+// tvOS: "AppleTV14,1"
+// Mac Catalyst: "Mac16,5"
 // Android: Build.MODEL, such as "SM-S921B" or "Pixel 7"
 ```
 

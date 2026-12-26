@@ -164,7 +164,7 @@ yarn clean            # Clean build artifacts
 
 1. **Nitro Codegen**: After any `.nitro.ts` change, run `yarn nitrogen` or build fails
 2. **Documentation is Mandatory**: Features must update the relevant docs/docs/api/ pages, README.md, README-ko.md, and showcase app
-3. **Platform Support**: iOS 15.1+, Android API 24+
+3. **Platform Support**: iOS 15.1+, tvOS 15.1+ (with `react-native-tvos`), Android API 24+. `packages/react-native-nitro-device-info/platform-support.json` lists the Apple platforms of every member; run `yarn docs:platforms --write` after changing it
 4. **Commit Conventions**: Conventional commits with empty body (enforced by commitlint)
 
 <!-- MANUAL: Any manually added notes below this line are preserved on regeneration -->

@@ -193,6 +193,7 @@ function checkPackage(filename) {
       requireTree('data', undefined, true);
       for (const file of [
         'DeviceInfo.nitro.ts',
+        'platform-support.json',
         'README.md',
       ])
         requireFile(`data/${file}`);

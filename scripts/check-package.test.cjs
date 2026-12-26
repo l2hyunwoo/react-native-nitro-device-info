@@ -139,6 +139,7 @@ for (const [directory, file] of [
   ['react-native-nitro-device-info', 'AGENTS.md'],
   ['react-native-nitro-device-info', 'docs/api/device-info.md'],
   ['mcp-server', 'data/DeviceInfo.nitro.ts'],
+  ['mcp-server', 'data/platform-support.json'],
   ['mcp-server', 'data/README.md'],
   ['mcp-server', 'data/docs'],
 ]) {

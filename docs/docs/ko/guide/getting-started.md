@@ -1,6 +1,6 @@
 ---
 translationOf: guide/getting-started.md
-sourceCommit: 5ca9b9ee3d58a958de9c0c3a4649e4cae065df77
+sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 ---
 
 # 시작하기 {#getting-started}
@@ -13,10 +13,11 @@ React Native 프로젝트에 `react-native-nitro-device-info`를 설치하고 �
 
 - **React Native**: 설치한 Nitro 런타임이 지원하는 버전을 사용하세요. 레포지터리 예제는 React Native 0.89.1을 사용하며, 이 값이 최소 지원 버전을 뜻하지는 않습니다.
 - **iOS**: 배포 대상 15.1 이상
+- **tvOS**: 배포 대상 15.1 이상, `react-native-tvos` 필요
 - **Android**: minSdkVersion 24 이상(Android 7.0 Nougat)
 - **Node.js**: React Native toolchain 요구 사항을 따르세요. 레포지터리 개발에는 Node.js 22를 사용합니다.
 
-위 iOS와 Android 최소 버전은 이 라이브러리의 네이티브 빌드에 설정한 값입니다. React Native나 Nitro는 더 높은 최소 버전을 요구할 수 있습니다.
+위 플랫폼별 최소 버전은 이 라이브러리의 네이티브 빌드에 설정한 값입니다. React Native나 Nitro는 더 높은 최소 버전을 요구할 수 있습니다.
 
 ## 설치 {#installation}
 
@@ -37,7 +38,7 @@ pnpm add react-native-nitro-device-info react-native-nitro-modules
 
 | 패키지 | 버전 |
 | --- | --- |
-| `react-native-nitro-device-info` | `1.11.0` |
+| `react-native-nitro-device-info` | `1.12.0` |
 | `react-native-nitro-modules`(필수 peer) | `>=0.35.0 <1.0.0` |
 | `react-native`(peer) | `*` |
 | `react`(peer) | `*` |
@@ -68,6 +69,28 @@ cd ios && pod install && cd ..
 ```
 
 Pod 설치 후 iOS 앱을 다시 빌드하세요. Metro만 재시작하면 네이티브 코드가 설치되지 않습니다.
+
+### tvOS 설정 {#tvos-configuration}
+
+<span class="rp-badge rp-badge--warning">미배포</span>
+
+React Native 자체는 tvOS를 지원하지 않습니다. 앱의 `package.json`에서 [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos)로 바꾸세요.
+
+```json
+{
+  "dependencies": {
+    "react-native": "npm:react-native-tvos@<version>"
+  }
+}
+```
+
+`ios/Podfile`의 플랫폼을 tvOS로 설정하고 iOS와 같은 방법으로 Pod를 설치하세요.
+
+```ruby
+platform :tvos, min_ios_version_supported
+```
+
+라이브러리가 tvOS를 지원하지 않으면 CocoaPods는 오류 없이 그 라이브러리를 뺍니다. 실행할 때 모듈이 없다면 `ios/Podfile.lock`에 `NitroDeviceInfo`가 있는지 확인하세요. tvOS에 값이 없는 API는 [플랫폼 지원](/api/platform-support)에서 확인하세요.
 
 ### iOS privacy info manifest {#ios-privacy-manifest}
 
