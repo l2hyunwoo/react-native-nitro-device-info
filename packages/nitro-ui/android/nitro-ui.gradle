@@ -14,3 +14,11 @@ dependencies {
   def installReferrer = findProperty("NitroDeviceInfo_enableInstallReferrer")?.toString() == "false" ? "compileOnly" : "implementation"
   add(installReferrer, "com.android.installreferrer:installreferrer:2.2")
 }
+
+// NitroUI compiles the sources of a module but does not merge its manifest.
+def deviceInfoManifest = new File(buildscript.sourceFile.parentFile, "src/main/AndroidManifest.xml")
+androidComponents {
+  onVariants(selector().all()) { variant ->
+    variant.sources.manifests.addStaticManifestFile(deviceInfoManifest.path)
+  }
+}
