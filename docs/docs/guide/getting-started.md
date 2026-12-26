@@ -33,7 +33,7 @@ This page describes these versions:
 
 | Package | Version |
 | --- | --- |
-| `react-native-nitro-device-info` | `1.12.1` |
+| `react-native-nitro-device-info` | `1.12.2` |
 | `react-native-nitro-modules` (required peer) | `>=0.35.0 <1.0.0` |
 | `react-native` (peer) | `*` |
 | `react` (peer) | `*` |
