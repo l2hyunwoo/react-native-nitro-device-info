@@ -133,6 +133,9 @@ function moduleSpecifier(node) {
     return node.source;
   }
   if (node.type === 'ImportExpression') return node.source;
+  if (node.type === 'TSImportEqualsDeclaration') {
+    return node.moduleReference.expression ?? null;
+  }
   if (node.type !== 'CallExpression') return null;
   const { callee } = node;
   const loads =
@@ -160,61 +163,84 @@ const isMember = ({ type }) => /^((Optional|JSX)?MemberExpression)$/.test(type);
 const isPromisedModule = (node) =>
   node.type === 'ImportExpression' || node.callee?.type === 'Import';
 
+const isUnknownKey = (computed, key) =>
+  Boolean(computed) && key.type !== 'StringLiteral';
+
 const keyName = ({ computed, property, key = property }) =>
   computed ? key.value : (key.name ?? key.value);
 
 /**
  * Follows names through the scopes of a file. `wholeNames` are exports that stand for
- * the module.
+ * the module. A name that is assigned again has no known value.
  *
  * - `valueOf(node, ancestors)`: the exported name that an expression refers to, `ALL` for
  *   the module itself, or null.
+ * - `bindingOf(node, ancestors)`: the object that stands for an identifier's declaration.
  * - `definitionOf(node, ancestors)`: the function, class, or initial value that an
  *   identifier names in this file, as `{ node, ancestors }`, or null.
  */
 function createResolver(ast, modules, wholeNames = ['default']) {
   const scopes = new Map();
   const exported = (key) => (wholeNames.includes(key) ? ALL : (key ?? null));
-  const declare = (scope, name, value, definition = null) => {
+  const declare = (scope, name, binding = {}) => {
     if (!scopes.has(scope)) scopes.set(scope, new Map());
-    scopes.get(scope).set(name, { value, definition });
+    scopes.get(scope).set(name, binding);
   };
-  const bindingOf = (name, ancestors) => {
+  const bindingOf = ({ type, name }, ancestors) => {
+    if (!/^(JSX)?Identifier$/.test(type)) return null;
     const scope = ancestors.findLast((item) => scopes.get(item)?.has(name));
     return scope ? scopes.get(scope).get(name) : null;
   };
   const definitionOf = (node, ancestors) =>
-    node.type === 'Identifier'
-      ? (bindingOf(node.name, ancestors)?.definition ?? null)
-      : null;
-  const bind = (scope, target, value) => {
+    bindingOf(node, ancestors)?.definition ?? null;
+
+  /** `from` is the expression that is taken apart; `keys` are the keys that lead to `target`. */
+  const bind = (scope, target, from = null, keys = []) => {
     switch (target?.type) {
       case 'Identifier':
-        declare(scope, target.name, value);
+        declare(scope, target.name, {
+          from,
+          keys,
+          definition: keys.length === 0 ? from : null,
+        });
         break;
       case 'AssignmentPattern':
-        bind(scope, target.left, value);
+        bind(scope, target.left, from, keys);
         break;
       case 'RestElement':
-        bind(scope, target.argument, value);
+        bind(scope, target.argument, from, keys);
         break;
       case 'TSParameterProperty':
-        bind(scope, target.parameter, value);
+        bind(scope, target.parameter);
         break;
       case 'ArrayPattern':
-        for (const element of target.elements) bind(scope, element, null);
+        for (const element of target.elements) bind(scope, element);
         break;
       case 'ObjectPattern':
         for (const property of target.properties) {
-          if (property.type === 'RestElement') bind(scope, property, value);
-          else {
-            const inner = value === ALL ? exported(keyName(property)) : null;
-            bind(scope, property.value, inner);
+          if (property.type === 'RestElement') {
+            bind(scope, property, from, keys);
+          } else {
+            bind(scope, property.value, from, [...keys, keyName(property)]);
           }
         }
         break;
       default:
     }
+  };
+
+  const active = new Set();
+  const valueOfBinding = (binding) => {
+    if (!binding) return null;
+    if (binding.value) return binding.value;
+    if (!binding.from || active.has(binding)) return null;
+    active.add(binding);
+    const start = valueOf(binding.from.node, binding.from.ancestors);
+    active.delete(binding);
+    return binding.keys.reduce(
+      (value, key) => (value === ALL ? exported(key) : null),
+      start
+    );
   };
   const valueOf = (node, ancestors) => {
     if (!node) return null;
@@ -227,7 +253,7 @@ function createResolver(ast, modules, wholeNames = ['default']) {
         : null;
     }
     if (/^(JSX)?Identifier$/.test(node.type)) {
-      return bindingOf(node.name, ancestors)?.value ?? null;
+      return valueOfBinding(bindingOf(node, ancestors));
     }
     if (isMember(node)) {
       return valueOf(node.object, ancestors) === ALL
@@ -239,6 +265,7 @@ function createResolver(ast, modules, wholeNames = ['default']) {
     return isRequired && modules.has(moduleSpecifier(node)?.value) ? ALL : null;
   };
 
+  const assignments = [];
   walk(ast.program, (node, ancestors) => {
     const scope = ancestors.findLast(isScope) ?? ast.program;
     if (node.type === 'ImportDeclaration') {
@@ -248,30 +275,50 @@ function createResolver(ast, modules, wholeNames = ['default']) {
           type === 'ImportSpecifier'
             ? exported(imported.name ?? imported.value)
             : ALL;
-        declare(ast.program, local.name, isOurs ? value : null);
+        declare(ast.program, local.name, { value: isOurs ? value : null });
       }
     } else if (node.type === 'TSImportEqualsDeclaration') {
-      const isOurs = modules.has(node.moduleReference.expression?.value);
-      declare(scope, node.id.name, isOurs ? ALL : null);
+      const isOurs = modules.has(moduleSpecifier(node)?.value);
+      declare(scope, node.id.name, { value: isOurs ? ALL : null });
     } else if (node.type === 'VariableDeclarator') {
       const isVar = ancestors.at(-1).kind === 'var';
       const home = isVar
         ? (ancestors.findLast(isFunction) ?? ast.program)
         : scope;
-      const value = valueOf(node.init, ancestors);
-      if (node.id.type === 'Identifier') {
-        const definition = node.init && { node: node.init, ancestors };
-        declare(home, node.id.name, value, definition);
-      } else bind(home, node.id, value);
+      if (node.init) bind(home, node.id, { node: node.init, ancestors });
+      else if (!scopes.get(home)?.has(node.id.name)) {
+        bind(home, node.id);
+        const binding = scopes.get(home)?.get(node.id.name);
+        if (binding) binding.isUnset = true;
+      }
     } else if (/^(Function|Class)Declaration$/.test(node.type) && node.id) {
-      declare(scope, node.id.name, null, { node, ancestors });
+      declare(scope, node.id.name, { definition: { node, ancestors } });
+    } else if (/^(Function|Class)Expression$/.test(node.type) && node.id) {
+      declare(node, node.id.name, { definition: { node, ancestors } });
+    } else if (
+      node.type === 'AssignmentExpression' &&
+      node.left.type === 'Identifier'
+    ) {
+      assignments.push({ node, ancestors });
     }
     if (isFunction(node)) {
-      for (const param of node.params) bind(node, param, null);
+      for (const param of node.params) bind(node, param);
     }
-    if (node.type === 'CatchClause') bind(node, node.param, null);
+    if (node.type === 'CatchClause') bind(node, node.param);
   });
-  return { valueOf, definitionOf };
+  for (const { node, ancestors } of assignments) {
+    const binding = bindingOf(node.left, ancestors);
+    if (!binding) continue;
+    const from = binding.isUnset ? { node: node.right, ancestors } : null;
+    Object.assign(binding, {
+      value: null,
+      from,
+      keys: [],
+      definition: from,
+      isUnset: false,
+    });
+  }
+  return { valueOf, bindingOf, definitionOf };
 }
 
 /** False for an identifier that is a name (key, type, declaration, export) and not a value. */
@@ -320,10 +367,15 @@ function isPassedOn(node, ancestors) {
   }
   const parent = ancestors[index];
   if (isMember(parent) && parent.object === child) {
-    return parent.computed && parent.property.type !== 'StringLiteral';
+    return isUnknownKey(parent.computed, parent.property);
   }
   if (parent.type === 'VariableDeclarator') {
-    return ancestors[index - 2].type === 'ExportNamedDeclaration';
+    return (
+      ancestors[index - 2].type === 'ExportNamedDeclaration' ||
+      parent.id.properties?.some((property) =>
+        isUnknownKey(property.computed, property.key)
+      )
+    );
   }
   return parent.type !== 'ExpressionStatement';
 }

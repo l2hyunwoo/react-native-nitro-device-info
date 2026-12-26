@@ -100,6 +100,7 @@ function findProblems(root) {
         } else if (source.isMember(node)) {
           const api = valueOf(node, ancestors);
           if (api !== source.ALL) report(node.property, api);
+          else if (source.isPassedOn(node, ancestors)) report(node, api);
         } else if (
           source.isPromisedModule(node) &&
           MODULES.has(source.moduleSpecifier(node)?.value)
