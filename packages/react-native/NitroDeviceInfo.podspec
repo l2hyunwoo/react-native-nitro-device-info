@@ -13,4 +13,5 @@ Pod::Spec.new do |s|
   s.authors = package["author"]
   s.source = { :git => "https://github.com/l2hyunwoo/react-native-nitro-device-info.git", :tag => "v#{s.version}" }
   s.ios.deployment_target = "16.0"
+  s.tvos.deployment_target = "16.0"
 end
