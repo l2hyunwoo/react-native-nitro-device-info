@@ -12,9 +12,9 @@
 # Environment:
 #   SMOKE_METRO_PORT   Metro port (default 8082)
 #   SMOKE_CONFIG       debug (default) or release; release embeds the smoke runner instead of using Metro
-#   SMOKE_IOS_UDID     simulator UDID (default: first booted iPhone simulator)
-#   SMOKE_TVOS_UDID    simulator UDID (default: first booted Apple TV simulator)
-#   SMOKE_ANDROID_AVD  AVD to use (default nitro_release_verify); booted if not running
+#   SMOKE_IOS_UDID     simulator UDID; required for ios
+#   SMOKE_TVOS_UDID    simulator UDID; required for tvos
+#   SMOKE_ANDROID_AVD  AVD to use; required for android; booted if not running
 #   SMOKE_LOG_DIR      where logs go (default $TMPDIR/nitro-device-info-smoke)
 set -euo pipefail
 
@@ -27,13 +27,11 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 app=$root/example/showcase
 project=NitroDeviceInfoExample
 simulator_sdk=iphonesimulator
-simulator_name=iPhone
 simulator_udid=${SMOKE_IOS_UDID:-}
 if [[ $platform == tvos ]]; then
   app=$root/.github/fixtures/tvos
   project=NitroDeviceInfoTv
   simulator_sdk=appletvsimulator
-  simulator_name="Apple TV"
   simulator_udid=${SMOKE_TVOS_UDID:-}
 fi
 bundle_id=nitrodeviceinfo.example
@@ -57,6 +55,12 @@ cleanup() {
 }
 trap cleanup EXIT
 die() { echo "smoke: $*" >&2; exit 1; }
+
+case $platform in
+  android) [[ -n ${SMOKE_ANDROID_AVD:-} ]] || die "set SMOKE_ANDROID_AVD to the name of an existing AVD (list: emulator -list-avds)" ;;
+  *) [[ -n $simulator_udid ]] ||
+    die "set SMOKE_$(tr a-z A-Z <<<"$platform")_UDID to the UDID of an existing simulator (list: xcrun simctl list devices available)" ;;
+esac
 
 expected=$(node "$root/scripts/compare-public-api.mjs" | node -e '
   const entries = JSON.parse(require("fs").readFileSync(0, "utf8"));
@@ -87,10 +91,7 @@ if [[ $config == debug ]]; then
 fi
 
 if [[ $platform != android ]]; then
-  udid=${simulator_udid:-$(xcrun simctl list devices booted -j | node -e '
-    const d = Object.values(JSON.parse(require("fs").readFileSync(0, "utf8")).devices).flat();
-    console.log(d.find((x) => x.deviceTypeIdentifier.includes(process.argv[1].replace(" ", "-")))?.udid ?? "")' "$simulator_name")}
-  [[ -n $udid ]] || die "no booted $simulator_name simulator; boot one or set its UDID"
+  udid=$simulator_udid
   xcrun simctl boot "$udid" 2>/dev/null || true
   xcrun simctl bootstatus "$udid" -b >/dev/null
   # Same test as CocoaPods' "sandbox is not in sync" check: install when Pods/ is missing or stale.
@@ -121,7 +122,7 @@ if [[ $platform != android ]]; then
   launch() { xcrun simctl launch --terminate-running-process "$udid" "$bundle_id" >/dev/null; }
   alive() { xcrun simctl spawn "$udid" launchctl list | grep "$bundle_id" >/dev/null; }
 else
-  avd=${SMOKE_ANDROID_AVD:-nitro_release_verify}
+  avd=$SMOKE_ANDROID_AVD
   find_serial() {
     for s in $(adb devices | awk '/^emulator-[0-9]+\tdevice$/ {print $1}'); do
       [[ $(adb -s "$s" emu avd name 2>/dev/null | head -1 | tr -d '\r') == "$avd" ]] && echo "$s" && return

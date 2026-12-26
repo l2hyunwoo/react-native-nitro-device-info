@@ -34,7 +34,7 @@ iOS native implementation of the DeviceInfo module in Swift. Implements `HybridD
 - Then implement new properties/methods in the `DeviceInfo+*.swift` file of that feature. Stored properties and `lazy var` must stay in `DeviceInfo.swift`
 - Keep a member `private` unless another file uses it
 - The code also builds for tvOS and Mac Catalyst. Use `#if os(tvOS)` for an API that tvOS does not have, add the tvOS version to `#available`, and add the member with its fallback to `../platform-support.json`
-- Test tvOS with `bash scripts/smoke.sh rn tvos`
+- Test tvOS with `SMOKE_TVOS_UDID='<simulator-udid>' bash scripts/smoke.sh rn tvos`
 
 **iOS Frameworks Used**:
 - `UIKit` - Device/screen info, battery monitoring, orientation
