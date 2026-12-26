@@ -158,21 +158,3 @@ export interface SearchFilters {
 
   kind?: 'all' | 'method' | 'property';
 }
-
-export type DeviceType =
-  | 'Handset'
-  | 'Tablet'
-  | 'Tv'
-  | 'Desktop'
-  | 'GamingConsole'
-  | 'unknown';
-
-export type BatteryState = 'unknown' | 'unplugged' | 'charging' | 'full';
-
-export type NavigationMode = 'gesture' | 'buttons' | 'twobuttons' | 'unknown';
-
-export interface PowerState {
-  batteryLevel: number;
-  batteryState: BatteryState;
-  lowPowerMode: boolean;
-}
