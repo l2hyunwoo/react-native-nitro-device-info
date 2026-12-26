@@ -8,10 +8,11 @@ Before installing, ensure your project meets these requirements:
 
 - **React Native**: Use a version supported by your installed Nitro runtime. The repository examples use React Native 0.89.1; this does not establish a minimum supported version.
 - **iOS**: Deployment target 15.1 or higher
+- **tvOS**: Deployment target 15.1 or higher, with `react-native-tvos`
 - **Android**: minSdkVersion 24 or higher (Android 7.0 Nougat)
 - **Node.js**: Follow your React Native toolchain requirements. Repository development uses Node.js 22.
 
-The iOS and Android values above are this library’s native build settings. React Native or Nitro can require a higher minimum.
+The platform values above are this library’s native build settings. React Native or Nitro can require a higher minimum.
 
 ## Installation
 
@@ -63,6 +64,28 @@ cd ios && pod install && cd ..
 ```
 
 Rebuild the iOS app after installing the pods. Restarting Metro alone does not install native code.
+
+### tvOS Configuration
+
+<span class="rp-badge rp-badge--warning">Unreleased</span>
+
+React Native itself does not support tvOS. Use [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos) in its place in the `package.json` of your app:
+
+```json
+{
+  "dependencies": {
+    "react-native": "npm:react-native-tvos@<version>"
+  }
+}
+```
+
+In `ios/Podfile`, set the platform to tvOS. Then install the pods as on iOS:
+
+```ruby
+platform :tvos, min_ios_version_supported
+```
+
+Without tvOS support, CocoaPods leaves out a library and prints no error. If the module is missing at run time, check that `ios/Podfile.lock` lists `NitroDeviceInfo`. See [Platform Support](/api/platform-support) for the APIs without a value on tvOS.
 
 ### iOS Privacy Manifest
 

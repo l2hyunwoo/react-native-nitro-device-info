@@ -8,11 +8,12 @@ rmSync(data, { recursive: true, force: true });
 mkdirSync(data, { recursive: true });
 for (const [source, destination] of [
   ['packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts', 'DeviceInfo.nitro.ts'],
+  ['packages/react-native-nitro-device-info/platform-support.json', 'platform-support.json'],
   ['docs/docs', 'docs'],
   ['README.md', 'README.md'],
 ]) {
   cpSync(path.join(repo, source), path.join(data, destination), {
     recursive: true,
-    filter: file => statSync(file).isDirectory() || /\.(mdx?|ts)$/.test(file),
+    filter: file => statSync(file).isDirectory() || /\.(mdx?|ts|json)$/.test(file),
   });
 }

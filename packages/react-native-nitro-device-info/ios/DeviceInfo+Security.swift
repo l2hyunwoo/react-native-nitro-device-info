@@ -68,8 +68,9 @@ extension DeviceInfo {
 
   // MARK: - Device Integrity / Security
 
+  // The checks look for files that are part of macOS, such as /bin/bash, so Mac Catalyst skips them.
   func isDeviceCompromised() -> Bool {
-    #if targetEnvironment(simulator)
+    #if targetEnvironment(simulator) || targetEnvironment(macCatalyst)
       return false
     #else
       return checkJailbreakFiles() ||
@@ -82,7 +83,7 @@ extension DeviceInfo {
 
   func verifyDeviceIntegrity() throws -> Promise<Bool> {
     return Promise.async {
-      #if targetEnvironment(simulator)
+      #if targetEnvironment(simulator) || targetEnvironment(macCatalyst)
         return false
       #else
         return self.checkJailbreakFiles() ||

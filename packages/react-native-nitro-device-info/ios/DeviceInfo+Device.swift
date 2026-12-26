@@ -1,7 +1,9 @@
 import AVFoundation
 import CryptoKit
 import Foundation
+#if !os(tvOS)
 import LocalAuthentication
+#endif
 import NitroModules
 import UIKit
 
@@ -51,8 +53,12 @@ extension DeviceInfo {
   /// A foldable iPhone keeps the phone idiom when it is open, so only the size of its screen tells.
   /// `UIScreen.main` is always the outer screen.
   func getIsTabletSized() throws -> Bool {
-    let screen = (keyWindow?.screen ?? UIScreen.main).bounds
-    return isTablet || min(screen.width, screen.height) >= 600
+    #if os(tvOS)
+      return false
+    #else
+      let screen = (keyWindow?.screen ?? UIScreen.main).bounds
+      return isTablet || min(screen.width, screen.height) >= 600
+    #endif
   }
 
   func getFoldPosture() throws -> Promise<FoldPosture> {
@@ -75,12 +81,18 @@ extension DeviceInfo {
     #if targetEnvironment(simulator)
       return false
     #else
+      // tvOS has cameras only through Continuity Camera.
+      guard #available(tvOS 17.0, *) else { return false }
       return AVCaptureDevice.default(for: .video) != nil
     #endif
   }
 
   public var isPinOrFingerprintSet: Bool {
-    return LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+    #if os(tvOS)
+      return false
+    #else
+      return LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+    #endif
   }
 
   var isHardwareKeyStoreAvailable: Bool {

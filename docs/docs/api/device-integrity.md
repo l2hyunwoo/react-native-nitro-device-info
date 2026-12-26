@@ -69,6 +69,7 @@ verifyDeviceIntegrity(): Promise<boolean>
 
 **Platform Differences:**
 - **iOS:** Includes SSH port scanning (ports 22, 44) in addition to all checks performed by `isDeviceCompromised()`. This additional check can detect OpenSSH installed by jailbreak tools.
+- **Mac Catalyst:** Always `false`, like `isDeviceCompromised()`. The iOS checks look for files that every Mac has.
 - **Android:** Same as `isDeviceCompromised()`, provided as async wrapper for API consistency.
 
 **Emulator Policy:** Returns `false` on emulators/simulators.

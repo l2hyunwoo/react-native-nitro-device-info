@@ -46,6 +46,7 @@ export default defineConfig({
         items: [
           { text: 'Overview', link: '/api/' },
           { text: 'DeviceInfo Module', link: '/api/device-info' },
+          { text: 'Platform Support', link: '/api/platform-support' },
           { text: 'Device Integrity (local)', link: '/api/device-integrity' },
           { text: 'Device Attestation', link: '/api/device-attestation' },
           { text: 'React Hooks', link: '/api/hooks' },
@@ -95,6 +96,7 @@ export default defineConfig({
           items: [
             { text: 'Overview', link: '/api/' },
             { text: 'DeviceInfo Module', link: '/api/device-info' },
+            { text: 'Platform Support', link: '/api/platform-support' },
             { text: 'Device Integrity (local)', link: '/api/device-integrity' },
             { text: 'Device Attestation', link: '/api/device-attestation' },
             { text: 'React Hooks', link: '/api/hooks' },
@@ -151,6 +153,7 @@ export default defineConfig({
             items: [
               { text: '개요', link: '/api/' },
               { text: 'DeviceInfo 모듈', link: '/api/device-info' },
+              { text: '플랫폼 지원', link: '/api/platform-support' },
               { text: '기기 무결성(로컬)', link: '/api/device-integrity' },
               { text: 'Device Attestation', link: '/api/device-attestation' },
               { text: 'React 훅', link: '/api/hooks' },
@@ -203,6 +206,7 @@ export default defineConfig({
               items: [
                 { text: '개요', link: '/api/' },
                 { text: 'DeviceInfo 모듈', link: '/api/device-info' },
+                { text: '플랫폼 지원', link: '/api/platform-support' },
                 { text: '기기 무결성(로컬)', link: '/api/device-integrity' },
                 { text: 'Device Attestation', link: '/api/device-attestation' },
                 { text: 'React 훅', link: '/api/hooks' },

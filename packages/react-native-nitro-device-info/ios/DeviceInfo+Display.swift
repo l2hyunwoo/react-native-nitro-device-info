@@ -37,28 +37,52 @@ extension DeviceInfo {
   }
 
   var isDisplayZoomed: Bool {
-    let screen = UIScreen.main
-    return screen.scale < screen.nativeScale
+    #if os(tvOS)
+      return false
+    #else
+      let screen = UIScreen.main
+      return screen.scale < screen.nativeScale
+    #endif
   }
 
   func getIsLandscape() -> Bool {
-    let orientation = UIDevice.current.orientation
-    return orientation == .landscapeLeft || orientation == .landscapeRight
+    #if os(tvOS)
+      return false
+    #else
+      let orientation = UIDevice.current.orientation
+      return orientation == .landscapeLeft || orientation == .landscapeRight
+    #endif
   }
 
   func getBrightness() -> Double {
-    return Double(UIScreen.main.brightness)
+    #if os(tvOS)
+      return -1
+    #else
+      return Double(UIScreen.main.brightness)
+    #endif
+  }
+
+  var brightnessNotifications: [Notification.Name] {
+    #if os(tvOS)
+      return []
+    #else
+      return [UIScreen.brightnessDidChangeNotification]
+    #endif
   }
 
   func getFontScale() -> Double {
     let preferredFont = UIFont.preferredFont(forTextStyle: .body)
-    let defaultSize: CGFloat = 17.0
+    #if os(tvOS)
+      let defaultSize: CGFloat = 29.0
+    #else
+      let defaultSize: CGFloat = 17.0
+    #endif
     return Double(preferredFont.pointSize / defaultSize)
   }
 
   var isLiquidGlassAvailable: Bool {
     #if compiler(>=6.2)
-    if #available(iOS 26.0, *) {
+    if #available(iOS 26.0, tvOS 26.0, *) {
       if let infoPlist = Bundle.main.infoDictionary,
          let requiresCompatibility = infoPlist["UIDesignRequiresCompatibility"] as? Bool {
         return !requiresCompatibility

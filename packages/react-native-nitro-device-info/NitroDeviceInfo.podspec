@@ -10,7 +10,7 @@ Pod::Spec.new do |s|
   s.license      = package["license"]
   s.authors      = package["author"]
 
-  s.platforms    = { :ios => "15.1" }
+  s.platforms    = { :ios => "15.1", :tvos => "15.1" }
   s.source       = { :git => "https://github.com/l2hyunwoo/react-native-nitro-device-info.git", :tag => "#{package["name"]}@#{s.version}" }
   s.swift_version = '5.9'
 

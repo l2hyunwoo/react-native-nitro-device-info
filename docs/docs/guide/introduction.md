@@ -41,6 +41,7 @@ The compatibility layer targets `react-native-device-info` 15.x. Review its [pla
 ## Platforms and return values
 
 - **iOS**: The library's deployment target is 15.1+.
+- **tvOS**: The deployment target is 15.1+, with `react-native-tvos`. See [Platform Support](/api/platform-support).
 - **Android**: The library's minimum SDK is API 24 (Android 7.0).
 - **Web**: A JavaScript fallback provides browser-derived values where available. Other APIs return placeholders; see [Web Support](/guide/web-support).
 

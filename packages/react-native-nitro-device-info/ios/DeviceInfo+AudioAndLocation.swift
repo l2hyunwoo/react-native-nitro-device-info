@@ -53,7 +53,11 @@ extension DeviceInfo {
   func getAvailableLocationProviders() -> [String] {
     let enabled = CLLocationManager.locationServicesEnabled()
     if enabled {
-      return ["gps", "network"]
+      #if os(tvOS)
+        return ["network"]
+      #else
+        return ["gps", "network"]
+      #endif
     } else {
       return []
     }

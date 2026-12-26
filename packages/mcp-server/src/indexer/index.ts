@@ -10,6 +10,7 @@ import {
   getDocsPaths,
   createPlatformLimitationChunks,
 } from './doc-parser.js';
+import { addApplePlatforms, getPlatformSupportPath } from './platform-support.js';
 import { buildSearchIndex } from './search.js';
 
 export { buildSearchIndex, search, findSimilarApis, levenshteinDistance } from './search.js';
@@ -55,6 +56,11 @@ export function buildIndex(
       console.error(`Indexed ${apis.length} APIs from DeviceInfo.nitro.ts`);
     } catch (error) {
       console.error(`Warning: Could not parse DeviceInfo.nitro.ts: ${error}`);
+    }
+    try {
+      addApplePlatforms(apis, getPlatformSupportPath(packageRoot));
+    } catch (error) {
+      console.error(`Warning: Could not read platform-support.json: ${error}`);
     }
   }
 

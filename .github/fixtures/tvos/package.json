@@ -1,0 +1,19 @@
+{
+  "name": "nitro-device-info-tvos-fixture",
+  "private": true,
+  "description": "tvOS app that runs the showcase smoke runner. It is not a workspace, because react-native-tvos replaces react-native.",
+  "dependencies": {
+    "react": "19.3.0",
+    "react-native": "npm:react-native-tvos@0.89.0-0",
+    "react-native-nitro-modules": "0.37.2"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "21.1.2",
+    "@react-native-community/cli-platform-ios": "21.1.2",
+    "@react-native/babel-preset": "0.89.0",
+    "@react-native/community-cli-plugin": "0.89.0",
+    "@react-native/metro-config": "0.89.0"
+  }
+}

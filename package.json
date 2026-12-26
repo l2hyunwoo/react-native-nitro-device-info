@@ -20,6 +20,7 @@
     "test:harness:android:reconnect": "node scripts/test-harness-android-reconnect.mjs",
     "changeset": "changeset",
     "docs:versions": "node scripts/docs-versions.cjs",
+    "docs:platforms": "node scripts/docs-platforms.cjs",
     "version-packages": "changeset version && yarn docs:versions --write && yarn install --mode update-lockfile",
     "release:prepare": "node scripts/release.cjs prepare",
     "release:verify": "node scripts/release.cjs verify",

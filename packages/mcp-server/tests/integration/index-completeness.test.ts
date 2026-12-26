@@ -12,6 +12,7 @@ import {
   getDeviceInfoPath,
 } from '../../src/indexer/api-parser';
 import { buildIndex } from '../../src/indexer';
+import { executeGetApi } from '../../src/tools/get-api';
 
 // Resolve real spec paths via the same resolver the server uses. packageRoot is
 // the mcp-server dir (two levels up from this tests/integration file).
@@ -72,6 +73,29 @@ describe('Index Completeness', () => {
         expect(index.apis.size).toBeGreaterThanOrEqual(80);
         expect(index.documentCount).toBeGreaterThan(0);
         expect(index.averageDocumentLength).toBeGreaterThan(0);
+      });
+
+      it('should show the released Apple platforms of platform-support.json', () => {
+        const index = buildIndex(packageRoot);
+        for (const [, api] of index.apis) {
+          expect(api.applePlatforms?.map(({ name }) => name)).toEqual([
+            'iOS',
+            'Mac Catalyst',
+            'tvOS',
+          ]);
+        }
+        const show = (name: string) => executeGetApi(index, { name }).content;
+        expect(show('getBatteryLevel')).toContain(
+          '| tvOS | ❌ Not supported (returns `-1`). No battery API. |'
+        );
+        expect(show('getFontScale')).toContain('| tvOS | ✅ Supported |');
+        expect(show('addBrightnessListener')).toContain(
+          '| tvOS | ❌ Not supported (never called) |'
+        );
+        expect(show('androidId')).toContain(
+          '| iOS | ❌ Not supported (returns `"unknown"`) |'
+        );
+        expect(show('getFontScale')).not.toMatch(/macOS|visionOS/);
       });
     } else {
       it.skip('specs not found - skipping', () => {});
