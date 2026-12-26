@@ -3,18 +3,23 @@
   "version": "1.0.0",
   "description": "Documentation site for react-native-nitro-device-info",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "rspress dev",
-    "build": "rspress build",
-    "preview": "rspress preview"
-  },
-  "dependencies": {
-    "@rspress/core": "^2.0.23"
+    "dev": "vitepress dev --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "build": "vitepress build && node scripts/check.mjs",
+    "preview": "vitepress preview --host 127.0.0.1"
   },
   "devDependencies": {
-    "typescript": "^5.6.3"
+    "github-slugger": "2.0.0",
+    "typescript": "5.9.3",
+    "vitepress": "1.6.4",
+    "vue": "3.5.43"
+  },
+  "resolutions": {
+    "vite@npm:^5.4.14": "^6.4.6"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.18.0"
   }
 }

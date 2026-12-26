@@ -90,7 +90,7 @@ React Native 자체는 tvOS를 지원하지 않습니다. 앱의 `package.json`�
 platform :tvos, min_ios_version_supported
 ```
 
-라이브러리가 tvOS를 지원하지 않으면 CocoaPods는 오류 없이 그 라이브러리를 뺍니다. 실행할 때 모듈이 없다면 `ios/Podfile.lock`에 `NitroDeviceInfo`가 있는지 확인하세요. tvOS에 값이 없는 API는 [플랫폼 지원](/api/platform-support)에서 확인하세요.
+라이브러리가 tvOS를 지원하지 않으면 CocoaPods는 오류 없이 그 라이브러리를 뺍니다. 실행할 때 모듈이 없다면 `ios/Podfile.lock`에 `NitroDeviceInfo`가 있는지 확인하세요. tvOS에 값이 없는 API는 [플랫폼 지원](/ko/api/platform-support)에서 확인하세요.
 
 ### iOS privacy info manifest {#ios-privacy-manifest}
 
@@ -116,11 +116,11 @@ iOS 앱을 빌드하거나 아카이브한 뒤 `NitroDeviceInfo_privacy.bundle/P
 
 ### Android 설정 {#android-configuration}
 
-Android 앱을 다시 빌드하면 Gradle의 autolinking으로 라이브러리를 등록합니다. 권한이 필요한 API에는 추가 설정이 필요할 수 있습니다. [Expo 설정](/guide/expo-setup)을 참고하세요.
+Android 앱을 다시 빌드하면 Gradle의 autolinking으로 라이브러리를 등록합니다. 권한이 필요한 API에는 추가 설정이 필요할 수 있습니다. [Expo 설정](/ko/guide/expo-setup)을 참고하세요.
 
 ### Expo 앱 {#expo-apps}
 
-개발 빌드 또는 EAS Build를 사용하세요. Expo Go에는 이 네이티브 모듈이 없습니다. 설치, 네이티브 설정, 재빌드 절차는 [Expo 설정](/guide/expo-setup)을 따르세요.
+개발 빌드 또는 EAS Build를 사용하세요. Expo Go에는 이 네이티브 모듈이 없습니다. 설치, 네이티브 설정, 재빌드 절차는 [Expo 설정](/ko/guide/expo-setup)을 따르세요.
 
 ## 설치 확인 {#verify-installation}
 
@@ -138,8 +138,8 @@ console.log('System Version:', DeviceInfoModule.systemVersion);
 
 ## 다음 단계 {#next-steps}
 
-앱에서 API를 사용하는 방법은 [빠른 시작](/guide/quick-start)에서 확인하세요.
+앱에서 API를 사용하는 방법은 [빠른 시작](/ko/guide/quick-start)에서 확인하세요.
 
-- [API 레퍼런스](/api/): 사용 가능한 전체 API
-- [예제](/examples/basic-usage): 자주 쓰는 활용 방법
-- [마이그레이션 가이드](/api/migration): `react-native-device-info`에서 전환하는 방법
+- [API 레퍼런스](/ko/api/): 사용 가능한 전체 API
+- [예제](/ko/examples/basic-usage): 자주 쓰는 활용 방법
+- [마이그레이션 가이드](/ko/api/migration): `react-native-device-info`에서 전환하는 방법

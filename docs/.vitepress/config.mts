@@ -1,0 +1,136 @@
+import { slug } from 'github-slugger';
+import { defineConfig, type DefaultTheme, type HeadConfig } from 'vitepress';
+import { generateLlmDocs } from '../scripts/llms.mjs';
+import {
+  description,
+  editPattern,
+  groups,
+  name,
+  nav,
+  repository,
+  siteUrl,
+} from './site.mts';
+
+const base = new URL(siteUrl).pathname;
+
+function theme(korean: boolean): DefaultTheme.Config {
+  const prefix = korean ? '/ko/' : '/';
+  return {
+    nav: [
+      {
+        text: korean ? '문서' : 'Docs',
+        link: prefix + nav.docs,
+        activeMatch: `^${prefix}(guide|examples)/`,
+      },
+      {
+        text: korean ? 'API 레퍼런스' : 'API reference',
+        link: prefix + nav.reference,
+        activeMatch: `^${prefix}${nav.reference}`,
+      },
+    ],
+    sidebar: groups.map(([en, ko, pages]) => ({
+      text: korean ? ko : en,
+      items: pages.map(([english, translated, path]) => ({
+        text: korean ? translated : english,
+        link: prefix + path,
+      })),
+    })),
+    outline: {
+      label: korean ? '이 페이지에서' : 'On this page',
+      level: [2, 3],
+    },
+    editLink: {
+      pattern: editPattern,
+      text: korean ? 'GitHub에서 이 페이지 수정' : 'Edit this page on GitHub',
+    },
+    footer: { message: korean ? 'MIT 라이선스' : 'MIT License' },
+    docFooter: {
+      prev: korean ? '이전' : 'Previous',
+      next: korean ? '다음' : 'Next',
+    },
+    lastUpdated: { text: korean ? '마지막 수정' : 'Last updated' },
+    sidebarMenuLabel: korean ? '메뉴' : 'Menu',
+    returnToTopLabel: korean ? '맨 위로' : 'Return to top',
+    darkModeSwitchLabel: korean ? '테마' : 'Appearance',
+    darkModeSwitchTitle: korean ? '다크 모드로 전환' : 'Switch to dark theme',
+    lightModeSwitchTitle: korean
+      ? '라이트 모드로 전환'
+      : 'Switch to light theme',
+    langMenuLabel: korean ? '언어 변경' : 'Change language',
+  };
+}
+
+export default defineConfig({
+  title: name,
+  description: description.en,
+  srcDir: 'docs',
+  outDir: 'doc_build',
+  base,
+  lastUpdated: true,
+  sitemap: { hostname: siteUrl },
+  head: [
+    ['link', { rel: 'icon', type: 'image/png', href: `${base}mascot.png` }],
+    ['meta', { property: 'og:image', content: `${siteUrl}mascot.png` }],
+  ],
+  markdown: {
+    theme: {
+      light: 'github-light-high-contrast',
+      dark: 'github-dark-high-contrast',
+    },
+    // Keeps the heading anchors that existing links to this site use.
+    anchor: { slugify: (text: string) => slug(text) },
+  },
+  transformHead({ pageData }) {
+    const file = pageData.relativePath;
+    if (file === '404.md') return [];
+    const prefix = file.startsWith('ko/') ? 'ko/' : '';
+    const head: HeadConfig[] = [
+      ['link', { rel: 'describedby', href: `${siteUrl}${prefix}llms.txt` }],
+    ];
+    if (file !== `${prefix}index.md`) {
+      head.push([
+        'link',
+        { rel: 'alternate', type: 'text/markdown', href: siteUrl + file },
+      ]);
+    }
+    return head;
+  },
+  buildEnd: (config) =>
+    generateLlmDocs(config, { name, description, groups, siteUrl }),
+  locales: {
+    root: { label: 'English', lang: 'en', themeConfig: theme(false) },
+    ko: {
+      label: '한국어',
+      lang: 'ko',
+      description: description.ko,
+      themeConfig: theme(true),
+    },
+  },
+  themeConfig: {
+    logo: { src: '/mascot.png', alt: '', width: 36, height: 36 },
+    socialLinks: [{ icon: 'github', link: repository }],
+    search: {
+      provider: 'local',
+      options: {
+        locales: {
+          ko: {
+            translations: {
+              button: { buttonText: '검색', buttonAriaLabel: '문서 검색' },
+              modal: {
+                displayDetails: '자세히 보기',
+                resetButtonTitle: '검색어 지우기',
+                backButtonTitle: '검색으로 돌아가기',
+                noResultsText: '검색 결과가 없습니다',
+                footer: {
+                  selectText: '선택',
+                  navigateText: '이동',
+                  closeText: '닫기',
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+});

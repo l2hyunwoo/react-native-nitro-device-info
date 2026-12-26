@@ -1,0 +1,69 @@
+// Site-specific values. Everything else in .vitepress is shared by the Nitro library sites.
+export const name = 'Nitro Device Info';
+export const repository =
+  'https://github.com/l2hyunwoo/react-native-nitro-device-info';
+export const siteUrl =
+  'https://l2hyunwoo.github.io/react-native-nitro-device-info/';
+export const editPattern = `${repository}/edit/main/docs/docs/:path`;
+export const description = {
+  en: 'Read device, battery, network, and app information in React Native with Nitro Modules.',
+  ko: 'Nitro Modules로 React Native에서 기기, 배터리, 네트워크, 앱 정보를 읽습니다.',
+};
+export const nav = {
+  docs: 'guide/getting-started',
+  reference: 'api/',
+};
+
+type Page = readonly [english: string, korean: string, path: string];
+type Group = readonly [english: string, korean: string, pages: readonly Page[]];
+
+export const groups: readonly Group[] = [
+  [
+    'Get started',
+    '시작하기',
+    [
+      ['Introduction', '소개', 'guide/introduction'],
+      ['Installation', '설치', 'guide/getting-started'],
+      ['Expo setup', 'Expo 설정', 'guide/expo-setup'],
+      ['Read your first values', '첫 기기 정보 읽기', 'guide/quick-start'],
+    ],
+  ],
+  [
+    'Guides',
+    '가이드',
+    [
+      ['Follow changing values', '바뀌는 값 구독하기', 'guide/react-hooks'],
+      ['Basic examples', '기본 예제', 'examples/basic-usage'],
+      ['Advanced examples', '고급 예제', 'examples/advanced-usage'],
+      ['Web and server rendering', '웹과 서버 렌더링', 'guide/web-support'],
+      ['How calls reach native code', '네이티브 호출 방식', 'guide/why-nitro-module'],
+      ['Use the docs with AI tools', 'AI 도구에서 문서 사용하기', 'guide/mcp-integration'],
+    ],
+  ],
+  [
+    'Migrate',
+    '마이그레이션',
+    [
+      ['From another library', '다른 라이브러리에서 옮기기', 'api/migration'],
+      ['Prepare for 2.x', '2.x 준비하기', 'guide/prepare-for-v2'],
+    ],
+  ],
+  [
+    'Reference',
+    'API 레퍼런스',
+    [
+      ['Overview', '개요', 'api/'],
+      ['DeviceInfoModule', 'DeviceInfoModule', 'api/device-info'],
+      ['Hooks', 'React 훅', 'api/hooks'],
+      ['Types', '타입', 'api/types'],
+      ['Platform support', '플랫폼 지원', 'api/platform-support'],
+      ['Local integrity checks', '로컬 무결성 검사', 'api/device-integrity'],
+      ['Device attestation', 'Device attestation', 'api/device-attestation'],
+    ],
+  ],
+  [
+    'Contribute',
+    '기여하기',
+    [['Edit these docs', '문서 고치기', 'contributing/documentation']],
+  ],
+];

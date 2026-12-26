@@ -276,7 +276,7 @@ const hasGms: boolean = deviceInfo.getHasGms();
 
 `DeviceInfo`는 타입이며 런타임 싱글턴이 아닙니다. 값을 읽을 때는 `DeviceInfoModule`을 사용하세요.
 
-전체 시그니처 원본은 [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts)입니다. 현재 웹사이트가 설치한 릴리스와 다르면 설치한 버전의 타입 선언을 확인하세요. 반환값과 플랫폼 동작은 [DeviceInfo 모듈](/api/device-info)을 참고하세요.
+전체 시그니처 원본은 [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts)입니다. 현재 웹사이트가 설치한 릴리스와 다르면 설치한 버전의 타입 선언을 확인하세요. 반환값과 플랫폼 동작은 [DeviceInfo 모듈](/ko/api/device-info)을 참고하세요.
 
 ## 사용 예제 {#usage-examples}
 
@@ -420,6 +420,6 @@ function checkBatteryState(state: BatteryState): string {
 
 ## 다음 단계 {#next-steps}
 
-- [전체 API 레퍼런스](/api/device-info)에서 사용 가능한 메서드 확인
-- [사용 예제](/examples/basic-usage) 확인
-- 다른 라이브러리에서 전환하려면 [마이그레이션 가이드](/api/migration) 확인
+- [전체 API 레퍼런스](/ko/api/device-info)에서 사용 가능한 메서드 확인
+- [사용 예제](/ko/examples/basic-usage) 확인
+- 다른 라이브러리에서 전환하려면 [마이그레이션 가이드](/ko/api/migration) 확인

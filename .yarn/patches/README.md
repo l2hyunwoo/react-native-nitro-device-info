@@ -17,4 +17,4 @@ package versions even when Yarn installs patched code.
   freshness lifetimes retain normal cache behavior. Version 4.3.0 still reuses a
   private response with `max-stale` without this patch.
 
-The documentation site uses Rspress 2 and no longer depends on either package.
+The documentation site uses VitePress and no longer depends on either package.

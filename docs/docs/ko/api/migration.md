@@ -436,7 +436,7 @@ function BatteryWidget() {
 
 나머지 RNDI 훅(`useFirstInstallTime`, `useDeviceName`, `useHasSystemFeature`, `useIsEmulator`, `useManufacturer`)은 **호환 API에서만** 제공하며 RNDI의 `AsyncHookResult<T>` 형태를 반환합니다.
 
-전체 훅 설명은 [React 훅 가이드](/guide/react-hooks)를 참고하세요.
+전체 훅 설명은 [React 훅 가이드](/ko/guide/react-hooks)를 참고하세요.
 
 ### 네이티브 API로 전환할 때 달라지는 동작 {#behavioral-changes-native-path-only}
 
@@ -471,7 +471,7 @@ yarn install
 
 ### 메서드를 찾을 수 없는 경우 {#missing-methods}
 
-1. [API 레퍼런스](/api/device-info)에서 정확한 메서드 이름을 확인하세요.
+1. [API 레퍼런스](/ko/api/device-info)에서 정확한 메서드 이름을 확인하세요.
 2. 일부 메서드는 이름이 바뀌거나 통합됐을 수 있습니다.
 3. 필요한 메서드가 없으면 GitHub 이슈를 등록하세요.
 
@@ -702,7 +702,7 @@ function getCarrierDetails() {
 
 ## 도움이 필요한 경우 {#need-help}
 
-- [전체 API 레퍼런스](/api/device-info)
-- [타입 정의](/api/types)
-- [예제](/examples/basic-usage)
+- [전체 API 레퍼런스](/ko/api/device-info)
+- [타입 정의](/ko/api/types)
+- [예제](/ko/examples/basic-usage)
 - [GitHub 이슈](https://github.com/l2hyunwoo/react-native-nitro-device-info/issues)

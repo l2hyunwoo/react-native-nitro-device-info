@@ -51,7 +51,7 @@ Monorepo for `react-native-nitro-device-info` (version in the library package.js
 | `packages/mcp-server/` | MCP server for AI tools (see `packages/mcp-server/AGENTS.md`) |
 | `example/showcase/` | Demo app displaying all properties (see `example/showcase/AGENTS.md`) |
 | `example/benchmark/` | Performance benchmark app (see `example/benchmark/AGENTS.md`) |
-| `docs/` | Rspress documentation site (see `docs/AGENTS.md`) |
+| `docs/` | VitePress documentation site (see `docs/AGENTS.md`) |
 | `.github/` | CI/CD workflows (see `.github/AGENTS.md`) |
 
 ## For AI Agents

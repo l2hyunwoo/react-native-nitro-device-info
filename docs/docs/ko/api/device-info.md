@@ -5,7 +5,7 @@ sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 
 # DeviceInfo 모듈 {#deviceinfo-module}
 
-DeviceInfo 모듈의 전체 API 문서입니다. API를 선택하기 전에 [지원 여부 배지 설명](/api/#availability-badges)을 읽으세요.
+DeviceInfo 모듈의 전체 API 문서입니다. API를 선택하기 전에 [지원 여부 배지 설명](/ko/api/#availability-badges)을 읽으세요.
 
 네이티브 빌드의 최소 버전은 iOS 15.1과 Android API 24입니다. 의존성은 더 높은 최소 버전을 요구할 수 있습니다. 웹용 entry point와 fallback 값은 v1.8.0에서 추가했습니다.
 
@@ -1132,7 +1132,7 @@ const providers = DeviceInfoModule.getAvailableLocationProviders();
 
 ## 이벤트 리스너(API 10개) {#event-listeners-10-apis}
 
-getter를 폴링하는 대신 네이티브 이벤트를 받습니다. React 컴포넌트에서는 [훅](/api/hooks)을 사용하세요.
+getter를 폴링하는 대신 네이티브 이벤트를 받습니다. React 컴포넌트에서는 [훅](/ko/api/hooks)을 사용하세요.
 
 ```typescript
 const unsubscribe = DeviceInfoModule.addPowerStateListener((state) => {
@@ -1778,7 +1778,7 @@ Promise 메서드는 완료 시간을 보장하지 않습니다. iOS의 `getUser
 - `getMacAddressSync()`
 - `getCarrierSync()`
 
-캐시를 갱신할 때 OS를 조회합니다. 만료 후 다음 호출까지 이전 값이 남을 수 있습니다. 계속 바뀌는 배터리·오디오 상태에는 [React 훅](/api/hooks)을 사용하세요.
+캐시를 갱신할 때 OS를 조회합니다. 만료 후 다음 호출까지 이전 값이 남을 수 있습니다. 계속 바뀌는 배터리·오디오 상태에는 [React 훅](/ko/api/hooks)을 사용하세요.
 
 실제 앱의 기기, OS, 빌드 모드, 캐시 상태에서 지연 시간을 측정하세요.
 
@@ -1786,12 +1786,12 @@ Promise 메서드는 완료 시간을 보장하지 않습니다. iOS의 `getUser
 
 ## 플랫폼 호환성 {#platform-compatibility-matrix}
 
-같은 범주에 있는 속성·메서드도 지원 여부가 다릅니다. 각 API나 속성 묶음 옆의 배지를 확인하세요. [배지 정의](/api/#availability-badges)와 [웹 제한](/guide/web-support)을 참고하세요.
+같은 범주에 있는 속성·메서드도 지원 여부가 다릅니다. 각 API나 속성 묶음 옆의 배지를 확인하세요. [배지 정의](/ko/api/#availability-badges)와 [웹 제한](/ko/guide/web-support)을 참고하세요.
 
 ---
 
 ## 다음 단계 {#next-steps}
 
-- [타입 정의](/api/types)에서 TypeScript 타입 확인
-- [사용 예제](/examples/basic-usage) 확인
-- `react-native-device-info`에서 전환하려면 [마이그레이션 가이드](/api/migration) 확인
+- [타입 정의](/ko/api/types)에서 TypeScript 타입 확인
+- [사용 예제](/ko/examples/basic-usage) 확인
+- `react-native-device-info`에서 전환하려면 [마이그레이션 가이드](/ko/api/migration) 확인

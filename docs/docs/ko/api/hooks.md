@@ -5,9 +5,9 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 # React 훅 {#react-hooks}
 
-앱 실행 중 기기 속성의 변화를 관찰하는 React 훅입니다. 네이티브 이벤트를 구독하고 값이 바뀌면 다시 렌더링합니다. [갱신 시점과 초기값](/guide/react-hooks#update-sources-and-initial-values)을 참고하세요.
+앱 실행 중 기기 속성의 변화를 관찰하는 React 훅입니다. 네이티브 이벤트를 구독하고 값이 바뀌면 다시 렌더링합니다. [갱신 시점과 초기값](/ko/guide/react-hooks#update-sources-and-initial-values)을 참고하세요.
 
-7개 훅 모두 v1.4.0에 도입했습니다. 네이티브 최소 버전은 iOS 15.1과 Android API 24입니다. 웹은 v1.8.0 이상이 필요합니다. [지원 여부 배지](/api/#availability-badges)를 참고하세요.
+7개 훅 모두 v1.4.0에 도입했습니다. 네이티브 최소 버전은 iOS 15.1과 Android API 24입니다. 웹은 v1.8.0 이상이 필요합니다. [지원 여부 배지](/ko/api/#availability-badges)를 참고하세요.
 
 이 페이지는 패키지 루트에서 export하는 훅을 설명합니다. `/compat`의 헤드폰 훅은 `boolean` 대신 `{ loading, result }`를 반환합니다.
 
@@ -345,4 +345,4 @@ import { useBatteryLevel } from 'react-native-nitro-device-info/compat';
 const batteryLevel = useBatteryLevel();
 ```
 
-자세한 내용은 [마이그레이션 가이드](/api/migration)를 참고하세요.
+자세한 내용은 [마이그레이션 가이드](/ko/api/migration)를 참고하세요.

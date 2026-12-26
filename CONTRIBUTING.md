@@ -206,4 +206,4 @@ When you're sending a pull request:
 
 ## Documentation and translations
 
-English site pages in `docs/docs/` have Korean counterparts under `docs/docs/ko/`. Update both when behavior changes, preserving API names, units, permissions, and exceptions. Keep `translationOf`, `sourceCommit`, and explicit heading IDs current. For new pages, update both locale menus in `docs/rspress.config.ts`. See [documentation development](docs/README.md) and [Korean translation maintenance](docs/I18N_PLAN.ko.md).
+English site pages in `docs/docs/` have Korean counterparts under `docs/docs/ko/`. Update both when behavior changes, preserving API names, units, permissions, and exceptions. Keep `translationOf`, `sourceCommit`, and explicit heading IDs current. For new pages, add both titles to `docs/.vitepress/site.mts`. See [documentation development](docs/README.md) and [Korean translation maintenance](docs/I18N_PLAN.ko.md).

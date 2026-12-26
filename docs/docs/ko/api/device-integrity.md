@@ -30,7 +30,7 @@ Android 루팅 또는 iOS 탈옥 기기를 탐지하는 **로컬 전용** 무결
 
 :::
 
-[지원 여부 배지 설명](/api/#availability-badges)을 읽으세요. 두 API는 핵심 패키지에 속하며 웹에서는 fallback 값만 반환합니다.
+[지원 여부 배지 설명](/ko/api/#availability-badges)을 읽으세요. 두 API는 핵심 패키지에 속하며 웹에서는 fallback 값만 반환합니다.
 
 ## API 레퍼런스 {#api-reference}
 
@@ -177,6 +177,6 @@ function DeviceAuthenticationLogin() {
 
 ## 관련 문서 {#see-also}
 
-- [device attestation](/api/device-attestation)
-- [isEmulator](/api/device-info#isemulator-boolean)
-- [isPinOrFingerprintSet](/api/device-info#ispinorfingerprintset-boolean)
+- [device attestation](/ko/api/device-attestation)
+- [isEmulator](/ko/api/device-info#isemulator-boolean)
+- [isPinOrFingerprintSet](/ko/api/device-info#ispinorfingerprintset-boolean)
