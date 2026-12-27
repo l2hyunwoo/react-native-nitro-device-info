@@ -1,0 +1,458 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		111946BBF49B2264BDC87AD4 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109F22AAA2860EF232AD0624 /* AppDelegate.swift */; };
+		EE64BD40CA0221D5157CA6DD /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C4B2165FCD9DCFC93126B253 /* PrivacyInfo.xcprivacy */; };
+		996CC4C125EF6AAFACDC3194 /* ReactHeaders in Frameworks */ = {isa = PBXBuildFile; productRef = 1E5C04F008E6608E3BFC92A7 /* ReactHeaders */;};
+		2FBC1D40D22A28A356D79AA1 /* ReactNativeHeaders in Frameworks */ = {isa = PBXBuildFile; productRef = CD057D89448ED79F22848A11 /* ReactNativeHeaders */;};
+		36EBCE7D52EBC5D60D44CC58 /* ReactNativeDependenciesHeaders in Frameworks */ = {isa = PBXBuildFile; productRef = FEE8DB531110003BD40E945A /* ReactNativeDependenciesHeaders */;};
+		5FA2DBB7987BA118879038E7 /* Autolinked in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0CAFF5C531148183C8D267 /* Autolinked */;};
+		1310D0094ED27B8A97226E67 /* ReactCodegen in Frameworks */ = {isa = PBXBuildFile; productRef = 8DE894BED54CFF1ECEBD71E0 /* ReactCodegen */;};
+		CC7104821797E11D0BDFC83E /* ReactAppDependencyProvider in Frameworks */ = {isa = PBXBuildFile; productRef = 2B57680EE0C23CB3BB35E3D5 /* ReactAppDependencyProvider */;};
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		109F22AAA2860EF232AD0624 /* AppDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		531894D6CA40827E9D36E34C /* NitroDeviceInfoTv.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NitroDeviceInfoTv.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6F593014512C2448D6FF4111 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C4B2165FCD9DCFC93126B253 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = ../PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		FDF9258FA81C9C2A65A315C4 /* ReactNativeSPM.xcconfig */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xcconfig;
+			name = ReactNativeSPM.xcconfig;
+			path = ReactNativeSPM/ReactNativeSPM.xcconfig;
+			sourceTree = SOURCE_ROOT;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D6D6C8A3C143D79EC4FF7707 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				996CC4C125EF6AAFACDC3194 /* ReactHeaders in Frameworks */,
+				2FBC1D40D22A28A356D79AA1 /* ReactNativeHeaders in Frameworks */,
+				36EBCE7D52EBC5D60D44CC58 /* ReactNativeDependenciesHeaders in Frameworks */,
+				5FA2DBB7987BA118879038E7 /* Autolinked in Frameworks */,
+				1310D0094ED27B8A97226E67 /* ReactCodegen in Frameworks */,
+				CC7104821797E11D0BDFC83E /* ReactAppDependencyProvider in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		721DB7B971A92B2F9AB01E00 /* NitroDeviceInfoTv */ = {
+			isa = PBXGroup;
+			children = (
+				109F22AAA2860EF232AD0624 /* AppDelegate.swift */,
+				6F593014512C2448D6FF4111 /* Info.plist */,
+				C4B2165FCD9DCFC93126B253 /* PrivacyInfo.xcprivacy */,
+			);
+			name = NitroDeviceInfoTv;
+			path = NitroDeviceInfoTv;
+			sourceTree = "<group>";
+		};
+		BC6DCD06883B4F29CD7B39D0 = {
+			isa = PBXGroup;
+			children = (
+				ED95B047A154167DE5225272 /* Products */,
+				721DB7B971A92B2F9AB01E00 /* NitroDeviceInfoTv */,
+				FDF9258FA81C9C2A65A315C4 /* ReactNativeSPM.xcconfig */,
+			);
+			sourceTree = "<group>";
+		};
+		ED95B047A154167DE5225272 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				531894D6CA40827E9D36E34C /* NitroDeviceInfoTv.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		68BBB19963B95C79AF7E8653 /* NitroDeviceInfoTv */ = {
+			packageProductDependencies = (
+				1E5C04F008E6608E3BFC92A7 /* ReactHeaders */,
+				CD057D89448ED79F22848A11 /* ReactNativeHeaders */,
+				FEE8DB531110003BD40E945A /* ReactNativeDependenciesHeaders */,
+				0A0CAFF5C531148183C8D267 /* Autolinked */,
+				8DE894BED54CFF1ECEBD71E0 /* ReactCodegen */,
+				2B57680EE0C23CB3BB35E3D5 /* ReactAppDependencyProvider */,
+			);
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0F052F0B72ECF3941088D760 /* Build configuration list for PBXNativeTarget "NitroDeviceInfoTv" */;
+			buildPhases = (
+				15201A1536AD89C6C06D8676 /* Sync SPM Autolinking */,
+				A3FC67EB51FECED07EC8761B /* Sources */,
+				D6D6C8A3C143D79EC4FF7707 /* Frameworks */,
+				881B26FBB30C8896ECEA8B89 /* Embed React Native Flavored Frameworks */,
+				C39CADA5651B57B0A8489A29 /* Resources */,
+				5C76DE34E8AA0A2999C59368 /* Bundle React Native code and images */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NitroDeviceInfoTv;
+			productName = NitroDeviceInfoTv;
+			productReference = 531894D6CA40827E9D36E34C /* NitroDeviceInfoTv.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		62F1F23F395BD3FB17AC8C7C /* Project object */ = {
+			packageReferences = (
+				4EC141A24115E5CA8F4B7259 /* XCLocalSwiftPackageReference "build/xcframeworks" */,
+				7FC0362CF349B095E4164275 /* XCLocalSwiftPackageReference "build/generated/autolinking" */,
+				7116280844DD5F96746027F9 /* XCLocalSwiftPackageReference "build/generated/ios" */,
+			);
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = E8DCC0B0CC3C4EADBC1698FB /* Build configuration list for PBXProject "NitroDeviceInfoTv" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = BC6DCD06883B4F29CD7B39D0;
+			minimizedProjectReferenceProxies = 0;
+			productRefGroup = ED95B047A154167DE5225272 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				68BBB19963B95C79AF7E8653 /* NitroDeviceInfoTv */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C39CADA5651B57B0A8489A29 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EE64BD40CA0221D5157CA6DD /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		5C76DE34E8AA0A2999C59368 /* Bundle React Native code and images */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/.xcode.env.local",
+				"$(SRCROOT)/.xcode.env",
+			);
+			name = "Bundle React Native code and images";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"\\\"$WITH_ENVIRONMENT\\\" \\\"$REACT_NATIVE_XCODE\\\"\"\n";
+		};
+		15201A1536AD89C6C06D8676 /* Sync SPM Autolinking */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Sync SPM Autolinking";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "SCRIPT=\"$SRCROOT/ReactNativeSPM/Scripts/sync-autolinking.sh\"\nif [ ! -f \"$SCRIPT\" ]; then\n  echo \"error: $SCRIPT is missing. Run 'npx react-native spm update' to generate it.\"\n  exit 1\nfi\nexec /bin/bash \"$SCRIPT\"";
+		};
+		881B26FBB30C8896ECEA8B89 /* Embed React Native Flavored Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/build/xcframeworks/.artifact-stamp",
+				"$(SRCROOT)/ReactNativeSPM/Scripts/embed-flavored-frameworks.sh",
+				"$(RN_SPM_REACT_FRAMEWORK)",
+				"$(RN_SPM_REACT_NATIVE_DEPENDENCIES_FRAMEWORK)",
+				"$(RN_SPM_HERMES_FRAMEWORK)",
+			);
+			name = "Embed React Native Flavored Frameworks";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/React.framework",
+				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/ReactNativeDependencies.framework",
+				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/hermesvm.framework",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "SCRIPT=\"$SRCROOT/ReactNativeSPM/Scripts/embed-flavored-frameworks.sh\"\nif [ ! -f \"$SCRIPT\" ]; then\n  echo \"error: $SCRIPT is missing. Run 'npx react-native spm update' to generate it.\"\n  exit 1\nfi\nexec /bin/bash \"$SCRIPT\"";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A3FC67EB51FECED07EC8761B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				111946BBF49B2264BDC87AD4 /* AppDelegate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0C30151752ADBB10575ADA58 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				OTHER_CFLAGS = (
+					"$(inherited)",
+					"-DRCT_REMOVE_LEGACY_ARCH=1",
+				);
+				OTHER_CPLUSPLUSFLAGS = (
+					"$(inherited)",
+					"-DRCT_REMOVE_LEGACY_ARCH=1",
+				);
+				PODFILE_DIR = "$(SRCROOT)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
+				SDKROOT = appletvos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TVOS_DEPLOYMENT_TARGET = 16.0;
+				USE_HERMES = true;
+			};
+			name = Release;
+		};
+		3A6B5E3C7A92245A8FC99D5B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_CFLAGS = (
+					"$(inherited)",
+					"-DRCT_REMOVE_LEGACY_ARCH=1",
+				);
+				OTHER_CPLUSPLUSFLAGS = (
+					"$(inherited)",
+					"-DRCT_REMOVE_LEGACY_ARCH=1",
+				);
+				PODFILE_DIR = "$(SRCROOT)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
+				SDKROOT = appletvos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TVOS_DEPLOYMENT_TARGET = 16.0;
+				USE_HERMES = true;
+			};
+			name = Debug;
+		};
+		AECCE7944FFA403ACEF3A9E1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = FDF9258FA81C9C2A65A315C4 /* ReactNativeSPM.xcconfig */;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				INFOPLIST_FILE = NitroDeviceInfoTv/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = nitrodeviceinfo.example;
+				PRODUCT_NAME = NitroDeviceInfoTv;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Release;
+		};
+		BD85C76E8CB1AD68AB5FD7FC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = FDF9258FA81C9C2A65A315C4 /* ReactNativeSPM.xcconfig */;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				INFOPLIST_FILE = NitroDeviceInfoTv/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = nitrodeviceinfo.example;
+				PRODUCT_NAME = NitroDeviceInfoTv;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0F052F0B72ECF3941088D760 /* Build configuration list for PBXNativeTarget "NitroDeviceInfoTv" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AECCE7944FFA403ACEF3A9E1 /* Release */,
+				BD85C76E8CB1AD68AB5FD7FC /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E8DCC0B0CC3C4EADBC1698FB /* Build configuration list for PBXProject "NitroDeviceInfoTv" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3A6B5E3C7A92245A8FC99D5B /* Debug */,
+				0C30151752ADBB10575ADA58 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+/* Begin XCLocalSwiftPackageReference section */
+		4EC141A24115E5CA8F4B7259 /* XCLocalSwiftPackageReference "build/xcframeworks" */ = {isa = XCLocalSwiftPackageReference; relativePath = build/xcframeworks;};
+		7FC0362CF349B095E4164275 /* XCLocalSwiftPackageReference "build/generated/autolinking" */ = {isa = XCLocalSwiftPackageReference; relativePath = build/generated/autolinking;};
+		7116280844DD5F96746027F9 /* XCLocalSwiftPackageReference "build/generated/ios" */ = {isa = XCLocalSwiftPackageReference; relativePath = build/generated/ios;};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1E5C04F008E6608E3BFC92A7 /* ReactHeaders */ = {isa = XCSwiftPackageProductDependency; package = 4EC141A24115E5CA8F4B7259 /* XCLocalSwiftPackageReference "build/xcframeworks" */; productName = ReactHeaders;};
+		CD057D89448ED79F22848A11 /* ReactNativeHeaders */ = {isa = XCSwiftPackageProductDependency; package = 4EC141A24115E5CA8F4B7259 /* XCLocalSwiftPackageReference "build/xcframeworks" */; productName = ReactNativeHeaders;};
+		FEE8DB531110003BD40E945A /* ReactNativeDependenciesHeaders */ = {isa = XCSwiftPackageProductDependency; package = 4EC141A24115E5CA8F4B7259 /* XCLocalSwiftPackageReference "build/xcframeworks" */; productName = ReactNativeDependenciesHeaders;};
+		0A0CAFF5C531148183C8D267 /* Autolinked */ = {isa = XCSwiftPackageProductDependency; package = 7FC0362CF349B095E4164275 /* XCLocalSwiftPackageReference "build/generated/autolinking" */; productName = Autolinked;};
+		8DE894BED54CFF1ECEBD71E0 /* ReactCodegen */ = {isa = XCSwiftPackageProductDependency; package = 7116280844DD5F96746027F9 /* XCLocalSwiftPackageReference "build/generated/ios" */; productName = ReactCodegen;};
+		2B57680EE0C23CB3BB35E3D5 /* ReactAppDependencyProvider */ = {isa = XCSwiftPackageProductDependency; package = 7116280844DD5F96746027F9 /* XCLocalSwiftPackageReference "build/generated/ios" */; productName = ReactAppDependencyProvider;};
+/* End XCSwiftPackageProductDependency section */
+
+	};
+	rootObject = 62F1F23F395BD3FB17AC8C7C /* Project object */;
+}

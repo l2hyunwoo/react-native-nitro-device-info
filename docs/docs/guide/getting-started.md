@@ -8,10 +8,11 @@ Before installing, ensure your project meets these requirements:
 
 - **React Native**: 0.88.0 or higher
 - **iOS**: Deployment target 16.0 or higher
+- **tvOS**: Deployment target 16.0 or higher, with `react-native-tvos`
 - **Android**: minSdkVersion 24 or higher (Android 7.0 Nougat)
 - **Node.js**: Follow your React Native toolchain requirements. Repository development uses Node.js 22.
 
-The iOS and Android values above are this library’s native build settings. React Native or Nitro can require a higher minimum.
+The platform values above are this library’s native build settings. React Native or Nitro can require a higher minimum.
 
 ## Installation
 
@@ -49,6 +50,26 @@ npx react-native spm update
 See the [2.x guide](/guide/v2#react-native) for what the conversion changes.
 
 Rebuild the iOS app after you set up the packages. Restarting Metro alone does not install native code.
+
+### tvOS Configuration
+
+<span class="rp-badge rp-badge--warning">Unreleased</span>
+
+React Native itself does not support tvOS. Use [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos) in its place in the `package.json` of your app. This library is tested with `0.89.0-0`:
+
+```json
+{
+  "dependencies": {
+    "react-native": "npm:react-native-tvos@0.89.0-0"
+  }
+}
+```
+
+1. In the Xcode project, set both `TVOS_DEPLOYMENT_TARGET` and `IPHONEOS_DEPLOYMENT_TARGET` to 16.0 or later. `react-native spm` reads the iOS value, also for a tvOS app.
+2. Put the prebuilt tvOS files of `react-native-tvos` in the cache of `react-native spm`. In `react-native-tvos` 0.89.0-0, the command looks for them in the Maven group of React Native and stops with a 404 error. Copy [`spm-artifacts.sh`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/.github/fixtures/tvos/spm-artifacts.sh) into the app directory and run `bash spm-artifacts.sh`. It downloads the debug and release files.
+3. Set up the Swift packages as on iOS, and build the app for tvOS.
+
+NitroUI has no tvOS support, so `@nitro-device-info/nitro-ui` does not run on tvOS. See [Platform Support](/api/platform-support) for the APIs without a value on tvOS.
 
 ### iOS Privacy Manifest
 

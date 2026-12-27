@@ -24,7 +24,7 @@ let iosSources: [String] = [
 
 let package = Package(
   name: "NitroDeviceInfo",
-  platforms: [.iOS(.v16)]
+  platforms: [.iOS(.v16), .tvOS(.v16)]
 )
 
 // Nitrogen generates the native targets below when you run `yarn nitrogen`.

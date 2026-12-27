@@ -190,7 +190,11 @@ function checkPackage(filename) {
       requireCompiled('src', 'dist', 'dist');
       // data/ is generated and gitignored; the publish job checks archives from an unbuilt checkout.
       requireTree('data', undefined, true);
-      for (const file of ['data/DeviceInfo.nitro.ts', 'data/README.md'])
+      for (const file of [
+        'data/DeviceInfo.nitro.ts',
+        'data/platform-support.json',
+        'data/README.md',
+      ])
         requireFile(file);
       execFileSync(
         process.execPath,
