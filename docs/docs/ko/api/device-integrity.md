@@ -1,6 +1,6 @@
 ---
 translationOf: api/device-integrity.md
-sourceCommit: db826ad4836671c87ab00e38c3e3c941cc3b414f
+sourceCommit: 5ed9751af4559e06335ee54ae30f83a7cababf3a
 ---
 
 # 기기 무결성 API {#device-integrity-api}
@@ -103,13 +103,15 @@ verifyDeviceIntegrity(): Promise<boolean>
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function SecurityCheck() {
-  const isCompromised = DeviceInfoModule.isDeviceCompromised();
+  const integritySignal = DeviceInfoModule.isDeviceCompromised();
 
-  if (isCompromised) {
-    return <SecurityWarning />;
-  }
-
-  return <SecureContent />;
+  // Show a notice, but keep the content available
+  return (
+    <>
+      {integritySignal && <SecurityNotice />}
+      <Content />
+    </>
+  );
 }
 ```
 
@@ -141,21 +143,20 @@ async function performTransaction(amount: number) {
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function DeviceAuthenticationLogin() {
-  const isSecure = !DeviceInfoModule.isDeviceCompromised();
   const hasDeviceAuthentication = DeviceInfoModule.isPinOrFingerprintSet;
 
-  if (!isSecure) {
-    // Fall back to password-only login on compromised devices
-    return <PasswordLogin />;
-  }
+  // Each login method sends this signal to your server with the login request
+  const integritySignal = DeviceInfoModule.isDeviceCompromised();
 
   if (hasDeviceAuthentication) {
-    return <DeviceAuthenticationPrompt />;
+    return <DeviceAuthenticationPrompt integritySignal={integritySignal} />;
   }
 
-  return <PasswordLogin />;
+  return <PasswordLogin integritySignal={integritySignal} />;
 }
 ```
+
+이 신호에 따라 사용자에게 보이는 로그인 방법이 바뀌지는 않습니다. 서버가 다른 신호와 함께 판단해 추가 단계를 요구할 수 있습니다.
 
 ## 플랫폼 지원 {#platform-support}
 

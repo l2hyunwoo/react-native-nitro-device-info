@@ -101,13 +101,15 @@ verifyDeviceIntegrity(): Promise<boolean>
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function SecurityCheck() {
-  const isCompromised = DeviceInfoModule.isDeviceCompromised();
+  const integritySignal = DeviceInfoModule.isDeviceCompromised();
 
-  if (isCompromised) {
-    return <SecurityWarning />;
-  }
-
-  return <SecureContent />;
+  // Show a notice, but keep the content available
+  return (
+    <>
+      {integritySignal && <SecurityNotice />}
+      <Content />
+    </>
+  );
 }
 ```
 
@@ -139,21 +141,20 @@ async function performTransaction(amount: number) {
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function DeviceAuthenticationLogin() {
-  const isSecure = !DeviceInfoModule.isDeviceCompromised();
   const hasDeviceAuthentication = DeviceInfoModule.isPinOrFingerprintSet;
 
-  if (!isSecure) {
-    // Fall back to password-only login on compromised devices
-    return <PasswordLogin />;
-  }
+  // Each login method sends this signal to your server with the login request
+  const integritySignal = DeviceInfoModule.isDeviceCompromised();
 
   if (hasDeviceAuthentication) {
-    return <DeviceAuthenticationPrompt />;
+    return <DeviceAuthenticationPrompt integritySignal={integritySignal} />;
   }
 
-  return <PasswordLogin />;
+  return <PasswordLogin integritySignal={integritySignal} />;
 }
 ```
+
+The signal does not change which login method the user sees. Your server weighs it together with others and can ask for one more step.
 
 ## Platform Support
 
