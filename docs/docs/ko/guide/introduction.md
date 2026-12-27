@@ -1,6 +1,6 @@
 ---
 translationOf: guide/introduction.md
-sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
+sourceCommit: db826ad4836671c87ab00e38c3e3c941cc3b414f
 ---
 
 # 소개 {#introduction}
@@ -46,6 +46,7 @@ const model = DeviceInfo.getModel();
 ## 플랫폼과 반환값 {#platforms-and-return-values}
 
 - **iOS**: 라이브러리의 배포 대상은 15.1 이상입니다.
+- **tvOS**: 배포 대상은 16.0 이상이며 `react-native-tvos`가 필요합니다. NitroUI 앱은 지원하지 않습니다. [플랫폼 지원](/ko/api/platform-support)을 참고하세요.
 - **Android**: 라이브러리의 최소 SDK는 API 24(Android 7.0)입니다.
 - **웹**: 브라우저 API로 읽을 수 있는 값은 JavaScript 구현에서 제공합니다. 나머지 API는 fallback 값을 반환합니다. [웹 지원](/ko/guide/web-support)을 참고하세요.
 

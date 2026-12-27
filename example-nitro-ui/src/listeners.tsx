@@ -143,10 +143,17 @@ function ListenersApp() {
     (async () => {
       await post('hello', '', null);
       while (!stopped) {
+        // The poll times out when the driver sends nothing for a minute.
+        const response = await fetch(`${SERVER}/command`).catch(() => null);
+        if (!response) {
+          await new Promise<void>((resolve) => setTimeout(() => resolve(), 200));
+          continue;
+        }
         try {
-          const { id, name } = (await (
-            await fetch(`${SERVER}/command`)
-          ).json()) as unknown as { id: string; name: string };
+          const { id, name } = (await response.json()) as unknown as {
+            id: string;
+            name: string;
+          };
           let value: unknown = null;
           if (name === 'mountHooks') setHooks(true);
           else if (name === 'unmountHooks') setHooks(false);

@@ -23,6 +23,8 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 ```typescript
 const deviceId = DeviceInfoModule.deviceId;
 // iOS: "iPhone14,2"
+// tvOS: "AppleTV14,1"
+// Mac Catalyst: "Mac16,5"
 // Android: Build.BOARD (예: Pixel 7은 "panther")
 ```
 

@@ -1,7 +1,11 @@
+#if !os(tvOS)
 import CoreTelephony
+#endif
 import Foundation
 import NitroModules
+#if !os(tvOS)
 import WebKit
+#endif
 
 extension DeviceInfo {
 
@@ -67,6 +71,16 @@ extension DeviceInfo {
     return nil
   }
 
+  #if os(tvOS)
+  // tvOS has no WebKit.
+  func getUserAgent() throws -> any Promise<String?> {
+    return .resolved(with: nil)
+  }
+
+  func getWebViewVersion() -> String? {
+    return nil
+  }
+  #else
   func getUserAgent() throws -> any Promise<String?> {
     return .async { [weak self] in
       if let cached = self?.cachedUserAgent {
@@ -93,6 +107,7 @@ extension DeviceInfo {
   func getWebViewVersion() -> String? {
     return Bundle(for: WKWebView.self).object(forInfoDictionaryKey: "CFBundleVersion") as? String
   }
+  #endif
 
   func getIsAirplaneMode() -> Bool? {
     return nil
@@ -149,6 +164,18 @@ extension DeviceInfo {
     return .resolved(with: getCarrierSync())
   }
 
+  #if os(tvOS)
+  // tvOS has no CoreTelephony.
+  func getCarrierSync() -> String? { nil }
+
+  var carrierAllowsVOIP: Bool? { nil }
+
+  var carrierIsoCountryCode: String? { nil }
+
+  var mobileCountryCode: String? { nil }
+
+  var mobileNetworkCode: String? { nil }
+  #else
   func getCarrierSync() -> String? {
     let now = Date().timeIntervalSince1970
     if now - carrierCacheTime > CARRIER_CACHE_DURATION {
@@ -174,11 +201,6 @@ extension DeviceInfo {
     return knownCarrierValue(cachedCarrierObject?.mobileNetworkCode)
   }
 
-  var mobileNetworkOperator: String? {
-    guard let mcc = mobileCountryCode, let mnc = mobileNetworkCode else { return nil }
-    return mcc + mnc
-  }
-
   /// Since iOS 16.4, `CTCarrier` returns "--" and "65535" in place of the real values.
   private func knownCarrierValue(_ value: String?) -> String? {
     guard let value, !value.isEmpty, value != "--", value != "65535" else { return nil }
@@ -191,5 +213,11 @@ extension DeviceInfo {
       return providers.values.first
     }
     return nil
+  }
+  #endif
+
+  var mobileNetworkOperator: String? {
+    guard let mcc = mobileCountryCode, let mnc = mobileNetworkCode else { return nil }
+    return mcc + mnc
   }
 }

@@ -1,6 +1,6 @@
 ---
 translationOf: contributing/documentation.md
-sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
+sourceCommit: db826ad4836671c87ab00e38c3e3c941cc3b414f
 ---
 
 # 문서 기여 {#contributing-to-documentation}
@@ -79,6 +79,8 @@ export한 TypeScript 타입을 사용하세요. 시그니처 원본은 [`DeviceI
 MCP 서버는 빌드 중 별도의 문서 스냅샷을 포함합니다. 사이트 배포만으로 이미 배포한 MCP 패키지가 갱신되지는 않습니다. 문서 모음을 바꾸면 패키지를 다시 빌드하고 테스트하세요.
 
 각 섹션에 API 이름, import 경로, 플랫폼 fallback 값, 호환성 주의 사항을 명확하게 적으세요. 검색 결과에는 페이지 전체가 아니라 섹션 하나만 포함될 수 있습니다.
+
+`api/platform-support.md`의 표는 `packages/core/platform-support.json`에서 만듭니다. 이 파일을 바꾼 뒤 `yarn docs:platforms --write`를 실행하세요. CI가 둘을 비교합니다.
 
 ## 배포 {#deployment}
 

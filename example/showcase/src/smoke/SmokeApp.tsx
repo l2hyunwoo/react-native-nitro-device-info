@@ -16,6 +16,7 @@ import {
 import Compat from '@nitro-device-info/react-native/compat';
 import * as Expo from '@nitro-device-info/react-native/compat/expo';
 import type { HybridObject } from 'nitro-core';
+import support from '../../../../packages/core/platform-support.json';
 
 type Member = Exclude<keyof DeviceInfo, keyof HybridObject>;
 
@@ -238,7 +239,40 @@ const PLACEHOLDERS: unknown[] = [
   -1,
 ];
 
+const { isMacCatalyst } = Platform as { isMacCatalyst?: boolean };
+const applePlatform = isMacCatalyst
+  ? 'catalyst'
+  : Platform.isTV
+    ? 'tvos'
+    : 'ios';
+
+// The value differs from the fallback of platform-support.json, where null means
+// undefined. An object lists only the fields that fall back.
+function isWrongFallback(name: Member, value: unknown): boolean {
+  if (Platform.OS !== 'ios') return false;
+  const entry: { supported: string[]; fallback?: unknown } =
+    support.members[name];
+  if (entry.supported.includes(applePlatform) || !('fallback' in entry)) {
+    return false;
+  }
+  const { fallback } = entry;
+  const actual =
+    fallback && typeof fallback === 'object' && !Array.isArray(fallback)
+      ? Object.fromEntries(
+          Object.keys(fallback).map((key) => [
+            key,
+            (value as Record<string, unknown>)[key],
+          ])
+        )
+      : value;
+  return (
+    stableJson(actual) !==
+    stableJson(fallback).replaceAll('null', '"<undefined>"')
+  );
+}
+
 function isValid(name: Member, value: unknown) {
+  if (isWrongFallback(name, value)) return false;
   if (name === 'getPowerState') {
     return (value as { batteryLevel: unknown }).batteryLevel !== -1;
   }
@@ -386,6 +420,11 @@ async function callMember(name: Member) {
       args === null
         ? target[name]
         : (target[name] as (...a: unknown[]) => unknown)(...args);
+    if (/^add\w+Listener$/.test(name)) {
+      const unsubscribe = value as () => void;
+      unsubscribe();
+      unsubscribe();
+    }
   } catch (e) {
     reportError(name, 'sync', performance.now() - start, e);
     return;

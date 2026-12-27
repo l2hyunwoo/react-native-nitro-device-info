@@ -1,0 +1,77 @@
+{
+  "rootUuid": "62F1F23F395BD3FB17AC8C7C",
+  "target": "NitroDeviceInfoTv",
+  "targetUuid": "68BBB19963B95C79AF7E8653",
+  "injectedUuids": [
+    "0A0CAFF5C531148183C8D267",
+    "1310D0094ED27B8A97226E67",
+    "15201A1536AD89C6C06D8676",
+    "1E5C04F008E6608E3BFC92A7",
+    "2B57680EE0C23CB3BB35E3D5",
+    "2FBC1D40D22A28A356D79AA1",
+    "36EBCE7D52EBC5D60D44CC58",
+    "4EC141A24115E5CA8F4B7259",
+    "5FA2DBB7987BA118879038E7",
+    "7116280844DD5F96746027F9",
+    "7FC0362CF349B095E4164275",
+    "881B26FBB30C8896ECEA8B89",
+    "8DE894BED54CFF1ECEBD71E0",
+    "996CC4C125EF6AAFACDC3194",
+    "CC7104821797E11D0BDFC83E",
+    "CD057D89448ED79F22848A11",
+    "FDF9258FA81C9C2A65A315C4",
+    "FEE8DB531110003BD40E945A"
+  ],
+  "createdArrayFields": [
+    {
+      "container": "project",
+      "key": "packageReferences"
+    },
+    {
+      "container": "target",
+      "key": "packageProductDependencies"
+    }
+  ],
+  "xcconfig": {
+    "fileRefUuid": "FDF9258FA81C9C2A65A315C4",
+    "configUuids": [
+      "AECCE7944FFA403ACEF3A9E1",
+      "BD85C76E8CB1AD68AB5FD7FC"
+    ],
+    "includedByConfigUuids": [],
+    "removedPodsRootReactNativePath": false
+  },
+  "generatedSources": {},
+  "scriptPhases": {},
+  "linkedFrameworks": [
+    {
+      "id": "react",
+      "frameworkName": "React"
+    },
+    {
+      "id": "react-native-dependencies",
+      "frameworkName": "ReactNativeDependencies"
+    },
+    {
+      "id": "hermes",
+      "frameworkName": "hermesvm"
+    }
+  ],
+  "artifactsVersionOverride": null,
+  "configCommand": null,
+  "cxxApiDefines": [],
+  "scheme": {
+    "file": "NitroDeviceInfoTv.xcscheme",
+    "created": false
+  },
+  "gitignore": {
+    "created": true,
+    "lines": [
+      "# SPM – auto-generated at build time (do not commit)",
+      "Package.resolved",
+      "build/generated/",
+      "build/xcframeworks/",
+      ".build/"
+    ]
+  }
+}

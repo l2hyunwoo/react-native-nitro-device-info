@@ -37,6 +37,21 @@ export type ApiCategory = keyof typeof CATEGORY_NAMES;
 
 export const API_CATEGORIES = Object.keys(CATEGORY_NAMES) as ApiCategory[];
 
+/** Support on one Apple platform, from packages/core/platform-support.json */
+export interface ApplePlatformSupport {
+  id: string;
+
+  /** Display name, such as "tvOS" */
+  name: string;
+
+  supported: boolean;
+
+  /** Value returned when unsupported, where null means undefined. Absent for a listener, which is never called. */
+  fallback?: unknown;
+
+  note?: string;
+}
+
 export interface ApiDefinition {
   /** HybridObject interface that owns this API */
   module?: string;
@@ -56,6 +71,8 @@ export interface ApiDefinition {
   parameters: Parameter[];
 
   platform: Platform;
+
+  applePlatforms?: ApplePlatformSupport[];
 
   /** Whether method is async (returns Promise) */
   isAsync: boolean;
