@@ -58,6 +58,7 @@ Android TV는 Android 코드를 사용하며 `deviceType`은 `"Tv"`입니다.
 | `getIsTabletSized` | ✅ | ✅ | ✅ | Mac Catalyst: Returns true, because UIKit uses the iPad idiom by default. |
 | `getFoldPosture` | ✅ | `"unknown"` | `"unknown"` | iOS: Needs iOS 27.1+. |
 | `isEmulator` | ✅ | ✅ | ✅ |  |
+| `isiOSAppOnMac` | ✅ | `false` | `false` |  |
 | `deviceYearClass` | ✅ | ✅ | ✅ |  |
 | `isCameraPresent` | ✅ | ✅ | ✅ | tvOS: Continuity Camera on tvOS 17+. |
 | `isPinOrFingerprintSet` | ✅ | ✅ | `false` | tvOS: No LocalAuthentication. |

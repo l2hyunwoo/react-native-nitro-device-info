@@ -71,6 +71,10 @@
     "isEmulator": {
       "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
     },
+    "isiOSAppOnMac": {
+      "supported": ["ios"],
+      "fallback": false
+    },
     "deviceYearClass": {
       "supported": ["ios", "catalyst", "tvos", "visionos", "macos"]
     },
