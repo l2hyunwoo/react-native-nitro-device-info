@@ -1,6 +1,6 @@
 ---
 translationOf: guide/getting-started.md
-sourceCommit: 033f8f3082afa478ab241e18a741527175a8292d
+sourceCommit: db826ad4836671c87ab00e38c3e3c941cc3b414f
 ---
 
 # 시작하기 {#getting-started}
@@ -13,10 +13,11 @@ React Native 프로젝트에 `@nitro-device-info/react-native`를 설치하고 �
 
 - **React Native**: 0.88.0 이상
 - **iOS**: 배포 대상 16.0 이상
+- **tvOS**: 배포 대상 16.0 이상. `react-native-tvos`가 필요합니다.
 - **Android**: minSdkVersion 24 이상(Android 7.0 Nougat)
 - **Node.js**: React Native toolchain 요구 사항을 따르세요. 레포지터리 개발에는 Node.js 22를 사용합니다.
 
-위 iOS와 Android 최소 버전은 이 라이브러리의 네이티브 빌드에 설정한 값입니다. React Native나 Nitro는 더 높은 최소 버전을 요구할 수 있습니다.
+위 플랫폼별 최소 버전은 이 라이브러리의 네이티브 빌드에 설정한 값입니다. React Native나 Nitro는 더 높은 최소 버전을 요구할 수 있습니다.
 
 ## 설치 {#installation}
 
@@ -55,6 +56,26 @@ npx react-native spm update
 
 패키지를 설정한 뒤 iOS 앱을 다시 빌드하세요. Metro만 재시작하면 네이티브 코드가 설치되지 않습니다.
 
+### tvOS 설정 {#tvos-configuration}
+
+<span class="rp-badge rp-badge--warning">미배포</span>
+
+React Native 자체는 tvOS를 지원하지 않습니다. 앱의 `package.json`에서 [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos)로 바꾸세요. 이 라이브러리는 `0.89.0-0`에서 확인했습니다.
+
+```json
+{
+  "dependencies": {
+    "react-native": "npm:react-native-tvos@0.89.0-0"
+  }
+}
+```
+
+1. Xcode 프로젝트에서 `TVOS_DEPLOYMENT_TARGET`과 `IPHONEOS_DEPLOYMENT_TARGET`을 모두 16.0 이상으로 설정하세요. `react-native spm`은 tvOS 앱에서도 iOS 값을 읽습니다.
+2. `react-native-tvos`의 빌드된 tvOS 파일을 `react-native spm`의 캐시에 넣으세요. `react-native-tvos` 0.89.0-0에서 이 명령은 파일을 React Native의 Maven 그룹에서 찾다가 404 오류로 멈춥니다. [`spm-artifacts.sh`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/.github/fixtures/tvos/spm-artifacts.sh)를 앱 디렉터리에 복사하고 `bash spm-artifacts.sh`를 실행하세요. debug와 release 파일을 내려받습니다.
+3. iOS와 같은 방법으로 Swift 패키지를 설정하고 tvOS용으로 앱을 빌드하세요.
+
+NitroUI는 tvOS를 지원하지 않으므로 `@nitro-device-info/nitro-ui`는 tvOS에서 동작하지 않습니다. tvOS에 값이 없는 API는 [플랫폼 지원](/ko/api/platform-support)에서 확인하세요.
+
 ### iOS privacy info manifest {#ios-privacy-manifest}
 
 Swift 패키지는 `ios/PrivacyInfo.xcprivacy`를 `NitroDeviceInfo` 타깃의 리소스로 제공합니다. Xcode는 패키지를 빌드할 때 이 타깃의 리소스 번들을 앱에 복사합니다. 개인정보 보호 전용 config plugin 옵션을 켜거나 앱 타깃에 직접 복사할 필요는 없습니다.
@@ -84,6 +105,16 @@ Android 앱을 다시 빌드하면 Gradle의 autolinking으로 라이브러리�
 ### Expo 앱 {#expo-apps}
 
 개발 빌드 또는 EAS Build를 사용하세요. Expo Go에는 이 네이티브 모듈이 없습니다. 설치, 네이티브 설정, 재빌드 절차는 [Expo 설정](/ko/guide/expo-setup)을 따르세요.
+
+## 코딩 에이전트 {#coding-agents}
+
+2.0.0-next.8 다음 버전부터 `check` 명령과 설치한 버전에 맞는 [스킬](https://agentskills.io)이 들어 있습니다. 라이브러리를 쓸 때와 쓰지 말아야 할 때, 자주 하는 실수, 옮기는 방법을 담았습니다. 에이전트는 `node_modules` 안을 찾아보지 않으므로 프로젝트에 연결하세요.
+
+```sh
+npx skills sync
+```
+
+모든 의존 패키지의 스킬을 `.agents/skills`에 연결합니다. 쓰기 전에 내용을 확인하세요. 패키지를 추가하면 다시 실행하세요.
 
 ## 설치 확인 {#verify-installation}
 

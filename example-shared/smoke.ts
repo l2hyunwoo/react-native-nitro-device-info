@@ -1,7 +1,8 @@
 // Members, verdict rules, and report format of both smoke apps (see scripts/smoke.sh).
-// Only type imports: each app resolves its own copy of React and the host package.
+// Packages are type imports only: each app resolves its own copy of React and the host package.
 import type { DeviceInfo } from '../packages/nitro-ui/src/DeviceInfo.nitro';
 import type { HybridObject } from 'nitro-core';
+import support from '../packages/core/platform-support.json';
 
 type Member = Exclude<keyof DeviceInfo, keyof HybridObject>;
 type Mode = 'sync' | 'async';
@@ -299,11 +300,13 @@ class SmokeTimeout extends Error {}
 export function createSmoke({
   host,
   os,
+  applePlatform,
   device,
   log,
 }: {
   host: 'rn' | 'nitro-ui';
   os: string;
+  applePlatform: 'ios' | 'tvos' | 'catalyst';
   device: Pick<DeviceInfo, Member>;
   log: (line: string) => void;
 }) {
@@ -328,7 +331,33 @@ export function createSmoke({
     }
   }
 
+  // The value differs from the fallback of platform-support.json, where null means
+  // undefined. An object lists only the fields that fall back.
+  function isWrongFallback(name: Member, value: unknown): boolean {
+    if (os !== 'ios') return false;
+    const entry: { supported: string[]; fallback?: unknown } =
+      support.members[name];
+    if (entry.supported.includes(applePlatform) || !('fallback' in entry)) {
+      return false;
+    }
+    const { fallback } = entry;
+    const actual =
+      fallback && typeof fallback === 'object' && !Array.isArray(fallback)
+        ? Object.fromEntries(
+            Object.keys(fallback).map((key) => [
+              key,
+              (value as Record<string, unknown>)[key],
+            ])
+          )
+        : value;
+    return (
+      stableJson(actual) !==
+      stableJson(fallback).replaceAll('null', '"<undefined>"')
+    );
+  }
+
   function isValid(name: Member, value: unknown) {
+    if (isWrongFallback(name, value)) return false;
     if (name === 'getPowerState') {
       return (value as { batteryLevel: unknown }).batteryLevel !== -1;
     }
@@ -367,6 +396,11 @@ export function createSmoke({
         args === null
           ? target[name]
           : (target[name] as (...a: unknown[]) => unknown)(...args);
+      if (/^add\w+Listener$/.test(name)) {
+        const unsubscribe = value as () => void;
+        unsubscribe();
+        unsubscribe();
+      }
     } catch (e) {
       reportError(name, 'sync', performance.now() - start, e);
       return;

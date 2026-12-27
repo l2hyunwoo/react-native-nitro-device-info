@@ -14,6 +14,7 @@ import {
 const smoke = createSmoke({
   host: 'nitro-ui',
   os: Platform.OS,
+  applePlatform: 'ios',
   device: DeviceInfo.DeviceInfoModule,
   log: (line) => console.info(line),
 });

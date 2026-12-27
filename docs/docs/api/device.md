@@ -19,6 +19,8 @@ Device model identifier. In 1.x, the Android value was `Build.MODEL`. See [chang
 ```typescript
 const deviceId = DeviceInfoModule.deviceId;
 // iOS: "iPhone14,2"
+// tvOS: "AppleTV14,1"
+// Mac Catalyst: "Mac16,5"
 // Android: Build.BOARD, such as "panther" for a Pixel 7
 ```
 

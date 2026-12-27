@@ -15,7 +15,7 @@
 
 ## 2.x prerelease
 
-이 브랜치는 Nitro v1 기반 2.x를 두 호스트용으로 빌드합니다: [`@nitro-device-info/react-native`](packages/react-native/README-ko.md), [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). `next` 태그로 설치하세요. 2.x는 iOS 16.0 이상이 필요하고 iOS를 Swift Package Manager로 빌드합니다. Android에서 React Native 0.89를 쓰려면 [임시 Gradle 설정](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md#react-native-089-on-android) 하나가 필요합니다. 2.x는 값이 없을 때 `"unknown"`이나 `-1` 대신 `undefined`를 반환합니다. 이 README의 나머지 내용은 1.x 기준입니다. 설치 방법과 Nitro·NitroUI 버전 표는 [2.x 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md)를 참고하세요.
+이 브랜치는 Nitro v1 기반 2.x를 두 호스트용으로 빌드합니다: [`@nitro-device-info/react-native`](packages/react-native/README-ko.md), [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). `next` 태그로 설치하세요. 2.x는 iOS 16.0 이상(tvOS는 `react-native-tvos`와 함께 16.0 이상)이 필요하고 iOS를 Swift Package Manager로 빌드합니다. Android에서 React Native 0.89를 쓰려면 [임시 Gradle 설정](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md#react-native-089-on-android) 하나가 필요합니다. 2.x는 값이 없을 때 `"unknown"`이나 `-1` 대신 `undefined`를 반환합니다. 이 README의 나머지 내용은 1.x 기준입니다. 설치 방법과 Nitro·NitroUI 버전 표는 [2.x 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/ko/guide/v2.md)를 참고하세요.
 
 ## 기능
 
@@ -50,6 +50,10 @@ cd ios && pod install && cd ..
 Pod는 `PrivacyInfo.xcprivacy`를 `NitroDeviceInfo_privacy.bundle`에 포함합니다. Expo prebuild / EAS Build에도 같은 번들이 포함됩니다. 개인정보 보호 전용 config plugin 옵션은 필요하지 않습니다. 선언한 `approved reason`(API 사용 목적)과 사용 제한은 [iOS privacy info manifest](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/guide/getting-started#ios-privacy-manifest)를 참고하세요.
 
 > **v1.9.0 업그레이드 안내**: iOS에서 읽을 수 없는 배터리 잔량은 기존 `0` 대신 `-1`을 반환합니다. 실제 잔량이 0%이면 계속 `0`을 반환하며, `useBatteryLevel()`과 `useBatteryLevelIsLow()`는 잔량을 읽을 수 없을 때 `null`을 반환합니다. iOS 기능 감지·privacy info manifest·Android 오디오 수정사항을 적용하려면 Pod를 다시 설치하고 네이티브 앱을 다시 빌드하세요. [릴리스 변경사항](CHANGELOG.md)을 참고하세요.
+
+### tvOS 설정
+
+`react-native` 대신 `react-native-tvos`를 사용하고 Podfile에 `platform :tvos`를 설정하세요. [tvOS 설정](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/guide/getting-started#tvos-configuration)을 참고하세요.
 
 ### Android 설정
 
@@ -435,9 +439,12 @@ MCP 패키지는 빌드 시점의 한국어·영어 문서 스냅샷을 포함�
 
 ## 플랫폼 지원
 
-- **iOS**: 15.1 이상
-- **Android**: API 24 이상(Android 7.0 Nougat)
+- **iOS**: 15.1 이상. Mac Catalyst 앱도 지원합니다.
+- **tvOS**: 15.1 이상. `react-native-tvos`가 필요합니다.
+- **Android**: API 24 이상(Android 7.0 Nougat). Android TV를 포함합니다.
 - **웹**: 안전하게 import할 수 있는 fallback 구현(아래 참고)
+
+tvOS나 Mac Catalyst에 값이 없는 API의 fallback 값과 Android TV 참고 사항은 [플랫폼 지원](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/platform-support)에서 확인하세요.
 
 React Native와 Nitro 의존성은 더 높은 최소 플랫폼 버전을 요구할 수 있습니다.
 

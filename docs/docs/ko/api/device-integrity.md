@@ -1,6 +1,6 @@
 ---
 translationOf: api/device-integrity.md
-sourceCommit: 79b859f0caffd85cc66f4b6002bde1e5269ac72c
+sourceCommit: 5ed9751af4559e06335ee54ae30f83a7cababf3a
 ---
 
 # 기기 무결성 API {#device-integrity-api}
@@ -65,6 +65,7 @@ verifyDeviceIntegrity(): Promise<boolean>
 **플랫폼 차이:**
 
 - **iOS:** `isDeviceCompromised()`의 모든 검사에 SSH 포트 검사(22, 44)를 추가합니다. 탈옥 도구가 설치한 OpenSSH를 탐지할 수 있습니다. 포트마다 최대 100ms를 기다립니다.
+- **Mac Catalyst:** `isDeviceCompromised()`와 같이 항상 `false`입니다. iOS 검사가 찾는 파일이 모든 Mac에 있기 때문입니다.
 - **Android:** API 형태를 맞추기 위해 비동기 래퍼로 제공하며 검사는 `isDeviceCompromised()`와 같습니다.
 
 **에뮬레이터 정책:** 에뮬레이터·시뮬레이터에서는 `false`를 반환합니다.

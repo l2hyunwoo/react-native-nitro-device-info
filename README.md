@@ -15,7 +15,7 @@ A high-performance device information library for React Native, built on [Nitro 
 
 ## 2.x prerelease
 
-This branch builds 2.x on Nitro v1 for two hosts: [`@nitro-device-info/react-native`](packages/react-native/README.md) and [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). Install them with the `next` tag. 2.x needs iOS 16.0+ and builds iOS with Swift Package Manager. On Android, React Native 0.89 needs [one temporary Gradle setting](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md#react-native-089-on-android). 2.x returns `undefined` instead of `"unknown"` or `-1` when there is no value. The rest of this README describes 1.x. See the [2.x guide](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md) for installation and the Nitro and NitroUI version table.
+This branch builds 2.x on Nitro v1 for two hosts: [`@nitro-device-info/react-native`](packages/react-native/README.md) and [`@nitro-device-info/nitro-ui`](packages/nitro-ui/README.md). Install them with the `next` tag. 2.x needs iOS 16.0+ (or tvOS 16.0+ with `react-native-tvos`) and builds iOS with Swift Package Manager. On Android, React Native 0.89 needs [one temporary Gradle setting](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md#react-native-089-on-android). 2.x returns `undefined` instead of `"unknown"` or `-1` when there is no value. The rest of this README describes 1.x. See the [2.x guide](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md) for installation and the Nitro and NitroUI version table.
 
 ## Features
 
@@ -50,6 +50,10 @@ cd ios && pod install && cd ..
 The pod includes `PrivacyInfo.xcprivacy` in `NitroDeviceInfo_privacy.bundle`, including for Expo prebuild / EAS builds. No privacy-specific config plugin option is needed. See [iOS Privacy Manifest](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/getting-started#ios-privacy-manifest) for the declared API reasons and usage limits.
 
 > **Upgrading to v1.9.0**: An unavailable iOS battery reading changes from `0` to `-1`; a known empty battery remains `0`. `useBatteryLevel()` and `useBatteryLevelIsLow()` return `null` when unavailable. Reinstall pods and rebuild native apps for the iOS capability, privacy-manifest, and Android audio fixes. See the [release notes](CHANGELOG.md).
+
+### tvOS Setup
+
+Use `react-native-tvos` in place of `react-native`, and set `platform :tvos` in the Podfile. See [tvOS Configuration](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/getting-started#tvos-configuration).
 
 ### Android Setup
 
@@ -454,9 +458,12 @@ For complete MCP server documentation, see [packages/mcp-server/README.md](packa
 
 ## Platform Support
 
-- **iOS**: 15.1+
-- **Android**: API 24+ (Android 7.0 Nougat)
+- **iOS**: 15.1+, also as a Mac Catalyst app
+- **tvOS**: 15.1+ with `react-native-tvos`
+- **Android**: API 24+ (Android 7.0 Nougat), including Android TV
 - **Web**: import-safe fallback (see below)
+
+Some APIs have no value on tvOS or Mac Catalyst. See [Platform Support](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/platform-support) for their fallback values and notes on Android TV.
 
 ## Web support
 

@@ -62,9 +62,11 @@ const required = (name) => {
 const events = [];
 const commands = [];
 let pendingCommand;
+// A command stays first until the app reports it done. lldb stops the app, and on a busy computer long enough
+// for the poll to time out. The answer to that poll is lost, so the next poll gets the same command.
 const flush = () => {
   if (pendingCommand && commands.length) {
-    pendingCommand.end(JSON.stringify(commands.shift()));
+    pendingCommand.end(JSON.stringify(commands[0]));
     pendingCommand = undefined;
   }
 };
@@ -78,7 +80,11 @@ const server = createServer((request, response) => {
   request.on('data', (chunk) => (body += chunk));
   request.on('end', () => {
     // A reload can end a request of the old runtime before its body is sent.
-    if (body) events.push({ at, ...JSON.parse(body) });
+    if (body) {
+      const event = JSON.parse(body);
+      events.push({ at, ...event });
+      if (event.type === 'done' && event.name === commands[0]?.id) commands.shift();
+    }
     response.end();
   });
 });

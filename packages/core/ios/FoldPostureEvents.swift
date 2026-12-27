@@ -62,7 +62,7 @@ final class FoldPostureObserver {
     firstPostureFallback = fallback
     DispatchQueue.main.asyncAfter(deadline: .now() + firstPostureTimeout, execute: fallback)
     // The window can appear later, or another scene can take over.
-    let observeActivation = observeNotifications(UIScene.didActivateNotification)
+    let observeActivation = observeNotifications([UIScene.didActivateNotification])
     stopNotifications = observeActivation { [weak self] in
       MainActor.assumeIsolated { self?.follow(onSignal) }
     }
@@ -114,7 +114,7 @@ private func addHingeHandler(
   _ handler: @escaping (FoldPosture) -> Void
 ) -> (() -> Void)? {
   // UIKit of the iOS 27.2 SDK. An app built with an older Xcode still compiles.
-  #if canImport(UIKit, _version: 9127.1.13)
+  #if os(iOS) && canImport(UIKit, _version: 9127.1.13)
     guard #available(iOS 27.1, *) else { return nil }
     let interaction = UIHingeInteraction { _, update in
       // No hinge means that the interaction left the window.

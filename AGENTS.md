@@ -51,7 +51,7 @@ Monorepo for `react-native-nitro-device-info` (version in the library package.js
 | `packages/mcp-server/` | MCP server for AI tools (see `packages/mcp-server/AGENTS.md`) |
 | `example/showcase/` | Demo app displaying all properties (see `example/showcase/AGENTS.md`) |
 | `example/benchmark/` | Performance benchmark app (see `example/benchmark/AGENTS.md`) |
-| `example-shared/` | Checks shared by the React Native (`example/showcase/src/smoke/`) and NitroUI (`example-nitro-ui/src/`) smoke and listeners apps; type imports only |
+| `example-shared/` | Checks shared by the React Native (`example/showcase/src/smoke/`) and NitroUI (`example-nitro-ui/src/`) smoke and listeners apps; packages are type imports only |
 | `docs/` | VitePress documentation site (see `docs/AGENTS.md`) |
 | `.github/` | CI/CD workflows (see `.github/AGENTS.md`) |
 
@@ -165,7 +165,7 @@ yarn clean            # Clean build artifacts
 
 1. **Nitro Codegen**: After any `.nitro.ts` change, run `yarn nitrogen` or build fails
 2. **Documentation is Mandatory**: Features must update the relevant docs/docs/api/ pages, README.md, README-ko.md, and showcase app
-3. **Platform Support**: iOS 15.1+, Android API 24+
+3. **Platform Support**: iOS 16.0+, tvOS 16.0+ (React Native host only, with `react-native-tvos`), Android API 24+. `packages/core/platform-support.json` lists the Apple platforms of every member; run `yarn docs:platforms --write` after changing it
 4. **Commit Conventions**: Conventional commits with empty body (enforced by commitlint)
 
 <!-- MANUAL: Any manually added notes below this line are preserved on regeneration -->

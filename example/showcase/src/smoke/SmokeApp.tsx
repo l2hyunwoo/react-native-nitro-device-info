@@ -15,9 +15,12 @@ import {
   type HookResult,
 } from '../../../../example-shared/smoke';
 
+const { isMacCatalyst } = Platform as { isMacCatalyst?: boolean };
+
 const smoke = createSmoke({
   host: 'rn',
   os: Platform.OS,
+  applePlatform: isMacCatalyst ? 'catalyst' : Platform.isTV ? 'tvos' : 'ios',
   device: DeviceInfo.DeviceInfoModule,
   log: (line) => console.log(line),
 });

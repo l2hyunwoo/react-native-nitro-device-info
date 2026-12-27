@@ -139,6 +139,7 @@ for (const [directory, file] of [
   ['mcp-server', 'dist/index.js'],
   ['mcp-server', 'dist/tools/get-api.js'],
   ['mcp-server', 'data/DeviceInfo.nitro.ts'],
+  ['mcp-server', 'data/platform-support.json'],
 ]) {
   test(`rejects ${directory} without ${file}`, () => {
     const filename = changedArchive(directory, (packageRoot) =>
