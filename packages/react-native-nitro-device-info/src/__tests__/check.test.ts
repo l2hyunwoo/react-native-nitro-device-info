@@ -129,7 +129,7 @@ describe('check CLI', () => {
     ]);
   });
 
-  it('forgets a name that is assigned again', () => {
+  it('stops following a name that is assigned again, and says so', () => {
     const { status, found, errors } = check({
       'a.ts': [
         "import { getAppSetId } from 'react-native-device-info';",
@@ -141,7 +141,7 @@ describe('check CLI', () => {
     });
     expect(status).toBe(0);
     expect(errors).toEqual([]);
-    expect(found).toEqual([]);
+    expect(found).toEqual(['a.ts:4 calls-not-visible']);
   });
 
   it('keeps the value that a name has before it is assigned again', () => {
@@ -160,6 +160,7 @@ describe('check CLI', () => {
       'a.ts:3 changed-value/getAppSetId',
       'a.ts:4 changed-value/getInstanceId',
       'a.ts:7 changed-value/getAppSetId',
+      'a.ts:5 calls-not-visible',
     ]);
   });
 
@@ -177,6 +178,7 @@ describe('check CLI', () => {
       'early.js:4 changed-value/getInstanceId',
       'setup.js:2 changed-value/getAppSetId',
       'early.js:3 calls-not-visible',
+      'later.js:3 calls-not-visible',
       'setup.js:3 calls-not-visible',
     ]);
   });

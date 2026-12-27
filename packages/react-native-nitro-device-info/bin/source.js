@@ -172,7 +172,8 @@ const keyName = ({ computed, property, key = property }) =>
 /**
  * Follows names through the scopes of a file. `wholeNames` are exports that stand for
  * the module. The value of a name is unknown after it is assigned again,
- * and in other functions, which can run later.
+ * and in other functions, which can run later. The target of that assignment still has
+ * the old value, so a rule can report that the check stops following the name there.
  *
  * - `valueOf(node, ancestors)`: the exported name that an expression refers to, `ALL` for
  *   the module itself, or null.
@@ -196,6 +197,8 @@ function createResolver(ast, modules, wholeNames = ['default']) {
     const binding = bindingOf(node, ancestors);
     if (!binding) return null;
     const { set, change } = binding;
+    if (node === set?.target) return null;
+    if (node === change?.target) return binding;
     const home = ancestors.findLast(isFunction);
     if (set && set.home === home && node.start < set.start) return null;
     const isKnown =
@@ -328,7 +331,8 @@ function createResolver(ast, modules, wholeNames = ['default']) {
   for (const { start, target, right, ancestors } of writes) {
     const binding = bindingOf(target, ancestors);
     if (!binding) continue;
-    const write = { start, right, home: ancestors.findLast(isFunction) };
+    const home = ancestors.findLast(isFunction);
+    const write = { start, target, right, home };
     if (binding.isUnset) {
       const from = { node: right, ancestors };
       Object.assign(binding, { from, definition: from, isUnset: false });
@@ -387,9 +391,6 @@ function isPassedOn(node, ancestors) {
   const parent = ancestors[index];
   if (isMember(parent) && parent.object === child) {
     return isUnknownKey(parent.computed, parent.property);
-  }
-  if (parent.type === 'AssignmentExpression' && parent.left === child) {
-    return false;
   }
   if (parent.type === 'VariableDeclarator') {
     return (
