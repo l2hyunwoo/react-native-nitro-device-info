@@ -7,11 +7,13 @@
  * Rewrites `react-native-device-info` module specifiers to
  * `react-native-nitro-device-info/compat` across the target path. `--expo` also
  * rewrites `expo-device` and `expo-application`. Call sites are left untouched.
- * Uses only Node.js built-ins, so it runs from the published package.
+ * `check [path] [--json]` lists the calls whose value changes. It only reads files.
+ * Uses only Node.js built-ins and the app's own parser, so it runs from the published package.
  */
 
 const path = require('path');
 const fs = require('fs');
+const { check } = require('./check');
 
 const TARGETS = {
   'react-native-device-info': 'react-native-nitro-device-info/compat',
@@ -30,8 +32,12 @@ function printUsage() {
   console.log(
     [
       'Usage: npx react-native-nitro-device-info migrate [path] [--expo] [--dry] [--extensions=js,jsx,ts,tsx]',
+      '       npx react-native-nitro-device-info check [path] [--json]',
       '',
-      'Rewrites `react-native-device-info` imports to',
+      '`check` lists the calls whose value changes after the move. It only reads files.',
+      'Exit codes: 0 no errors, 1 errors found, 2 the check did not finish.',
+      '',
+      '`migrate` rewrites `react-native-device-info` imports to',
       '`react-native-nitro-device-info/compat`. Call sites are not modified.',
       '',
       'Arguments:',
@@ -52,7 +58,7 @@ function sourceFiles(entry, extensions) {
   if (!fs.statSync(entry).isDirectory()) {
     return extensions.has(path.extname(entry)) ? [entry] : [];
   }
-  return fs.readdirSync(entry, { withFileTypes: true }).flatMap(child => {
+  return fs.readdirSync(entry, { withFileTypes: true }).flatMap((child) => {
     const file = path.join(entry, child.name);
     if (child.isDirectory()) {
       return IGNORED_DIRS.has(child.name) ? [] : sourceFiles(file, extensions);
@@ -65,6 +71,11 @@ function sourceFiles(entry, extensions) {
 
 function main() {
   const argv = process.argv.slice(2);
+
+  if (argv[0] === 'check' && !argv.includes('-h') && !argv.includes('--help')) {
+    process.exitCode = check(argv.slice(1));
+    return;
+  }
 
   // Drop the leading `migrate` subcommand if present.
   const args = argv[0] === 'migrate' ? argv.slice(1) : argv;
@@ -79,14 +90,14 @@ function main() {
     ? { ...TARGETS, ...EXPO_TARGETS }
     : TARGETS;
   const sources = Object.keys(targets);
-  const extensionsArg = args.find(arg => arg.startsWith('--extensions='));
+  const extensionsArg = args.find((arg) => arg.startsWith('--extensions='));
   const extensions = new Set(
     (extensionsArg ? extensionsArg.split('=')[1] : 'js,jsx,ts,tsx')
       .split(',')
-      .map(ext => '.' + ext.replace(/^\./, ''))
+      .map((ext) => '.' + ext.replace(/^\./, ''))
   );
 
-  const positional = args.filter(arg => !arg.startsWith('-'));
+  const positional = args.filter((arg) => !arg.startsWith('-'));
   const target = path.resolve(positional[0] || process.cwd());
 
   if (!fs.existsSync(target)) {
@@ -143,14 +154,16 @@ function main() {
     `  1. Remove the old dependencies you no longer use:  npm uninstall ${sources.join(' ')}`
   );
   console.log(
-    '  2. Review documented caveats (stubs and async-only sync variants) in the'
+    '  2. Handle the calls below. Their values change: getUniqueId on iOS,'
   );
   console.log(
-    '     migration guide before shipping: getInstanceId / getInstanceIdSync,'
+    '     getInstanceId, getAppSetId, getUserAgentSync, getInstallReferrerSync.'
   );
-  console.log(
-    '     getAppSetId, getUserAgentSync, getInstallReferrerSync.'
-  );
+  console.log('');
+  // Findings are for the next step, so they do not make the migration itself fail.
+  if (check([target]) === 2) {
+    console.log('Run `npx react-native-nitro-device-info check` to list them.');
+  }
 
   if (errors) {
     process.exitCode = 1;
