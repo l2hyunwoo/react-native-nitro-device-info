@@ -44,7 +44,7 @@ Android 루팅 또는 iOS 탈옥 기기를 탐지하는 **로컬 전용** 무결
 isDeviceCompromised(): boolean
 ```
 
-**반환값:** 루팅·탈옥 등 보안 침해 징후를 탐지하면 `true`, 그 외 `false`
+**반환값:** 루팅·탈옥 징후를 찾으면 `true`, 그 외 `false`. 루팅이나 탈옥을 하지 않은 기기도 `true`가 될 수 있습니다.
 
 **에뮬레이터 정책:** 개발 편의를 위해 에뮬레이터·시뮬레이터에서는 `false`를 반환합니다.
 
@@ -60,7 +60,7 @@ isDeviceCompromised(): boolean
 verifyDeviceIntegrity(): Promise<boolean>
 ```
 
-**반환값:** 루팅·탈옥을 탐지하면 `true`로 resolve되는 Promise
+**반환값:** 루팅·탈옥 징후를 찾으면 `true`로 resolve되는 Promise
 
 **플랫폼 차이:**
 
@@ -119,17 +119,21 @@ function SecurityCheck() {
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 async function performTransaction(amount: number) {
-  // Use async API for enhanced verification
-  const isCompromised = await DeviceInfoModule.verifyDeviceIntegrity();
+  const integritySignal = await DeviceInfoModule.verifyDeviceIntegrity();
 
-  if (isCompromised) {
-    throw new Error('Transaction blocked: Device integrity check failed');
+  // Your server weighs this signal together with others
+  const { needsVerification } = await requestRiskCheck({ amount, integritySignal });
+
+  if (needsVerification) {
+    await requestExtraAuthentication();
   }
 
-  // Proceed with transaction
+  // Your server confirms the extra authentication before it pays
   return processPayment(amount);
 }
 ```
+
+`requestRiskCheck()`, `requestExtraAuthentication()`, `processPayment()`는 앱에서 직접 만드는 함수입니다. `true`는 여러 신호 중 하나일 뿐 증거가 아닙니다. 루팅이나 탈옥을 하지 않은 기기도 `true`가 될 수 있으므로, 이 결과 하나만으로 거래를 거부하지 마세요.
 
 ### 조건에 따른 기능 접근 {#conditional-feature-access}
 
