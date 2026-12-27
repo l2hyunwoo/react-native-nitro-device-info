@@ -163,6 +163,24 @@ describe('check CLI', () => {
     ]);
   });
 
+  it('knows when a name gets its value', () => {
+    const load = "require('react-native-device-info')";
+    const { found, errors } = check({
+      'again.js': `var info = ${load};\ninfo.getAppSetId();\nvar info = other;\ninfo.getInstanceId();`,
+      'early.js': `let info;\ninfo?.getAppSetId();\ninfo = ${load};\ninfo.getInstanceId();`,
+      'later.js': `let info = ${load};\nfunction read() { return info.getAppSetId(); }\ninfo = other;`,
+      'setup.js': `let info;\nit('a', () => info.getAppSetId());\nbefore(() => { info = ${load}; });`,
+    });
+    expect(errors).toEqual([]);
+    expect(found).toEqual([
+      'again.js:2 changed-value/getAppSetId',
+      'early.js:4 changed-value/getInstanceId',
+      'setup.js:2 changed-value/getAppSetId',
+      'early.js:3 calls-not-visible',
+      'setup.js:3 calls-not-visible',
+    ]);
+  });
+
   it('only reads files', () => {
     const source =
       "import { getAppSetId } from 'react-native-device-info';\ngetAppSetId();\n";
