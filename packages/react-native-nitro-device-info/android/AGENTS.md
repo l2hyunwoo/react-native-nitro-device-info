@@ -15,6 +15,7 @@ Android native implementation of the DeviceInfo module in Kotlin. Extends `Hybri
 | `src/main/java/com/margelo/nitro/nitrodeviceinfo/YearClass.kt` | `deviceYearClass`. `yearClass()` takes its inputs as parameters; `src/test` covers its limits |
 | `src/main/java/com/margelo/nitro/nitrodeviceinfo/DeviceEvents.kt` | Shares one system observer between listeners; removes it with the last listener and on reload |
 | `src/main/java/com/margelo/nitro/nitrodeviceinfo/NitroDeviceInfoPackage.kt` | React Native package registration |
+| `src/main/AndroidManifest.xml` | Declares in `<queries>` every package that the Kotlin code looks up. `src/__tests__/package-visibility.test.ts` compares the two |
 | `build.gradle` | Android library build configuration |
 | `CMakeLists.txt` | C++ build configuration for JSI/Nitro integration |
 
