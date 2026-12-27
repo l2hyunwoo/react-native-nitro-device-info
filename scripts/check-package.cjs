@@ -266,6 +266,7 @@ function checkPackage(filename) {
         'android/CMakeLists.txt',
         'android/src/main/cpp/cpp-adapter.cpp',
         'app.plugin.js',
+        'skills/nitro-device-info/SKILL.md',
       ])
         requireFile(file);
       requireTree('android', (file) => !file.endsWith('.md'));
