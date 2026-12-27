@@ -1304,14 +1304,14 @@ export interface DeviceInfo
   getHasGms(): boolean;
 
   /**
-   * Check if Huawei Mobile Services (HMS) is available
+   * Check if the HMS Core (Huawei Mobile Services) package is installed
    *
-   * Detects if Huawei Mobile Services is installed.
+   * This method does not check whether the services can be used.
    *
-   * @returns true if HMS available
+   * @returns true if the HMS Core package is installed
    * @example
-   * Huawei devices → true
-   * Other Android/iOS → false
+   * HMS Core is installed → true
+   * Otherwise, and on iOS → false
    *
    * @platform android (Huawei devices)
    */
@@ -1753,13 +1753,12 @@ export interface DeviceInfo
    * - All detection methods can be bypassed (Magisk + Shamiko, RootHide, etc.)
    * - "Not detected" does NOT mean the device is secure
    *
-   * @returns `true` if device is rooted/jailbroken, `false` otherwise
+   * @returns `true` if a check finds a sign of rooting or jailbreaking, `false` otherwise.
+   * A device that is not rooted or jailbroken can also return `true`.
    * @example
    * ```typescript
-   * if (DeviceInfoModule.isDeviceCompromised()) {
-   *   // Restrict security-sensitive features
-   *   console.warn('Rooted/Jailbroken device detected');
-   * }
+   * // One signal among others. Do not reject a user because of it alone.
+   * const integritySignal = DeviceInfoModule.isDeviceCompromised();
    * ```
    *
    * @platform iOS, Android
@@ -1777,13 +1776,12 @@ export interface DeviceInfo
    *
    * **Android:** Same as `isDeviceCompromised()` (async wrapper only).
    *
-   * @returns Promise resolving to `true` if device is rooted/jailbroken
+   * @returns Promise resolving to `true` if a check finds a sign of rooting or jailbreaking.
+   * A device that is not rooted or jailbroken can also return `true`.
    * @example
    * ```typescript
-   * const isCompromised = await DeviceInfoModule.verifyDeviceIntegrity();
-   * if (isCompromised) {
-   *   // Block financial transactions, etc.
-   * }
+   * // Send it to your server as one signal, or ask for extra authentication.
+   * const integritySignal = await DeviceInfoModule.verifyDeviceIntegrity();
    * ```
    *
    * @platform iOS, Android

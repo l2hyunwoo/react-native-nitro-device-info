@@ -1,2 +1,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- From Android 11, an app can find only the packages that it declares. Keep in sync with the packages in the Kotlin code. -->
+  <queries>
+    <package android:name="com.topjohnwu.magisk" />
+    <package android:name="io.github.vvb2060.magisk" />
+    <package android:name="com.kingroot.kinguser" />
+    <package android:name="com.kingo.root" />
+    <package android:name="com.noshufou.android.su" />
+    <package android:name="eu.chainfire.supersu" />
+    <package android:name="com.koushikdutta.superuser" />
+    <package android:name="com.thirdparty.superuser" />
+    <package android:name="com.yellowes.su" />
+    <package android:name="me.weishu.kernelsu" />
+    <package android:name="com.topjohnwu.magisk.ksu" />
+    <package android:name="me.bmax.apatch" />
+    <package android:name="com.huawei.hwid" />
+  </queries>
 </manifest>
