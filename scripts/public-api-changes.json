@@ -187,6 +187,9 @@
   ". > DeviceInfo > interface > members > isTabletMode": {
     "base": "readonly property: boolean"
   },
+  ". > DeviceInfo > interface > members > isiOSAppOnMac": {
+    "head": "readonly property: boolean"
+  },
   ". > DeviceInfo > interface > members > lastUpdateTimeSync": {
     "base": "readonly property: number",
     "head": "readonly property: number | undefined"
@@ -454,6 +457,9 @@
   },
   "web (browser condition / .web.ts) > DeviceInfo > interface > members > isTabletMode": {
     "base": "readonly property: boolean"
+  },
+  "web (browser condition / .web.ts) > DeviceInfo > interface > members > isiOSAppOnMac": {
+    "head": "readonly property: boolean"
   },
   "web (browser condition / .web.ts) > DeviceInfo > interface > members > lastUpdateTimeSync": {
     "base": "readonly property: number",

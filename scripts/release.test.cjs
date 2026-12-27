@@ -335,6 +335,21 @@ test('failure after registry success recovers the missing tag without republishi
   );
 });
 
+test('the docs version is reported once npm and the tag are ready, even if a later package fails', async (t) => {
+  const f = fixture(t);
+  await prepare(f.root, f.output, f);
+  const file = path.join(f.root, 'github-output');
+  fs.writeFileSync(file, '');
+  const options = { ...f, env: { ...env, GITHUB_OUTPUT: file } };
+  f.failTag(true);
+  await assert.rejects(publish(f.root, f.output, options), /tag failure/);
+  assert.equal(fs.readFileSync(file, 'utf8'), '');
+  f.failTag(false);
+  f.failPublish(entries[1][1]);
+  await assert.rejects(publish(f.root, f.output, options), /npm failure/);
+  assert.equal(fs.readFileSync(file, 'utf8'), 'docs_version=1.0.0\n');
+});
+
 test('polls until the published version is visible before creating release metadata', async (t) => {
   const f = fixture(t);
   await prepare(f.root, f.output, f);
