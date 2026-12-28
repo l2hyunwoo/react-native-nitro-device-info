@@ -57,7 +57,7 @@ import { getModel, useBatteryLevel } from '@nitro-device-info/react-native/compa
 ```
 
 The codemod does not change `jest.mock('react-native-device-info')` or dynamic `import()` calls, and it does not open `node_modules`, `lib`, `build`, or `dist`. Change these by hand before you remove the old package. Prefer to do it by hand? A project-wide find-and-replace of the import string
-`'react-native-device-info'` → `'@nitro-device-info/react-native/compat'` also changes them. Search for both quote styles.
+`'react-native-device-info'` → `'@nitro-device-info/react-native/compat'` also changes them. Search for both quote styles, but only in source files: do not change `package.json` or the lockfile.
 
 ### 3. Remove the old dependency
 
