@@ -1,6 +1,7 @@
 import { type ConfigPlugin, createRunOncePlugin, withPlugins } from '@expo/config-plugins';
 
 import type { DeviceInfoPluginProps } from './types';
+import { withJailbreakUrlSchemes } from './withJailbreakUrlSchemes';
 import { withSerialNumber } from './withSerialNumber';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -11,6 +12,9 @@ const withDeviceInfo: ConfigPlugin<DeviceInfoPluginProps> = (config, props = {})
 
   if (props.enableSerialNumber) {
     plugins.push(withSerialNumber);
+  }
+  if (props.enableJailbreakUrlSchemes) {
+    plugins.push(withJailbreakUrlSchemes);
   }
 
   return withPlugins(config, plugins);
