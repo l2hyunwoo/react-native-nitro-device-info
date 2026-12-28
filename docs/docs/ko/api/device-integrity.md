@@ -89,11 +89,46 @@ verifyDeviceIntegrity(): Promise<boolean>
 | 방식 | 설명 |
 | --- | --- |
 | 탈옥 앱 | Cydia, Sileo, Zebra, Installer 5 |
-| URL 스킴 | `cydia://`, `sileo://`, `zbra://`, `filza://` |
+| URL 스킴 | `cydia://`, `sileo://`, `zbra://`, `filza://`, `activator://`. 앱에서 [선언](#declare-the-url-schemes)해야 합니다 |
 | 시스템 파일 쓰기 | `/private/jailbreak.txt` 쓰기 검사 |
 | DYLD 주입 | MobileSubstrate, libhooker, TweakInject |
 | 심볼릭 링크 | `/Applications`, `/Library/Ringtones` |
 | SSH 포트 | 포트 22(OpenSSH), 포트 44(checkra1n) |
+
+#### URL 스킴 선언 {#declare-the-url-schemes}
+
+URL 스킴 검사는 앱이 스킴을 선언했을 때만 동작합니다. **선언하지 않으면 이런 앱이 설치된 기기에서도 이 검사 결과는 항상 "없음"입니다.** 나머지 iOS 검사는 선언이 필요 없으며 그대로 실행됩니다.
+
+앱의 `Info.plist`에 다음 다섯 항목을 추가하세요. 키가 이미 있으면 그 배열에 추가합니다.
+
+```xml
+<key>LSApplicationQueriesSchemes</key>
+<array>
+  <string>cydia</string>
+  <string>sileo</string>
+  <string>zbra</string>
+  <string>filza</string>
+  <string>activator</string>
+</array>
+```
+
+prebuild를 쓰는 Expo 앱은 `app.json`에 전체 목록을 적습니다. 앱이 이미 선언한 스킴도 함께 적으세요. 그런 다음 prebuild를 실행하고 앱을 다시 빌드합니다.
+
+```json
+{
+  "expo": {
+    "ios": {
+      "infoPlist": {
+        "LSApplicationQueriesSchemes": ["cydia", "sileo", "zbra", "filza", "activator"]
+      }
+    }
+  }
+}
+```
+
+- iOS는 선언하지 않은 스킴에 항상 `false`를 반환합니다. Apple 문서의 [`canOpenURL(_:)`](https://developer.apple.com/documentation/uikit/uiapplication/canopenurl%28_:%29)을 참고하세요.
+- 선언할 수 있는 개수에는 제한이 있습니다. Apple의 제한은 iOS 27 이상 SDK로 빌드한 앱은 25개, iOS 15~26 SDK로 빌드한 앱은 50개입니다. 앱이 이미 선언한 스킴도 함께 세세요.
+- 다른 앱도 같은 스킴을 등록할 수 있습니다. 스킴을 찾았다는 것은 징후일 뿐 증거가 아니므로 이 검사 하나로 판정하지 마세요. API는 모든 검사의 결과를 하나로 반환하며 어떤 검사에서 찾았는지는 알려 주지 않으므로, 그 결과만으로 사용자를 차단하지 마세요.
 
 ## 사용 예제 {#usage-examples}
 
