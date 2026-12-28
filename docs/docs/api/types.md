@@ -1,6 +1,6 @@
 # Type Definitions
 
-Complete TypeScript type definitions for `@nitro-device-info/react-native`.
+The TypeScript types that `@nitro-device-info/react-native` exports, and what each value means.
 
 ## Importing Types
 
@@ -26,7 +26,7 @@ import type {
 
 ### PowerState
 
-Complete power and battery state information.
+The battery level, the charging status, and low power mode. [`getPowerState()`](/api/system#getpowerstate-powerstate) returns it, and `addPowerStateListener()` passes it to your callback.
 
 ```typescript
 interface PowerState {
@@ -48,27 +48,13 @@ interface PowerState {
 }
 ```
 
-**Usage**:
-
-```typescript
-const powerState: PowerState = DeviceInfoModule.getPowerState();
-
-console.log(powerState.batteryLevel === undefined
-  ? 'Battery: unavailable'
-  : `Battery: ${(powerState.batteryLevel * 100).toFixed(0)}%`);
-console.log(`Status: ${powerState.batteryState}`);
-console.log(`Low Power Mode: ${powerState.lowPowerMode ? 'Yes' : 'No'}`);
-```
-
-**Fields**:
-
-- **batteryLevel**: Number from 0.0 (0%) to 1.0 (100%), or `undefined` when unavailable
-- **batteryState**: Current charging state (see BatteryState below)
-- **lowPowerMode**: Whether iOS Low Power Mode or Android Battery Saver is on
+- **batteryLevel**: From `0` (empty) to `1` (full), or `undefined` when it cannot be read. Check for `undefined` before you show a percentage.
+- **batteryState**: See [BatteryState](#batterystate).
+- **lowPowerMode**: `true` while iOS Low Power Mode or Android Battery Saver is on.
 
 ### HeadphonesState
 
-Connected headphones, passed to `addHeadphonesListener()`.
+Which kinds of headphones are connected. [`addHeadphonesListener()`](/api/events#addheadphoneslistenerlistener-state-headphonesstate--void---void) passes it to your listener.
 
 ```typescript
 interface HeadphonesState {
@@ -82,7 +68,7 @@ interface HeadphonesState {
 
 ### ThermalState
 
-How hot the device is. See [`getThermalState()`](./system.md#getthermalstate-thermalstate) for each value.
+How hot the device is. [`getThermalState()`](./system.md#getthermalstate-thermalstate) explains each value and what to do.
 
 ```typescript
 type ThermalState = 'nominal' | 'fair' | 'serious' | 'critical' | 'unknown';
@@ -90,7 +76,7 @@ type ThermalState = 'nominal' | 'fair' | 'serious' | 'critical' | 'unknown';
 
 ### MemoryPressureLevel
 
-How urgently the system asks the app to free memory, passed to [`addMemoryPressureListener()`](./events.md#addmemorypressurelistenerlistener-level-memorypressurelevel--void---void).
+How urgently the system asks the app to free memory. [`addMemoryPressureListener()`](./events.md#addmemorypressurelistenerlistener-level-memorypressurelevel--void---void) passes it to your listener.
 
 ```typescript
 type MemoryPressureLevel = 'moderate' | 'critical';
@@ -98,7 +84,7 @@ type MemoryPressureLevel = 'moderate' | 'critical';
 
 ### FoldPosture
 
-How far a foldable device is open. See [`getFoldPosture()`](./device.md#getfoldposture-promisefoldposture) for each value.
+How far a foldable device is open. [`getFoldPosture()`](./device.md#getfoldposture-promisefoldposture) explains each value.
 
 ```typescript
 type FoldPosture = 'closed' | 'halfOpen' | 'open' | 'unknown';
@@ -106,7 +92,7 @@ type FoldPosture = 'closed' | 'halfOpen' | 'open' | 'unknown';
 
 ### ChargingState
 
-What the battery does and where the power comes from. See [`getChargingState()`](./system.md#getchargingstate-chargingstate) for each value.
+What the battery does and where the power comes from. [`getChargingState()`](./system.md#getchargingstate-chargingstate) explains each value.
 
 ```typescript
 type ChargingStatus = 'charging' | 'notCharging' | 'full' | 'discharging' | 'unknown';
@@ -121,43 +107,24 @@ interface ChargingState {
 
 ### BatteryState
 
-Battery charging status.
+The charging status in [PowerState](#powerstate).
 
 ```typescript
 type BatteryState = 'unknown' | 'unplugged' | 'charging' | 'full';
 ```
 
-**Values**:
+| Value | Meaning |
+| --- | --- |
+| `unknown` | The status cannot be read, for example on the iOS Simulator |
+| `unplugged` | The device runs on its battery. On Android, also when it is connected but does not charge |
+| `charging` | The battery is charging |
+| `full` | The battery is full |
 
-- **unknown**: Battery state cannot be determined
-- **unplugged**: Battery is discharging (not plugged in)
-- **charging**: Battery is currently charging
-- **full**: Battery is fully charged (may still be plugged in)
-
-**Usage**:
-
-```typescript
-const powerState = DeviceInfoModule.getPowerState();
-
-switch (powerState.batteryState) {
-  case 'charging':
-    console.log('Device is charging');
-    break;
-  case 'full':
-    console.log('Battery is full');
-    break;
-  case 'unplugged':
-    console.log('Device is running on battery');
-    break;
-  case 'unknown':
-    console.log('Battery state unknown');
-    break;
-}
-```
+To tell a device that is connected but does not charge from one that runs on its battery, use [`getChargingState()`](./system.md#getchargingstate-chargingstate).
 
 ### InstallEnvironment
 
-How the running app was installed. See [`getInstallEnvironment()`](./application.md#getinstallenvironment-promiseinstallenvironment) for each value.
+How the running app was installed. [`getInstallEnvironment()`](./application.md#getinstallenvironment-promiseinstallenvironment) explains each value.
 
 ```typescript
 type InstallEnvironment =
@@ -173,50 +140,15 @@ type InstallEnvironment =
 
 ### NavigationMode
 
-Android navigation mode types.
+How the user goes back and home on Android. [`navigationMode`](./platform-specific.md#navigationmode-navigationmode) explains each value and has an example.
 
 ```typescript
 type NavigationMode = 'gesture' | 'buttons' | 'twobuttons' | 'unknown';
 ```
 
-**Values**:
-
-- **gesture**: Full gesture navigation (swipe-based)
-- **buttons**: Traditional 3-button navigation (Back, Home, Recent)
-- **twobuttons**: 2-button navigation (Back, Home with swipe up)
-- **unknown**: Cannot determine (always returns this on iOS)
-
-**Usage**:
-
-```typescript
-const navMode = DeviceInfoModule.navigationMode;
-
-switch (navMode) {
-  case 'gesture':
-    console.log('Device uses gesture navigation');
-    // Add extra bottom padding for gesture conflicts
-    break;
-  case 'buttons':
-    console.log('Device uses 3-button navigation');
-    break;
-  case 'twobuttons':
-    console.log('Device uses 2-button navigation');
-    break;
-  case 'unknown':
-    console.log('Navigation mode unknown (iOS)');
-    break;
-}
-```
-
-**Platform Behavior**:
-
-- **Android API 29+**: Returns actual navigation mode
-- **Android API < 29**: Returns `"buttons"` (gesture nav didn't exist)
-- **iOS**: Always returns `"unknown"`
-
 ### DeviceType
 
-Device category classification.
+What kind of device the app runs on. [`deviceType`](./device.md#devicetype-devicetype) returns it.
 
 ```typescript
 type DeviceType =
@@ -228,38 +160,17 @@ type DeviceType =
   | 'unknown'; // Unknown device type
 ```
 
-**Values**:
+How it is decided:
 
-- **Handset**: Standard smartphone
-- **Tablet**: Tablet device (iPad, Android tablets)
-- **Tv**: Smart TV or set-top box
-- **Desktop**: Desktop or laptop computer
-- **GamingConsole**: Gaming console
-- **unknown**: Device type cannot be determined
+- **iOS**: The device kind that iOS reports. An iPhone or iPad app on a Mac is `"Handset"` or `"Tablet"`, so use [`isiOSAppOnMac`](/api/device#isiosapponmac-boolean) to detect the Mac.
+- **Android**: `"Tv"` on a TV. Otherwise `"Tablet"` when the smallest screen width is 600 dp or more, and `"Handset"` when it is less.
+- **Web**: Always `"unknown"`.
 
-**Usage**:
-
-```typescript
-const deviceType: DeviceType = DeviceInfoModule.deviceType;
-
-if (deviceType === 'Tablet') {
-  // Apply tablet-specific layout
-  console.log('Tablet detected, using tablet layout');
-} else if (deviceType === 'Handset') {
-  // Apply phone-specific layout
-  console.log('Phone detected, using mobile layout');
-}
-```
-
-**Platform Behavior**:
-
-- **iOS**: Accurately detects iPhone, iPad, Apple TV
-- **iOS app on a Mac**: `"Tablet"`, or `"Handset"` for an app that supports only iPhone. Use [`isiOSAppOnMac`](/api/device#isiosapponmac-boolean) to detect the Mac
-- **Android**: Uses screen size heuristics (>= 600dp smallest width = Tablet)
+No platform returns `"GamingConsole"` now.
 
 ## DeviceInfo Interface
 
-Import the published interface rather than copying its declaration into your app:
+`DeviceInfo` describes all properties and methods of `DeviceInfoModule`. Use it to type a parameter or a mock. Import it from the package instead of copying the declaration into your app:
 
 ```typescript
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
@@ -270,9 +181,9 @@ const model: string = deviceInfo.model;
 const hasGms: boolean = deviceInfo.getHasGms();
 ```
 
-`DeviceInfo` is a type, not a runtime singleton. Use `DeviceInfoModule` to read values.
+`DeviceInfo` is only a type. Read values from `DeviceInfoModule`.
 
-The complete signature source is [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts). Check your installed release's declarations when it differs from the current website. See [DeviceInfo Module](/api/device-info) for return values and platform behavior.
+All signatures are in [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/packages/core/src/DeviceInfo.nitro.ts). If you installed an older release, check the type declarations in your `node_modules`. [DeviceInfo Module](/api/device-info) lists the pages that explain the return values.
 
 ## Usage Examples
 
@@ -327,19 +238,13 @@ function getLayoutMode(): 'mobile' | 'tablet' | 'desktop' {
 }
 ```
 
-### Custom Type Aliases
-
-You can create your own type aliases for convenience:
+### Return your own type {#custom-type-aliases}
 
 ```typescript
-import type { DeviceInfo } from '@nitro-device-info/react-native';
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
-// Alias for device info
-type DI = DeviceInfo;
-
-// Custom types for your app
 type DeviceCapabilities = {
-  hasNotch: boolean;
+  hasNotch: boolean | undefined;
   hasDynamicIsland: boolean;
   isTablet: boolean;
   isEmulator: boolean;
@@ -357,7 +262,7 @@ function getDeviceCapabilities(): DeviceCapabilities {
 
 ## TypeScript Configuration
 
-Ensure your `tsconfig.json` is configured correctly:
+Set `moduleResolution` to `bundler` in your `tsconfig.json`:
 
 ```json
 {
@@ -370,21 +275,18 @@ Ensure your `tsconfig.json` is configured correctly:
 }
 ```
 
-`/compat` and `/compat/expo` need `bundler`, `node16`, or `nodenext`. With `"moduleResolution": "node"`, TypeScript cannot find them.
+With the other settings, an import can fail:
 
-## Type Safety Benefits
+| `moduleResolution` | Result |
+| --- | --- |
+| `bundler`, `node16`, `nodenext` | All imports work |
+| `node` (`node10`) | Imports from `/compat` and `/compat/expo` fail with `TS2307`. TypeScript 6 also stops with `TS5107`, because the setting is deprecated |
 
-### IntelliSense Support
-
-Full autocomplete for all methods and properties:
-
-```typescript
-// TypeScript knows all available methods
-const model: string = DeviceInfoModule.model;
-const charging: boolean = DeviceInfoModule.getIsBatteryCharging();
-```
+## What TypeScript finds for you {#type-safety-benefits}
 
 ### Compile-Time Error Checking
+
+TypeScript reports a wrong name, a missing argument, and an argument of the wrong type:
 
 ```typescript
 // Intentional type errors: do not copy these into working code.
@@ -399,6 +301,8 @@ const invalidThreshold = DeviceInfoModule.isLowBatteryLevel('0.2');
 ```
 
 ### Type Guards
+
+In a function with a return type, TypeScript also reports a `case` that you forgot:
 
 ```typescript
 function checkBatteryState(state: BatteryState): string {
@@ -419,6 +323,6 @@ function checkBatteryState(state: BatteryState): string {
 
 ## Next Steps
 
-- View the [Complete API Reference](/api/device-info) for all available methods
-- Check out [Usage Examples](/examples/basic-usage)
-- Read the [Migration Guide](/api/migration) for upgrading from other libraries
+- [DeviceInfo Module](/api/device-info): find the page for an API
+- [Usage Examples](/examples/basic-usage): copy a working component
+- [Migration Guide](/api/migration): replace another library
