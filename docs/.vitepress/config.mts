@@ -6,6 +6,7 @@ import {
   description,
   editPattern,
   groups,
+  manifest,
   name,
   nav,
   output,
@@ -117,7 +118,13 @@ export default defineConfigWithTheme<ThemeConfig>({
     return head;
   },
   buildEnd: (config) =>
-    generateLlmDocs(config, { name, description, groups, siteUrl }),
+    generateLlmDocs(config, {
+      name,
+      description,
+      groups,
+      manifest,
+      siteUrl,
+    }),
   locales: {
     root: { label: 'English', lang: 'en', themeConfig: theme(false) },
     ko: {
