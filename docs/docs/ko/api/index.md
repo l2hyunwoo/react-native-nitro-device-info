@@ -5,56 +5,26 @@ sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 
 # API 레퍼런스 개요 {#api-reference-overview}
 
-예제를 복사하기 전에 패키지 루트와 `/compat` 중 어떤 API를 사용할지 선택하세요. 두 API는 이름과 반환 타입이 다릅니다.
+필요한 값을 읽는 API를 찾고, 기기에 그 값이 없을 때 무엇이 돌아오는지 확인합니다.
 
 ## 어떤 API를 import해야 하나요? {#entry-points}
 
-| import | 용도 | 예시 |
+import할 경로를 먼저 고르세요. 기본 API와 호환 API(`/compat`), Expo용 API(`/compat/expo`)는 이름과 반환 타입이 달라서 한쪽 예제를 다른 쪽에 그대로 쓸 수 없습니다.
+
+| import | 쓰는 곳 | 예시 |
 | --- | --- | --- |
-| `react-native-nitro-device-info`의 `{ DeviceInfoModule }` | 네이티브 속성과 메서드 | `DeviceInfoModule.model` |
-| `react-native-nitro-device-info/compat`의 `DeviceInfo` | `react-native-device-info` 15.x 형식의 함수 | `DeviceInfo.getModel()` |
-| `react-native-nitro-device-info`의 `{ useBatteryLevel }` | 값을 반환하는 React 훅 | `number \| null` |
-| `react-native-nitro-device-info/compat`의 `{ useIsHeadphonesConnected }` | 호환 훅 결과 | `{ loading, result }` |
-| `react-native-nitro-device-integrity`의 `{ DeviceIntegrityModule }` | 백엔드에서 검증하는 device attestation | [device attestation](/ko/api/device-attestation) 참고 |
+| `react-native-nitro-device-info`의 `{ DeviceInfoModule }` | 새로 쓰는 코드. 네이티브 속성과 메서드로 값을 읽습니다 | `DeviceInfoModule.model` |
+| `react-native-nitro-device-info`의 `{ useBatteryLevel }` | 바뀌는 값을 따라가는 React 컴포넌트 | `number \| null` |
+| `react-native-nitro-device-info/compat`의 `DeviceInfo` | `react-native-device-info` 15.x에 맞춰 쓴 코드 | `DeviceInfo.getModel()` |
+| `react-native-nitro-device-info/compat`의 `{ useIsHeadphonesConnected }` | `react-native-device-info`와 같은 결과를 주는 훅 | `{ loading, result }` |
+| `react-native-nitro-device-info/compat/expo`의 `* as Device` | `expo-device`와 `expo-application`에 맞춰 쓴 코드 | `Device.modelName` |
+| `react-native-nitro-device-integrity`의 `{ DeviceIntegrityModule }` | 서버에서 검증하는 기기 증명(device attestation) | [기기 증명](/ko/api/device-attestation) 참고 |
 
-루트의 `DeviceInfo`는 TypeScript 타입이며 런타임에 사용하는 기본 객체가 아닙니다. 호환성 주의 사항은 [마이그레이션](/ko/api/migration)을 참고하세요.
-
-## 지원 여부 배지 {#availability-badges}
-
-각 API 섹션에는 최초 도입 버전과 현재 플랫폼 동작을 표시합니다. 속성을 묶어 설명하는 표에는 각 행에 배지를 표시합니다.
-
-<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
-
-- **v…부터(Since)**: 이 멤버 이름과 속성·메서드 형태를 처음 배포한 버전입니다. 이전 릴리스는 반환 타입이나 동작이 다를 수 있습니다. 모든 플랫폼이 같은 릴리스에서 기능을 구현했다는 뜻은 아닙니다.
-- **iOS / Android**: 동작하는 네이티브 구현을 뜻합니다. 숫자는 패키지 버전이 아닌 최소 OS 버전입니다. 플랫폼 배지 안의 별도 `v…부터(since v…)`는 실제 구현을 나중에 도입한 버전입니다. 현재 핵심 패키지는 iOS 15.1 이상과 Android API 24 이상이 필요합니다. 의존성에 따라 더 높은 최소 버전이 필요할 수 있습니다.
-- **tvOS와 Mac Catalyst**: 배지를 표시하지 않습니다. fallback 값을 반환하는 API는 [플랫폼 지원](/ko/api/platform-support)에서 확인하세요.
-- **제한적 지원(Limited)**: 추정값, 제한된 구현, 브라우저 API 의존성을 뜻합니다. 사용 전에 해당 섹션의 제한을 읽으세요.
-- **fallback**: 지원하지 않는 작업에서 고정 기본값을 반환합니다. **reject**는 해당 플랫폼에서 메서드의 Promise가 reject된다는 뜻입니다.
-- **미배포(Unreleased)**: `main`에는 있지만 npm에 배포하지 않은 구현입니다. 버전 번호가 아닙니다.
-
-웹용 entry point와 fallback 값은 **v1.8.0**부터 사용할 수 있습니다. `웹: 제한적 지원` 배지는 브라우저에서 값을 읽는다는 뜻입니다. 브라우저 권한, API 지원 여부, SSR에 따라 fallback 값을 반환할 수 있습니다. fallback 값이 네이티브 기능을 제공하지는 않습니다.
-
-iOS의 카메라 감지와 기기 인증 구현은 v1.9.0부터 사용할 수 있습니다. v1.8.3까지의 핵심 패키지 릴리스에도 이름은 있지만 iOS에서는 상수를 반환합니다.
-
-### 버전 근거 {#version-evidence}
-
-도입 버전은 [배포된 npm 버전과 `gitHead` 값](https://registry.npmjs.org/react-native-nitro-device-info)을 대조했습니다. 다음 소스 스냅샷에서 멤버 선언을 확인할 수 있습니다.
-
-| 배포 버전 | 소스 |
-| --- | --- |
-| v0.1.0 | [초기 인터페이스](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/0.1.0/src/DeviceInfo.nitro.ts) |
-| v1.1.0 | [확장 인터페이스](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.1.0/src/DeviceInfo.nitro.ts) |
-| v1.2.0 | [속성 기반 인터페이스](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.2.0/src/DeviceInfo.nitro.ts) |
-| v1.2.1 | [키 저장소와 Liquid Glass 선언](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.2.1/src/DeviceInfo.nitro.ts) |
-| v1.3.0 | [런타임 getter 인터페이스](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.3.0/src/DeviceInfo.nitro.ts) |
-| v1.4.0 | [React 훅 export](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.4.0/src/hooks/index.ts) |
-| v1.4.2 | [로컬 무결성과 Expo Device 대응 선언](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.4.2/src/DeviceInfo.nitro.ts) |
-| v1.5.0 | [통신사와 빌드 필드 선언](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.5.0/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts) |
-| v1.8.0 | [동작하는 iOS 비동기 래퍼](https://github.com/l2hyunwoo/react-native-nitro-device-info/commit/cb6eb026)와 [웹용 entry point](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.8.0/packages/react-native-nitro-device-info/src/index.web.ts) |
+기본 경로에서 import한 `DeviceInfo`는 TypeScript 타입이라 값을 읽을 수 없습니다. 값은 `DeviceInfoModule`로 읽으세요. 다른 라이브러리를 쓰고 있었다면 [옮기기 안내](/ko/api/migration)부터 보세요.
 
 ## 작업별 네이티브 API {#native-api-by-task}
 
-다음 멤버는 `DeviceInfoModule`에 속합니다. 괄호가 있으면 메서드, 없으면 속성입니다.
+모두 `DeviceInfoModule`에서 읽습니다. 이름에 괄호가 있으면 메서드이고, 없으면 속성입니다.
 
 | 작업 | 주요 멤버 | 레퍼런스 |
 | --- | --- | --- |
@@ -75,7 +45,7 @@ iOS의 카메라 감지와 기기 인증 구현은 v1.9.0부터 사용할 수 �
 | Apple DeviceCheck 요청 또는 Keychain에 ID 기록 | `getDeviceToken()`, `syncUniqueId()` | [iOS 플랫폼](/ko/api/platform-specific#ios-platform-2-apis) |
 | 설치 정보 읽기 | `installerPackageName`, `getInstallEnvironment()`, `getInstallReferrer()`, `isSideLoadingEnabled()` | [설치와 배포](/ko/api/application#installation--distribution-4-apis) |
 
-나머지 멤버는 [전체 DeviceInfo 레퍼런스](/ko/api/device-info)를 참고하세요.
+표에는 대표적인 것만 적었습니다. 전체 목록은 연결된 쪽에 있습니다. 값이 바뀔 때 코드를 실행하려면 [이벤트 리스너](/ko/api/events)를 보세요.
 
 ## 속성·메서드·훅은 어떻게 사용하나요? {#call-and-return-contracts}
 
@@ -90,21 +60,56 @@ async function readIpAddress(): Promise<string> {
 }
 ```
 
-- **속성**: 괄호 없이 읽습니다. 속성도 OS를 조회할 수 있습니다. `readonly`가 상수라는 뜻은 아닙니다.
-- **동기 메서드**: 직접 호출합니다. 동기 실행이 고정 지연 시간을 보장하지는 않습니다.
-- **Promise 메서드**: 비동기 함수에서 await로 결과를 기다리고 실패할 수 있는 API의 reject를 처리하세요.
-- **React 훅**: React 컴포넌트 또는 커스텀 훅 안에서 호출하세요. 초기값과 갱신 시점은 [훅 API](/ko/api/hooks)를 참고하세요.
+- **속성**: 괄호 없이 읽습니다. 사용자가 기기 이름을 바꾼 경우처럼 읽을 때마다 값이 달라질 수 있습니다. `readonly`는 값을 대입할 수 없다는 뜻일 뿐입니다.
+- **동기 메서드**: `await` 없이 호출합니다. OS에 값을 물어보는 메서드도 있어서 속성을 읽을 때보다 오래 걸릴 수 있습니다.
+- **Promise 메서드**: 비동기 함수에서 `await`로 결과를 기다립니다. `getDeviceToken()`은 거부될 수 있으니 오류를 처리하세요.
+- **React 훅**: React 컴포넌트나 직접 만든 훅 안에서 호출합니다. 처음 렌더링할 때는 아직 값이 없습니다. [훅 API](/ko/api/hooks)를 참고하세요.
 
-메모리와 저장 공간 단위는 바이트입니다. 배터리와 밝기는 조회할 수 있을 때 `0`~`1`의 비율입니다. 예를 들어 배터리 잔량을 읽을 수 없으면 `getBatteryLevel()`은 `-1`, `useBatteryLevel()`은 `null`을 반환합니다.
+메모리와 저장 공간의 단위는 바이트입니다. 배터리 잔량과 밝기는 `0`부터 `1` 사이의 수입니다.
+
+### 대체 값 {#fallback-values}
+
+플랫폼이나 기기에 값이 없으면 API는 예외를 던지지 않고 대체 값을 반환합니다. `getDeviceToken()`만 예외로, Promise가 거부됩니다.
+
+| 타입 | 주로 쓰는 대체 값 |
+| --- | --- |
+| `string` | `"unknown"` 또는 `""`. iOS와 웹의 MAC 주소는 항상 `"02:00:00:00:00:00"` |
+| `number` | `-1`. 저장 공간, 사용 중인 메모리, 설치 시각은 iOS에서 `0` |
+| `boolean` | `false`. `carrierAllowsVOIP`는 iOS와 Android에서 `true` |
+| 배열 | `[]` |
+
+결과를 화면에 보여 주거나 저장하기 전에 대체 값인지 확인하세요. `false`는 플랫폼이 답을 알 수 없다는 뜻일 수도 있습니다. 어떤 값이 돌아오는지는 각 API 설명에 적었습니다. 훅은 getter와 다를 수 있습니다. 배터리 잔량을 읽을 수 없으면 `getBatteryLevel()`은 `-1`을, `useBatteryLevel()`은 `null`을 반환합니다.
+
+## 지원 여부 배지 {#availability-badges}
+
+각 API 아래의 배지는 어느 플랫폼에서, 어느 버전부터 동작하는지 알려 줍니다. 표에서는 행마다 배지가 있습니다.
+
+<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
+
+| 배지 | 뜻 |
+| --- | --- |
+| **v…부터** | 이 API가 지금과 같은 형태(속성 또는 메서드)로 npm에 처음 배포된 버전입니다. 그보다 오래된 버전에서는 반환 타입이 다르거나 동작하는 플랫폼이 적을 수 있습니다. |
+| **iOS / Android** | 적힌 OS 버전부터 동작합니다. 숫자는 패키지 버전이 아니라 OS 버전입니다. 이 배지 안에 `(v…부터)`가 있으면 그 플랫폼에서는 나중 버전부터 제대로 동작한다는 뜻입니다. |
+| **제한적 지원** | 추정한 값이거나 일부 브라우저만 주는 값처럼 제한이 있습니다. 결과를 쓰기 전에 설명을 읽으세요. |
+| **대체 값** | 지원하지 않습니다. [대체 값](#fallback-values)을 반환합니다. |
+| **거부됨** | 지원하지 않습니다. Promise가 거부됩니다. |
+
+- 이 패키지에는 iOS 15.1 이상과 Android API 24 이상이 필요합니다. 사용하는 React Native나 Nitro 버전에 따라 더 높은 버전이 필요할 수 있습니다.
+- **tvOS와 Mac Catalyst**는 배지로 표시하지 않습니다. 대체 값을 반환하는 API는 [플랫폼 지원](/ko/api/platform-support)에서 확인하세요.
+- **웹**은 v1.8.0부터 지원합니다. `웹: 제한적 지원`은 브라우저가 주는 값이라는 뜻입니다. 브라우저에 그 API가 없거나 브라우저가 막았을 때, 그리고 서버에서 렌더링할 때는 대체 값이 돌아옵니다.
+
+### 버전별 변경 {#version-evidence}
+
+버전마다 무엇이 추가됐는지는 [변경 기록](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/CHANGELOG.md)에서 확인하세요.
 
 ## 플랫폼과 보안 제한 {#platform-and-security-limits}
 
-지원하지 않는 API는 fallback 값을 반환하거나 reject될 수 있습니다. `false`는 플랫폼에 구현이 없다는 뜻일 수도 있습니다. 개별 API와 [웹 지원 가이드](/ko/guide/web-support)를 확인하세요.
+같은 묶음의 API라도 지원하는 플랫폼이 다르니 API마다 배지를 확인하세요. 브라우저에서 동작하는 방식은 [웹 지원 가이드](/ko/guide/web-support)에 있습니다.
 
-이 패키지의 [로컬 기기 무결성 검사](/ko/api/device-integrity)는 특정 징후로 판단하는 검사이며 우회할 수 있습니다. [device attestation](/ko/api/device-attestation)은 별도 `react-native-nitro-device-integrity` 패키지와 백엔드 검증이 필요합니다.
+이 패키지의 [로컬 기기 무결성 검사](/ko/api/device-integrity)는 특정 징후로 판단하는 검사이며 우회할 수 있습니다. [기기 증명](/ko/api/device-attestation)은 별도 `react-native-nitro-device-integrity` 패키지와 백엔드 검증이 필요합니다.
 
 ## 타입과 소스 {#types-and-source}
 
-`DeviceInfo`, `PowerState`, `BatteryState`, `DeviceType`, `NavigationMode`, `InstallEnvironment`는 `import type`으로 import하세요. [타입 정의](/ko/api/types)를 참고하세요.
+`DeviceInfo`, `PowerState`, `DeviceType` 같은 타입은 `import type`으로 가져옵니다. 전체 목록은 [타입 정의](/ko/api/types)에 있습니다.
 
-현재 웹사이트는 레포지터리의 `main` 브랜치를 기준으로 작성합니다. 이전 릴리스를 설치했다면 해당 릴리스의 선언을 확인하세요. API 시그니처의 원본은 [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts)이며 네이티브 구현이 플랫폼 동작을 정의합니다.
+이 사이트는 npm에 배포된 버전을 설명합니다. 더 오래된 버전을 설치했다면 `node_modules`에 있는 타입 선언을 확인하세요. 모든 시그니처는 [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts)에 있습니다.
