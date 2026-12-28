@@ -96,8 +96,8 @@ iOS, `DCAppAttestService.shared.isSupported` — always `false` on the Simulator
 readonly providerType: 'playIntegrity' | 'appAttest' | 'unsupported'
 ```
 
-Which provider backs this device. Branch your client logic on this before
-calling platform-specific methods.
+Tells you which service the device uses. Check it before you call a method that
+works on only one platform.
 
 ---
 
@@ -111,9 +111,9 @@ calling platform-specific methods.
 prepareStandardProvider(cloudProjectNumber: string): Promise<void>
 ```
 
-Warms up the Play Integrity **Standard** token provider. Call once per session;
-the provider is cached natively. `cloudProjectNumber` is passed as a string to
-avoid JS number-precision loss.
+Prepares the Play Integrity **Standard** token provider. Call it once per session,
+because the native code keeps the provider. `cloudProjectNumber` is a string,
+because a JavaScript number can lose digits.
 
 Error messages start with `CLOUD_PROJECT_NUMBER_IS_INVALID` for invalid project
 numbers or `STANDARD_INTEGRITY_ERROR_<numeric code>` for SDK failures. For
@@ -128,7 +128,7 @@ example, a network failure is `STANDARD_INTEGRITY_ERROR_-3`. On iOS:
 requestIntegrityToken(requestHash: string): Promise<string>
 ```
 
-Requests a Standard token. Requires a prior `prepareStandardProvider`. If the
+Requests a Standard token. Call `prepareStandardProvider` first. If the
 cached provider has expired (`INTEGRITY_TOKEN_PROVIDER_INVALID`), it is
 re-prepared once automatically and the request retried.
 
@@ -215,8 +215,8 @@ API.
 
 ## Errors
 
-Rejections include a code prefix in `Error.message`; there is no separate
-JavaScript `error.code` contract.
+When a method rejects, `Error.message` starts with a code from this table. Do not
+rely on `error.code`: it is not part of this API.
 
 | Message prefix | Meaning |
 |---|---|
@@ -260,7 +260,8 @@ if (integrity.providerType === 'playIntegrity') {
 }
 ```
 
-The example assumes your app supplies the hashing and backend helpers. Send the
+`base64Sha256()`, `postToYourServer()`, and `fetchChallengeFromYourServer()` are
+functions of your app. `serverChallenge` is a one-time value from your server. Send the
 exact `clientData` string you hashed so the server can verify the same bytes and
 compare its embedded challenge with the one it issued for that request.
 

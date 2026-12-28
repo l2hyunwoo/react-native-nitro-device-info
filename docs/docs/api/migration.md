@@ -1,50 +1,70 @@
 # Migration Guide
 
-Migrating from `react-native-device-info` to `@nitro-device-info/react-native`.
+Replace `react-native-device-info`, `expo-device`, `expo-application`, or `react-native-carrier-info` with `@nitro-device-info/react-native`. Go to the section for the library you use now:
 
-## Overview
+- [react-native-device-info](#overview)
+- [expo-device and expo-application](#migrating-from-expo-device)
+- [react-native-carrier-info](#migrating-from-react-native-carrier-info)
 
-`@nitro-device-info/react-native` ships a **drop-in compatibility layer** that exposes the exact
-`react-native-device-info` (RNDI) 15.x API surface — same function names, same signatures, same default
-`DeviceInfo` object, same hooks. You import from `@nitro-device-info/react-native/compat` instead of
-`react-native-device-info`, and **your call sites stay unchanged**.
+## From react-native-device-info {#overview}
 
-There are two ways to migrate. Pick based on how much you want to change:
+`@nitro-device-info/react-native/compat` has the same functions, hooks, and default `DeviceInfo` object as `react-native-device-info` (RNDI) 15.x. You change the import paths and keep the rest of your code. Some functions return other values than in RNDI, so check those before you release.
 
-| Path | Effort | What you get |
-|------|--------|--------------|
-| **Drop-in (recommended)** | One command — rewrite imports only | Keep call sites; review placeholders and platform differences. |
-| **Native (optional)** | Manual rewrite of call sites | Direct property access and synchronous getters. |
+You can also rewrite your code for the native API, `DeviceInfoModule`:
 
-Start with the drop-in path. Move individual call sites to the native API later if you want
-to. The two can coexist.
+| Path | What you do | What you get |
+|------|-------------|--------------|
+| **Drop-in (recommended)** | Run one command that changes the imports. Then check the functions whose values differ. | Your code stays as it is. |
+| **Native (optional)** | Rewrite each call by hand. | You read most values without `await`. New APIs, such as event listeners, are only here. |
+
+Start with the drop-in path. Both can be in one app, so you can move single calls to the native API later.
 
 ## Drop-in Migration (recommended)
 
-### 1. Install
+### 1. Save the iOS device ID {#save-ios-ids}
 
-```bash
-# Install the new library + its peer dependency
-npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
-# (or: yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887)
+Skip this step if your app does not use `getUniqueId()` on iOS.
 
-# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm update)
-npx react-native spm add --deintegrate --yes
+RNDI keeps an ID in the Keychain. `@nitro-device-info/react-native` does not read that ID and can return another one. If your app or your server uses the ID to recognize a device, save it **while RNDI is still in the app**:
+
+```typescript
+import DeviceInfo from 'react-native-device-info';
+
+// saveDeviceId() is a function of your app that writes to its own storage.
+await saveDeviceId(await DeviceInfo.getUniqueId());
 ```
 
-### 2. Run the codemod
+Release this version before you go on. The ID of a user is saved only after that user opens this version. [iOS `getUniqueId()`](#ios-unique-id) explains the difference.
 
-The library bundles a codemod that rewrites static `react-native-device-info` imports to
-`@nitro-device-info/react-native/compat`. It **only rewrites import specifiers** — it never touches
-your call sites.
+### 2. Install {#1-install}
+
+This package needs iOS 16.0 or later and Swift Package Manager (SPM). Set the iOS deployment target to 16.0 or later first, and commit your changes, because the first iOS command changes the project files. The [2.x guide](/guide/v2) has the details, and one more step for Android with React Native 0.89.
+
+```bash
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
+# or: yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
+
+# iOS app that uses CocoaPods: convert it to SPM
+npx react-native spm add --deintegrate --yes
+
+# iOS app that already uses SPM
+npx react-native spm update
+```
+
+Then rebuild the app. Restarting Metro does not add native code.
+
+### 3. Run the codemod {#2-run-the-codemod}
+
+The package has a command that changes the import paths from `react-native-device-info` to `@nitro-device-info/react-native/compat`. It does not change your calls.
 
 ```bash
 npx -p @nitro-device-info/react-native nitro-device-info migrate
-# or target a specific directory:
+
+# only one directory
 npx -p @nitro-device-info/react-native nitro-device-info migrate src
 ```
 
-It rewrites ES imports (default, named, namespace), re-exports, and CommonJS `require()`:
+It finds ES imports, re-exports, and `require()`:
 
 ```typescript
 // Before
@@ -56,35 +76,37 @@ import DeviceInfo from '@nitro-device-info/react-native/compat';
 import { getModel, useBatteryLevel } from '@nitro-device-info/react-native/compat';
 ```
 
-The codemod does not change `jest.mock('react-native-device-info')` or dynamic `import()` calls, and it does not open `node_modules`, `lib`, `build`, or `dist`. Change these by hand before you remove the old package. Prefer to do it by hand? A project-wide find-and-replace of the import string
-`'react-native-device-info'` → `'@nitro-device-info/react-native/compat'` also changes them. Search for both quote styles.
+The command does not change `jest.mock('react-native-device-info')` or dynamic `import()` calls, and it does not open `node_modules`, `lib`, `build`, or `dist`. Change these by hand before you remove the old package.
 
-### 3. Remove the old dependency
+You can also do the whole step by hand: replace `'react-native-device-info'` with `'@nitro-device-info/react-native/compat'` in your project. This also changes the mocks and dynamic imports. Search for both quote styles, but only in source files: do not change `package.json` or the lockfile, because npm then cannot install the renamed dependency.
+
+### 4. Check the values that differ {#4-review-the-documented-caveats}
+
+The functions have the same signatures as in RNDI, so you do not need to add or remove `await`. Some return other values:
+
+1. The codemod ends with a list of the calls that no longer return a real value, or that return another ID. Fix the calls in the list. To see it again, or before you migrate, run:
+
+   ```bash
+   npx -p @nitro-device-info/react-native nitro-device-info check
+   ```
+
+2. Search your code for the functions in [Values that differ from RNDI](#values-that-differ-from-rndi). `check` does not list these.
+
+`check` only reads files. It prints the file, the line, and the fix for each call to `getUniqueId`, `getInstanceId`, `getAppSetId`, `getUserAgentSync`, and `getInstallReferrerSync`. An `info` line marks code that passes the whole module on, because the check cannot see the calls there. The check does not open `build`, `dist`, or symbolic links.
+
+To use the result in a script, add `--json`. The exit code is 1 for errors and 2 if the check did not finish.
+
+### 5. Remove the old dependency {#3-remove-the-old-dependency}
+
+If your app uses the iOS ID, make sure that you released the version from [step 1](#save-ios-ids) first. Then remove RNDI and rebuild the app:
 
 ```bash
 npm uninstall react-native-device-info
 ```
 
-### 4. Review the documented caveats
-
-The compat layer targets the RNDI **15.x API surface**. A small number of APIs return placeholder
-values because they have no native equivalent in this library — see
-[Compat Layer Caveats](#compat-layer-caveats) below. Some other APIs return a real value that differs from RNDI — see [Values that differ from RNDI](#values-that-differ-from-rndi).
-
-The codemod ends with a list of the calls whose value changes. To see the list again, or before you migrate, run:
-
-```bash
-npx -p @nitro-device-info/react-native nitro-device-info check
-```
-
-`check` only reads files. It prints the file, line, and fix for each call to `getUniqueId`, `getInstanceId`, `getAppSetId`, `getUserAgentSync`, and `getInstallReferrerSync`. Add `--json` for tools. The exit code is 1 for errors and 2 if the check did not finish. `info` marks code that passes the whole module on, because the check cannot see the calls there. The check does not open `build`, `dist`, or symbolic links.
-
-`check` does not list the APIs in [Values that differ from RNDI](#values-that-differ-from-rndi), so look for those calls too. The function signatures are the same as in RNDI, so you do not need to add or remove `await`.
-
 ## Compat Layer Caveats
 
-The compat layer is signature-compatible across the whole RNDI surface, with these documented
-exceptions:
+These functions have no equivalent in this library, or only an asynchronous one. They always return the value in the table:
 
 | API | Compat behavior | Why |
 |-----|-----------------|-----|
@@ -93,12 +115,11 @@ exceptions:
 | `getUserAgentSync()` | Returns `''` | This library computes the user agent asynchronously (iOS WebView). Use the async `getUserAgent()` for a real value. |
 | `getInstallReferrerSync()` | Returns `'unknown'` | The install referrer is only available asynchronously. Use the async `getInstallReferrer()`. |
 
-Other APIs delegate to this library’s native implementation. They can still return platform-specific placeholders or behave differently from RNDI. A few APIs differ in *shape* but are converted
-for you (e.g. the async accessory hooks return RNDI's `{ loading, result }` shape).
+All other functions read their value from this library. When a platform has no value, you can get another placeholder than in RNDI.
 
 ### Values that differ from RNDI
 
-These APIs return a real value, but not the value that RNDI returns. The table has the main differences, not all of them, so test the values that your app depends on.
+These functions return a real value, but not the one that RNDI returns. The table has the main differences, not all of them, so test the values that your app depends on.
 
 | API | RNDI 15 | Compat layer |
 |-----|---------|--------------|
@@ -114,123 +135,98 @@ These APIs return a real value, but not the value that RNDI returns. The table h
 | `getFreeDiskStorageOld()` on Android | The shared (external) storage | The data partition |
 | `getUsedMemory()` on iOS | Resident size | Physical footprint, as in the Xcode memory gauge |
 
-The `Sync` variants have the same differences.
+The functions whose names end in `Sync` have the same differences.
 
 ### iOS `getUniqueId()` {#ios-unique-id}
 
-RNDI saves the first ID in the Keychain and `NSUserDefaults`, then returns the saved ID. This library returns the current `identifierForVendor` on every read and does not read the ID that RNDI saved. The two can differ after you migrate. The value can also change when the user removes all apps from your vendor and installs one again.
+- RNDI saves the first ID that it reads in the Keychain and in `NSUserDefaults`. After that, it always returns the saved ID.
+- `@nitro-device-info/react-native` returns the current `identifierForVendor` each time. It does not read the ID that RNDI saved.
 
-If your app uses this ID to recognize a returning device, read the ID with RNDI and save it yourself before you remove RNDI.
+The two values can differ after you migrate. The new value can also change when the user removes all apps of your company (vendor) and installs one again. If your app uses the ID to recognize a device, [save the old ID](#save-ios-ids) before you remove RNDI.
 
 ## Native Migration (optional) {#native-migration-optional-for-maximum-performance}
 
-If you want direct property access and synchronous getters instead of the compat shims, import
-`DeviceInfoModule` from the package root and rewrite call sites using the tables below.
+Import `DeviceInfoModule` and rewrite the calls with the tables below. Use this path for new code, or when you want to read values without `await`.
 
 ### Key Differences
 
-**Architecture**
-
-- **react-native-device-info**: API and implementation depend on the installed release
-- **@nitro-device-info/react-native**: Nitro HybridObject (JSI)
-
-**Properties vs methods** — most RNDI methods become direct property accessors:
+- **Most functions become properties.** Read them without parentheses.
+- **Most values need no `await`.** This includes the unique ID, memory, storage, and battery level. The IP address, the MAC address, the carrier, and the install time still come as a Promise.
+- **A missing value is `undefined`.** Check for it before you use the result.
 
 ```typescript
-// react-native-device-info        // native API
-const deviceId = DeviceInfo.getDeviceId();   const deviceId = DeviceInfoModule.deviceId;
-const brand = DeviceInfo.getBrand();         const brand = DeviceInfoModule.brand;
-```
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
-**Synchronous by default** — values that were async in RNDI are now sync:
+// react-native-device-info: DeviceInfo.getBrand()
+const brand = DeviceInfoModule.brand;
 
-```typescript
-const uniqueId = DeviceInfoModule.uniqueId;            // sync property
-const totalMemory = DeviceInfoModule.totalMemory;       // sync property
-const batteryLevel = DeviceInfoModule.getBatteryLevel(); // sync method
-const isTablet = DeviceInfoModule.isTablet;             // sync property
-```
+// react-native-device-info: await DeviceInfo.getBatteryLevel()
+const batteryLevel = DeviceInfoModule.getBatteryLevel();
 
-**Promise-based methods still need `await`**:
-
-```typescript
+// Still a Promise
 const ipAddress = await DeviceInfoModule.getIpAddress();
-const carrier = await DeviceInfoModule.getCarrier();
-const installTime = await DeviceInfoModule.getFirstInstallTime();
 ```
 
 ### Quick Migration Reference
+
+The [values that differ from RNDI](#values-that-differ-from-rndi) also differ here.
 
 ### Device Information
 
 | react-native-device-info | `@nitro-device-info/react-native` | Notes |
 |---------------------------|--------------------------------|-------|
-| `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | Now a property |
-| `DeviceInfo.getBrand()` | `DeviceInfoModule.brand` | Now a property |
-| `DeviceInfo.getModel()` | `DeviceInfoModule.model` | Now a property |
-| `DeviceInfo.getSystemName()` | `DeviceInfoModule.systemName` | Now a property |
-| `DeviceInfo.getSystemVersion()` | `DeviceInfoModule.systemVersion` | Now a property |
-| `await DeviceInfo.getUniqueId()` | `DeviceInfoModule.uniqueId` | Now sync property |
-| `DeviceInfo.getManufacturer()` | `DeviceInfoModule.manufacturer` | Now property |
-| `DeviceInfo.isTablet()` | `DeviceInfoModule.isTablet` | Now property |
+| `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | Property |
+| `DeviceInfo.getBrand()` | `DeviceInfoModule.brand` | Property |
+| `DeviceInfo.getModel()` | `DeviceInfoModule.model` | Property |
+| `DeviceInfo.getSystemName()` | `DeviceInfoModule.systemName` | Property |
+| `DeviceInfo.getSystemVersion()` | `DeviceInfoModule.systemVersion` | Property |
+| `await DeviceInfo.getUniqueId()` | `DeviceInfoModule.uniqueId` | Property, no `await` |
+| `await DeviceInfo.getManufacturer()` | `DeviceInfoModule.manufacturer` | Property, no `await` |
+| `DeviceInfo.isTablet()` | `DeviceInfoModule.isTablet` | Property |
 
 ### System Resources
 
 | react-native-device-info | `@nitro-device-info/react-native` | Notes |
 |---------------------------|--------------------------------|-------|
-| `await DeviceInfo.getTotalMemory()` | `DeviceInfoModule.totalMemory` | Now sync property |
-| `await DeviceInfo.getUsedMemory()` | `DeviceInfoModule.getUsedMemory()` | Now sync method |
-| `await DeviceInfo.getTotalDiskCapacity()` | `DeviceInfoModule.totalDiskCapacity` | Now sync property |
-| `await DeviceInfo.getFreeDiskStorage()` | `DeviceInfoModule.getFreeDiskStorage()` | Now sync method |
+| `await DeviceInfo.getTotalMemory()` | `DeviceInfoModule.totalMemory` | Property, no `await` |
+| `await DeviceInfo.getUsedMemory()` | `DeviceInfoModule.getUsedMemory()` | Method, no `await` |
+| `await DeviceInfo.getTotalDiskCapacity()` | `DeviceInfoModule.totalDiskCapacity` | Property, no `await` |
+| `await DeviceInfo.getFreeDiskStorage()` | `DeviceInfoModule.getFreeDiskStorage()` | Method, no `await` |
 
 ### Battery Information
 
 | react-native-device-info | `@nitro-device-info/react-native` | Notes |
 |---------------------------|--------------------------------|-------|
-| `await DeviceInfo.getBatteryLevel()` | `DeviceInfoModule.getBatteryLevel()` | Now sync method |
-| `await DeviceInfo.getPowerState()` | `DeviceInfoModule.getPowerState()` | Now sync method |
-| `await DeviceInfo.isBatteryCharging()` | `DeviceInfoModule.getIsBatteryCharging()` | Now sync method |
+| `await DeviceInfo.getBatteryLevel()` | `DeviceInfoModule.getBatteryLevel()` | Method, no `await` |
+| `await DeviceInfo.getPowerState()` | `DeviceInfoModule.getPowerState()` | Method, no `await` |
+| `await DeviceInfo.isBatteryCharging()` | `DeviceInfoModule.getIsBatteryCharging()` | Method, no `await` |
 
 ### Application Metadata
 
 | react-native-device-info | `@nitro-device-info/react-native` | Notes |
 |---------------------------|--------------------------------|-------|
-| `DeviceInfo.getVersion()` | `DeviceInfoModule.version` | Now property |
-| `DeviceInfo.getBuildNumber()` | `DeviceInfoModule.buildNumber` | Now property |
-| `DeviceInfo.getBundleId()` | `DeviceInfoModule.bundleId` | Now property |
-| `DeviceInfo.getApplicationName()` | `DeviceInfoModule.applicationName` | Now property |
-| `DeviceInfo.getReadableVersion()` | `DeviceInfoModule.readableVersion` | Now a property |
+| `DeviceInfo.getVersion()` | `DeviceInfoModule.version` | Property |
+| `DeviceInfo.getBuildNumber()` | `DeviceInfoModule.buildNumber` | Property |
+| `DeviceInfo.getBundleId()` | `DeviceInfoModule.bundleId` | Property |
+| `DeviceInfo.getApplicationName()` | `DeviceInfoModule.applicationName` | Property |
+| `DeviceInfo.getReadableVersion()` | `DeviceInfoModule.readableVersion` | Property |
 
 ### Network & Connectivity
 
 | react-native-device-info | `@nitro-device-info/react-native` | Notes |
 |---------------------------|--------------------------------|-------|
-| `await DeviceInfo.getIpAddress()` | `await DeviceInfoModule.getIpAddress()` | Still async (I/O) |
-| `await DeviceInfo.getMacAddress()` | `await DeviceInfoModule.getMacAddress()` | Still async (I/O) |
-| `await DeviceInfo.getCarrier()` | `await DeviceInfoModule.getCarrier()` | Still async (I/O) |
-| `await DeviceInfo.isLocationEnabled()` | `await DeviceInfoModule.isLocationEnabled()` | Still async (I/O) |
+| `await DeviceInfo.getIpAddress()` | `await DeviceInfoModule.getIpAddress()` | Still a Promise |
+| `await DeviceInfo.getMacAddress()` | `await DeviceInfoModule.getMacAddress()` | Still a Promise |
+| `await DeviceInfo.getCarrier()` | `await DeviceInfoModule.getCarrier()` | Still a Promise |
+| `await DeviceInfo.isLocationEnabled()` | `await DeviceInfoModule.isLocationEnabled()` | Still a Promise |
 
 ### Step-by-Step (native path)
 
-> These steps assume you want the native API. For the zero-change path, use
-> [Drop-in Migration](#drop-in-migration-recommended) instead.
-
 #### 1. Install the New Library
 
-```bash
-# Remove old library
-npm uninstall react-native-device-info
-
-# Install new library
-npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
-
-# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm update)
-npx react-native spm add --deintegrate --yes
-```
+Do steps [1](#save-ios-ids) and [2](#1-install) of the drop-in path: save the iOS ID if you use it, then install the package. Keep the old package for now.
 
 #### 2. Update Imports
-
-Find and replace imports across your codebase:
 
 ```typescript
 // Before
@@ -242,60 +238,48 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 #### 3. Update Module Name
 
-Replace all `DeviceInfo` references with `DeviceInfoModule`:
-
-```typescript
-// Before
-const brand = DeviceInfo.getBrand();
-
-// After
-const brand = DeviceInfoModule.brand; // Also changed to property
-```
+Replace `DeviceInfo` with `DeviceInfoModule` in every call.
 
 #### 4. Convert Method Calls to Properties
 
-Update method calls that are now properties:
+Look up each call in the tables. Where the table shows a property, remove the `get` prefix and the parentheses:
 
 ```typescript
 // Before
-const deviceId = DeviceInfo.getDeviceId();
-const brand = DeviceInfo.getBrand();
-const model = DeviceInfo.getModel();
 const systemName = DeviceInfo.getSystemName();
-const systemVersion = DeviceInfo.getSystemVersion();
 const readableVersion = DeviceInfo.getReadableVersion();
 
 // After
-const deviceId = DeviceInfoModule.deviceId;
-const brand = DeviceInfoModule.brand;
-const model = DeviceInfoModule.model;
 const systemName = DeviceInfoModule.systemName;
-const systemVersion = DeviceInfoModule.systemVersion;
 const readableVersion = DeviceInfoModule.readableVersion;
 ```
 
 #### 5. Remove Unnecessary `await` Keywords
 
-Remove `await` from methods that are now synchronous:
-
 ```typescript
 // Before
 const uniqueId = await DeviceInfo.getUniqueId();
-const totalMemory = await DeviceInfo.getTotalMemory();
 const batteryLevel = await DeviceInfo.getBatteryLevel();
 
-// After (no await needed, now sync properties/methods)
+// After
 const uniqueId = DeviceInfoModule.uniqueId;
-const totalMemory = DeviceInfoModule.totalMemory;
 const batteryLevel = DeviceInfoModule.getBatteryLevel();
 ```
 
 #### 6. Test Your Changes
 
-Run your app and verify:
-- All device info calls work correctly
-- No runtime errors from async/sync changes
-- TypeScript types are correct
+Run TypeScript first. It finds wrong names and missing arguments. Then start the app on iOS and Android and check that:
+
+- every screen that shows device information still shows the right values
+- the app handles a missing value, for example the battery level on an iOS simulator
+
+#### 7. Remove the old library {#remove-the-old-library}
+
+When no import of `react-native-device-info` is left, remove the package and rebuild the app. If your app uses the iOS ID, release the version from [step 1](#save-ios-ids) before you do this:
+
+```bash
+npm uninstall react-native-device-info
+```
 
 ## Complete Example
 
@@ -303,6 +287,7 @@ Run your app and verify:
 
 ```typescript
 import React, { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 
 function DeviceInfoScreen() {
@@ -339,7 +324,7 @@ function DeviceInfoScreen() {
       <Text>Device: {brand} {deviceId}</Text>
       <Text>Unique ID: {uniqueId}</Text>
       <Text>Memory: {totalMemory}</Text>
-      <Text>Battery: {batteryLevel === undefined ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
+      <Text>Battery: {batteryLevel < 0 ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
       <Text>IP: {ipAddress}</Text>
     </View>
   );
@@ -350,10 +335,11 @@ function DeviceInfoScreen() {
 
 ```typescript
 import React, { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function DeviceInfoScreen() {
-  const [ipAddress, setIpAddress] = useState('');
+  const [ipAddress, setIpAddress] = useState<string>();
 
   // Synchronous: no state needed
   const deviceId = DeviceInfoModule.deviceId;
@@ -370,47 +356,22 @@ function DeviceInfoScreen() {
   return (
     <View>
       <Text>Device: {brand} {deviceId}</Text>
-      <Text>Unique ID: {uniqueId}</Text>
+      <Text>Unique ID: {uniqueId ?? 'Unavailable'}</Text>
       <Text>Memory: {totalMemory}</Text>
       <Text>Battery: {batteryLevel === undefined ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
-      <Text>IP: {ipAddress}</Text>
+      <Text>IP: {ipAddress ?? 'Unavailable'}</Text>
     </View>
   );
 }
 ```
 
-## What Changes in Your Code {#benefits-of-migration}
-
-### Values that no longer need a Promise {#1-performance-improvement}
-
-```typescript
-// react-native-device-info: model and brand already return synchronously.
-const brand = DeviceInfo.getBrand();
-const model = DeviceInfo.getModel();
-const memory = await DeviceInfo.getTotalMemory();
-
-// Native API: direct properties.
-const brand = DeviceInfoModule.brand;
-const model = DeviceInfoModule.model;
-const memory = DeviceInfoModule.totalMemory;
-```
-
-### Typed return values {#3-better-typescript-support}
-
-```typescript
-import type { PowerState, BatteryState } from '@nitro-device-info/react-native';
-
-const powerState: PowerState = DeviceInfoModule.getPowerState();
-// TypeScript knows: powerState.batteryLevel, powerState.batteryState, powerState.lowPowerMode
-```
-
 ## React Hooks Migration
 
-**Drop-in path:** every RNDI hook is re-exported from the compat layer with RNDI's exact signature
-(including the `{ loading, result }` shape for the async hooks). The codemod rewrites the import for
-you; usage is unchanged:
+**Drop-in path:** `@nitro-device-info/react-native/compat` has every hook of RNDI with the same result, also the `{ loading, result }` of the asynchronous hooks. The codemod changes the import, and the rest stays as it is:
 
 ```tsx
+import { Text } from 'react-native';
+
 // Before
 import { useBatteryLevel, useDeviceName } from 'react-native-device-info';
 
@@ -424,8 +385,7 @@ function BatteryWidget() {
 }
 ```
 
-**Native path:** the package root exports 7 hooks directly, returning bare values (no
-`AsyncHookResult` wrapper). Use these if you migrate call sites to the native API.
+**Native path:** `@nitro-device-info/react-native` has seven hooks. The headphone hooks return a `boolean` directly.
 
 | react-native-device-info | Native root export | Notes |
 |--------------------------|-------------------------------|-------|
@@ -437,61 +397,44 @@ function BatteryWidget() {
 | `useIsBluetoothHeadphonesConnected()` | `useIsBluetoothHeadphonesConnected()` | Returns `boolean` (compat wraps) |
 | `useBrightness()` | `useBrightness()` | Identical (`number \| null`) |
 
-RNDI's remaining hooks (`useFirstInstallTime`, `useDeviceName`, `useHasSystemFeature`,
-`useIsEmulator`, `useManufacturer`) are available on the **compat path only**, where they return
-RNDI's `AsyncHookResult<T>` shape.
+The other hooks of RNDI (`useFirstInstallTime`, `useDeviceName`, `useHasSystemFeature`, `useIsEmulator`, `useManufacturer`) are only in `/compat`. In the native API, read these values from `DeviceInfoModule`.
 
-See the [React Hooks Guide](/guide/react-hooks) for detailed hook documentation.
+The [Hooks API](/api/hooks) describes each hook.
 
-### Behavioral Changes (native path only)
+### Events {#behavioral-changes-native-path-only}
 
-These differences apply when you adopt the **native API** (`DeviceInfoModule`). The drop-in compat
-layer adapts function signatures and hook result shapes. It does not reproduce all platform behavior; review [Compat Layer Caveats](#compat-layer-caveats).
-
-1. **Synchronous by default**: Most methods no longer return Promises
-2. **Property accessors**: Some getters are now properties
-3. **Module name**: Uses `DeviceInfoModule` instead of `DeviceInfo`
-4. **Event listeners**: Raw battery/network state listeners are not exposed; use the provided React
-   hooks (e.g. `useBatteryLevel`, `usePowerState`) for reactive monitoring instead. The compat layer
-   re-exposes RNDI's hooks unchanged.
+To run code outside React when a value changes, use the [event listeners](/api/events) of `DeviceInfoModule`, such as `addPowerStateListener()` and `addHeadphonesListener()`. There is no listener for network changes. Use `@react-native-community/netinfo` for that.
 
 ## Troubleshooting
 
 ### TypeScript Errors After Migration
 
-If you see type errors after migration:
-
-```bash
-# Clear TypeScript cache
-rm -rf node_modules/.cache
-yarn install
-
-# Restart TypeScript server in your IDE
-```
+- **`Cannot find module '@nitro-device-info/react-native/compat'`** (`TS2307`): Set `moduleResolution` to `bundler`. See [TypeScript Configuration](/api/types#typescript-configuration).
+- **An error in a call that is correct**: The editor can still use the old types. Restart its TypeScript server.
 
 ### Runtime Errors
 
-If you get "Cannot read property" errors:
+An error such as "Cannot read property" usually means that the native code is not in the app:
 
-1. Ensure `react-native-nitro-modules` is installed as peer dependency
-2. Run `npx react-native spm update` on iOS
-3. Clean build (`yarn android` / `yarn ios` with clean)
+1. Check that `react-native-nitro-modules` and `nitro-core` are in the `dependencies` of your app.
+2. On iOS, run `npx react-native spm update` again.
+3. Delete the old build and build again. On Android, run `./gradlew clean` in the `android` directory. In Xcode, choose **Product > Clean Build Folder**.
 
 ### Missing Methods
 
-If a method is not available:
-
-1. Check the [API Reference](/api/device-info) for the correct method name
-2. Some methods may have been renamed or consolidated
-3. Open an issue on GitHub if you need a specific method
+1. Look for the old name in the tables above. Some methods have another name.
+2. If it is not there, look for the value in the [API Reference](/api/device-info).
+3. If you still miss a method, [open an issue](https://github.com/l2hyunwoo/react-native-nitro-device-info/issues).
 
 ---
 
 ## Migrating from expo-device and expo-application {#migrating-from-expo-device}
 
-`@nitro-device-info/react-native/compat/expo` exports the same names and types as `expo-device` and `expo-application`, so call sites stay unchanged. The two packages share no export name, so one entry point covers both.
+`@nitro-device-info/react-native/compat/expo` has the same names and types as `expo-device` and `expo-application`, so you only change the imports. The two packages have no name in common, so one entry point replaces both.
 
 ### Drop-in path (recommended) {#expo-drop-in}
+
+First [install the package](#1-install). Then run:
 
 ```bash
 npx -p @nitro-device-info/react-native nitro-device-info migrate --expo
@@ -507,9 +450,9 @@ import * as Device from '@nitro-device-info/react-native/compat/expo';
 import * as Application from '@nitro-device-info/react-native/compat/expo';
 ```
 
-`--expo` also rewrites `react-native-device-info` imports, as the command does without it. The `expo` package is not required. Test the APIs your app uses, then remove the old packages.
+With `--expo`, the command still changes `react-native-device-info` imports too. The `expo` package is not required. Test the APIs that your app uses, then remove the old packages.
 
-As in Expo, unavailable values are `null`, and a method that the platform does not support fails with the code `ERR_UNAVAILABLE`.
+As in Expo, a value that cannot be read is `null`. A method that the platform does not support rejects or throws with the code `ERR_UNAVAILABLE`.
 
 ### Differences from Expo {#expo-differences}
 
@@ -526,25 +469,26 @@ As in Expo, unavailable values are `null`, and a method that the platform does n
 | `getIosPushNotificationServiceEnvironmentAsync()` | Derived from the signing type. It does not show whether the app has the push entitlement. |
 | Web | No user agent parsing: `manufacturer`, `modelName`, and `osVersion` are `null`, and `deviceType` is `UNKNOWN`. |
 
-Use [`getInstallEnvironment()`](./application.md#getinstallenvironment-promiseinstallenvironment) to tell TestFlight from a development build. Expo reports both as `sandbox`.
+To tell TestFlight from a development build, use [`getInstallEnvironment()`](./application.md#getinstallenvironment-promiseinstallenvironment). Expo reports both as `sandbox`.
 
 ### Native path (optional) {#expo-native-path}
 
-Most APIs also have an equivalent on `DeviceInfoModule`.
+You can also read most values from `DeviceInfoModule`.
 
 ### Key Differences
 
 | Aspect | expo-device | @nitro-device-info/react-native |
 |--------|-------------|-------------------------------|
-| Architecture | Expo Module API | Nitro Modules (JSI) |
-| Sync/Async | Mixed (some async) | Mostly synchronous |
-| Expo Dependency | Requires Expo | Works with bare React Native |
-| Performance | Good | Direct synchronous access; measure in your app |
+| Reading values | Some need `await` | Most need no `await` |
+| Missing value | `null` | `undefined` |
+| Expo | Required | Not required |
+| Native module | Expo Modules | Nitro Modules (JSI) |
 
 ### API Migration Reference
 
 | expo-device | @nitro-device-info/react-native | Notes |
 |-------------|-------------------------------|-------|
+| `Device.isDevice` | `!DeviceInfoModule.isEmulator` | `isEmulator` has the opposite meaning |
 | `Device.brand` | `DeviceInfoModule.brand` | Same |
 | `Device.manufacturer` | `DeviceInfoModule.manufacturer` | Same |
 | `Device.modelName` | `DeviceInfoModule.model` | Different property name |
@@ -553,7 +497,7 @@ Most APIs also have an equivalent on `DeviceInfoModule`.
 | `Device.productName` | `DeviceInfoModule.product` | Android only |
 | `Device.deviceYearClass` | `DeviceInfoModule.deviceYearClass` | Same |
 | `Device.totalMemory` | `DeviceInfoModule.totalMemory` | Same |
-| `Device.supportedCpuArchitectures` | `DeviceInfoModule.supportedAbis` | Android only |
+| `Device.supportedCpuArchitectures` | `DeviceInfoModule.supportedAbis` | Different property name |
 | `Device.osName` | `DeviceInfoModule.systemName` | Different property name |
 | `Device.osVersion` | `DeviceInfoModule.systemVersion` | Different property name |
 | `Device.osBuildId` | `DeviceInfoModule.display` | On iOS use `buildId` |
@@ -561,15 +505,34 @@ Most APIs also have an equivalent on `DeviceInfoModule`.
 | `Device.osBuildFingerprint` | `DeviceInfoModule.fingerprint` | Android only |
 | `Device.platformApiLevel` | `DeviceInfoModule.apiLevel` | Android only |
 | `Device.deviceName` | `DeviceInfoModule.deviceName` | Same |
-| `Device.DeviceType` | `DeviceInfoModule.deviceType` | Returns string enum |
-| `Device.getDeviceTypeAsync()` | `DeviceInfoModule.deviceType` | Now sync |
-| `Device.getUptimeAsync()` | `DeviceInfoModule.getUptime()` | Now sync, returns ms |
-| `Device.isRootedExperimentalAsync()` | `DeviceInfoModule.isDeviceCompromised()` | Sync, broader detection |
-| `Device.isSideLoadingEnabledAsync()` | `DeviceInfoModule.isSideLoadingEnabled()` | Now sync, Android only |
+| `Device.deviceType` | `DeviceInfoModule.deviceType` | A string such as `"Handset"`, not a number |
+| `Device.getDeviceTypeAsync()` | `DeviceInfoModule.deviceType` | No `await` |
+| `Device.getUptimeAsync()` | `DeviceInfoModule.getUptime()` | No `await`. Also in milliseconds |
+| `Device.isRootedExperimentalAsync()` | `DeviceInfoModule.isDeviceCompromised()` | No `await`. Runs more checks |
+| `Device.isSideLoadingEnabledAsync()` | `DeviceInfoModule.isSideLoadingEnabled()` | No `await`. Android only |
+| `Device.getMaxMemoryAsync()` | `DeviceInfoModule.maxMemory` | No `await`. Also has a value on iOS |
+| `Device.getPlatformFeaturesAsync()` | `DeviceInfoModule.systemAvailableFeatures` | No `await`. Android only |
+| `Device.hasPlatformFeatureAsync(feature)` | `DeviceInfoModule.hasSystemFeature(feature)` | No `await`. Android only |
+
+For `expo-application`:
+
+| expo-application | @nitro-device-info/react-native | Notes |
+|------------------|-------------------------------|-------|
+| `Application.applicationName` | `DeviceInfoModule.applicationName` | Same |
+| `Application.applicationId` | `DeviceInfoModule.bundleId` | Different property name |
+| `Application.nativeApplicationVersion` | `DeviceInfoModule.version` | Different property name |
+| `Application.nativeBuildVersion` | `DeviceInfoModule.buildNumber` | Different property name |
+| `Application.getAndroidId()` | `DeviceInfoModule.androidId` | Now a property. Android only |
+| `Application.getIosIdForVendorAsync()` | `DeviceInfoModule.uniqueId` | No `await`. On Android, it is `ANDROID_ID` |
+| `Application.getInstallReferrerAsync()` | `DeviceInfoModule.getInstallReferrer()` | Still a Promise. Android only |
+| `Application.getInstallationTimeAsync()` | `DeviceInfoModule.getFirstInstallTime()` | Still a Promise. Milliseconds instead of a `Date` |
+| `Application.getLastUpdateTimeAsync()` | `DeviceInfoModule.getLastUpdateTime()` | Still a Promise. Milliseconds instead of a `Date` |
+| `Application.getIosApplicationReleaseTypeAsync()` | `DeviceInfoModule.getInstallEnvironment()` | Still a Promise. [Other values](./application.md#getinstallenvironment-promiseinstallenvironment) |
 
 ### Migration Example
 
 **Before** (`expo-device`):
+
 ```typescript
 import * as Device from 'expo-device';
 
@@ -591,11 +554,11 @@ async function getDeviceInfo() {
 ```
 
 **After** (`@nitro-device-info/react-native`):
+
 ```typescript
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getDeviceInfo() {
-  // All synchronous - no async/await needed!
   return {
     brand: DeviceInfoModule.brand,
     model: DeviceInfoModule.model,
@@ -608,26 +571,13 @@ function getDeviceInfo() {
 }
 ```
 
-### APIs Not Available
-
-These `expo-device` APIs do not have direct equivalents:
-
-| expo-device API | Alternative |
-|-----------------|-------------|
-| `Device.isDevice` | Use `!DeviceInfoModule.isEmulator` |
-| `Device.getPlatformFeaturesAsync()` | `DeviceInfoModule.systemAvailableFeatures` |
-
 ### Platform-Specific Considerations
 
 #### Uptime Behavior
 
-On iOS, `getUptime()` is supported only for app-event timing: measuring elapsed time, enabling timers, or converting app-event uptime to an absolute timestamp with `startupTime`. Keep raw uptime and boot timestamps out of generic device-info payloads. See [iOS Privacy Manifest](../guide/getting-started.md#ios-privacy-manifest) for the declared purposes and transmission limits.
+`getUptime()` and `getUptimeAsync()` of `expo-device` both return milliseconds and do not count the time that the device slept.
 
-- **expo-device**: Returns uptime in milliseconds (excludes deep sleep)
-- **@nitro-device-info/react-native**: Returns uptime in milliseconds (excludes deep sleep)
-  - iOS: Uses `systemUptime`
-  - Android: Uses `uptimeMillis()`
-  - Both platforms return consistent "active time" matching expo-device behavior
+On iOS, `getUptime()` is supported only for app-event timing: measuring elapsed time, enabling timers, or converting app-event uptime to an absolute timestamp with `startupTime`. Keep raw uptime and boot timestamps out of generic device-info payloads. See [iOS Privacy Manifest](../guide/getting-started.md#ios-privacy-manifest) for the declared purposes and transmission limits.
 
 #### Device Year Class
 
@@ -644,22 +594,28 @@ This library estimates the year class mainly from RAM. On iOS, `expo-device` loo
 
 ## Migrating from react-native-carrier-info
 
-If you're using `react-native-carrier-info` for carrier information, you can consolidate into `@nitro-device-info/react-native`.
+`@nitro-device-info/react-native` also reads the carrier, so you can remove `react-native-carrier-info` after you change the calls. First [install the package](#1-install).
+
+> [!WARNING]
+> On iOS, apps built with the iOS 16.4 SDK or later cannot read the real carrier, even with a SIM card. This is a limit of iOS. See [Carrier Information](/api/connectivity#carrier-information-7-apis).
 
 ### API Migration Reference
 
+None of these calls needs `await` any more.
+
 | react-native-carrier-info | @nitro-device-info/react-native | Notes |
 |---------------------------|-------------------------------|-------|
-| `await CarrierInfo.allowsVOIP()` | `DeviceInfoModule.carrierAllowsVOIP` | Now sync property |
-| `await CarrierInfo.carrierName()` | `DeviceInfoModule.getCarrierSync()` | Now sync method |
-| `await CarrierInfo.isoCountryCode()` | `DeviceInfoModule.carrierIsoCountryCode` | Now sync property |
-| `await CarrierInfo.mobileCountryCode()` | `DeviceInfoModule.mobileCountryCode` | Now sync property |
-| `await CarrierInfo.mobileNetworkCode()` | `DeviceInfoModule.mobileNetworkCode` | Now sync property |
-| `await CarrierInfo.mobileNetworkOperator()` | `DeviceInfoModule.mobileNetworkOperator` | Now sync property |
+| `await CarrierInfo.allowsVOIP()` | `DeviceInfoModule.carrierAllowsVOIP` | Property |
+| `await CarrierInfo.carrierName()` | `DeviceInfoModule.getCarrierSync()` | Method |
+| `await CarrierInfo.isoCountryCode()` | `DeviceInfoModule.carrierIsoCountryCode` | Property |
+| `await CarrierInfo.mobileCountryCode()` | `DeviceInfoModule.mobileCountryCode` | Property |
+| `await CarrierInfo.mobileNetworkCode()` | `DeviceInfoModule.mobileNetworkCode` | Property |
+| `await CarrierInfo.mobileNetworkOperator()` | `DeviceInfoModule.mobileNetworkOperator` | Property |
 
 ### Migration Example
 
 **Before** (`react-native-carrier-info`):
+
 ```typescript
 import CarrierInfo from 'react-native-carrier-info';
 
@@ -676,11 +632,11 @@ async function getCarrierDetails() {
 ```
 
 **After** (`@nitro-device-info/react-native`):
+
 ```typescript
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getCarrierDetails() {
-  // All synchronous - no async/await needed!
   return {
     carrierName: DeviceInfoModule.getCarrierSync(),
     allowsVOIP: DeviceInfoModule.carrierAllowsVOIP,
@@ -692,18 +648,10 @@ function getCarrierDetails() {
 }
 ```
 
-### Key Benefits
-
-1. **No async/await**: All carrier properties are synchronous
-2. **Single dependency**: No need to install separate carrier-info package
-3. **Unified API**: Carrier info alongside 80+ other device properties
-
 ### Platform Notes
 
-- **iOS**: Uses `CTTelephonyNetworkInfo` and `CTCarrier` APIs. In apps built with the iOS 16.4 SDK or later, these properties do not contain the real carrier, even with a SIM card. See [Carrier Information](/api/connectivity#carrier-information-7-apis)
-- **Android**: Uses `TelephonyManager` APIs
-- **carrierAllowsVOIP**: Not the real carrier policy on iOS (see above), always `undefined` on Android (no equivalent API)
-- **No SIM card**: All properties are `undefined`
+- **`carrierAllowsVOIP`**: On iOS, it is not the real policy of the carrier (see above). On Android, it is always `undefined`, because Android has no such API.
+- **No SIM card**: All of these properties and methods return `undefined`.
 
 ## Need Help?
 
