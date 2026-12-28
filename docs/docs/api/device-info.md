@@ -1,3 +1,7 @@
+---
+description: "Import DeviceInfoModule, and find the page that documents each property and method."
+---
+
 # DeviceInfo Module
 
 Complete API documentation for the DeviceInfo module. Read the [availability badge definitions](/api/#availability-badges) before choosing an API.

@@ -1,3 +1,7 @@
+---
+description: "Properties and methods that return a value only on Android or only on iOS, and legacy names."
+---
+
 # Android, iOS, and legacy APIs
 
 APIs that have a value on only one platform, and properties kept for compatibility.

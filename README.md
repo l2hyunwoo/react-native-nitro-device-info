@@ -4,7 +4,7 @@
 
 # react-native-nitro-device-info
 
-Read device, battery, network, and app information in React Native with [Nitro Modules](https://nitro.margelo.com/).
+Read device, battery, network, and app information in React Native, with a migration path from `react-native-device-info`. Built on [Nitro Modules](https://nitro.margelo.com/).
 
 [Documentation](https://l2hyunwoo.github.io/react-native-nitro-device-info/) | [한국어](README-ko.md) | [API reference](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/) | [Releases](https://github.com/l2hyunwoo/react-native-nitro-device-info/releases)
 

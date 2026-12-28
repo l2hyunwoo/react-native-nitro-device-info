@@ -1,3 +1,7 @@
+---
+description: "What react-native-nitro-device-info can read, and which of its two entry points fits your app."
+---
+
 # Introduction
 
 `react-native-nitro-device-info` reads device information from Swift and Kotlin through [Nitro Modules](https://nitro.margelo.com/). It provides synchronous properties, synchronous methods, Promise-based methods, and React hooks.

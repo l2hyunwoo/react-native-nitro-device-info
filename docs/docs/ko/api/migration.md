@@ -1,4 +1,5 @@
 ---
+description: "/compat 진입점과 codemod로 react-native-device-info에서 앱을 옮기고, 달라지는 값을 확인합니다."
 translationOf: api/migration.md
 sourceCommit: 311f650ce3195dc675349725f80b127f0123cdbf
 ---

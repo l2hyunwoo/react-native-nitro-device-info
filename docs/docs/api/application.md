@@ -1,3 +1,7 @@
+---
+description: "Read the app version, bundle ID, install source, and system language in React Native."
+---
+
 # App and installation
 
 Read app metadata, the system language, and how the app was installed.

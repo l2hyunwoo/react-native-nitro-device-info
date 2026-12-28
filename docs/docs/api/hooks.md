@@ -1,3 +1,7 @@
+---
+description: "Reference for useBatteryLevel, usePowerState, and the other React hooks, with platform support."
+---
+
 # React Hooks
 
 React hooks for monitoring runtime device properties. They listen to native events and re-render when a value changes. See [update sources and initial values](/guide/react-hooks#update-sources-and-initial-values).

@@ -1,4 +1,5 @@
 ---
+description: "플랫폼별 값, 캐시, 기기에 맞춘 화면, 오류 처리의 React Native 예제입니다."
 translationOf: examples/advanced-usage.md
 sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 ---

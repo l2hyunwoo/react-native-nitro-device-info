@@ -1,3 +1,7 @@
+---
+description: "Show battery, headphone, and brightness changes in a React Native component with hooks."
+---
+
 # React Hooks Guide
 
 This guide shows how to use React hooks for monitoring runtime device properties in your React Native application.

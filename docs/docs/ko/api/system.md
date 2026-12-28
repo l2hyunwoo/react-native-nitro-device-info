@@ -1,4 +1,5 @@
 ---
+description: "React Native에서 메모리, 저장 공간, 발열 상태, 배터리, 전원, CPU 정보를 읽습니다."
 translationOf: api/system.md
 ---
 

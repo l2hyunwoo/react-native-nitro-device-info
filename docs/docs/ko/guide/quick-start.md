@@ -1,4 +1,5 @@
 ---
+description: "react-native-nitro-device-info로 속성을 읽고, 메서드를 부르고, Promise를 기다립니다."
 translationOf: guide/quick-start.md
 sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 ---

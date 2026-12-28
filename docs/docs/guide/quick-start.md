@@ -1,3 +1,7 @@
+---
+description: "Read a property, call a method, and await a Promise with react-native-nitro-device-info."
+---
+
 # Quick Start
 
 Complete [Getting Started](/guide/getting-started) or [Expo Setup](/guide/expo-setup) and rebuild your native app first.

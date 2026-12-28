@@ -1,4 +1,5 @@
 ---
+description: "React Native에서 기기 모델, 브랜드, 식별자, 하드웨어 기능, 화면 정보를 읽습니다."
 translationOf: api/device.md
 ---
 

@@ -1,3 +1,7 @@
+---
+description: "Connect Claude, Cursor, or another coding tool to the Nitro Device Info docs through an MCP server."
+---
+
 # MCP Server for AI Integration
 
 Enable AI coding assistants like Claude, Cursor, and Copilot to access accurate react-native-nitro-device-info documentation through the MCP (Model Context Protocol) server.

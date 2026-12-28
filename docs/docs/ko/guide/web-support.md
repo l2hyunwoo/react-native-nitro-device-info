@@ -1,4 +1,5 @@
 ---
+description: "React Native for Web과 서버 렌더링에서 실제 값과 대체 값을 구분합니다."
 translationOf: guide/web-support.md
 sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 ---

@@ -1,4 +1,5 @@
 ---
+description: "Expo 개발 빌드에서 react-native-nitro-device-info를 쓰고, config plugin이 필요한지 정합니다."
 translationOf: guide/expo-setup.md
 sourceCommit: 94c44c80b837108aa23e762d2231072a380e0eb8
 ---

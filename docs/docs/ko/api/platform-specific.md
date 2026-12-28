@@ -1,4 +1,5 @@
 ---
+description: "Android나 iOS에서만 값을 주는 속성과 메서드, 그리고 예전 이름입니다."
 translationOf: api/platform-specific.md
 ---
 

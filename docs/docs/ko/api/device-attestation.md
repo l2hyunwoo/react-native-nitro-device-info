@@ -1,4 +1,5 @@
 ---
+description: "별도 패키지로 옮긴 Play Integrity와 App Attest 지원을 찾는 곳입니다."
 translationOf: api/device-attestation.md
 sourceCommit: 94c44c80b837108aa23e762d2231072a380e0eb8
 ---

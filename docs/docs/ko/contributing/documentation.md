@@ -1,4 +1,5 @@
 ---
+description: "Nitro Device Info 문서 사이트를 로컬에서 실행하고 쪽을 추가하거나 고칩니다."
 translationOf: contributing/documentation.md
 sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 ---

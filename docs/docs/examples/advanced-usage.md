@@ -1,3 +1,7 @@
+---
+description: "React Native examples for platform-specific values, caching, adaptive layouts, and error handling."
+---
+
 # Advanced Usage Examples
 
 Advanced patterns and techniques for using `react-native-nitro-device-info`.

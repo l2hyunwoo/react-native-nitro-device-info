@@ -1,3 +1,7 @@
+---
+description: "Short React Native examples that read device, battery, storage, app, and network values."
+---
+
 # Basic Usage Examples
 
 Learn how to use `react-native-nitro-device-info` with practical examples.

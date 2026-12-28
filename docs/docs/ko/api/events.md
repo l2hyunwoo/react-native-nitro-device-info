@@ -1,4 +1,5 @@
 ---
+description: "배터리나 헤드폰 같은 기기 값이 바뀔 때, 반복해서 읽지 않고 코드를 실행합니다."
 translationOf: api/events.md
 ---
 

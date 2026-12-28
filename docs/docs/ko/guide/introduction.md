@@ -1,4 +1,5 @@
 ---
+description: "react-native-nitro-device-info로 읽을 수 있는 값과, 두 진입점 가운데 앱에 맞는 것을 설명합니다."
 translationOf: guide/introduction.md
 sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 ---

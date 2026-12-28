@@ -1,3 +1,7 @@
+---
+description: "Choose between the root API and the /compat API, and read what the availability badges mean."
+---
+
 # API Reference Overview
 
 Choose the API entry point before copying an example. The root API and `/compat` API have different names and return types.

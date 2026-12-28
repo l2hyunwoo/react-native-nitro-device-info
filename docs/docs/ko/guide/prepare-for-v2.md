@@ -1,3 +1,7 @@
+---
+description: "Nitro Device Info 1.x와 2.x에서 모두 동작하는 코드를 쓰고, 2.x에서 바뀌는 점을 확인합니다."
+---
+
 # 2.x 준비하기
 
 2.x는 별도 패키지인 `@nitro-device-info/react-native`이며 지금은 프리릴리스입니다. 1.x의 값과 타입은 그대로이므로 지금 바꿔야 하는 것은 없습니다.

@@ -1,4 +1,5 @@
 ---
+description: "useBatteryLevel, usePowerState 같은 React hook과 플랫폼 지원의 레퍼런스입니다."
 translationOf: api/hooks.md
 sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 ---

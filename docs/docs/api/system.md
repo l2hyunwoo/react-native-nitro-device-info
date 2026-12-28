@@ -1,3 +1,7 @@
+---
+description: "Read memory, storage, thermal state, battery, power, and CPU information in React Native."
+---
+
 # System, battery, and CPU
 
 Read memory, storage, heat, battery, and CPU information.

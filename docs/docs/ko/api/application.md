@@ -1,4 +1,5 @@
 ---
+description: "React Native에서 앱 버전, 번들 ID, 설치 경로, 시스템 언어를 읽습니다."
 translationOf: api/application.md
 ---
 
