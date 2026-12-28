@@ -4,7 +4,7 @@
 
 # react-native-nitro-device-info
 
-[Nitro Modules](https://nitro.margelo.com/)로 React Native에서 기기, 배터리, 네트워크, 앱 정보를 읽습니다.
+React Native에서 기기, 배터리, 네트워크, 앱 정보를 읽습니다. `react-native-device-info`에서 옮겨 올 수 있습니다. [Nitro Modules](https://nitro.margelo.com/)로 만들었습니다.
 
 [문서](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/) | [English](README.md) | [API 레퍼런스](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/) | [릴리스](https://github.com/l2hyunwoo/react-native-nitro-device-info/releases)
 
