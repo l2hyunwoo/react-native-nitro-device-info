@@ -43,7 +43,7 @@ test.each([
   expect(status).toBe(1);
   for (const file of FILES) {
     expect(read(file)).toBe(content);
-    expect(stderr).toContain(`${file} was not changed`);
+    expect(stderr).toContain(`Could not update ${file}`);
   }
   expect(stderr).toContain('"nitro-device-info": {');
   expect(stdout).not.toContain('complete');
@@ -54,6 +54,14 @@ test('sets up the other file when one cannot be read', () => {
   expect(init().status).toBe(1);
   expect(read('.mcp.json')).toBe('{,}');
   expect(servers(FILES[1]!)).toHaveProperty('nitro-device-info');
+});
+
+test('shows the entry when a file cannot be read or written', () => {
+  FILES.forEach((file) => fs.mkdirSync(path.join(project, file)));
+  const { status, stderr } = init();
+  expect(status).toBe(1);
+  FILES.forEach((file) => expect(stderr).toContain(`Could not update ${file}`));
+  expect(stderr).toContain('"nitro-device-info": {');
 });
 
 test.each([
