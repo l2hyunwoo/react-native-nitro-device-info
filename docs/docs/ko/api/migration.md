@@ -75,7 +75,7 @@ npx -p @nitro-device-info/react-native nitro-device-info check
 
 `check`는 파일을 읽기만 합니다. `getUniqueId`, `getInstanceId`, `getAppSetId`, `getUserAgentSync`, `getInstallReferrerSync` 호출마다 파일, 줄, 고칠 방법을 출력합니다. 도구에서 쓰려면 `--json`을 붙이세요. 종료 코드는 오류가 있으면 1, 검사를 끝내지 못하면 2입니다. `info`는 모듈 전체를 다른 코드에 넘기는 곳입니다. 그 뒤의 호출은 검사가 볼 수 없습니다. `build`, `dist`, 심볼릭 링크는 열지 않습니다.
 
-이 목록에는 [RNDI와 값이 다른 API](#values-that-differ-from-rndi)가 나오지 않습니다. 앱에서 그 API를 쓰지 않고, 목록이 비어 있고, 앱이 자체 모듈에서 이 함수들을 다시 내보내지 않으면, 호출 코드를 바꾸거나 `await`를 추가·제거할 필요가 없습니다.
+이 목록에는 [RNDI와 값이 다른 API](#values-that-differ-from-rndi)가 나오지 않으므로 그 호출도 직접 찾아 확인하세요. 함수 시그니처는 RNDI와 같으므로 `await`를 추가하거나 제거할 필요는 없습니다.
 
 ## 호환 계층 주의 사항 {#compat-layer-caveats}
 
@@ -88,21 +88,24 @@ npx -p @nitro-device-info/react-native nitro-device-info check
 | `getUserAgentSync()` | `''` 반환 | 사용자 에이전트를 비동기로 계산합니다(iOS WebView). 실제 값은 비동기 `getUserAgent()`를 사용하세요. |
 | `getInstallReferrerSync()` | `'unknown'` 반환 | 설치 리퍼러는 비동기로만 읽을 수 있습니다. `getInstallReferrer()`를 사용하세요. |
 
-다른 API는 이 라이브러리의 네이티브 구현에 위임합니다. 플랫폼별 fallback 값을 반환할 수 있습니다. 일부 결과 형태는 자동 변환합니다. 예를 들어 비동기 오디오 기기 훅은 RNDI의 `{ loading, result }` 형태를 반환합니다.
+다른 API는 이 라이브러리의 네이티브 구현에 위임합니다. 플랫폼별 fallback 값을 반환하거나 RNDI와 다르게 동작할 수 있습니다. 일부 결과 형태는 자동 변환합니다. 예를 들어 비동기 오디오 기기 훅은 RNDI의 `{ loading, result }` 형태를 반환합니다.
 
 ### RNDI와 값이 다른 API {#values-that-differ-from-rndi}
 
-다음 API는 실제 값을 반환하지만 RNDI가 반환하는 값과 다릅니다.
+다음 API는 실제 값을 반환하지만 RNDI가 반환하는 값과 다릅니다. 모든 차이가 아니라 주요한 차이만 적었으니, 앱에서 중요하게 쓰는 값은 직접 확인하세요.
 
 | API | RNDI 15 | 호환 계층 |
 | --- | --- | --- |
 | `getStartupTime()` | 앱 프로세스가 시작한 시각 | 기기가 켜진 시각 |
 | `hasNotch()` | 모델 목록으로 판단합니다. Dynamic Island가 있는 iPhone과 목록에 있는 Android 기기에서 `true` | Dynamic Island가 있는 iPhone과 모든 Android 기기에서 `false` |
-| iOS의 `getInstallerPackageName()` | `AppStore`, `TestFlight`, `Other` | `com.apple.AppStore`, `com.apple.TestFlight`, `unknown`. `unknown`이 항상 `Other`와 같은 경우를 뜻하지는 않습니다 |
+| iOS의 `getInstallerPackageName()` | `AppStore`, `TestFlight`, `Other` | `com.apple.AppStore`, `com.apple.TestFlight`, `unknown`. App Store 영수증만 확인하므로 RNDI에서 `Other`인 빌드가 항상 `unknown`인 것은 아닙니다 |
 | iOS의 `getAvailableLocationProviders()` | `locationServicesEnabled`, `significantLocationChangeMonitoringAvailable`, `headingAvailable`, `isRangingAvailable` | `{ gps: true, network: true }`처럼 사용할 수 있는 provider만 |
 | Android의 `getAvailableLocationProviders()` | 꺼진 provider도 `false`로 포함 | 켜진 provider만 |
-| iOS의 `isBatteryCharging()` | 배터리가 완충되면 `false` | 전원에 연결된 채 완충되면 `true` |
+| `isBatteryCharging()` | 배터리가 완충되면 `false` | 전원에 연결된 채 완충되면 `true` |
 | iOS의 `getFreeDiskStorage(storageType)` | `important`나 `opportunistic`을 넘기면 그 용도로 쓸 수 있는 용량 | 인자를 무시하고 남은 디스크 용량을 반환 |
+| Android의 `getTotalDiskCapacity()`, `getFreeDiskStorage()` | 시스템 파티션과 데이터 파티션을 더한 값 | 데이터 파티션만 |
+| Android의 `getTotalDiskCapacityOld()` | 시스템 파티션 | 데이터 파티션 |
+| Android의 `getFreeDiskStorageOld()` | 공유(외부) 저장 공간 | 데이터 파티션 |
 | iOS의 `getUsedMemory()` | 상주 메모리 크기(resident size) | Xcode 메모리 게이지와 같은 physical footprint |
 
 이름이 `Sync`로 끝나는 함수도 똑같이 다릅니다.
