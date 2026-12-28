@@ -5,7 +5,10 @@ title: React Native 기기 정보 라이브러리
 home:
   title: "Nitro Modules로\n읽는 기기 정보 ⚡️"
   lead: 기기, 배터리, 네트워크, 앱 정보를 속성, 메서드, 훅으로 읽습니다. iOS와 Android에서 동작하고, 웹에서는 브라우저 API로 읽을 수 있는 값을 제공합니다.
-  install: npm install @nitro-device-info/react-native@next
+  install: |-
+    npm install @nitro-device-info/react-native@next \
+      react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 \
+      nitro-core@1.0.0-nightly.145.g8bde43445887
   mascot: { width: 334, height: 900 }
   actions:
     - { text: 설치하기, link: /ko/guide/getting-started }

@@ -107,6 +107,16 @@ const hasGms = DeviceInfoModule.getHasGms();
 // iOS → false
 ```
 
+앱에 `com.google.android.gms:play-services-base`가 있어야 합니다. 라이브러리는 이 의존성을 추가하지 않으며, 없으면 Google Play Services가 있는 기기에서도 `false`를 반환합니다. Google과 Firebase 라이브러리에는 이미 들어 있는 경우가 많습니다. 없다면 `android/app/build.gradle`에 추가하세요.
+
+```groovy
+dependencies {
+    implementation "com.google.android.gms:play-services-base:18.5.0"
+}
+```
+
+Expo가 `android` 폴더를 만드는 앱에서는 `npx expo prebuild --clean`을 실행하면 이 수정이 지워집니다. 대신 config plugin으로 의존성을 추가하세요.
+
 **플랫폼**: Android 전용
 
 ### `getHasHms(): boolean` {#gethashms-boolean}
@@ -256,7 +266,7 @@ const buildId = DeviceInfoModule.buildId;
 | `type` | <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> |
 | `baseOs` | <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> |
 | `radioVersion` | <span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> |
-| `buildId` | <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> |
+| `buildId` | <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span> |
 
 `buildId`는 Android에서 `Build.ID`, iOS에서 `23F77` 같은 OS 빌드 버전입니다. iOS 시뮬레이터에서는 호스트 macOS의 빌드 버전입니다.
 
@@ -268,7 +278,7 @@ iOS 전용 API입니다.
 
 ### `getDeviceToken(): Promise<string>` {#getdevicetoken-promisestring}
 
-<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: reject</span> <span class="rp-badge rp-badge--warning">웹: reject</span>
+<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: reject</span> <span class="rp-badge rp-badge--warning">웹: reject</span>
 
 Apple DeviceCheck 토큰을 읽습니다.
 
@@ -281,11 +291,11 @@ try {
 }
 ```
 
-**플랫폼**: iOS. DeviceCheck는 iOS 11부터 있지만 이 패키지는 iOS 15.1 이상이 필요합니다. Android에서는 reject됩니다.
+**플랫폼**: iOS. DeviceCheck는 iOS 11부터 있지만 이 패키지는 iOS 16.0 이상이 필요합니다. Android에서는 reject됩니다.
 
 ### `syncUniqueId(): Promise<string | undefined>` {#syncuniqueid-promisestring}
 
-<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: ID만 반환</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: ID만 반환</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 iOS에서 현재 IDFV를 앱 전용 Keychain 항목에 기록합니다. iCloud Keychain 동기화를 켜거나 이전 IDFV를 복원하지는 않습니다.
 
@@ -303,7 +313,7 @@ const uniqueId = await DeviceInfoModule.syncUniqueId();
 
 ### `totalDiskCapacityOld: number | undefined` {#totaldiskcapacityold-number}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 레거시 Android API로 전체 디스크 용량을 읽습니다.
 
@@ -315,7 +325,7 @@ const totalDiskOld = DeviceInfoModule.totalDiskCapacityOld;
 
 ### `getFreeDiskStorageOld(): number | undefined` {#getfreediskstorageold-number}
 
-<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 레거시 Android API로 남은 디스크 공간을 읽습니다.
 
