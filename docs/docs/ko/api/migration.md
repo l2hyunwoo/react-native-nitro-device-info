@@ -28,7 +28,7 @@ sourceCommit: 311f650ce3195dc675349725f80b127f0123cdbf
 
 ### 1. iOS 기기 ID 저장 {#save-ios-ids}
 
-iOS에서 `getUniqueId()`를 쓰지 않는다면 건너뛰세요.
+iOS에서 `getUniqueId()`와 `getUniqueIdSync()`를 모두 쓰지 않는다면 건너뛰세요. 두 함수는 같은 ID를 반환합니다.
 
 RNDI는 ID를 Keychain에 보관합니다. `react-native-nitro-device-info`는 이 ID를 읽지 않으므로 다른 값을 반환할 수 있습니다. 앱이나 서버가 이 ID로 기기를 알아본다면 **앱에 RNDI가 있는 동안** 저장해 두세요.
 
@@ -43,6 +43,8 @@ if ((await readDeviceId()) === null) {
   await saveDeviceId(await DeviceInfo.getUniqueId());
 }
 ```
+
+사용자가 앱을 지웠다가 다시 설치해도 같은 기기로 알아봐야 한다면 RNDI처럼 ID를 Keychain에 저장하세요. `NSUserDefaults` 같은 다른 저장소는 앱을 지울 때 함께 지워집니다.
 
 이 버전을 배포하고, 대부분의 사용자가 연 뒤에 다음 단계로 가세요. 이 버전을 열지 않은 사용자의 ID는 저장되지 않습니다. 두 값이 어떻게 다른지는 [iOS `getUniqueId()`](#ios-unique-id)에 있습니다.
 
@@ -61,12 +63,33 @@ cd ios && pod install && cd ..
 
 ### 3. codemod 실행 {#2-run-the-codemod}
 
-**1단계에서 iOS ID를 저장했다면 그 코드부터 고치세요.** codemod는 저장 코드의 import도 바꾸므로, 같은 호출이 그때부터 새 ID를 반환합니다. ID를 저장하는 코드를 지우고, 앞으로는 저장한 ID를 읽으세요. 저장한 값이 없을 때만 `getUniqueId()`를 씁니다.
+**1단계에서 iOS ID를 저장했다면 그 코드부터 고치세요.** codemod는 저장 코드의 import도 바꾸므로, 같은 호출이 그때부터 새 ID를 반환합니다. ID를 저장하는 코드를 지우고, 앞으로는 저장한 ID를 읽으세요. 저장한 값이 없을 때만 `getUniqueId()`나 `getUniqueIdSync()`를 씁니다.
 
 ```typescript
 import DeviceInfo from 'react-native-device-info';
 
 const deviceId = (await readDeviceId()) ?? (await DeviceInfo.getUniqueId());
+```
+
+`getUniqueIdSync()`를 호출하는 코드도 바꿔야 합니다. 저장소를 비동기로만 읽을 수 있다면 앱을 시작할 때 저장한 ID를 한 번 읽어 메모리에 두세요.
+
+```typescript
+import DeviceInfo from 'react-native-device-info';
+
+let deviceId: string | null = null;
+
+// Call this once when the app starts, and wait for it before you show screens that need the ID.
+export async function loadDeviceId(): Promise<void> {
+  deviceId = (await readDeviceId()) ?? DeviceInfo.getUniqueIdSync();
+}
+
+// Use this in place of getUniqueIdSync().
+export function getDeviceIdSync(): string {
+  if (deviceId === null) {
+    throw new Error('Call loadDeviceId() first.');
+  }
+  return deviceId;
+}
 ```
 
 패키지에 들어 있는 명령이 import 경로를 `react-native-device-info`에서 `react-native-nitro-device-info/compat`으로 바꿉니다. 호출하는 코드는 바꾸지 않습니다.
@@ -164,7 +187,7 @@ npm uninstall react-native-device-info
 
 ### iOS `getUniqueId()` {#ios-unique-id}
 
-- RNDI는 처음 읽은 ID를 Keychain과 `NSUserDefaults`에 저장하고, 그 뒤로는 항상 저장한 ID를 반환합니다.
+- RNDI는 처음 읽은 ID를 Keychain과 `NSUserDefaults`에 저장하고, 그 뒤로 `getUniqueId()`와 `getUniqueIdSync()`는 항상 저장한 ID를 반환합니다.
 - `react-native-nitro-device-info`는 읽을 때마다 현재 `identifierForVendor`를 반환합니다. RNDI가 저장한 ID는 읽지 않습니다.
 
 그래서 라이브러리를 옮기고 나면 값이 달라질 수 있습니다. 새 값은 사용자가 같은 회사(vendor)의 앱을 모두 삭제하고 다시 설치할 때도 바뀔 수 있습니다. 이 ID로 기기를 알아보는 앱이라면 RNDI를 제거하기 전에 [기존 ID를 저장하세요](#save-ios-ids).
