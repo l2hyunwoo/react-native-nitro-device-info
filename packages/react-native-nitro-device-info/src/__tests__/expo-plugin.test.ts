@@ -7,7 +7,7 @@ const swift = readFileSync(
   join(__dirname, '../../ios/DeviceInfo+Security.swift'),
   'utf8'
 );
-const schemesInCode = [...swift.matchAll(/"([a-z]+):\/\/"/g)].map(
+const schemesInCode = [...swift.matchAll(/"([a-z][a-z0-9+.-]*):\/\/"/g)].map(
   ([, scheme]) => scheme!
 );
 
@@ -54,4 +54,13 @@ test('enableJailbreakUrlSchemes keeps the schemes of the app and adds none twice
       ...schemesInCode.filter((scheme) => scheme !== 'sileo'),
     ],
   });
+});
+
+test('enableJailbreakUrlSchemes rejects a value that is not an array', async () => {
+  await expect(
+    applyToInfoPlist(
+      { enableJailbreakUrlSchemes: true },
+      { LSApplicationQueriesSchemes: 'myapp' }
+    )
+  ).rejects.toThrow('LSApplicationQueriesSchemes');
 });

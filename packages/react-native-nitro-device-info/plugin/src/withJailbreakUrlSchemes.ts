@@ -7,6 +7,11 @@ const SCHEMES = ['cydia', 'sileo', 'zbra', 'filza', 'activator'];
 export const withJailbreakUrlSchemes: ConfigPlugin = (config) =>
   withInfoPlist(config, (mod) => {
     const declared = mod.modResults.LSApplicationQueriesSchemes ?? [];
+    if (!Array.isArray(declared)) {
+      throw new Error(
+        'enableJailbreakUrlSchemes: LSApplicationQueriesSchemes in Info.plist must be an array of strings.'
+      );
+    }
     mod.modResults.LSApplicationQueriesSchemes = [...new Set([...declared, ...SCHEMES])];
     return mod;
   });
