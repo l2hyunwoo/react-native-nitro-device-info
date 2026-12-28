@@ -3,7 +3,7 @@ layout: home
 title: Device information for React Native
 home:
   title: "Device Info at the\nSpeed of Nitro ⚡️"
-  lead: Properties, methods, and hooks for device, battery, network, and app information. Runs on iOS and Android. On the web, it returns the values that browser APIs provide.
+  lead: Read device, battery, network, and app information with properties, methods, and hooks. Runs on iOS and Android. On the web, you get the values that browser APIs provide.
   install: |-
     npm install @nitro-device-info/react-native@next \
       react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 \
@@ -16,7 +16,7 @@ home:
   tasks:
     - text: Install in an Expo app
       link: /guide/expo-setup
-      details: Use a development build, and turn on the config plugin only for APIs that need it.
+      details: Use a development build. Most APIs work without the config plugin.
     - text: Update the screen when a value changes
       link: /guide/react-hooks
       details: Hooks for battery, headphones, and brightness listen to native events.
@@ -28,7 +28,7 @@ home:
       details: The Expo entry point exports the same names and types.
     - text: Use it in a NitroUI app
       link: /guide/v2#nitroui
-      details: Install the package that is built for NitroUI.
+      details: Building with NitroUI instead of React Native? Install the NitroUI package.
     - text: Move from 1.x
       link: /guide/v2#values-that-changed
       details: See the return values that changed, and rewrite your imports with one command.
@@ -40,7 +40,7 @@ home:
 
 ## The same call returns different values on each platform
 
-Properties and synchronous methods return directly. When a platform has no value, most APIs return `undefined`.
+You get the value as soon as you read a property or call a synchronous method. If the platform has no value, most APIs return `undefined`.
 
 ```ts
 import { DeviceInfoModule } from '@nitro-device-info/react-native';

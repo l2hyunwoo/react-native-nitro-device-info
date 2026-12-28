@@ -5,9 +5,9 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 # 빠른 시작 {#quick-start}
 
-먼저 [시작하기](/ko/guide/getting-started) 또는 [Expo 설정](/ko/guide/expo-setup)을 완료하고 네이티브 앱을 다시 빌드하세요.
+먼저 [시작하기](/ko/guide/getting-started)나 [Expo 설정](/ko/guide/expo-setup)에 따라 라이브러리를 설치하고 네이티브 앱을 다시 빌드하세요.
 
-이 페이지는 패키지 루트의 네이티브 API를 사용합니다. `react-native-device-info` 형식의 함수는 [`/compat` API](/ko/api/migration)을 사용하세요.
+예제는 패키지 루트에서 import합니다. `react-native-device-info`와 같은 방식의 함수를 쓰고 싶다면 [`/compat` 진입점](/ko/api/migration)을 사용하세요.
 
 ## 속성과 메서드, Promise 사용하기 {#read-a-property-call-a-method-await-a-promise}
 
@@ -42,11 +42,13 @@ console.log(batteryLevel === undefined
 void readNetworkInfo();
 ```
 
-`getBatteryLevel()`은 값을 읽을 수 없을 때 `undefined`를 반환합니다. `getHasGms()`는 iOS에서 `false`를 반환합니다. Promise를 반환한다고 해서 정해진 시간 안에 작업이 완료되는 것은 아닙니다.
+`getBatteryLevel()`은 배터리 잔량을 읽을 수 없으면 `undefined`를 반환합니다. `getHasGms()`는 Google Play Services를 쓸 수 있는지 알려 줍니다. iOS에서는 `false`이고, Android에서도 앱에 [`play-services-base`](/ko/api/platform-specific#gethasgms-boolean)가 없으면 `false`입니다.
+
+Promise가 끝나기까지 시간이 걸릴 수 있으니, 화면에 바로 필요한 값이라면 로딩 상태를 함께 보여 주세요.
 
 ## React에서 값이 바뀔 때 화면 갱신하기 {#display-changing-values-in-react}
 
-getter를 직접 호출하면 그 시점의 값을 읽습니다. 값이 바뀔 때 컴포넌트도 갱신해야 한다면 훅을 사용하세요.
+getter를 호출하면 그 순간의 값을 받습니다. 값이 바뀔 때 컴포넌트도 바뀌어야 한다면 훅을 사용하세요.
 
 ```tsx
 import { Text, View } from 'react-native';
@@ -70,22 +72,22 @@ export default function DeviceInfoScreen() {
 }
 ```
 
-`useBatteryLevel()`은 마운트 후 값을 읽고, 시스템이 변화를 알리면 갱신합니다. 처음 읽기 전이나 배터리 잔량을 읽을 수 없을 때는 `null`을 반환합니다. 갱신 시점과 훅별 반환 타입은 [React 훅](/ko/guide/react-hooks)에서 확인하세요.
+`useBatteryLevel()`은 컴포넌트가 마운트된 뒤에 잔량을 읽고, 시스템이 변화를 알리면 갱신합니다. 처음 읽기 전이나 잔량을 읽을 수 없을 때는 `null`을 반환합니다. 다른 훅은 [React 훅 가이드](/ko/guide/react-hooks)에 있습니다.
 
-## 단위와 미지원 값 확인 {#check-units-and-unsupported-values}
+## 단위와 읽을 수 없는 값 확인하기 {#check-units-and-unsupported-values}
 
-| 값 | 단위 또는 의미 | 사용 전 확인 사항 |
+| 값 | 단위 또는 의미 | 쓰기 전에 확인할 것 |
 | --- | --- | --- |
-| `totalMemory`, `getUsedMemory()` | 바이트. 각각 기기 RAM과 현재 앱 메모리 | 플랫폼에 따라 지원 여부가 다릅니다. |
-| `getBatteryLevel()` | `0`~`1`의 비율 | `undefined`는 조회 불가를 뜻합니다. |
-| `getBrightness()` | iOS에서 `0`~`1`의 비율 | Android에서는 `undefined`입니다. |
+| `totalMemory`, `getUsedMemory()` | 바이트. 각각 기기의 RAM과 앱이 지금 쓰는 메모리 | 읽을 수 없는 플랫폼이 있습니다. |
+| `getBatteryLevel()` | `0`에서 `1` 사이의 비율 | 읽을 수 없으면 `undefined`입니다. |
+| `getBrightness()` | iOS에서 `0`에서 `1` 사이의 비율 | Android에서는 `undefined`입니다. |
 | `apiLevel` | Android API 수준 | iOS에서는 `undefined`입니다. |
-| `uniqueId` | iOS IDFV 또는 Android ANDROID_ID | 바뀔 수 있습니다. 계정이나 영구 기기 식별자로 사용하지 마세요. |
+| `uniqueId` | iOS의 `identifierForVendor`(IDFV) 또는 Android의 `ANDROID_ID` | 바뀔 수 있으니 계정이나 영구적인 기기 식별자로 쓰지 마세요. |
 
-정확한 시그니처, 캐시, 권한, 플랫폼 동작은 [DeviceInfo 모듈](/ko/api/device-info)을 참고하세요. 웹에서는 [fallback 값](/ko/guide/web-support)을 사용합니다.
+시그니처, 캐시, 권한, 플랫폼별 동작은 [DeviceInfo 모듈](/ko/api/device-info)에 있습니다. 웹에서는 [브라우저에서 읽을 수 있는 값](/ko/guide/web-support)을 돌려줍니다.
 
 ## 다음 단계 {#next-steps}
 
-- [기본 사용법](/ko/examples/basic-usage): 작업별 예제
-- [API 레퍼런스](/ko/api/): 속성, 메서드, 훅, 타입 찾기
-- [마이그레이션 가이드](/ko/api/migration): 호환 API와 네이티브 API 선택
+- [기본 사용법](/ko/examples/basic-usage): 하려는 일에 따라 묶은 예제
+- [API 레퍼런스](/ko/api/): 속성, 메서드, 훅, 타입 전체
+- [옮기기 안내](/ko/api/migration): `react-native-device-info`에서 옮기는 방법
