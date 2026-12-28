@@ -6,9 +6,13 @@ sourceCommit: 94c44c80b837108aa23e762d2231072a380e0eb8
 
 # Expo 설정 {#expo-setup}
 
-Expo 프로젝트에서 [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/)(`expo prebuild` / 개발 클라이언트)을 사용한다면 **config plugin**으로 `react-native-nitro-device-info`를 설정할 수 있습니다. `ios/`나 `android/`를 직접 편집하지 않아도 됩니다.
+Expo 앱에 `react-native-nitro-device-info`를 설치하고 앱을 다시 빌드합니다. [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/)(`expo prebuild`)을 사용한다면 `ios/`나 `android/`를 직접 고치지 않아도 됩니다. 네이티브 설정이 필요한 몇몇 API를 위해 config plugin도 들어 있습니다.
 
-[Expo 개발 빌드](https://docs.expo.dev/develop/development-builds/introduction/) 또는 EAS Build를 사용하세요. Expo Go에는 이 네이티브 모듈이 없습니다. Expo SDK와 호환되는 React Native 및 Nitro 버전을 선택하세요.
+## 요구 사항 {#requirements}
+
+- [Expo 개발 빌드(development build)](https://docs.expo.dev/develop/development-builds/introduction/)나 EAS Build가 필요합니다. Expo Go에는 이 라이브러리의 네이티브 코드가 없습니다.
+- 설치할 Nitro Modules가 지원하는 React Native 버전이 들어 있는 Expo SDK를 사용하세요.
+- iOS 15.1 이상이어야 하고 CocoaPods가 필요합니다. 1.x는 Swift Package Manager를 지원하지 않습니다.
 
 ## 설치 {#install}
 
@@ -16,7 +20,9 @@ Expo 프로젝트에서 [Continuous Native Generation](https://docs.expo.dev/wor
 npx expo install react-native-nitro-device-info react-native-nitro-modules
 ```
 
-네이티브 모듈은 autolinking으로 등록됩니다. 대부분의 API는 이 과정만으로 사용할 수 있으므로 `plugins` 배열에 plugin을 추가하지 않고 `npx expo prebuild`를 실행할 수 있습니다.
+그다음 `npx expo run:ios`, `npx expo run:android`, EAS Build 가운데 하나로 개발 빌드를 새로 만드세요. 라이브러리를 설치하기 전에 만든 빌드에는 네이티브 코드가 없습니다.
+
+이제 대부분의 API를 쓸 수 있으며 앱 설정에 plugin을 적지 않아도 됩니다. 제대로 설치됐는지는 [값을 몇 개 읽어서](/ko/guide/getting-started#verify-installation) 확인하세요.
 
 ## config plugin이 필요한 경우 {#when-you-need-the-config-plugin}
 
@@ -56,16 +62,16 @@ prebuild 후 `npx expo run:ios`, `npx expo run:android` 또는 EAS Build로 네�
 
 ### 자동으로 추가하지 않는 설정 {#what-is-not-injected-by-design}
 
-- **`getInstallReferrer()`**: Play Install Referrer 의존성은 라이브러리의 Gradle 빌드에 포함됩니다. 사용하는 앱에서 매니페스트나 Gradle을 바꿀 필요가 없습니다.
+- **`getInstallReferrer()`**: Google의 Install Referrer 라이브러리가 이미 들어 있으므로 매니페스트나 Gradle 파일을 고치지 않아도 됩니다. referrer가 필요 없다면 [뺄 수 있습니다](/ko/api/application#getinstallreferrer-promisestring).
 - **`getHasGms()`**: 라이브러리에 Google Play Services가 들어 있지 않습니다. 앱이나 다른 라이브러리가 `com.google.android.gms:play-services-base`를 넣지 않으면 Google Play Services가 있는 기기에서도 `false`를 반환합니다. [`getHasGms()`](/ko/api/platform-specific#gethasgms-boolean)를 참고하세요.
-- **위치 및 통신사 API**: `getIsLocationEnabled()`와 통신사 getter는 권한을 요청하지 않고 전역 시스템 상태를 읽습니다. `Info.plist`의 용도 설명 키가 필요하지 않습니다.
-- **`isSideLoadingEnabled()`**: 아래를 참고하세요.
+- **위치 및 통신사 API**: `getIsLocationEnabled()`와 통신사 getter는 사용자에게 권한을 요청하지 않고 시스템 상태를 읽습니다. `Info.plist`에 용도 설명을 적지 않아도 됩니다.
+- **`isSideLoadingEnabled()`**: 바로 아래 절을 참고하세요.
 
 ## `isSideLoadingEnabled()`의 수동 설정 {#issideloadingenabled-requires-manual-setup}
 
-`isSideLoadingEnabled()`는 `canRequestPackageInstalls()`를 호출합니다. 앱이 Android `REQUEST_INSTALL_PACKAGES` 권한을 선언해야 `true`를 반환할 수 있습니다. Google Play는 이 권한을 제한 권한으로 분류하므로 plugin은 이 권한을 추가하지 않습니다. 사용자가 직접 시작한 설치 과정에서 실제로 패키지를 설치하는 앱에만 허용됩니다. 사이드로딩 상태 조회만을 위해 선언하면 Play 심사에서 거절될 수 있습니다.
+`isSideLoadingEnabled()`는 `canRequestPackageInstalls()`를 호출합니다. 앱이 Android `REQUEST_INSTALL_PACKAGES` 권한을 선언해야 `true`를 반환할 수 있습니다. Google Play가 사용을 제한하는 권한이라서 plugin은 추가하지 않습니다. Google Play는 사용자가 직접 시작한 과정에서 패키지를 설치하는 앱에만 이 권한을 허용합니다. 사이드로딩 상태를 읽으려고 선언하면 Play 심사에서 거절될 수 있습니다.
 
-앱이 사용 요건을 충족한다면 앱 설정의 [`android.permissions`](https://docs.expo.dev/versions/latest/config/app/#permissions)에 `android.permission.REQUEST_INSTALL_PACKAGES`를 추가하고 Play Console 권한 신고에서 용도를 설명하세요. 권한이 없으면 `isSideLoadingEnabled()`는 `false`를 반환합니다.
+앱이 이 조건에 맞는다면 앱 설정의 [`android.permissions`](https://docs.expo.dev/versions/latest/config/app/#permissions)에 `android.permission.REQUEST_INSTALL_PACKAGES`를 추가하고 Play Console 권한 신고에서 용도를 설명하세요. 권한이 없으면 `isSideLoadingEnabled()`는 `false`를 반환합니다.
 
 ## Device attestation(App Attest / Play Integrity) {#device-attestation-app-attest--play-integrity}
 

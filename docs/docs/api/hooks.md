@@ -4,11 +4,11 @@ description: "Reference for useBatteryLevel, usePowerState, and the other React 
 
 # React Hooks
 
-React hooks for monitoring runtime device properties. They listen to native events and re-render when a value changes. See [update sources and initial values](/guide/react-hooks#update-sources-and-initial-values).
+These hooks give a React component the current value and render it again when the value changes. They listen to native events and use no timers.
 
-All seven hooks were introduced in v1.4.0. Native minimums are iOS 15.1 and Android API 24. Web requires v1.8.0 or later. See [availability badges](/api/#availability-badges).
+The first render has no value yet, because a hook reads it after the component mounts. [Update sources and initial values](/guide/react-hooks#update-sources-and-initial-values) lists what each hook returns until then.
 
-This page documents root exports. Headphone hooks from `/compat` return `{ loading, result }` instead of `boolean`.
+This page describes the hooks from `react-native-nitro-device-info`. The headphone hooks from `/compat` return `{ loading, result }` instead of a `boolean`. The hooks work on web from v1.8.0.
 
 ## Import
 
@@ -32,24 +32,25 @@ import {
 
 <span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Read battery level after mount and update when the system reports a change.
+Follow the battery level.
 
 ```typescript
 function useBatteryLevel(): number | null
 ```
 
-**Returns**: Battery level (0.0 to 1.0), or `null` during initial load or when unavailable.
+**Returns**: The battery level, from `0` to `1`. It is `null` before the first read, **and also when the device cannot tell its battery level**, for example on an iOS simulator or Apple TV. In that case it stays `null`, so show a text such as "unavailable" instead of a loading indicator that never ends.
 
 **Example**:
 
 ```tsx
+import { Text } from 'react-native';
 import { useBatteryLevel } from 'react-native-nitro-device-info';
 
 function BatteryIndicator() {
   const batteryLevel = useBatteryLevel();
 
   if (batteryLevel === null) {
-    return <Text>Loading...</Text>;
+    return <Text>Battery: unavailable</Text>;
   }
 
   return <Text>Battery: {Math.round(batteryLevel * 100)}%</Text>;
@@ -62,21 +63,22 @@ function BatteryIndicator() {
 
 <span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Monitor for low battery conditions with platform-specific thresholds.
+Get the battery level only while the battery is low. Use it to show a warning.
 
 ```typescript
 function useBatteryLevelIsLow(): number | null
 ```
 
-**Returns**: Battery level when below threshold, or `null` if battery is not low or unavailable. An unavailable reading does not trigger a low-battery warning.
+**Returns**: The battery level when it is below the limit. Otherwise `null`, also when the level cannot be read, so such a device never shows the warning.
 
-**Thresholds**:
-- **iOS**: 20% (matches iOS low power mode trigger)
-- **Android**: 15% (matches Android low battery warning)
+**Limits**:
+- **iOS**: 20%, the level at which iOS offers Low Power Mode
+- **Android**: 15%, the level of the Android low battery warning
 
 **Example**:
 
 ```tsx
+import { Text, View } from 'react-native';
 import { useBatteryLevelIsLow } from 'react-native-nitro-device-info';
 
 function LowBatteryWarning() {
@@ -84,7 +86,7 @@ function LowBatteryWarning() {
 
   if (lowBattery !== null) {
     return (
-      <View style={styles.warning}>
+      <View>
         <Text>Low Battery: {Math.round(lowBattery * 100)}%</Text>
       </View>
     );
@@ -100,22 +102,21 @@ function LowBatteryWarning() {
 
 <span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Monitor comprehensive power state including battery level, charging status, and low power mode.
+Follow the battery level, the charging status, and low power mode together.
 
 ```typescript
 function usePowerState(): Partial<PowerState>
 ```
 
-On Android, `lowPowerMode` is `true` while Battery Saver is on.
-
-**Returns**: A `Partial<PowerState>` object. All properties are optional and may be `undefined` during initial load or if unavailable on the platform:
-- `batteryLevel?: number` - Battery charge level (0.0 to 1.0), or `-1` when unavailable
-- `batteryState?: BatteryState` - Charging status ('unknown', 'unplugged', 'charging', 'full')
-- `lowPowerMode?: boolean` - Whether iOS Low Power Mode or Android Battery Saver is on
+**Returns**: An object with these properties. On the first render, the object is empty, so all of them are `undefined`.
+- `batteryLevel?: number`: The battery level, from `0` to `1`. It is `-1` when the level cannot be read.
+- `batteryState?: BatteryState`: The charging status. See [BatteryState](/api/types#batterystate).
+- `lowPowerMode?: boolean`: `true` while iOS Low Power Mode or Android Battery Saver is on.
 
 **Example**:
 
 ```tsx
+import { Text, View } from 'react-native';
 import { usePowerState } from 'react-native-nitro-device-info';
 
 function PowerStatus() {
@@ -142,17 +143,18 @@ function PowerStatus() {
 
 <span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Monitor headphone connection state (wired or Bluetooth).
+Follow whether wired or Bluetooth headphones are connected.
 
 ```typescript
 function useIsHeadphonesConnected(): boolean
 ```
 
-**Returns**: `true` if any headphones are connected, `false` otherwise.
+**Returns**: `true` if any headphones are connected. Otherwise `false`, also on the first render.
 
 **Example**:
 
 ```tsx
+import { Text } from 'react-native';
 import { useIsHeadphonesConnected } from 'react-native-nitro-device-info';
 
 function AudioOutput() {
@@ -172,28 +174,24 @@ function AudioOutput() {
 
 <span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Monitor wired headphone connection state.
+Follow whether wired headphones are connected.
 
 ```typescript
 function useIsWiredHeadphonesConnected(): boolean
 ```
 
-**Returns**: `true` if wired headphones are connected, `false` otherwise.
+**Returns**: `true` if wired headphones are connected. Otherwise `false`, also on the first render.
 
 **Example**:
 
 ```tsx
+import { Text } from 'react-native';
 import { useIsWiredHeadphonesConnected } from 'react-native-nitro-device-info';
 
 function WiredAudioStatus() {
   const wiredConnected = useIsWiredHeadphonesConnected();
 
-  return (
-    <Icon
-      name={wiredConnected ? 'headphones' : 'headphones-off'}
-      color={wiredConnected ? 'green' : 'gray'}
-    />
-  );
+  return <Text>Wired headphones: {wiredConnected ? 'on' : 'off'}</Text>;
 }
 ```
 
@@ -203,28 +201,24 @@ function WiredAudioStatus() {
 
 <span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Monitor Bluetooth headphone/audio device connection state.
+Follow whether Bluetooth headphones are connected. Other Bluetooth audio outputs, such as a speaker, count too.
 
 ```typescript
 function useIsBluetoothHeadphonesConnected(): boolean
 ```
 
-**Returns**: `true` if Bluetooth audio devices are connected, `false` otherwise.
+**Returns**: `true` if a Bluetooth audio device is connected. Otherwise `false`, also on the first render.
 
 **Example**:
 
 ```tsx
+import { Text } from 'react-native';
 import { useIsBluetoothHeadphonesConnected } from 'react-native-nitro-device-info';
 
 function BluetoothAudioStatus() {
   const bluetoothConnected = useIsBluetoothHeadphonesConnected();
 
-  return (
-    <Icon
-      name="bluetooth"
-      color={bluetoothConnected ? 'blue' : 'gray'}
-    />
-  );
+  return <Text>Bluetooth audio: {bluetoothConnected ? 'on' : 'off'}</Text>;
 }
 ```
 
@@ -236,31 +230,27 @@ function BluetoothAudioStatus() {
 
 <span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Monitor screen brightness changes (iOS only).
+Follow the brightness of the screen. Only iOS gives this value.
 
 ```typescript
 function useBrightness(): number | null
 ```
 
 **Returns**:
-- **iOS**: Brightness level (0.0 to 1.0), or `null` during initial load
-- **Android**: `-1` (not supported)
+- **iOS**: The brightness, from `0` to `1`. It is `null` on the first render.
+- **Android and web**: `-1` after the first render, because the value is not available
 
 **Example**:
 
 ```tsx
+import { Text } from 'react-native';
 import { useBrightness } from 'react-native-nitro-device-info';
-import { Platform } from 'react-native';
 
 function BrightnessIndicator() {
   const brightness = useBrightness();
 
-  if (Platform.OS === 'android') {
-    return <Text>Brightness monitoring is iOS only</Text>;
-  }
-
-  if (brightness === null) {
-    return <Text>Loading...</Text>;
+  if (brightness === null || brightness < 0) {
+    return <Text>Brightness: unavailable</Text>;
   }
 
   return <Text>Brightness: {Math.round(brightness * 100)}%</Text>;
@@ -270,6 +260,8 @@ function BrightnessIndicator() {
 ---
 
 ## Platform Support Summary
+
+❌ means that the platform has no such value. The hook then always returns the value in parentheses.
 
 | Hook | iOS | Android |
 |------|-----|---------|
@@ -285,21 +277,28 @@ function BrightnessIndicator() {
 
 ## Best Practices
 
-### Handle Loading States
+### Handle a missing value {#handle-loading-states}
+
+`null` can mean that the value has not been read yet, or that the device never gives it. The first read follows right after the component mounts, so you do not need a loading indicator. Show nothing, or say that the value is unavailable:
 
 ```tsx
 const batteryLevel = useBatteryLevel();
 
 if (batteryLevel === null) {
-  return <LoadingSpinner />;
+  return null;
 }
 ```
 
 ### Memoize Dependent Components
 
+When the value changes, the component that calls the hook renders again with all its children. If a child is slow to render, wrap it in `React.memo` and pass it only the value it needs. `BatteryIcon` below is such a child:
+
 ```tsx
+import React from 'react';
+import { Text } from 'react-native';
+
 const BatteryIcon = React.memo(({ level }: { level: number }) => {
-  return <Icon name={getBatteryIcon(level)} />;
+  return <Text>{level > 0.2 ? '🔋' : '🪫'}</Text>;
 });
 
 function Parent() {
@@ -309,6 +308,8 @@ function Parent() {
 ```
 
 ### Platform-Specific Handling
+
+Leave out the part of the screen that a platform has no value for. `BrightnessSlider` is a component of your app:
 
 ```tsx
 import { Platform } from 'react-native';
@@ -328,7 +329,7 @@ function BrightnessControl() {
 
 ## Migration from react-native-device-info
 
-For migration that preserves `react-native-device-info` hook result shapes, use `/compat`:
+The hooks from `/compat` have the same names and result shapes as in `react-native-device-info`, so you only change the import. Two values differ: when the battery level cannot be read, `react-native-device-info` returns `-1` and `/compat` returns `null`, and `loading` of the headphone hooks is always `false`.
 
 ```tsx
 // Before (react-native-device-info)
@@ -341,4 +342,4 @@ import { useBatteryLevel } from 'react-native-nitro-device-info/compat';
 const batteryLevel = useBatteryLevel();
 ```
 
-See the [Migration Guide](/api/migration) for more details.
+The [Migration Guide](/api/migration) has the steps for the whole app.

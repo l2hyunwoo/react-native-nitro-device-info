@@ -4,56 +4,26 @@ description: "Choose between the root API and the /compat API, and read what the
 
 # API Reference Overview
 
-Choose the API entry point before copying an example. The root API and `/compat` API have different names and return types.
+Find the API for the value you need, and see what it returns when a device has no such value.
 
 ## Entry points
 
-| Import | Purpose | Example |
+Choose the import first. The main API, the compatibility API (`/compat`), and the Expo API (`/compat/expo`) use different names and return types, so an example for one does not work with another.
+
+| Import | Use it for | Example |
 | --- | --- | --- |
-| `{ DeviceInfoModule }` from `react-native-nitro-device-info` | Native properties and methods | `DeviceInfoModule.model` |
-| `DeviceInfo` from `react-native-nitro-device-info/compat` | `react-native-device-info` 15.x-style functions | `DeviceInfo.getModel()` |
-| `{ useBatteryLevel }` from `react-native-nitro-device-info` | React hook returning a value | `number \| null` |
-| `{ useIsHeadphonesConnected }` from `react-native-nitro-device-info/compat` | Compatibility hook result | `{ loading, result }` |
-| `{ DeviceIntegrityModule }` from `react-native-nitro-device-integrity` | Device attestation with backend verification | See [Device Attestation](/api/device-attestation) |
+| `{ DeviceInfoModule }` from `react-native-nitro-device-info` | New code. Reads values from native properties and methods | `DeviceInfoModule.model` |
+| `{ useBatteryLevel }` from `react-native-nitro-device-info` | React components that follow a changing value | `number \| null` |
+| `DeviceInfo` from `react-native-nitro-device-info/compat` | Code written for `react-native-device-info` 15.x | `DeviceInfo.getModel()` |
+| `{ useIsHeadphonesConnected }` from `react-native-nitro-device-info/compat` | Hooks with the results of `react-native-device-info` | `{ loading, result }` |
+| `* as Device` from `react-native-nitro-device-info/compat/expo` | Code written for `expo-device` and `expo-application` | `Device.modelName` |
+| `{ DeviceIntegrityModule }` from `react-native-nitro-device-integrity` | Device attestation that your server verifies | See [Device Attestation](/api/device-attestation) |
 
-`DeviceInfo` from the root is a TypeScript type. It is not a default runtime object. See [Migration](/api/migration) for compatibility caveats.
-
-## Availability badges
-
-Each API section shows its introduction version and current platform behavior. Grouped properties have badges in their table rows.
-
-<span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
-
-- **Since** identifies the first published release with this member name and property or method form. Earlier releases may have different return types or behavior. It does not mean that every platform implemented the feature in that release.
-- **iOS / Android** identifies a functional native implementation. The number is an OS minimum, not a package version. A separate `since v…` inside the platform badge identifies a later functional implementation. The current core package requires iOS 15.1+ and Android API 24+; dependencies can raise these minimums.
-- **tvOS and Mac Catalyst** have no badges. See [Platform Support](/api/platform-support) for the APIs that return a fallback there.
-- **Limited** identifies an estimate, restricted implementation, or browser API dependency. Read the section's limitations before using the result.
-- **Fallback** identifies an unsupported operation that returns a fixed default. **Rejects** identifies a method that fails on that platform.
-- **Unreleased** identifies an implementation on `main` that has not reached a published npm release. It is not a version number.
-
-Web entry points and their fallback values are available from **v1.8.0**. A `Web: limited` badge identifies browser-derived values. Browser permissions, API availability, and SSR can still produce fallbacks. A fallback does not provide the native feature.
-
-The iOS camera and device-authentication implementations are available from v1.9.0. Core releases through v1.8.3 expose those names but return constants on iOS.
-
-### Version evidence
-
-Introduction versions were checked against [published npm versions and their `gitHead` values](https://registry.npmjs.org/react-native-nitro-device-info). These source snapshots show the relevant member declarations:
-
-| Published version | Source |
-| --- | --- |
-| v0.1.0 | [Initial interface](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/0.1.0/src/DeviceInfo.nitro.ts) |
-| v1.1.0 | [Expanded interface](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.1.0/src/DeviceInfo.nitro.ts) |
-| v1.2.0 | [Property-based interface](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.2.0/src/DeviceInfo.nitro.ts) |
-| v1.2.1 | [Key-store and Liquid Glass declarations](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.2.1/src/DeviceInfo.nitro.ts) |
-| v1.3.0 | [Runtime getter interface](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.3.0/src/DeviceInfo.nitro.ts) |
-| v1.4.0 | [React hook exports](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.4.0/src/hooks/index.ts) |
-| v1.4.2 | [Local integrity and Expo Device parity declarations](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.4.2/src/DeviceInfo.nitro.ts) |
-| v1.5.0 | [Carrier and build-field declarations](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.5.0/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts) |
-| v1.8.0 | [Functional iOS async wrappers](https://github.com/l2hyunwoo/react-native-nitro-device-info/commit/cb6eb026) and [web entry point](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v1.8.0/packages/react-native-nitro-device-info/src/index.web.ts) |
+`DeviceInfo` from the main entry point is a TypeScript type, so you cannot read values from it. Use `DeviceInfoModule`. If you replace another library, start with the [Migration Guide](/api/migration).
 
 ## Native API by task
 
-These members belong to `DeviceInfoModule`. Parentheses identify methods; entries without parentheses are properties.
+All of these belong to `DeviceInfoModule`. A name with parentheses is a method. A name without them is a property.
 
 | Task | Example members | Reference |
 | --- | --- | --- |
@@ -74,7 +44,7 @@ These members belong to `DeviceInfoModule`. Parentheses identify methods; entrie
 | Request Apple DeviceCheck or write an ID to Keychain | `getDeviceToken()`, `syncUniqueId()` | [iOS Platform](/api/platform-specific#ios-platform-2-apis) |
 | Read installation information | `installerPackageName`, `getInstallEnvironment()`, `getInstallReferrer()`, `isSideLoadingEnabled()` | [Installation & Distribution](/api/application#installation--distribution-4-apis) |
 
-For the remaining members, see the [complete DeviceInfo reference](/api/device-info).
+The table shows examples. The linked pages list every member. To run code when a value changes, see [Event listeners](/api/events).
 
 ## Call and return contracts
 
@@ -89,21 +59,56 @@ async function readIpAddress(): Promise<string> {
 }
 ```
 
-- **Property**: Read without parentheses. A property can query the OS; `readonly` does not mean that the value is constant.
-- **Synchronous method**: Call directly. Synchronous execution does not guarantee a fixed latency.
-- **Promise-based method**: Await inside an async function and handle rejection where the API can fail.
-- **React hook**: Call inside a React component or custom hook. See [Hooks API](/api/hooks) for loading values and update sources.
+- **Property**: Read it without parentheses. The value can change between reads, for example when the user renames the device. `readonly` only means that you cannot assign to it.
+- **Synchronous method**: Call it without `await`. Some methods ask the OS for the value, so they can take longer than a property read.
+- **Promise-based method**: Use `await` in an async function. `getDeviceToken()` can reject, so catch the error there.
+- **React hook**: Call it in a React component or in your own hook. The first render has no value yet. See the [Hooks API](/api/hooks).
 
-Memory and storage use bytes. Battery and brightness use fractions from `0` to `1` when available. For example, `getBatteryLevel()` returns `-1` when unavailable, while `useBatteryLevel()` returns `null`.
+Memory and storage are in bytes. Battery level and brightness are numbers from `0` to `1`.
+
+### Fallback values {#fallback-values}
+
+When a platform or a device has no value for an API, the API returns a fallback value and does not throw. The exception is `getDeviceToken()`, which rejects.
+
+| Type | Usual fallback value |
+| --- | --- |
+| `string` | `"unknown"` or `""`. The MAC address on iOS and web is always `"02:00:00:00:00:00"` |
+| `number` | `-1`. Storage, used memory, and install time are `0` on iOS |
+| `boolean` | `false`. `carrierAllowsVOIP` is `true` on iOS and Android |
+| Array | `[]` |
+
+Check for the fallback value before you show or save a result. `false` can also mean that the platform cannot answer. The section of each API tells you which value it returns. Hooks can differ from getters: without a battery level, `getBatteryLevel()` returns `-1` and `useBatteryLevel()` returns `null`.
+
+## Availability badges
+
+Badges under each API show where and since when it works. In tables, each row has its own badges.
+
+<span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+
+| Badge | Meaning |
+| --- | --- |
+| **Since v…** | The first npm release with this API in its current form (property or method). Older releases can return another type, or work on fewer platforms. |
+| **iOS / Android** | Works on this OS version or later. The number is the OS version, not the package version. `(since v…)` in this badge means that this platform got a working implementation in a later release. |
+| **Limited** | Works with restrictions, for example an estimate or a value that only some browsers give. Read the section before you use the result. |
+| **Fallback** | Not supported. The API returns its [fallback value](#fallback-values). |
+| **Rejects** | Not supported. The Promise rejects. |
+
+- The package needs iOS 15.1+ and Android API 24+. Your React Native or Nitro version can need a higher version.
+- **tvOS and Mac Catalyst** have no badges. [Platform Support](/api/platform-support) shows which APIs return a fallback value there.
+- **Web** works from v1.8.0. `Web: limited` means that the value comes from the browser. You still get the fallback value when the browser does not have the API, when it blocks the API, or during server rendering.
+
+### Versions {#version-evidence}
+
+To see what each release added, read the [changelog](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/CHANGELOG.md).
 
 ## Platform and security limits
 
-An unsupported API may return a placeholder or reject. A `false` result can mean that a platform has no implementation. Check the individual API and the [Web Support guide](/guide/web-support).
+Support differs by platform even for APIs in the same group, so check the badges of each API. For browsers, see [Web Support](/guide/web-support).
 
 [Local device integrity](/api/device-integrity) checks in this package are bypassable heuristics. [Device attestation](/api/device-attestation) requires the separate `react-native-nitro-device-integrity` package and backend verification.
 
 ## Types and source
 
-Import `DeviceInfo`, `PowerState`, `BatteryState`, `DeviceType`, `NavigationMode`, and `InstallEnvironment` with `import type`. See [Type Definitions](/api/types).
+Import types such as `DeviceInfo`, `PowerState`, and `DeviceType` with `import type`. [Type Definitions](/api/types) lists all of them.
 
-The current website follows the repository's `main` branch. For an older installed release, check that release's declarations. The signature source is [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts); native implementations define platform behavior.
+This website describes the version that is on npm. If you installed an older release, check the type declarations in your `node_modules`. All signatures come from [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts).

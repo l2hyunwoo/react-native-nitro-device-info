@@ -4,7 +4,7 @@ description: "Nitro Device Info 1.x와 2.x에서 모두 동작하는 코드를 �
 
 # 2.x 준비하기
 
-2.x는 별도 패키지인 `@nitro-device-info/react-native`이며 지금은 프리릴리스입니다. 1.x의 값과 타입은 그대로이므로 지금 바꿔야 하는 것은 없습니다.
+2.x는 별도 패키지인 `@nitro-device-info/react-native`이며 지금은 사전 배포 버전입니다. 1.x의 값과 타입은 그대로이므로 지금 바꿔야 하는 것은 없습니다. 미리 준비하고 싶다면 아래에서 바뀌는 값을 확인하고 두 버전에서 모두 맞는 코드를 쓰세요.
 
 ## 바뀌는 점
 
@@ -23,7 +23,15 @@ description: "Nitro Device Info 1.x와 2.x에서 모두 동작하는 코드를 �
 | Android 모델 | `model`, `deviceId` | `Build.DEVICE`, `Build.MODEL` | `Build.MODEL`, `Build.BOARD` |
 | Windows | `isMouseConnected`, `isKeyboardConnected`, `hostNames`, `isTabletMode` | `false`, `[]` | 제거 |
 
-`compat`과 `compat/expo`는 2.x에서도 1.x와 같은 값을 반환합니다. `compat`의 통신사 함수만 예외입니다. iOS가 `"--"`를 주면 `"unknown"`을 반환하고, 전화 기능이 없는 Android 기기에서는 `getCarrierSync()`가 `""`를 반환합니다. 기본 진입점의 `useBrightness`는 Android에서 `-1` 대신 `null`을 반환하고, `usePowerState`의 `batteryLevel`은 값이 없을 때 `-1` 대신 `undefined`입니다. 다른 훅은 바뀌지 않습니다.
+`compat`과 `compat/expo`는 2.x에서도 1.x와 같은 값을 반환합니다. `compat`의 통신사 함수만 다릅니다.
+
+- iOS가 `"--"`를 주면 `"unknown"`을 반환합니다.
+- 전화 기능이 없는 Android 기기에서 `getCarrierSync()`는 `""`를 반환합니다.
+
+패키지 루트의 훅은 두 개가 바뀝니다.
+
+- `useBrightness`는 Android에서 `-1` 대신 `null`을 반환합니다.
+- `usePowerState`의 `batteryLevel`은 읽을 수 없을 때 `-1` 대신 `undefined`입니다.
 
 ## 두 버전에서 모두 맞는 코드 {#write-code-that-works-in-both}
 
@@ -41,27 +49,27 @@ if (battery != null && battery >= 0) {
 }
 ```
 
-Android에서 지금의 `model` 값이 필요하면 `device`를 읽으세요.
+Android에서는 2.x의 `model` 값이 지금과 다릅니다. 지금의 `model` 값이 필요하면 두 버전에서 값이 같은 `device`를 읽으세요.
 
-`isTablet` 값은 바뀌지 않으며, 기기의 종류를 알려 줍니다. 폴더블에서 `getIsTabletSized()`는 태블릿 크기로 펼친 동안에도 `true`입니다. 이 메서드는 화면 분할을 반영하지 않으므로, 앱 창의 크기는 `useWindowDimensions()`로 읽으세요.
+`isTablet` 값은 바뀌지 않으며, 기기의 종류를 알려 줍니다. `getIsTabletSized()`는 폴더블을 태블릿 크기로 펼친 동안에도 `true`입니다. 이 메서드는 화면 분할을 반영하지 않으므로, 앱 창의 크기는 `useWindowDimensions()`로 읽으세요.
 
-## 개발 빌드 경고 {#development-warnings}
+## 디버그 빌드의 경고 {#development-warnings}
 
-개발 빌드에서는 2.x에서 바뀌는 값을 읽을 때 API마다 한 번 경고합니다. 릴리스 빌드에서는 경고하지 않습니다. 다음 경우에도 경고하지 않습니다.
+디버그 빌드를 실행할 때 2.x에서 바뀌는 값을 읽으면 API마다 한 번씩 콘솔에 경고가 나옵니다. 릴리스 빌드에서는 나오지 않습니다. 다음 경우에도 나오지 않습니다.
 
 - `compat`, `compat/expo`, 훅
 - `createDeviceInfo()`로 만든 객체
 - 리스너가 받은 값
 - 웹 빌드
 
-## 2.x에 필요한 환경 {#what-2x-needs}
+## 2.x의 요구 사항 {#what-2x-needs}
 
 - React Native 0.88 이상
 - iOS 16 이상과 Swift Package Manager
-- 패키지가 peer dependency로 지정한 Nitro v1 프리릴리스
+- 패키지가 peer dependency로 지정한 Nitro v1 사전 배포 버전
 
 1.x와 2.x는 네이티브 클래스 이름이 같아서 한 Android 앱에 함께 설치할 수 없습니다.
 
 ## 1.x 지원 {#support-for-1x}
 
-2.x 정식 버전이 나온 뒤 6개월 동안 1.x는 보안과 크래시만 고칩니다.
+2.x 정식 버전이 나온 뒤 6개월 동안 1.x에서는 보안 문제와 크래시만 고칩니다.
