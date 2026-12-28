@@ -141,7 +141,7 @@ npx skills sync
 
 모든 의존 패키지의 스킬이 `.agents/skills`에 연결됩니다. 쓰기 전에 내용을 확인하고, 패키지를 추가하면 명령을 다시 실행하세요.
 
-`react-native-device-info`에서 옮기는 중이라면 패키지에 든 `check` 명령으로 값이 달라지는 호출을 찾을 수 있습니다. 이 명령은 파일을 읽기만 합니다.
+`react-native-device-info`에서 옮기는 중이라면 패키지에 든 `check` 명령으로 값이 달라지는 호출을 일부 찾을 수 있습니다. 나머지를 확인하는 방법은 [옮기기 안내](/ko/api/migration#4-review-the-documented-caveats)에 있습니다. 이 명령은 파일을 읽기만 합니다.
 
 ```sh
 npx react-native-nitro-device-info check

@@ -17,7 +17,7 @@ home:
       details: 개발 빌드(development build)에서 동작합니다. 대부분의 API는 config plugin 없이 쓸 수 있습니다.
     - text: 값이 바뀔 때 화면 갱신하기
       link: /ko/guide/react-hooks
-      details: 배터리, 헤드폰, 화면 밝기 훅이 네이티브 이벤트를 받아 화면을 갱신합니다.
+      details: 배터리, 헤드폰, 화면 밝기(iOS) 훅이 네이티브 이벤트를 받아 화면을 갱신합니다.
     - text: react-native-device-info에서 옮기기
       link: /ko/api/migration
       details: 명령 하나로 import를 바꾼 뒤 값이 다른 API를 확인합니다.

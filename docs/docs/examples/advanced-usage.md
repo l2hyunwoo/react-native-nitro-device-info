@@ -547,7 +547,7 @@ function getLocationCapabilities() {
 
 ## Complete Advanced Example
 
-This screen combines direct reads, a hook for the battery, calls that load after the screen opens, and values that differ by platform:
+This screen combines direct reads, a hook for the battery, calls that load after the screen opens, and values that differ by platform. The memory value changes only when the screen renders again. To refresh it at an interval, use the `useMemoryMonitor` hook in [Custom Hooks for Extended Functionality](#custom-hooks-for-extended-functionality):
 
 ```tsx
 import { useEffect, useState, type ReactNode } from 'react';

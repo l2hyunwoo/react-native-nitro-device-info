@@ -45,6 +45,8 @@ if ((await readDeviceId()) === null) {
 }
 ```
 
+사용자가 앱을 지웠다가 다시 설치해도 같은 기기로 알아봐야 한다면 RNDI처럼 ID를 Keychain에 저장하세요. `NSUserDefaults` 같은 다른 저장소는 앱을 지울 때 함께 지워집니다.
+
 이 버전을 배포하고, 대부분의 사용자가 연 뒤에 다음 단계로 가세요. 이 버전을 열지 않은 사용자의 ID는 저장되지 않습니다. 두 값이 어떻게 다른지는 [iOS `getUniqueId()`](#ios-unique-id)에 있습니다.
 
 ### 2. 설치 {#1-install}

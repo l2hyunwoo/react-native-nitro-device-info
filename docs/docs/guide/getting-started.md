@@ -139,7 +139,7 @@ npx skills sync
 
 This links the skills of all your dependencies into `.agents/skills`. Review them before use. Run the command again after you add a package.
 
-If you are moving from `react-native-device-info`, the `check` command in the package lists the calls whose value changes. It only reads files:
+If you are moving from `react-native-device-info`, the `check` command in the package lists some of the calls whose value changes. The [Migration Guide](/api/migration#4-review-the-documented-caveats) has the full steps. The command only reads files:
 
 ```sh
 npx react-native-nitro-device-info check

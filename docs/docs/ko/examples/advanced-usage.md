@@ -549,7 +549,7 @@ function getLocationCapabilities() {
 
 ## 전체 고급 예제 {#complete-advanced-example}
 
-바로 읽는 값, 배터리 훅, 화면이 열린 뒤 불러오는 값, 플랫폼마다 다른 값을 한 화면에 모은 예제입니다.
+바로 읽는 값, 배터리 훅, 화면이 열린 뒤 불러오는 값, 플랫폼마다 다른 값을 한 화면에 모은 예제입니다. 메모리 값은 화면을 다시 렌더링할 때만 바뀝니다. 일정한 간격으로 갱신하려면 [커스텀 훅으로 기능 확장](#custom-hooks-for-extended-functionality)의 `useMemoryMonitor` 훅을 사용하세요.
 
 ```tsx
 import { useEffect, useState, type ReactNode } from 'react';

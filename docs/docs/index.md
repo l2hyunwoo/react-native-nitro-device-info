@@ -16,7 +16,7 @@ home:
       details: Use a development build. Most APIs work without the config plugin.
     - text: Update the screen when a value changes
       link: /guide/react-hooks
-      details: Hooks for battery, headphones, and brightness listen to native events.
+      details: Hooks for battery, headphones, and brightness (iOS) listen to native events.
     - text: Replace react-native-device-info
       link: /api/migration
       details: Rewrite your imports with one command, then review the values that differ.
