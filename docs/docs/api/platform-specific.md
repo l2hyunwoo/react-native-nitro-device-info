@@ -111,6 +111,8 @@ dependencies {
 }
 ```
 
+If Expo generates your `android` folder, `npx expo prebuild --clean` removes this edit. Add the dependency with a config plugin instead.
+
 **Platform**: Android only
 
 ### `getHasHms(): boolean`
