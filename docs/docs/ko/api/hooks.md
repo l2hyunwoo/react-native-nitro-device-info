@@ -333,7 +333,7 @@ function BrightnessControl() {
 
 ## react-native-device-info에서 옮기기 {#migration-from-react-native-device-info}
 
-`/compat`의 훅은 `react-native-device-info`의 훅과 결과가 같으므로 import만 바꾸면 됩니다.
+`/compat`에 있는 훅의 이름과 결과 형태는 `react-native-device-info`와 같으므로 import만 바꾸면 됩니다. 다만 잔량을 읽을 수 없으면 `react-native-device-info`는 `-1`, `/compat`은 `null`이고, 헤드폰 훅의 `loading`은 항상 `false`입니다.
 
 ```tsx
 // Before (react-native-device-info)

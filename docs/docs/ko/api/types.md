@@ -284,7 +284,8 @@ function getDeviceCapabilities(): DeviceCapabilities {
 
 | `moduleResolution` | 결과 |
 | --- | --- |
-| `bundler`, `nodenext` | 모든 import가 동작합니다 |
+| `bundler` | 모든 import가 동작합니다 |
+| `nodenext` | TypeScript 5.8 이상에서는 모든 import가 동작합니다. 그보다 낮은 버전에서는 `node16`과 같은 제한이 있습니다 |
 | `node16` | 앱의 `package.json`에 `"type": "module"`이 있을 때만 동작합니다. 없으면 이 패키지의 모든 import가 `TS1479` 오류로 실패합니다 |
 | `node`(`node10`) | `/compat`과 `/compat/expo` import가 `TS2307` 오류로 실패합니다. TypeScript 6에서는 더는 권장하지 않는 설정이라는 `TS5107` 오류도 납니다 |
 

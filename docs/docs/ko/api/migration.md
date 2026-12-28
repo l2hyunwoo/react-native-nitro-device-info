@@ -32,14 +32,19 @@ iOS에서 `getUniqueId()`를 쓰지 않는다면 건너뛰세요.
 
 RNDI는 ID를 Keychain에 보관합니다. `react-native-nitro-device-info`는 이 ID를 읽지 않으므로 다른 값을 반환할 수 있습니다. 앱이나 서버가 이 ID로 기기를 알아본다면 **앱에 RNDI가 있는 동안** 저장해 두세요.
 
+이미 저장한 값이 있으면 다시 쓰지 마세요. 다시 쓰면 나중 버전에서 옛 ID가 새 ID로 바뀔 수 있습니다.
+
 ```typescript
 import DeviceInfo from 'react-native-device-info';
 
-// saveDeviceId() is a function of your app that writes to its own storage.
-await saveDeviceId(await DeviceInfo.getUniqueId());
+// readDeviceId() and saveDeviceId() are functions of your app that use its own storage.
+// readDeviceId() returns null when nothing is saved.
+if ((await readDeviceId()) === null) {
+  await saveDeviceId(await DeviceInfo.getUniqueId());
+}
 ```
 
-다음 단계로 가기 전에 이 버전을 먼저 배포하세요. 사용자가 이 버전을 한 번 열어야 그 사용자의 ID가 저장됩니다. 두 값이 어떻게 다른지는 [iOS `getUniqueId()`](#ios-unique-id)에 있습니다.
+이 버전을 배포하고, 대부분의 사용자가 연 뒤에 다음 단계로 가세요. 이 버전을 열지 않은 사용자의 ID는 저장되지 않습니다. 두 값이 어떻게 다른지는 [iOS `getUniqueId()`](#ios-unique-id)에 있습니다.
 
 ### 2. 설치 {#1-install}
 
@@ -55,6 +60,14 @@ cd ios && pod install && cd ..
 설치한 뒤에는 앱을 다시 빌드하세요. Metro만 다시 시작하면 네이티브 코드가 들어가지 않습니다.
 
 ### 3. codemod 실행 {#2-run-the-codemod}
+
+**1단계에서 iOS ID를 저장했다면 그 코드부터 고치세요.** codemod는 저장 코드의 import도 바꾸므로, 같은 호출이 그때부터 새 ID를 반환합니다. ID를 저장하는 코드를 지우고, 앞으로는 저장한 ID를 읽으세요. 저장한 값이 없을 때만 `getUniqueId()`를 씁니다.
+
+```typescript
+import DeviceInfo from 'react-native-device-info';
+
+const deviceId = (await readDeviceId()) ?? (await DeviceInfo.getUniqueId());
+```
 
 패키지에 들어 있는 명령이 import 경로를 `react-native-device-info`에서 `react-native-nitro-device-info/compat`으로 바꿉니다. 호출하는 코드는 바꾸지 않습니다.
 
@@ -99,7 +112,7 @@ import { getModel, useBatteryLevel } from 'react-native-nitro-device-info/compat
 
 ### 5. 이전 의존성 제거 {#3-remove-the-old-dependency}
 
-앱에서 iOS ID를 쓴다면 [1단계](#save-ios-ids)의 버전을 이미 배포했는지 확인하세요. 그런 다음 RNDI를 제거하고 앱을 다시 빌드합니다.
+앱에서 iOS ID를 쓴다면 대부분의 사용자가 [1단계](#save-ios-ids)의 저장 코드가 든 버전을 연 뒤에 제거하세요. 그 버전을 열지 않은 사용자의 ID는 저장되지 않습니다. 패키지를 제거한 다음에는 앱을 다시 빌드합니다.
 
 ```bash
 npm uninstall react-native-device-info
@@ -236,9 +249,17 @@ const ipAddress = await DeviceInfoModule.getIpAddress();
 
 #### 1. 새 라이브러리 설치 {#1-install-the-new-library}
 
-호환 API로 옮길 때의 [1단계](#save-ios-ids)와 [2단계](#1-install)를 그대로 하세요. iOS ID를 쓴다면 먼저 저장하고, 그다음에 패키지를 설치합니다. 이전 패키지는 아직 지우지 마세요.
+호환 API로 옮길 때의 [1단계](#save-ios-ids)와 [2단계](#1-install)를 그대로 하세요. iOS ID를 쓴다면 저장 코드가 든 버전을 배포하고, 대부분의 사용자가 그 버전을 연 뒤에 패키지를 설치합니다. 이전 패키지는 아직 지우지 마세요.
 
 #### 2. import 수정 {#2-update-imports}
+
+iOS ID를 저장했다면 저장하는 코드를 지우세요. 앞으로는 저장한 ID를 읽고, 저장한 값이 없을 때만 `uniqueId`를 씁니다.
+
+```typescript
+const deviceId = (await readDeviceId()) ?? DeviceInfoModule.uniqueId;
+```
+
+그런 다음 import를 바꿉니다.
 
 ```typescript
 // Before
@@ -287,7 +308,7 @@ const batteryLevel = DeviceInfoModule.getBatteryLevel();
 
 #### 7. 이전 라이브러리 제거 {#remove-the-old-library}
 
-`react-native-device-info`를 import하는 곳이 더 없으면 패키지를 제거하고 앱을 다시 빌드합니다. 앱에서 iOS ID를 쓴다면 그 전에 [1단계](#save-ios-ids)의 버전을 먼저 배포하세요.
+`react-native-device-info`를 import하는 곳이 더 없으면 패키지를 제거하고 앱을 다시 빌드합니다. 앱에서 iOS ID를 쓴다면 대부분의 사용자가 [1단계](#save-ios-ids)의 저장 코드가 든 버전을 연 뒤에 제거하세요. 그 버전을 열지 않은 사용자의 ID는 저장되지 않습니다.
 
 ```bash
 npm uninstall react-native-device-info
@@ -379,7 +400,7 @@ function DeviceInfoScreen() {
 
 ## React 훅 옮기기 {#react-hooks-migration}
 
-**호환 API:** `react-native-nitro-device-info/compat`에는 RNDI의 모든 훅이 있고 결과도 같습니다. 비동기 훅이 반환하는 `{ loading, result }`도 그대로입니다. codemod가 import를 바꾸고 나머지 코드는 그대로 둡니다.
+**호환 API:** `react-native-nitro-device-info/compat`에 있는 훅의 이름과 결과 형태는 RNDI와 같습니다. 다만 잔량을 읽을 수 없으면 RNDI는 `-1`, compat은 `null`이고, 헤드폰 훅의 `loading`은 항상 `false`입니다. codemod가 import를 바꾸고 나머지 코드는 그대로 둡니다.
 
 ```tsx
 import { Text } from 'react-native';

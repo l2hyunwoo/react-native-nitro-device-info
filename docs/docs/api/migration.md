@@ -27,14 +27,19 @@ Skip this step if your app does not use `getUniqueId()` on iOS.
 
 RNDI keeps an ID in the Keychain. `react-native-nitro-device-info` does not read that ID and can return another one. If your app or your server uses the ID to recognize a device, save it **while RNDI is still in the app**:
 
+Do not write the ID again when one is already saved. Otherwise a later version can replace the old ID with a new one.
+
 ```typescript
 import DeviceInfo from 'react-native-device-info';
 
-// saveDeviceId() is a function of your app that writes to its own storage.
-await saveDeviceId(await DeviceInfo.getUniqueId());
+// readDeviceId() and saveDeviceId() are functions of your app that use its own storage.
+// readDeviceId() returns null when nothing is saved.
+if ((await readDeviceId()) === null) {
+  await saveDeviceId(await DeviceInfo.getUniqueId());
+}
 ```
 
-Release this version before you go on. The ID of a user is saved only after that user opens this version. [iOS `getUniqueId()`](#ios-unique-id) explains the difference.
+Release this version, and wait until most users have opened it before you go on. The ID of a user who does not open this version is not saved. [iOS `getUniqueId()`](#ios-unique-id) explains the difference.
 
 ### 2. Install {#1-install}
 
@@ -50,6 +55,14 @@ cd ios && pod install && cd ..
 Then rebuild the app. Restarting Metro does not add native code.
 
 ### 3. Run the codemod {#2-run-the-codemod}
+
+**If you saved the iOS ID in step 1, change that code first.** The codemod also changes its import, so the same call then returns the new ID. Delete the code that saves the ID. From now on, read the saved ID, and use `getUniqueId()` only when nothing is saved:
+
+```typescript
+import DeviceInfo from 'react-native-device-info';
+
+const deviceId = (await readDeviceId()) ?? (await DeviceInfo.getUniqueId());
+```
 
 The package has a command that changes the import paths from `react-native-device-info` to `react-native-nitro-device-info/compat`. It does not change your calls.
 
@@ -94,7 +107,7 @@ To use the result in a script, add `--json`. The exit code is 1 for errors and 2
 
 ### 5. Remove the old dependency {#3-remove-the-old-dependency}
 
-If your app uses the iOS ID, make sure that you released the version from [step 1](#save-ios-ids) first. Then remove RNDI and rebuild the app:
+If your app uses the iOS ID, remove RNDI only after most users have opened the version that has the code from [step 1](#save-ios-ids). The ID of a user who did not open that version is not saved. Then remove the package and rebuild the app:
 
 ```bash
 npm uninstall react-native-device-info
@@ -231,9 +244,17 @@ The [values that differ from RNDI](#values-that-differ-from-rndi) also differ he
 
 #### 1. Install the New Library
 
-Do steps [1](#save-ios-ids) and [2](#1-install) of the drop-in path: save the iOS ID if you use it, then install the package. Keep the old package for now.
+Do steps [1](#save-ios-ids) and [2](#1-install) of the drop-in path. If your app uses the iOS ID, save it, release that version, and wait until most users have opened it. Then install the package. Keep the old package for now.
 
 #### 2. Update Imports
+
+If you saved the iOS ID, delete the code that saves it. From now on, read the saved ID, and use `uniqueId` only when nothing is saved:
+
+```typescript
+const deviceId = (await readDeviceId()) ?? DeviceInfoModule.uniqueId;
+```
+
+Then change the imports:
 
 ```typescript
 // Before
@@ -282,7 +303,7 @@ Run TypeScript first. It finds wrong names and missing arguments. Then start the
 
 #### 7. Remove the old library {#remove-the-old-library}
 
-When no import of `react-native-device-info` is left, remove the package and rebuild the app. If your app uses the iOS ID, release the version from [step 1](#save-ios-ids) before you do this:
+When no import of `react-native-device-info` is left, remove the package and rebuild the app. If your app uses the iOS ID, do this only after most users have opened the version that has the code from [step 1](#save-ios-ids). The ID of a user who did not open that version is not saved.
 
 ```bash
 npm uninstall react-native-device-info
@@ -374,7 +395,7 @@ function DeviceInfoScreen() {
 
 ## React Hooks Migration
 
-**Drop-in path:** `react-native-nitro-device-info/compat` has every hook of RNDI with the same result, also the `{ loading, result }` of the asynchronous hooks. The codemod changes the import, and the rest stays as it is:
+**Drop-in path:** The hooks in `react-native-nitro-device-info/compat` have the same names and result shapes as in RNDI. Two values differ: when the battery level cannot be read, RNDI returns `-1` and compat returns `null`, and `loading` of the headphone hooks is always `false`. The codemod changes the import, and the rest of your code stays as it is:
 
 ```tsx
 import { Text } from 'react-native';

@@ -279,7 +279,8 @@ With the other settings, an import can fail:
 
 | `moduleResolution` | Result |
 | --- | --- |
-| `bundler`, `nodenext` | All imports work |
+| `bundler` | All imports work |
+| `nodenext` | All imports work with TypeScript 5.8 or later. With an older version, the same limit as for `node16` applies |
 | `node16` | Works only if the `package.json` of your app has `"type": "module"`. In other projects, every import from this package fails with `TS1479` |
 | `node` (`node10`) | Imports from `/compat` and `/compat/expo` fail with `TS2307`. TypeScript 6 also stops with `TS5107`, because the setting is deprecated |
 

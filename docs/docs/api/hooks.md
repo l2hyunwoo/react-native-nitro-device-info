@@ -325,7 +325,7 @@ function BrightnessControl() {
 
 ## Migration from react-native-device-info
 
-The hooks from `/compat` return the same results as those of `react-native-device-info`, so you only change the import:
+The hooks from `/compat` have the same names and result shapes as in `react-native-device-info`, so you only change the import. Two values differ: when the battery level cannot be read, `react-native-device-info` returns `-1` and `/compat` returns `null`, and `loading` of the headphone hooks is always `false`.
 
 ```tsx
 // Before (react-native-device-info)
