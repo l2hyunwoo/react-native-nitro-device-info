@@ -1,21 +1,43 @@
 # @nitro-device-info/nitro-ui
 
-Device information for NitroUI apps on Nitro v1. It has the same `DeviceInfoModule` API and runtime hooks as `@nitro-device-info/react-native`.
+Read device, battery, network, display, and system information in NitroUI apps. It has the same `DeviceInfoModule` API and runtime hooks as [`@nitro-device-info/react-native`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/packages/react-native/README.md).
 
-```sh
-bun add @nitro-device-info/nitro-ui@next
-```
-
-`nitro-ui prepare` links the package automatically. Rebuild the app after you install it. Requires `nitro-ui-core` `>=0.8.0 <0.9.0` and iOS 16.0 or later.
-
-On Android, `nitroUI.android.activityInitializer` in this package's `package.json` registers `com.margelo.nitro.nitrodeviceinfo.HostContext`. The NitroUI runtime calls it for each `NitroActivity`, so no app code is necessary.
+[Documentation](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/guide/v2#nitroui) | [API reference](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/api/)
 
 ```ts
 import { DeviceInfoModule } from '@nitro-device-info/nitro-ui';
 
 const model = DeviceInfoModule.model;
+const battery = DeviceInfoModule.getBatteryLevel(); // 0 to 1, or undefined
 ```
 
-On iOS, the URL scheme check of `isDeviceCompromised()` and `verifyDeviceIntegrity()` always finds nothing until your app [declares five schemes in `Info.plist`](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/api/device-integrity#declare-the-url-schemes). The other checks run without it.
+To follow a value that changes, use a hook such as `useBatteryLevel()`.
 
-See the [2.x guide](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md) for the version table.
+## Install
+
+This is a prerelease, so install it with the `next` tag:
+
+```sh
+bun add @nitro-device-info/nitro-ui@next
+```
+
+You need `nitro-ui-core` `>=0.8.0 <0.9.0`, React 19.3.0 or later, and iOS 16.0 or later.
+
+You do not have to add any code to your app. `nitro-ui prepare` links the package. Rebuild the app after you install it:
+
+```sh
+bun run ios
+bun run android
+```
+
+## Before you use a value
+
+- When a platform has no value, most APIs return `undefined`, so TypeScript shows you where to handle it.
+- The package has no web version, Expo plugin, or `/compat` entry points, and it does not support tvOS.
+- On iOS, the URL scheme check of `isDeviceCompromised()` and `verifyDeviceIntegrity()` always finds nothing until your app [declares five schemes in `Info.plist`](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/api/device-integrity#declare-the-url-schemes). The other checks run without it.
+
+See the [2.x guide](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/guide/v2) for the version table and the values that changed since 1.x.
+
+## License
+
+MIT
