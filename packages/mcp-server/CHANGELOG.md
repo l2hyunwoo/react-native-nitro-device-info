@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.6
+
+### Patch Changes
+
+- 2149c49: Update the Basic Check and Conditional Feature Access examples of the device integrity docs. They now use the result of `isDeviceCompromised()` as one signal and do not block the content or device authentication because of it.
+- f536989: Docs: iOS apps must declare five URL schemes in `Info.plist` for the URL scheme check of `isDeviceCompromised()` and `verifyDeviceIntegrity()`. Without the declaration, this check always finds nothing. The other checks are not affected. The device integrity page has the entries to add.
+- 52268f3: Index `isiOSAppOnMac`.
+- d1a1c9a: The server now reports the version of the installed package to MCP clients. It always reported `1.0.0` before.
+
 ## 1.2.5
 
 ### Patch Changes

@@ -2,6 +2,28 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 1.13.0
+
+### Minor Changes
+
+- 297aaf4: Add `npx react-native-nitro-device-info check`, which lists the calls whose value changes after a move from `react-native-device-info`. `migrate` now prints the same list. The package also contains a skill for coding agents.
+- 52268f3: Add `isiOSAppOnMac`. It is `true` when an iPhone or iPad app runs on a Mac with Apple silicon ("Designed for iPad"), and `false` in Mac Catalyst apps and on every other platform. `deviceType` does not change.
+
+### Patch Changes
+
+- d5d83d0: Find other installed apps on Android 11 and later. In apps that target API 30 or higher, the checks that look for an installed app failed there unless the app declared the package itself.
+
+  What changes in those apps after this update:
+
+  - `isDeviceCompromised()` and `verifyDeviceIntegrity()` can now return `true` on a device that has a root manager app installed. Before, they did not find these apps by package name. The file and build property checks did not change.
+  - `getHasHms()` now returns `true` when Huawei Mobile Services is installed. Before, it returned `false`.
+  - The library manifest declares the 13 packages that it looks up in `<queries>`, so they also appear in the merged manifest of your app. No permissions are added.
+
+- 2149c49: Update the Basic Check and Conditional Feature Access examples of the device integrity docs. They now use the result of `isDeviceCompromised()` as one signal and do not block the content or device authentication because of it.
+- f536989: Docs: iOS apps must declare five URL schemes in `Info.plist` for the URL scheme check of `isDeviceCompromised()` and `verifyDeviceIntegrity()`. Without the declaration, this check always finds nothing. The other checks are not affected. The device integrity page has the entries to add.
+- 2561a94: The device tests in this repository now use only the simulator or device that you name. The package code did not change.
+- 9516025: Android: moved root detection and the year class into their own source files. The behavior and the API did not change.
+
 ## 1.12.1
 
 ### Patch Changes
