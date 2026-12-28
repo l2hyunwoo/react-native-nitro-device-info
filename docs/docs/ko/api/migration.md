@@ -55,7 +55,7 @@ import DeviceInfo from 'react-native-nitro-device-info/compat';
 import { getModel, useBatteryLevel } from 'react-native-nitro-device-info/compat';
 ```
 
-codemod는 `jest.mock('react-native-device-info')`와 동적 `import()`를 바꾸지 않으며 `node_modules`, `lib`, `build`, `dist` 폴더는 열지 않습니다. 이전 패키지를 제거하기 전에 직접 바꾸세요. 수동으로 작업한다면 프로젝트 전체에서 import 문자열 `'react-native-device-info'`를 `'react-native-nitro-device-info/compat'`으로 바꾸면 이 코드도 함께 바뀝니다. 작은따옴표와 큰따옴표를 모두 찾으세요.
+codemod는 `jest.mock('react-native-device-info')`와 동적 `import()`를 바꾸지 않으며 `node_modules`, `lib`, `build`, `dist` 폴더는 열지 않습니다. 이전 패키지를 제거하기 전에 직접 바꾸세요. 수동으로 작업한다면 프로젝트 전체에서 import 문자열 `'react-native-device-info'`를 `'react-native-nitro-device-info/compat'`으로 바꾸면 이 코드도 함께 바뀝니다. 작은따옴표와 큰따옴표를 모두 찾되 소스 파일에서만 바꾸고, `package.json`과 lockfile은 바꾸지 마세요.
 
 ### 3. 이전 의존성 제거 {#3-remove-the-old-dependency}
 
