@@ -95,7 +95,7 @@ console.log(getDeviceCategory());
 
 ### 특정 기능 확인 {#check-for-specific-features}
 
-노치와 Dynamic Island는 iPhone에서만 찾을 수 있습니다. Android에서 `getHasNotch()`는 항상 `false`이고 `getHasDynamicIsland()`는 항상 `false`입니다.
+노치와 Dynamic Island는 iPhone에서만 찾을 수 있습니다. Android에서 `getHasNotch()`와 `getHasDynamicIsland()`는 둘 다 항상 `false`입니다.
 
 ```typescript
 import { DeviceInfoModule } from 'react-native-nitro-device-info';

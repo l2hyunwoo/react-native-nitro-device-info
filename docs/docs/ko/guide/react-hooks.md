@@ -9,7 +9,7 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 ## 개요 {#overview}
 
-훅은 컴포넌트가 마운트된 뒤에 값을 읽고, 시스템이 이벤트를 보내면 값을 갱신합니다. 주기적으로 값을 다시 읽지 않으며, 컴포넌트가 화면에서 사라지면 리스너도 함께 제거됩니다.
+훅은 컴포넌트가 마운트된 뒤에 값을 읽고, 시스템이 이벤트를 보내면 값을 갱신합니다. 주기적으로 값을 다시 읽지 않으며, 컴포넌트가 마운트 해제되면 리스너도 함께 제거됩니다.
 
 값을 한 번만 읽으면 된다면 훅 대신 [`DeviceInfoModule`](/ko/guide/quick-start)에서 읽으세요.
 
@@ -27,7 +27,7 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 | `useIsHeadphonesConnected()`, `useIsWiredHeadphonesConnected()`, `useIsBluetoothHeadphonesConnected()` | 헤드폰을 연결하거나 해제할 때 | 처음에는 `false` |
 | `useBrightness()` | 화면 밝기가 바뀔 때(iOS) | 처음에는 `null`. Android에서는 `-1` |
 
-배터리가 부족하다고 보는 기준은 **iOS에서 20% 미만**, **Android에서 15% 미만**입니다. 이때 `useBatteryLevelIsLow()`가 잔량을 반환합니다. 다른 기준을 쓰려면 `useBatteryLevel()`의 값을 직접 비교하세요.
+배터리가 부족하다고 보는 기준은 **iOS와 웹에서 20% 미만**, **Android에서 15% 미만**입니다. 이때 `useBatteryLevelIsLow()`가 잔량을 반환합니다. 다른 기준을 쓰려면 `useBatteryLevel()`의 값을 직접 비교하세요.
 
 이벤트를 언제 보낼지는 운영체제가 정합니다. 예를 들어 iOS는 배터리 잔량 변화를 [최대 1분에 한 번](https://developer.apple.com/documentation/uikit/uidevice/batteryleveldidchangenotification) 알립니다. 웹에서는 배터리 훅만 갱신됩니다.
 

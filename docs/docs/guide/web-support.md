@@ -75,7 +75,7 @@ Only `getDeviceToken()` rejects on web, as it does on Android. It uses Apple Dev
 
 ## SSR notes
 
-If your server bundle uses the web version, reading a value on the server is safe and gives you a fallback value.
+If your server bundle uses the web version, reading a value on the server is safe and can give you a fallback value.
 
 If the server bundle uses the native version, importing the package is still safe. Reading `DeviceInfoModule.model`, calling a method, or calling `createDeviceInfo()` can throw, because the server has no native code. React also runs component bodies on the server, so read device values in client-only code such as `useEffect`. To find out which version your server gets, check how your framework resolves modules on the server.
 

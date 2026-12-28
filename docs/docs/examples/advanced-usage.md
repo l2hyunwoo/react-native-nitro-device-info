@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-`isTablet` does not change in split screen. If the layout has to follow the window, use `useWindowDimensions()` from React Native.
+Do not use `isTablet` to follow the window size, for example in split screen. Use `useWindowDimensions()` from React Native.
 
 Do not add a fixed padding for the notch. Use safe area insets, for example from `react-native-safe-area-context`, because `getHasNotch()` finds only iPhones and does not tell the size of the notch.
 

@@ -90,7 +90,7 @@ console.log(getDeviceCategory());
 
 ### Check for Specific Features
 
-The notch and Dynamic Island checks find a feature only on iPhones. On Android, `getHasNotch()` is always `false` and `getHasDynamicIsland()` is always `false`.
+The notch and Dynamic Island checks find a feature only on iPhones. On Android, `getHasNotch()` and `getHasDynamicIsland()` both always return `false`.
 
 ```typescript
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
