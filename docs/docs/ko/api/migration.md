@@ -55,7 +55,7 @@ import DeviceInfo from 'react-native-nitro-device-info/compat';
 import { getModel, useBatteryLevel } from 'react-native-nitro-device-info/compat';
 ```
 
-codemod는 `jest.mock('react-native-device-info')`와 동적 `import()`를 바꾸지 않으며 `node_modules`, `lib`, `build`, `dist` 폴더는 열지 않습니다. 이전 패키지를 제거하기 전에 직접 바꾸세요. 수동으로 작업한다면 프로젝트 전체에서 import 문자열 `'react-native-device-info'`를 `'react-native-nitro-device-info/compat'`으로 바꾸면 이 코드도 함께 바뀝니다.
+codemod는 `jest.mock('react-native-device-info')`와 동적 `import()`를 바꾸지 않으며 `node_modules`, `lib`, `build`, `dist` 폴더는 열지 않습니다. 이전 패키지를 제거하기 전에 직접 바꾸세요. 수동으로 작업한다면 프로젝트 전체에서 import 문자열 `'react-native-device-info'`를 `'react-native-nitro-device-info/compat'`으로 바꾸면 이 코드도 함께 바뀝니다. 작은따옴표와 큰따옴표를 모두 찾으세요.
 
 ### 3. 이전 의존성 제거 {#3-remove-the-old-dependency}
 
@@ -80,7 +80,7 @@ npm uninstall react-native-device-info
 | `getUserAgentSync()` | `''` 반환 | 사용자 에이전트를 비동기로 계산합니다(iOS WebView). 실제 값은 비동기 `getUserAgent()`를 사용하세요. |
 | `getInstallReferrerSync()` | `'unknown'` 반환 | 설치 리퍼러는 비동기로만 읽을 수 있습니다. `getInstallReferrer()`를 사용하세요. |
 
-다른 API는 이 라이브러리의 네이티브 구현에 위임합니다. 플랫폼별 fallback 값을 반환할 수 있습니다. 일부 결과 형태는 자동 변환합니다. `getFreeDiskStorage(storageType?)`는 iOS 저장 공간 타입 인자를 받지만 무시합니다. 비동기 오디오 기기 훅은 RNDI의 `{ loading, result }` 형태를 반환합니다.
+다른 API는 이 라이브러리의 네이티브 구현에 위임합니다. 플랫폼별 fallback 값을 반환할 수 있습니다. 일부 결과 형태는 자동 변환합니다. 예를 들어 비동기 오디오 기기 훅은 RNDI의 `{ loading, result }` 형태를 반환합니다.
 
 ### RNDI와 값이 다른 API {#values-that-differ-from-rndi}
 
@@ -94,6 +94,7 @@ npm uninstall react-native-device-info
 | iOS의 `getAvailableLocationProviders()` | `locationServicesEnabled`, `significantLocationChangeMonitoringAvailable`, `headingAvailable`, `isRangingAvailable` | `{ gps: true, network: true }`처럼 사용할 수 있는 provider만 |
 | Android의 `getAvailableLocationProviders()` | 꺼진 provider도 `false`로 포함 | 켜진 provider만 |
 | iOS의 `isBatteryCharging()` | 배터리가 완충되면 `false` | 전원에 연결된 채 완충되면 `true` |
+| iOS의 `getFreeDiskStorage(storageType)` | `important`나 `opportunistic`을 넘기면 그 용도로 쓸 수 있는 용량 | 인자를 무시하고 남은 디스크 용량을 반환 |
 | iOS의 `getUsedMemory()` | 상주 메모리 크기(resident size) | Xcode 메모리 게이지와 같은 physical footprint |
 
 이름이 `Sync`로 끝나는 함수도 똑같이 다릅니다.

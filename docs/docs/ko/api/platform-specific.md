@@ -115,6 +115,8 @@ dependencies {
 }
 ```
 
+Expo가 `android` 폴더를 만드는 앱에서는 `npx expo prebuild --clean`을 실행하면 이 수정이 지워집니다. 대신 config plugin으로 의존성을 추가하세요.
+
 **플랫폼**: Android 전용
 
 ### `getHasHms(): boolean` {#gethashms-boolean}

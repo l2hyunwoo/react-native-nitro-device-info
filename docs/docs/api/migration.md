@@ -57,7 +57,7 @@ import { getModel, useBatteryLevel } from 'react-native-nitro-device-info/compat
 ```
 
 The codemod does not change `jest.mock('react-native-device-info')` or dynamic `import()` calls, and it does not open `node_modules`, `lib`, `build`, or `dist`. Change these by hand before you remove the old package. Prefer to do it by hand? A project-wide find-and-replace of the import string
-`'react-native-device-info'` → `'react-native-nitro-device-info/compat'` also changes them.
+`'react-native-device-info'` → `'react-native-nitro-device-info/compat'` also changes them. Search for both quote styles.
 
 ### 3. Remove the old dependency
 
@@ -86,8 +86,7 @@ exceptions:
 | `getInstallReferrerSync()` | Returns `'unknown'` | The install referrer is only available asynchronously. Use the async `getInstallReferrer()`. |
 
 Other APIs delegate to this library’s native implementation. They can still return platform-specific placeholders. A few APIs differ in *shape* but are converted
-for you (e.g. `getFreeDiskStorage(storageType?)` accepts and ignores the iOS storage-type argument, and the async
-accessory hooks return RNDI's `{ loading, result }` shape).
+for you (e.g. the async accessory hooks return RNDI's `{ loading, result }` shape).
 
 ### Values that differ from RNDI
 
@@ -101,6 +100,7 @@ These APIs return a real value, but not the value that RNDI returns:
 | `getAvailableLocationProviders()` on iOS | `locationServicesEnabled`, `significantLocationChangeMonitoringAvailable`, `headingAvailable`, and `isRangingAvailable` | Only the available providers, such as `{ gps: true, network: true }` |
 | `getAvailableLocationProviders()` on Android | Includes disabled providers with `false` | Only the enabled providers |
 | `isBatteryCharging()` on iOS | `false` when the battery is full | `true` when the battery is full and the device is connected to power |
+| `getFreeDiskStorage(storageType)` on iOS | The capacity for `important` or `opportunistic` use, if you pass that type | Ignores the argument and returns the free disk space |
 | `getUsedMemory()` on iOS | Resident size | Physical footprint, as in the Xcode memory gauge |
 
 The `Sync` variants have the same differences.
