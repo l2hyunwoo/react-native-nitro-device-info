@@ -28,7 +28,7 @@
 
 ## Purpose
 
-Monorepo for `react-native-nitro-device-info` (version in the library package.json), a React Native library providing 80+ device information properties through Nitro's zero-overhead JSI bindings. Implements native code in Swift (iOS) and Kotlin (Android).
+Monorepo for `@nitro-device-info/react-native` (version in the library package.json), a React Native library providing 80+ device information properties through Nitro's zero-overhead JSI bindings. Implements native code in Swift (iOS) and Kotlin (Android).
 
 ## Key Files
 
@@ -41,16 +41,15 @@ Monorepo for `react-native-nitro-device-info` (version in the library package.js
 | `tsconfig.json` | Root TypeScript configuration |
 | `README.md` | Main project documentation |
 | `CONTRIBUTING.md` | Development workflow and guidelines |
-| `docs/docs/api/device-info.md` | Lists the native API reference pages; signatures are defined in `packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts` |
+| `docs/docs/api/device-info.md` | Lists the native API reference pages; signatures are defined in `packages/core/src/DeviceInfo.nitro.ts` |
 
 ## Subdirectories
 
 | Directory | Purpose |
 |-----------|---------|
-| `packages/react-native-nitro-device-info/` | Main library (see `packages/react-native-nitro-device-info/AGENTS.md`) |
+| `packages/react-native/` | Main library (see `packages/react-native/AGENTS.md`) |
 | `packages/mcp-server/` | MCP server for AI tools (see `packages/mcp-server/AGENTS.md`) |
 | `example/showcase/` | Demo app displaying all properties (see `example/showcase/AGENTS.md`) |
-| `example/benchmark/` | Performance benchmark app (see `example/benchmark/AGENTS.md`) |
 | `docs/` | VitePress documentation site (see `docs/AGENTS.md`) |
 | `.github/` | CI/CD workflows (see `.github/AGENTS.md`) |
 
@@ -60,7 +59,7 @@ Monorepo for `react-native-nitro-device-info` (version in the library package.js
 
 These are non-obvious traps that have bitten automated runs. Follow them before touching the repo.
 
-**Package manager — Yarn 4.17.0 (Berry), `nodeLinker: node-modules`.** Not PnP. Deps are hoisted into `node_modules`, but `ts-jest` (mcp-server) and `react-native-harness` (showcase/integrity-demo) live in their *workspace* `node_modules`, not the root. Lockfile-only refresh: `yarn install --mode update-lockfile`.
+**Package manager — Yarn 4.17.0 (Berry), `nodeLinker: node-modules`.** Not PnP. Deps are hoisted into `node_modules`, but `ts-jest` (mcp-server) and `react-native-harness` (showcase) live in their *workspace* `node_modules`, not the root. Lockfile-only refresh: `yarn install --mode update-lockfile`.
 
 **Worktree isolation when the main checkout is dirty.** If the working tree has unrelated in-progress work (e.g. a feature branch with uncommitted changes), do NOT stash-juggle it to do an independent task. Cut a worktree off the base branch instead so the dirty checkout is never disturbed:
 ```bash
@@ -81,7 +80,7 @@ A fresh worktree needs its own `yarn install` (node-modules linker) before `yarn
 
 **Architecture Overview**:
 1. This is a **Nitro Module** - JavaScript calls native code through JSI
-2. API surface defined in `packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts`
+2. API surface defined in `packages/core/src/DeviceInfo.nitro.ts`
 3. Native: `ios/DeviceInfo.swift` (iOS) and `android/.../DeviceInfo.kt` (Android)
 4. **Nitrogen codegen**: Always run `yarn nitrogen` after modifying `.nitro.ts` files
 
@@ -90,7 +89,7 @@ A fresh worktree needs its own `yarn install` (node-modules linker) before `yarn
 2. Run `yarn nitrogen` (generates C++/Java/Swift boilerplate)
 3. Implement native code in Swift (iOS) and Kotlin (Android)
 4. Run `yarn prepare` to build library
-5. Test in showcase/benchmark apps
+5. Test in the showcase app
 6. Update docs (`docs/docs/api/`, `docs/`, `README.md`, `README-ko.md`, showcase app)
 7. Verify: `yarn typecheck`, `yarn lint`, `yarn test`
 
@@ -102,7 +101,7 @@ A fresh worktree needs its own `yarn install` (node-modules linker) before `yarn
 1. `yarn typecheck` - TypeScript validation
 2. `yarn lint` - oxlint validation
 3. `yarn test` - Jest unit tests
-4. Test in both showcase and benchmark apps
+4. Test in the showcase app
 5. Verify on both iOS and Android if native code changed
 
 ### Common Patterns
@@ -139,11 +138,11 @@ override fun getNewInfo(): Promise<String> = Promise.async { "value" }
 
 ### Dependencies
 
-**Runtime**: `react-native-nitro-modules >=0.35.0 <1.0.0` (peer dependency)
+**Runtime**: `react-native-nitro-modules`, `nitro-core` (peer dependencies; versions in `packages/react-native/package.json`)
 
 **Development**: `yarn@4.17.0`, `node@22`, `typescript@5.9.3`, `nitrogen@1.0.0-nightly.145.g8bde43445887`, `turbo@2.9.18`, `oxlint@1.57.0`, `jest@29.7.0`, `commitlint@21.0.2`
 
-**Native**: iOS Swift 5.9+ (UIKit, Foundation, Combine), Android Kotlin 1.9+ (kotlinx-coroutines 1.7.3)
+**Native**: iOS Swift (UIKit, Foundation; version in `packages/react-native/Package.swift`), Android Kotlin (version in `packages/react-native/android/gradle.properties`)
 
 ### Common Commands
 
@@ -156,7 +155,6 @@ yarn lint             # Linting
 yarn test             # Jest tests
 yarn showcase ios     # Run showcase on iOS
 yarn showcase android # Run showcase on Android
-yarn benchmark ios    # Run benchmark on iOS
 yarn clean            # Clean build artifacts
 ```
 
