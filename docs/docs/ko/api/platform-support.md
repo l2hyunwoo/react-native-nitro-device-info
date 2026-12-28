@@ -11,7 +11,7 @@ sourceCommit: db826ad4836671c87ab00e38c3e3c941cc3b414f
 
 ## tvOS {#tvos}
 
-<span class="rp-badge rp-badge--warning">미배포</span> <span class="rp-badge rp-badge--info">tvOS 16.0+</span>
+<span class="rp-badge rp-badge--tip">v2.0.0-next.9부터</span> <span class="rp-badge rp-badge--info">tvOS 16.0+</span>
 
 tvOS는 `@nitro-device-info/react-native`만 지원합니다. 앱에서 `react-native` 대신 [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos)를 사용해야 합니다. NitroUI 0.8.0에 tvOS 지원이 없으므로 `@nitro-device-info/nitro-ui`는 tvOS를 지원하지 않습니다. [tvOS 설정](/ko/guide/getting-started#tvos-configuration)을 참고하세요.
 

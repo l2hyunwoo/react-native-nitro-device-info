@@ -6,7 +6,7 @@ When a platform has no value for an API, the API does not throw. On Apple platfo
 
 ## tvOS
 
-<span class="rp-badge rp-badge--warning">Unreleased</span> <span class="rp-badge rp-badge--info">tvOS 16.0+</span>
+<span class="rp-badge rp-badge--tip">Since v2.0.0-next.9</span> <span class="rp-badge rp-badge--info">tvOS 16.0+</span>
 
 Only `@nitro-device-info/react-native` supports tvOS. Your app must use [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos) in place of `react-native`. `@nitro-device-info/nitro-ui` does not support tvOS, because NitroUI 0.8.0 has no tvOS support. See [tvOS Configuration](/guide/getting-started#tvos-configuration).
 
