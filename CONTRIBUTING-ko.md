@@ -46,9 +46,7 @@ yarn nitrogen
 NitroUI 패키지의 바인딩은 [Bun](https://bun.sh/)을 설치한 뒤 다음 명령으로 생성합니다.
 
 ```sh
-cd packages/nitro-ui
-bun install --frozen-lockfile
-bun run specs
+(cd packages/nitro-ui && bun install --frozen-lockfile && bun run specs)
 ```
 
 ### 공유 코드 수정
@@ -103,14 +101,13 @@ Running "NitroDeviceInfoExample" with {"fabric":true,"initialProps":{"concurrent
 이 앱은 설치할 때 라이브러리를 복사합니다. 먼저 [위의 방법](#개발-절차)으로 NitroUI 패키지의 바인딩을 생성한 뒤 실행하세요.
 
 ```sh
-cd example-nitro-ui
-bun install --frozen-lockfile
+(cd example-nitro-ui && bun install --frozen-lockfile)
 
 # Run on Android
-bun run android
+(cd example-nitro-ui && bun run android)
 
 # Run on iOS
-bun run ios
+(cd example-nitro-ui && bun run ios)
 ```
 
 라이브러리를 고친 뒤에는 `example-nitro-ui`에서 `bun install --frozen-lockfile`을 다시 실행해야 바뀐 코드가 복사됩니다.

@@ -52,9 +52,7 @@ yarn nitrogen
 For the NitroUI package, install [Bun](https://bun.sh/) and run:
 
 ```sh
-cd packages/nitro-ui
-bun install --frozen-lockfile
-bun run specs
+(cd packages/nitro-ui && bun install --frozen-lockfile && bun run specs)
 ```
 
 ### Changing the shared code
@@ -111,14 +109,13 @@ Note the `"fabric":true` and `"concurrentRoot":true` properties.
 The app copies the library when you install it, so generate the code of the NitroUI package [as above](#development-workflow) first. Then run:
 
 ```sh
-cd example-nitro-ui
-bun install --frozen-lockfile
+(cd example-nitro-ui && bun install --frozen-lockfile)
 
 # Run on Android
-bun run android
+(cd example-nitro-ui && bun run android)
 
 # Run on iOS
-bun run ios
+(cd example-nitro-ui && bun run ios)
 ```
 
 After you change the library, run `bun install --frozen-lockfile` again in `example-nitro-ui` to copy the new code.
