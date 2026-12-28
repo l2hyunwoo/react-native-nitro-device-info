@@ -6,11 +6,21 @@
 
 ## 개발 절차
 
-이 프로젝트는 [Yarn workspaces](https://yarnpkg.com/features/workspaces)로 관리하는 모노레포입니다.
+이 문서는 `v2` 브랜치에 맞춘 안내입니다. 1.x를 고치려면 `main` 브랜치와 [그 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/CONTRIBUTING-ko.md)를 사용하세요.
 
-- `packages/`: 핵심 라이브러리, 선택적으로 설치하는 device attestation 라이브러리(서버 검증용 토큰 발급), MCP 서버
-- `example/`: Showcase, Benchmark, Integrity Demo 앱
-- `docs/`: 의존성을 별도로 설치하는 문서 사이트
+저장소에는 다음 폴더가 있습니다.
+
+| 폴더 | 내용 | 설치 도구 |
+| --- | --- | --- |
+| `packages/core` | 두 라이브러리가 함께 쓰는 TypeScript, Swift, Kotlin 코드. 배포하지 않습니다. | 설치할 것 없음 |
+| `packages/react-native` | `@nitro-device-info/react-native` | Yarn |
+| `packages/nitro-ui` | `@nitro-device-info/nitro-ui` | Bun |
+| `packages/mcp-server` | `@nitro-device-info/mcp-server` | Yarn |
+| `example/showcase` | React Native 예제 앱 | Yarn |
+| `example-nitro-ui` | NitroUI 예제 앱 | Bun |
+| `docs` | 문서 사이트 | Yarn(lockfile이 따로 있음) |
+
+`docs`를 뺀 Yarn 폴더는 [Yarn workspaces](https://yarnpkg.com/features/workspaces)로 관리합니다.
 
 [`.nvmrc`](.nvmrc)에 지정한 Node.js 버전을 설치하세요. 루트에서 의존성을 설치합니다.
 
@@ -25,24 +35,42 @@ yarn
 예제 앱을 빌드하려면 [Nitrogen](https://nitro.margelo.com/docs/nitrogen)으로 네이티브 바인딩을 생성해야 합니다. 다음 경우에 실행하세요.
 
 - `*.nitro.ts` 파일을 바꿨을 때
-- 처음 실행할 때(생성 파일은 레포지터리에 커밋하지 않음)
+- 처음 실행할 때(생성 파일은 저장소에 커밋하지 않음)
 
-핵심 라이브러리 바인딩은 다음 명령으로 생성합니다.
+React Native 패키지의 바인딩은 저장소 루트에서 생성합니다.
 
 ```sh
 yarn nitrogen
 ```
 
-device attestation 패키지를 바꿨다면 `yarn nitrogen:integrity`를 사용하세요.
+NitroUI 패키지의 바인딩은 [Bun](https://bun.sh/)을 설치한 뒤 다음 명령으로 생성합니다.
 
-[Showcase](example/showcase/README-ko.md)와 [Benchmark](example/benchmark/README-ko.md) 앱에서 라이브러리 변경을 테스트하세요. 두 앱은 로컬 라이브러리를 사용합니다. JavaScript 변경은 다시 빌드하지 않아도 반영되지만 네이티브 변경은 재빌드가 필요합니다. device attestation은 [Integrity Demo](example/integrity-demo/README-ko.md)에서 확인하세요.
+```sh
+(cd packages/nitro-ui && bun install --frozen-lockfile && bun run specs)
+```
+
+### 공유 코드 수정
+
+`packages/react-native`와 `packages/nitro-ui`에는 `packages/core` 코드의 사본이 들어 있습니다. 사본이 아니라 `packages/core`의 코드를 고치세요. 그다음 사본을 갱신하고 함께 커밋합니다.
+
+```sh
+yarn materialize
+```
+
+`*.nitro.ts` 파일을 고쳤다면 `yarn materialize`를 먼저 실행한 뒤 Nitrogen을 실행하세요. Nitrogen은 사본을 읽습니다.
+
+사본이 원본과 다르면 CI가 실패합니다. `src/host.ts`와 `src/compat/`처럼 한 패키지에만 있는 파일도 있습니다. 목록은 [`scripts/materialize.mjs`](scripts/materialize.mjs)에 있습니다.
+
+### 예제 앱
+
+React Native에서는 [Showcase 앱](example/showcase/README-ko.md)으로 변경을 테스트하세요. 이 앱은 로컬 라이브러리를 사용합니다. JavaScript 변경은 다시 빌드하지 않아도 반영되지만 네이티브 변경은 다시 빌드해야 합니다.
 
 네이티브 코드를 편집하려면 다음 프로젝트를 여세요.
 
 - **iOS**: `example/showcase`에서 `yarn react-native spm --yes`를 실행한 뒤 Xcode에서 `example/showcase/ios/NitroDeviceInfoExample.xcodeproj`를 엽니다. 라이브러리 소스는 `Package Dependencies > NitroDeviceInfo`에 있습니다.
-- **Android**: Android Studio에서 `example/showcase/android`를 엽니다. `Android` 아래의 `react-native-nitro-device-info`에서 소스를 찾을 수 있습니다.
+- **Android**: Android Studio에서 `example/showcase/android`를 엽니다. `Android` 아래의 `nitro-device-info_react-native`에서 소스를 찾을 수 있습니다.
 
-아래 명령은 레포지터리 루트에서 실행합니다.
+아래 명령은 따로 적지 않으면 저장소 루트에서 실행합니다.
 
 ### Showcase 앱 실행
 
@@ -55,32 +83,36 @@ yarn showcase start
 # Run on Android
 yarn showcase android
 
-# Run on iOS
+# Run on iOS (set up the Swift packages first)
+(cd example/showcase && yarn react-native spm --yes)
 yarn showcase ios
-```
-
-### Benchmark 앱 실행
-
-Metro와 앱을 실행하세요.
-
-```sh
-# Start Metro bundler
-yarn benchmark start
-
-# Run on Android
-yarn benchmark android
-
-# Run on iOS
-yarn benchmark ios
 ```
 
 New Architecture 실행 여부는 Metro 로그에서 확인할 수 있습니다.
 
 ```sh
-Running "NitroDeviceInfoShowcase" with {"fabric":true,"initialProps":{"concurrentRoot":true},"rootTag":1}
+Running "NitroDeviceInfoExample" with {"fabric":true,"initialProps":{"concurrentRoot":true},"rootTag":1}
 ```
 
 `"fabric":true`와 `"concurrentRoot":true`를 확인하세요.
+
+### NitroUI 앱 실행
+
+이 앱은 설치할 때 라이브러리를 복사합니다. 먼저 [위의 방법](#개발-절차)으로 NitroUI 패키지의 바인딩을 생성한 뒤 실행하세요.
+
+```sh
+(cd example-nitro-ui && bun install --frozen-lockfile)
+
+# Run on Android
+(cd example-nitro-ui && bun run android)
+
+# Run on iOS
+(cd example-nitro-ui && bun run ios)
+```
+
+라이브러리를 고친 뒤에는 `example-nitro-ui`에서 `bun install --frozen-lockfile`을 다시 실행해야 바뀐 코드가 복사됩니다.
+
+### 검사
 
 TypeScript와 oxlint 검사를 실행하세요.
 
@@ -101,29 +133,32 @@ yarn lint --fix
 yarn test
 ```
 
-라이브러리, 의존성, CI/Jest 설정 변경 시 CI가 핵심 라이브러리 Jest를 실행합니다. 단독 실행은 `yarn workspace react-native-nitro-device-info test --runInBand`입니다. 루트 `yarn test`는 MCP 테스트도 실행합니다. 기기 하네스 테스트에는 전용 실행기가 필요합니다.
+라이브러리, 의존성, CI/Jest 설정 변경 시 CI가 React Native 패키지의 Jest 테스트를 실행합니다. 이 테스트만 실행하려면 `yarn workspace @nitro-device-info/react-native test --runInBand`를 쓰세요. 루트 `yarn test`는 MCP 테스트도 실행합니다. 기기 하네스 테스트에는 전용 실행기가 필요합니다.
 
-device attestation 패키지나 예제를 바꿨다면 린트, `yarn workspace react-native-nitro-device-integrity typecheck`, `yarn workspace react-native-nitro-device-integrity prepare`를 실행한 뒤 iOS·Android 예제를 빌드합니다. 루트 `yarn prepare`는 핵심 라이브러리만 빌드합니다. 의존성이나 CI 워크플로를 바꿨다면 두 라이브러리를 모두 검사합니다. `actionlint .github/workflows/ci.yml`로 문법을 검사하고 경로 필터가 바꾼 패키지와 설정을 포함하는지 확인하세요.
-
-### Integrity 테스트
-
-workspace 의존성을 설치한 뒤 레포지터리 루트에서 integrity 패키지를 빌드하세요.
+웹 빌드는 `yarn prepare`를 실행한 뒤 패키지를 묶어서 테스트합니다. CI도 같은 명령을 실행합니다.
 
 ```sh
-yarn workspace react-native-nitro-device-integrity prepare
+npm pack ./packages/react-native --ignore-scripts --pack-destination ./packages/react-native
+yarn test:web
 ```
 
-로컬에서 사용할 수 있는 플랫폼의 검사를 실행하세요.
+훅, `/compat`, 웹 진입점, 서버 렌더링을 검사합니다.
 
-| 명령 | 검사 범위 | 필요 환경 |
-| --- | --- | --- |
-| `yarn test:integrity` | Android 런타임 의존성, Expo plugin 반복 적용, 데모 SHA-256 벡터와 이전 키의 지연 결과 | workspace 의존성 |
-| `yarn test:integrity:android` | provider 갱신 경쟁 조건, 재시도 횟수 제한, 잘못된 프로젝트 번호 | JDK 17과 데모의 Android SDK 설정 |
-| `yarn test:integrity:ios` | base64 해독과 32바이트 해시 검증 | macOS와 Foundation을 제공하는 Xcode의 `swiftc` |
+CI 워크플로를 바꿨다면 `actionlint .github/workflows/ci.yml`로 문법을 검사하고, 바꾼 패키지가 경로 필터에 들어 있는지 확인하세요. 모르는 runner 이름이라는 메시지는 무시해도 됩니다.
 
-Android 테스트는 `android/src/test`에 있으며 데모의 Gradle 프로젝트에서 JUnit과 Google SDK mock으로 실행합니다. Kotlin은 Gradle이 제공합니다. iOS 검사는 실제 Swift 구현을 작은 플랫폼 대역과 함께 컴파일합니다. CI는 각 네이티브 검사를 해당 플랫폼 job에서 실행합니다. 이 검사들은 Google·Apple 서버를 호출하지 않습니다.
+### Android Harness 포트 복구
 
-네이티브 오류가 JavaScript로 전달되는지 확인하는 검사와 기기 선택은 [Integrity Demo 하네스 안내](example/integrity-demo/README-ko.md#기기-테스트)를 참고하세요.
+Showcase 앱은 앱을 실행할 때마다 ADB reverse 터널을 복구하도록 Harness 1.6을 패치해서 씁니다. 이 동작을 검사하려면 실행 중인 Android 에뮬레이터에 Showcase의 debug APK를 설치한 뒤 다음 명령을 실행하세요.
+
+```sh
+yarn test:harness:android:reconnect showcase emulator-5554
+```
+
+`emulator-5554`는 `adb devices`에 나온 에뮬레이터 이름으로 바꾸세요. 테스트하는 동안 다른 도구가 ADB 서버를 끄지 않게 하세요. CI는 이 검사를 실행하지 않습니다. 패치를 제거할 조건은 [영어 안내](CONTRIBUTING.md#android-harness-port-recovery)에 있습니다.
+
+### 기기 증명(device attestation)
+
+기기 증명 라이브러리는 [react-native-nitro-device-integrity](https://github.com/l2hyunwoo/react-native-nitro-device-integrity) 저장소에 있습니다. 이 라이브러리의 변경은 그 저장소로 보내 주세요.
 
 ### 커밋 메시지 규칙
 
@@ -146,11 +181,11 @@ pre-commit 훅은 stage한 JavaScript·TypeScript를 린트하고 commit-msg 훅
 
 ### npm 배포
 
-2.x는 `v2` 브랜치에서 `@nitro-device-info/react-native`와 `@nitro-device-info/nitro-ui` 두 패키지를 배포합니다. 두 패키지는 같은 버전을 사용하며 [Changesets](.changeset/config.json) prerelease 모드(`next` 태그, `2.0.0-next.N`)로 관리합니다. 예제와 private 루트는 배포 대상에서 제외합니다.
+2.x는 `v2` 브랜치에서 패키지 세 개를 배포합니다. `@nitro-device-info/react-native`와 `@nitro-device-info/nitro-ui`는 같은 버전을 사용하고, `@nitro-device-info/mcp-server`는 버전이 따로 있습니다. 모두 [Changesets](.changeset/config.json) prerelease 모드(`next` 태그, `2.0.0-next.N`)로 관리합니다. 예제와 private 루트는 배포 대상에서 제외합니다.
 
-사용자가 확인할 수 있는 변경에는 `yarn changeset`을 실행하세요. `@nitro-device-info/react-native`만 선택하고 변경 수준과 내용을 작성합니다. `@nitro-device-info/nitro-ui`는 Changesets가 인식하지 않는 Bun 패키지이며 `yarn version-packages`가 버전을 복사합니다.
+사용자가 확인할 수 있는 변경에는 `yarn changeset`을 실행하세요. 두 라이브러리의 변경에는 `@nitro-device-info/react-native`를, MCP 서버의 변경에는 `@nitro-device-info/mcp-server`를 선택하고 변경 수준과 내용을 작성합니다. `@nitro-device-info/nitro-ui`는 Changesets가 인식하지 않는 Bun 패키지이며 `yarn version-packages`가 버전을 복사합니다.
 
-Release (next) workflow가 `v2`에서 버전 PR을 만들고, 이 PR을 병합하면 두 패키지가 `next` dist-tag로 배포됩니다. 설정, 최초 배포, dry run, 실패 복구는 [관리자 릴리스 안내](.github/RELEASING-ko.md)를 참고하세요.
+Release (next) workflow가 `v2`에서 버전 PR을 만들고, 이 PR을 병합하면 새 버전이 `next` dist-tag로 배포됩니다. 설정, 최초 배포, dry run, 실패 복구는 [관리자 릴리스 안내](.github/RELEASING-ko.md)를 참고하세요.
 
 ### 스크립트
 
@@ -159,19 +194,15 @@ Release (next) workflow가 `v2`에서 버전 PR을 만들고, 이 PR을 병합�
 - `yarn lint`: oxlint 검사
 - `yarn lint:eslint`: 보조 ESLint 검사
 - `yarn test`: Jest 단위 테스트
-- `yarn nitrogen`: 핵심 `.nitro.ts` 네이티브 바인딩 생성
-- `yarn prepare`: 핵심 라이브러리 빌드
-- `yarn workspace react-native-nitro-device-integrity prepare`: device attestation 라이브러리 빌드
-- `yarn test:integrity`: integrity 소스 회귀 검사
-- `yarn test:integrity:android`: Gradle로 Android JUnit 회귀 검사
-- `yarn test:integrity:ios`: Swift 해시 검증 회귀 검사
-- `yarn test:release`: 두 패키지 빌드 후 릴리스 로직과 패킹 결과 검사(npm 11.5.1 이상 필요)
+- `yarn nitrogen`: `.nitro.ts` 파일에서 React Native 패키지의 네이티브 바인딩 생성
+- `yarn materialize`: `packages/core`의 코드를 두 라이브러리에 복사
+- `yarn prepare`: React Native 패키지 빌드
+- `yarn test:web`: 묶은 React Native 패키지의 웹 빌드 검사
+- `yarn test:release`: 패키지 빌드 후 릴리스 로직과 패킹 결과 검사(npm 11.5.1 이상 필요)
 - `yarn changeset`: 영향받는 패키지와 버전 변경 수준 기록
 - `yarn version-packages`: 대기 중인 changeset을 로컬에 적용해 검토
 - `yarn release:prepare` / `yarn release:verify`: 배포 없이 로컬 릴리스 archive 준비·검사
-- `yarn integrity-demo <command>`: device attestation 예제 실행(start/ios/android)
 - `yarn showcase <command>`: Showcase 실행(start/ios/android)
-- `yarn benchmark <command>`: Benchmark 실행(start/ios/android)
 
 ### PR 제출
 
