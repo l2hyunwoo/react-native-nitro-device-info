@@ -23,7 +23,7 @@ Start with the drop-in path. Both can be in one app, so you can move single call
 
 ### 1. Save the iOS device ID {#save-ios-ids}
 
-Skip this step if your app does not use `getUniqueId()` on iOS.
+Skip this step if your app uses neither `getUniqueId()` nor `getUniqueIdSync()` on iOS. Both functions return the same ID.
 
 RNDI keeps an ID in the Keychain. `@nitro-device-info/react-native` does not read that ID and can return another one. If your app or your server uses the ID to recognize a device, save it **while RNDI is still in the app**:
 
@@ -38,6 +38,8 @@ if ((await readDeviceId()) === null) {
   await saveDeviceId(await DeviceInfo.getUniqueId());
 }
 ```
+
+If you must recognize a device after the user deletes and reinstalls the app, save the ID in the Keychain, as RNDI does. iOS deletes other storage, such as `NSUserDefaults`, together with the app.
 
 Release this version, and wait until most users have opened it before you go on. The ID of a user who does not open this version is not saved. [iOS `getUniqueId()`](#ios-unique-id) explains the difference.
 
@@ -60,12 +62,33 @@ Then rebuild the app. Restarting Metro does not add native code.
 
 ### 3. Run the codemod {#2-run-the-codemod}
 
-**If you saved the iOS ID in step 1, change that code first.** The codemod also changes its import, so the same call then returns the new ID. Delete the code that saves the ID. From now on, read the saved ID, and use `getUniqueId()` only when nothing is saved:
+**If you saved the iOS ID in step 1, change that code first.** The codemod also changes its import, so the same call then returns the new ID. Delete the code that saves the ID. From now on, read the saved ID, and use `getUniqueId()` or `getUniqueIdSync()` only when nothing is saved:
 
 ```typescript
 import DeviceInfo from 'react-native-device-info';
 
 const deviceId = (await readDeviceId()) ?? (await DeviceInfo.getUniqueId());
+```
+
+If your code calls `getUniqueIdSync()`, replace those calls too. When your storage is asynchronous, read the saved ID once at startup and keep it in memory:
+
+```typescript
+import DeviceInfo from 'react-native-device-info';
+
+let deviceId: string | null = null;
+
+// Call this once when the app starts, and wait for it before you show screens that need the ID.
+export async function loadDeviceId(): Promise<void> {
+  deviceId = (await readDeviceId()) ?? DeviceInfo.getUniqueIdSync();
+}
+
+// Use this in place of getUniqueIdSync().
+export function getDeviceIdSync(): string {
+  if (deviceId === null) {
+    throw new Error('Call loadDeviceId() first.');
+  }
+  return deviceId;
+}
 ```
 
 The package has a command that changes the import paths from `react-native-device-info` to `@nitro-device-info/react-native/compat`. It does not change your calls.
@@ -152,7 +175,7 @@ The functions whose names end in `Sync` have the same differences.
 
 ### iOS `getUniqueId()` {#ios-unique-id}
 
-- RNDI saves the first ID that it reads in the Keychain and in `NSUserDefaults`. After that, it always returns the saved ID.
+- RNDI saves the first ID that it reads in the Keychain and in `NSUserDefaults`. After that, `getUniqueId()` and `getUniqueIdSync()` always return the saved ID.
 - `@nitro-device-info/react-native` returns the current `identifierForVendor` each time. It does not read the ID that RNDI saved.
 
 The two values can differ after you migrate. The new value can also change when the user removes all apps of your company (vendor) and installs one again. If your app uses the ID to recognize a device, [save the old ID](#save-ios-ids) before you remove RNDI.
