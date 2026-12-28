@@ -4,7 +4,7 @@
 # MCP Server
 
 ## Purpose
-Model Context Protocol server published as `@react-native-nitro-device-info/mcp-server@1.2.5`. Provides AI tool integration (Claude, Cursor, etc.) with three tools for searching and querying library documentation.
+Model Context Protocol server published as `@react-native-nitro-device-info/mcp-server@1.2.6`. Provides AI tool integration (Claude, Cursor, etc.) with three tools for searching and querying library documentation.
 
 ## Key Files
 
