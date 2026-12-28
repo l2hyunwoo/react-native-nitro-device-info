@@ -2,66 +2,62 @@
 
 [English](README.md) | **한국어**
 
-Claude, Cursor, Copilot 같은 AI 도구가 react-native-nitro-device-info 문서와 API 정보를 조회할 수 있게 하는 MCP(Model Context Protocol) 서버입니다.
+이 MCP(Model Context Protocol) 서버를 연결하면 Claude, Cursor, Copilot 같은 AI 도구가 프로젝트에서 작업하면서 [react-native-nitro-device-info](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/README-ko.md)의 문서와 API 정보를 찾아볼 수 있습니다.
 
-## 사전 요구 사항
-
-| 항목 | 버전 | 참고 |
-| --- | --- | --- |
-| Node.js | ≥20.0.0 | LTS 권장. `node --version`으로 확인 |
-| npm | ≥10.0.0 | Node.js 20 이상에 포함 |
-
-## 설치
-
-### 방법 1: npx(권장)
-
-설치 없이 AI 도구가 직접 실행하도록 설정하세요.
-
-```bash
-npx @react-native-nitro-device-info/mcp-server
-```
-
-**특징**:
-
-- 전역 설치 불필요
-- npm 레지스트리에 접근하면 실행 가능
-- 실행 버전은 npx의 버전 해석과 캐시에 따름
-
-### 방법 2: 전역 설치
-
-```bash
-npm install -g @react-native-nitro-device-info/mcp-server
-```
-
-설치 후 실행하세요.
-
-```bash
-nitro-device-info-mcp
-```
+Node.js 20.0.0 이상, npm 10.0.0 이상, MCP를 지원하는 AI 도구가 필요합니다.
 
 ## 빠른 설정(권장)
 
-React Native 프로젝트에서 `init`을 실행하면 Cursor와 Claude Code의 MCP 설정을 자동 생성합니다.
+React Native 프로젝트에서 `init`을 실행하면 Cursor와 Claude Code에 서버를 연결합니다.
+
+이미 있는 파일을 JSON으로 읽을 수 없으면(주석이나 끝 쉼표가 있을 때) `init`은 그 파일을 바꾸지 않습니다. 대신 추가할 설정을 터미널에 보여 주니 직접 넣으세요.
 
 ```bash
 cd your-react-native-project
 npx @react-native-nitro-device-info/mcp-server init
 ```
 
-다음 파일을 만듭니다.
+다음 두 파일을 만듭니다. 파일이 이미 있고 올바른 JSON이면 그 파일에 서버 설정을 추가합니다.
 
-- `.cursor/mcp.json`: Cursor IDE 설정
-- `.mcp.json`: Claude Code 프로젝트 설정
+- `.cursor/mcp.json`: Cursor
+- `.mcp.json`: Claude Code
 
-IDE를 재시작한 뒤 질문하세요.
+편집기를 재시작한 뒤 [서버가 동작하는지 확인](#동작-확인)하세요.
 
-## 수동 설정
+## 직접 설치
 
-### Claude Desktop(macOS)
+빠른 설정은 npx로 서버를 실행합니다. 서버를 직접 실행할 수도 있습니다.
 
-**설정 파일**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+### npx 사용
 
-**Windows 경로**: `%APPDATA%\Claude\claude_desktop_config.json`
+따로 설치할 것은 없습니다. npx는 로컬이나 전역에 설치한 버전이 있으면 그 버전을, 없으면 최신 버전을 실행합니다. AI 도구가 다음 명령을 실행하도록 설정하세요.
+
+```bash
+npx @react-native-nitro-device-info/mcp-server
+```
+
+### 전역 설치
+
+```bash
+npm install -g @react-native-nitro-device-info/mcp-server
+```
+
+설치한 뒤 다음 명령으로 실행합니다.
+
+```bash
+nitro-device-info-mcp
+```
+
+## 직접 설정
+
+### Claude Desktop
+
+설정 파일을 여세요.
+
+- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+
+서버를 추가합니다.
 
 ```json
 {
@@ -74,16 +70,11 @@ IDE를 재시작한 뒤 질문하세요.
 }
 ```
 
-**절차**:
-
-1. 설정 파일을 여세요. 없으면 생성하세요.
-2. 위 `mcpServers` 항목을 추가하세요.
-3. Claude Desktop을 완전히 종료하고(Cmd+Q) 다시 실행하세요.
-4. "react-native-nitro-device-info의 배터리 API에는 무엇이 있나요?"로 동작을 확인하세요.
+파일을 저장하고 Claude Desktop을 완전히 종료한 뒤(macOS는 Cmd+Q) 다시 실행하세요.
 
 ### Cursor IDE
 
-**설정 파일**: 프로젝트 루트의 `.cursor/mcp.json`
+프로젝트 루트에 `.cursor/mcp.json`을 만드세요.
 
 ```json
 {
@@ -96,9 +87,9 @@ IDE를 재시작한 뒤 질문하세요.
 }
 ```
 
-### 일반 MCP 클라이언트
+### 다른 MCP 클라이언트
 
-stdio 전송을 사용하는 MCP 클라이언트는 다음과 같이 설정하세요.
+stdio 전송을 지원하는 다른 클라이언트에서는 이렇게 설정합니다.
 
 ```json
 {
@@ -110,50 +101,30 @@ stdio 전송을 사용하는 MCP 클라이언트는 다음과 같이 설정하�
 
 ## 동작 확인
 
-### 1단계: 서버 로드 확인
+1. AI 도구에 "nitro-device-info MCP 서버는 어떤 도구를 제공하나요?"라고 물어보세요.
+2. 답에 `search_docs`, `get_api`, `list_apis`가 나오면 연결된 것입니다.
 
-Claude Desktop 또는 AI 도구에 질문하세요.
+## 서버의 도구
 
-> "nitro-device-info MCP 서버는 어떤 도구를 제공하나요?"
-
-응답에 `search_docs`, `get_api`, `list_apis`가 있어야 합니다.
-
-### 2단계: API 조회
-
-> "react-native-nitro-device-info의 getBatteryLevel API를 보여 주세요"
-
-### 3단계: 검색
-
-> "헤드폰 연결 여부를 어떻게 확인하나요?"
-
-### 4단계: 목록
-
-> "배터리 관련 API를 모두 보여 주세요"
-
-## 제공 도구
-
-| 도구 | 용도 | 질문 예시 |
+| 도구 | 하는 일 | 질문 예시 |
 | --- | --- | --- |
-| `search_docs` | 자연어 문서 검색 | "기기 모델을 어떻게 읽나요?" |
-| `get_api` | 특정 API의 상세 정보 | "getBatteryLevel을 보여 주세요" |
-| `list_apis` | 범주·플랫폼·타입별 API 목록 | "네트워크 API를 모두 보여 주세요" |
+| `search_docs` | 자연어로 문서 검색 | "기기 모델을 어떻게 읽나요?" |
+| `get_api` | API 하나의 자세한 정보 보기 | "getBatteryLevel을 보여 주세요" |
+| `list_apis` | 범주, 플랫폼, 타입별 API 목록 보기 | "네트워크 API를 모두 보여 주세요" |
 
 ## 사용 예제
 
-### 기본 질문
+### 기본 API 질문
 
 > "기기의 배터리 잔량을 어떻게 읽나요?"
 
-AI가 MCP 서버를 조회하고 API 정보를 제시할 수 있습니다.
+AI가 MCP 서버에서 API를 찾아 이런 코드로 답할 수 있습니다.
 
 ```typescript
-import { NitroModules } from 'react-native-nitro-modules';
-import type { DeviceInfo } from 'react-native-nitro-device-info';
-
-const deviceInfo = NitroModules.createHybridObject<DeviceInfo>('DeviceInfo');
+import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 // Get battery level (0.0 to 1.0)
-const batteryLevel = deviceInfo.getBatteryLevel();
+const batteryLevel = DeviceInfoModule.getBatteryLevel();
 console.log(batteryLevel < 0
   ? 'Battery: unavailable'
   : `Battery: ${Math.round(batteryLevel * 100)}%`);
@@ -163,46 +134,45 @@ console.log(batteryLevel < 0
 
 > "네트워크 정보를 읽는 API에는 무엇이 있나요?"
 
+### 플랫폼별 질문
+
+> "iOS에서 getIpAddress가 "unknown"을 반환하는 이유는 무엇인가요?"
+
+### 코드 생성
+
+> "모든 기기 정보를 화면에 표시하는 코드를 만들어 주세요"
+
 ### device attestation
 
-서버는 device attestation API를 색인하지 않습니다. 이 API는 별도 패키지 [`react-native-nitro-device-integrity`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity)에서 제공합니다.
+서버는 device attestation API를 색인하지 않습니다. 이 API는 별도 패키지인 [`react-native-nitro-device-integrity`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity)에 있습니다.
 
-### 문서 스냅샷
+## 서버가 보는 문서
 
-배포 패키지는 핵심 API 명세, 영어·한국어 사이트 Markdown, 라이브러리 README를 `data/`에 포함합니다. 서버는 패키지에 포함된 이 스냅샷을 색인하므로 웹사이트를 가져오거나 소스 레포지터리를 별도로 둘 필요가 없습니다.
+서버는 패키지에 함께 들어 있는 문서를 검색하므로 웹사이트나 소스 저장소가 없어도 됩니다. 답이 코드와 다르면 설치한 라이브러리 버전의 TypeScript 타입을 따르세요.
 
-원문을 바꾸면 MCP 패키지를 다시 빌드하세요. 설치한 클라이언트에 변경을 전달하려면 새 MCP 릴리스를 배포해야 합니다. 사이트 배포만으로 기존 MCP 패키지가 갱신되지는 않습니다. 설치한 라이브러리와 스냅샷의 내용이 다르면 라이브러리의 선언을 확인하세요.
-
-패키지 루트의 API와 `/compat` API는 다릅니다. API 조회 결과에는 패키지 루트에서 export하는 네이티브 API의 시그니처가 담깁니다. 호환 대응표는 마이그레이션 가이드를 참고하세요. 한국어 검색어는 유지하지만 대응하는 한국어 내용이 문서에 있어야 검색됩니다. 서버는 질의를 번역하지 않습니다. 조사·띄어쓰기를 형태소 단위로 분석하는 기능도 없습니다.
-
-## 문제 해결 질문
-
-> "iOS 시뮬레이터에서 getIpAddress가 빈 값을 반환하는 이유는 무엇인가요?"
+- `get_api`는 패키지 루트의 시그니처를 돌려줍니다. `/compat`은 옮기기 안내를 확인하세요.
+- 한국어로 검색하면 한국어 문서를 찾습니다. 질문을 번역하지는 않으며, 조사나 띄어쓰기가 다르면 찾지 못할 수 있습니다.
 
 ## 문제 해결
 
 ### 서버가 로드되지 않는 경우
 
-**증상**: AI가 react-native-nitro-device-info 질문을 인식하지 못합니다.
-
-**확인 절차**:
-
-1. **Node.js 버전 확인**:
+1. Node.js가 v20.0.0 이상인지 확인하세요.
    ```bash
-   node --version  # Must be v20.0.0 or higher
+   node --version
    ```
 
-2. **npx 확인**:
+2. npx가 동작하는지 확인하세요.
    ```bash
    npx --version
    ```
 
-3. **서버 직접 실행**:
+3. 서버를 직접 실행해 보세요.
    ```bash
    npx @react-native-nitro-device-info/mcp-server --help
    ```
 
-4. **Claude Desktop 로그 확인(macOS)**:
+4. Claude Desktop 로그를 확인하세요(macOS).
    ```bash
    tail -f ~/Library/Logs/Claude/mcp*.log
    ```
@@ -211,12 +181,14 @@ console.log(batteryLevel < 0
 
 | 문제 | 원인 | 해결 방법 |
 | --- | --- | --- |
-| "command not found" | PATH에 Node.js 없음 | Node.js 재설치 또는 PATH에 추가 |
-| "npm ERR! 404" | 패키지가 배포되지 않음 | npm 배포를 기다리거나 소스에서 빌드 |
-| JSON 구문 오류 | 잘못된 설정 문법 | 후행 쉼표와 따옴표 확인 |
-| 서버 시간 초과 | 느린 네트워크·레지스트리 | 오프라인 사용을 위해 전역 설치 |
+| "command not found" | PATH에 Node.js가 없음 | Node.js를 다시 설치하거나 PATH에 추가하세요. |
+| "npm ERR! 404" | npm이 패키지를 찾지 못함 | 패키지 이름과 npm 레지스트리 설정을 확인하세요. |
+| JSON 구문 오류 | 설정 파일의 문법이 잘못됨 | 마지막 쉼표와 빠진 따옴표가 있는지 확인하세요. |
+| 서버 시간 초과 | 네트워크나 레지스트리가 느림 | 내려받지 않아도 되도록 서버를 전역으로 설치하세요. |
 
 ## 개발
+
+빌드할 때 API 명세, 웹사이트 문서, 라이브러리 README를 `data/`에 복사합니다. 원문을 바꿨다면 패키지를 다시 빌드하세요. 바뀐 내용은 이 패키지의 다음 릴리스부터 사용자에게 전달됩니다.
 
 ### 소스에서 실행
 

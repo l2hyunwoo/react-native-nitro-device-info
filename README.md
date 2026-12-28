@@ -18,14 +18,19 @@ Read device, battery, network, and app information in React Native, with a migra
 
 ```sh
 npm install react-native-nitro-device-info react-native-nitro-modules
+```
+
+iOS needs CocoaPods. New React Native 0.89 apps use Swift Package Manager by default, so [switch the app to CocoaPods first](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/getting-started#ios-configuration). Then install the pods:
+
+```sh
 cd ios && pod install
 ```
 
-Rebuild the native app after installation. `react-native-nitro-modules` >=0.35.0 <1.0.0 is a required peer dependency.
+Rebuild the native app. Restarting Metro is not enough, because the native code changed. `react-native-nitro-modules` >=0.35.0 <1.0.0 is a required peer dependency.
 
 | Platform | Minimum | Notes |
 | --- | --- | --- |
-| iOS, Mac Catalyst | 15.1 | Needs CocoaPods. New React Native 0.89 apps use Swift Package Manager, so [switch the app first](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/getting-started#ios-configuration). |
+| iOS, Mac Catalyst | 15.1 | Needs CocoaPods. |
 | tvOS | 15.1 | Needs [`react-native-tvos`](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/getting-started#tvos-configuration). |
 | Android, Android TV | API 24 | Linked by Gradle. |
 | Expo | | Needs a development build. See [Expo setup](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/expo-setup). |
@@ -52,7 +57,7 @@ export function DeviceSummary() {
 }
 ```
 
-Read properties directly, and `await` the methods that return a Promise:
+`useBatteryLevel()` updates the component when the battery level changes. To read a value once, read a property or call a method, and `await` the methods that return a Promise:
 
 ```ts
 const version = DeviceInfoModule.version;
@@ -62,7 +67,8 @@ const carrier = await DeviceInfoModule.getCarrier();
 
 ## Before you use a value
 
-- **Fallbacks:** when a platform has no value, most APIs return `"unknown"`, `-1`, `false`, or an empty list. Check [platform support](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/platform-support).
+- **Android model names:** `model` is the device code name, such as `"panther"`. Read `deviceId` for the product name, such as `"Pixel 7"`.
+- **Fallback values:** when a platform has no value, most APIs return `"unknown"`, `-1`, `false`, or an empty list. Check [platform support](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/platform-support).
 - **Identifiers:** `uniqueId` can change. Do not use it as an account or a permanent device identity.
 - **Security:** root and jailbreak checks run on the device and can be bypassed. For tokens that your server verifies, use [`react-native-nitro-device-integrity`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity).
 
