@@ -34,25 +34,25 @@ unsubscribe();
 
 ### `addPowerStateListener(listener: (state: PowerState) => void): () => void` {#addpowerstatelistener}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+<span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
 배터리 잔량, 충전 상태, 저전력 모드가 바뀌면 호출됩니다. `getPowerState()`와 같은 값을 받습니다. iOS는 배터리 잔량 변화를 최대 1분에 한 번 알립니다. 웹에서는 Battery Status API가 필요합니다.
 
 ### `addChargingStateListener(listener: (state: ChargingState) => void): () => void` {#addchargingstatelistener}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+<span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
 충전 상태나 전원 공급원이 바뀌면 호출됩니다. 배터리 잔량만 바뀌면 호출되지 않습니다. `getChargingState()`와 같은 값을 받습니다. 웹에서는 Battery Status API가 필요합니다.
 
 ### `addLowPowerModeListener(listener: (enabled: boolean) => void): () => void` {#addlowpowermodelistener}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 iOS 저전력 모드나 Android 절전 모드를 켜거나 끄면 호출됩니다. 웹에서는 호출되지 않습니다.
 
 ### `addHeadphonesListener(listener: (state: HeadphonesState) => void): () => void` {#addheadphoneslistener}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 유선 또는 Bluetooth 헤드폰을 연결하거나 해제하면 호출됩니다. 웹에서는 호출되지 않습니다.
 
@@ -64,7 +64,7 @@ const unsubscribe = DeviceInfoModule.addHeadphonesListener(({ wired, bluetooth }
 
 ### `addBrightnessListener(listener: (brightness: number) => void): () => void` {#addbrightnesslistener}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 화면 밝기가 바뀌면 호출됩니다. `getBrightness()`와 같은 값을 받습니다. Android와 웹에서는 호출되지 않습니다.
 
@@ -76,19 +76,19 @@ const unsubscribe = DeviceInfoModule.addHeadphonesListener(({ wired, bluetooth }
 
 ### `addLocationEnabledListener(listener: (enabled: boolean) => void): () => void` {#addlocationenabledlistener}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 시스템 위치 서비스를 켜거나 끄면 호출됩니다. 앱의 위치 권한과는 다릅니다. iOS에서는 설정에서 앱으로 돌아올 때 변경 사항이 도착할 수 있습니다. 웹에서는 호출되지 않습니다.
 
 ### `addThermalStateListener(listener: (state: ThermalState) => void): () => void` {#addthermalstatelistener}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 29+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 29+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 발열 상태가 바뀌면 호출됩니다. `getThermalState()`와 같은 값을 받습니다. Android의 `LIGHT`에서 `MODERATE`처럼 같은 값에 해당하는 단계 사이의 변화는 알리지 않습니다. Android 10(API 29) 미만과 웹에서는 호출되지 않습니다.
 
 ### `addMemoryPressureListener(listener: (level: MemoryPressureLevel) => void): () => void` {#addmemorypressurelistener}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+: 제한적 지원</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+: 제한적 지원</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 시스템이 앱에 메모리를 비우라고 요청하면 호출됩니다. 상태가 아니라 요청이므로 getter가 없고, 같은 단계가 이어져도 매번 호출됩니다. 웹에서는 호출되지 않습니다.
 
