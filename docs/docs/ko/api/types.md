@@ -366,12 +366,15 @@ function getDeviceCapabilities(): DeviceCapabilities {
 ```json
 {
   "compilerOptions": {
-    "moduleResolution": "node",
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "esModuleInterop": true,
     "strict": true
   }
 }
 ```
+
+`/compat`과 `/compat/expo`를 import하려면 `bundler`, `node16`, `nodenext` 가운데 하나를 써야 합니다. `"moduleResolution": "node"`로 설정하면 TypeScript가 두 경로를 찾지 못합니다.
 
 ## 타입 검사의 이점 {#type-safety-benefits}
 

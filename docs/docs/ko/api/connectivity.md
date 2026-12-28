@@ -107,6 +107,11 @@ const isAirplaneMode = DeviceInfoModule.getIsAirplaneMode();
 
 통신 앱, 분석, 지역 판단에 사용하는 이동통신사 정보입니다.
 
+> [!WARNING]
+> **iOS에서는 실제 통신사 정보를 읽을 수 없습니다**
+>
+> iOS 16.4 SDK 이상으로 빌드한 앱은 SIM이 있어도 `CTCarrier`에서 고정된 값을 받습니다. 이때 이 절의 문자열 API는 iOS에서 `"--"`, `"65535"`, `"6553565535"` 가운데 하나를 반환하고, `carrierAllowsVOIP`는 통신사 정책을 나타내지 않습니다. Apple이 제공하는 대체 API는 없습니다.
+
 ### `getCarrier(): Promise<string>` {#getcarrier-promisestring}
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+ (v1.8.0부터)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
@@ -139,7 +144,7 @@ const carrierSync = DeviceInfoModule.getCarrierSync();
 
 ```typescript
 const allowsVOIP = DeviceInfoModule.carrierAllowsVOIP;
-// iOS: true/false based on carrier policy
+// iOS: not the real carrier policy in apps built with the iOS 16.4 SDK or later
 // Android: always true (no equivalent API)
 ```
 

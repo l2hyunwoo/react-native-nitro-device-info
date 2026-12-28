@@ -35,7 +35,7 @@ cd ios && pod install && cd ..
 
 ### 2. codemod 실행 {#2-run-the-codemod}
 
-라이브러리에 포함된 codemod는 모든 `react-native-device-info` import를 `react-native-nitro-device-info/compat`으로 바꿉니다. **import 경로만 수정**하며 호출 코드는 바꾸지 않습니다.
+라이브러리에 포함된 codemod는 정적으로 import한 `react-native-device-info`를 `react-native-nitro-device-info/compat`으로 바꿉니다. **import 경로만 수정**하며 호출 코드는 바꾸지 않습니다.
 
 ```bash
 npx react-native-nitro-device-info migrate
@@ -55,7 +55,7 @@ import DeviceInfo from 'react-native-nitro-device-info/compat';
 import { getModel, useBatteryLevel } from 'react-native-nitro-device-info/compat';
 ```
 
-수동으로 작업한다면 프로젝트 전체에서 import 문자열 `'react-native-device-info'`를 `'react-native-nitro-device-info/compat'`으로 바꿔도 같은 결과를 얻습니다.
+codemod는 `jest.mock('react-native-device-info')`와 동적 `import()`를 바꾸지 않으며 `node_modules`, `lib`, `build`, `dist` 폴더는 열지 않습니다. 이전 패키지를 제거하기 전에 직접 바꾸세요. 수동으로 작업한다면 프로젝트 전체에서 import 문자열 `'react-native-device-info'`를 `'react-native-nitro-device-info/compat'`으로 바꾸면 이 코드도 함께 바뀝니다.
 
 ### 3. 이전 의존성 제거 {#3-remove-the-old-dependency}
 
@@ -65,9 +65,9 @@ npm uninstall react-native-device-info
 
 ### 4. 문서의 주의 사항 확인 {#4-review-the-documented-caveats}
 
-호환 계층은 **RNDI 15.x API**를 대상으로 합니다. 이 라이브러리에 네이티브 대응 기능이 없는 일부 API는 fallback 값을 반환합니다. 아래 [호환 계층 주의 사항](#compat-layer-caveats)을 확인하세요. 앱에서 이 API를 쓰지 않으면 전환이 완료됩니다.
+호환 계층은 **RNDI 15.x API**를 대상으로 합니다. 이 라이브러리에 네이티브 대응 기능이 없는 일부 API는 fallback 값을 반환합니다. 아래 [호환 계층 주의 사항](#compat-layer-caveats)을 확인하세요. 실제 값을 반환하지만 RNDI와 다른 API도 있습니다. [RNDI와 값이 다른 API](#values-that-differ-from-rndi)를 확인하세요.
 
-호출 코드를 바꾸거나 `await`를 추가·제거할 필요가 없습니다.
+두 목록의 API를 쓰지 않는 앱은 호출 코드를 바꾸거나 `await`를 추가·제거할 필요가 없습니다.
 
 ## 호환 계층 주의 사항 {#compat-layer-caveats}
 
@@ -80,7 +80,23 @@ npm uninstall react-native-device-info
 | `getUserAgentSync()` | `''` 반환 | 사용자 에이전트를 비동기로 계산합니다(iOS WebView). 실제 값은 비동기 `getUserAgent()`를 사용하세요. |
 | `getInstallReferrerSync()` | `'unknown'` 반환 | 설치 리퍼러는 비동기로만 읽을 수 있습니다. `getInstallReferrer()`를 사용하세요. |
 
-다른 API는 이 라이브러리의 네이티브 구현에 위임합니다. 플랫폼별 fallback 값을 반환하거나 RNDI와 다르게 동작할 수 있습니다. 일부 결과 형태는 자동 변환합니다. 예를 들어 `getAvailableLocationProviders()`는 RNDI의 `{ gps: true, network: true }` 맵을 반환합니다. `getFreeDiskStorage(storageType?)`는 iOS 저장 공간 타입 인자를 받지만 무시합니다. 비동기 오디오 기기 훅은 RNDI의 `{ loading, result }` 형태를 반환합니다.
+다른 API는 이 라이브러리의 네이티브 구현에 위임합니다. 플랫폼별 fallback 값을 반환할 수 있습니다. 일부 결과 형태는 자동 변환합니다. `getFreeDiskStorage(storageType?)`는 iOS 저장 공간 타입 인자를 받지만 무시합니다. 비동기 오디오 기기 훅은 RNDI의 `{ loading, result }` 형태를 반환합니다.
+
+### RNDI와 값이 다른 API {#values-that-differ-from-rndi}
+
+다음 API는 실제 값을 반환하지만 RNDI가 반환하는 값과 다릅니다.
+
+| API | RNDI 15 | 호환 계층 |
+| --- | --- | --- |
+| `getStartupTime()` | 앱 프로세스가 시작한 시각 | 기기가 켜진 시각 |
+| `hasNotch()` | 모델 목록으로 판단합니다. Dynamic Island가 있는 iPhone과 목록에 있는 Android 기기에서 `true` | Dynamic Island가 있는 iPhone과 모든 Android 기기에서 `false` |
+| iOS의 `getInstallerPackageName()` | `AppStore`, `TestFlight`, `Other` | `com.apple.AppStore`, `com.apple.TestFlight`, `unknown`. `unknown`이 항상 `Other`와 같은 경우를 뜻하지는 않습니다 |
+| iOS의 `getAvailableLocationProviders()` | `locationServicesEnabled`, `significantLocationChangeMonitoringAvailable`, `headingAvailable`, `isRangingAvailable` | `{ gps: true, network: true }`처럼 사용할 수 있는 provider만 |
+| Android의 `getAvailableLocationProviders()` | 꺼진 provider도 `false`로 포함 | 켜진 provider만 |
+| iOS의 `isBatteryCharging()` | 배터리가 완충되면 `false` | 전원에 연결된 채 완충되면 `true` |
+| iOS의 `getUsedMemory()` | 상주 메모리 크기(resident size) | Xcode 메모리 게이지와 같은 physical footprint |
+
+이름이 `Sync`로 끝나는 함수도 똑같이 다릅니다.
 
 ### Android `getModel()`과 `getDeviceId()` {#android-model-values}
 
@@ -670,10 +686,10 @@ function getCarrierDetails() {
 
 ### 플랫폼 참고 사항 {#platform-notes}
 
-- **iOS**: `CTTelephonyNetworkInfo`와 `CTCarrier` API 사용
+- **iOS**: `CTTelephonyNetworkInfo`와 `CTCarrier` API 사용. iOS 16.4 SDK 이상으로 빌드한 앱에서는 SIM이 있어도 실제 통신사 정보를 읽을 수 없습니다. [통신사 정보](/ko/api/connectivity#carrier-information-7-apis)를 참고하세요
 - **Android**: `TelephonyManager` API 사용
-- **carrierAllowsVOIP**: iOS에서는 실제 값, Android에서는 대응 API가 없어 항상 `true`
-- **빈 문자열**: SIM 카드가 없으면 모든 속성이 `""` 반환
+- **carrierAllowsVOIP**: iOS에서는 위와 같은 이유로 실제 통신사 정책이 아닌 값, Android에서는 대응 API가 없어 항상 `true`
+- **SIM 카드가 없을 때**: 문자열 속성은 `""`를 반환합니다. iOS의 `getCarrierSync()`만 `"unknown"`을 반환합니다
 
 ## 도움이 필요한 경우 {#need-help}
 

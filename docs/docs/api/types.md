@@ -361,12 +361,15 @@ Ensure your `tsconfig.json` is configured correctly:
 ```json
 {
   "compilerOptions": {
-    "moduleResolution": "node",
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "esModuleInterop": true,
     "strict": true
   }
 }
 ```
+
+`/compat` and `/compat/expo` need `bundler`, `node16`, or `nodenext`. With `"moduleResolution": "node"`, TypeScript cannot find them.
 
 ## Type Safety Benefits
 

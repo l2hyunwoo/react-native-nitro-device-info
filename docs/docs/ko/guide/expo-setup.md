@@ -54,7 +54,8 @@ Plugin은 권한을 선언할 뿐 런타임에 요청하거나 [Android 일련�
 
 ### 자동으로 추가하지 않는 설정 {#what-is-not-injected-by-design}
 
-- **`getInstallReferrer()`, `getHasGms()`**: Play Install Referrer와 Google Play Services 의존성은 라이브러리의 Gradle 빌드에 포함됩니다. 사용하는 앱에서 매니페스트나 Gradle을 바꿀 필요가 없습니다.
+- **`getInstallReferrer()`**: Play Install Referrer 의존성은 라이브러리의 Gradle 빌드에 포함됩니다. 사용하는 앱에서 매니페스트나 Gradle을 바꿀 필요가 없습니다.
+- **`getHasGms()`**: 라이브러리에 Google Play Services가 들어 있지 않습니다. 앱이나 다른 라이브러리가 `com.google.android.gms:play-services-base`를 넣지 않으면 Google Play Services가 있는 기기에서도 `false`를 반환합니다. [`getHasGms()`](/ko/api/platform-specific#gethasgms-boolean)를 참고하세요.
 - **위치 및 통신사 API**: `getIsLocationEnabled()`와 통신사 getter는 권한을 요청하지 않고 전역 시스템 상태를 읽습니다. `Info.plist`의 용도 설명 키가 필요하지 않습니다.
 - **`isSideLoadingEnabled()`**: 아래를 참고하세요.
 
@@ -62,7 +63,7 @@ Plugin은 권한을 선언할 뿐 런타임에 요청하거나 [Android 일련�
 
 `isSideLoadingEnabled()`는 `canRequestPackageInstalls()`를 호출합니다. 앱이 Android `REQUEST_INSTALL_PACKAGES` 권한을 선언해야 `true`를 반환할 수 있습니다. Google Play는 이 권한을 제한 권한으로 분류하므로 plugin은 이 권한을 추가하지 않습니다. 사용자가 직접 시작한 설치 과정에서 실제로 패키지를 설치하는 앱에만 허용됩니다. 사이드로딩 상태 조회만을 위해 선언하면 Play 심사에서 거절될 수 있습니다.
 
-앱이 사용 요건을 충족한다면 [`expo-build-properties`](https://docs.expo.dev/versions/latest/sdk/build-properties/) plugin이나 작은 커스텀 plugin으로 권한을 추가하고 Play Console 권한 신고에서 용도를 설명하세요. 권한이 없으면 `isSideLoadingEnabled()`는 `false`를 반환합니다.
+앱이 사용 요건을 충족한다면 앱 설정의 [`android.permissions`](https://docs.expo.dev/versions/latest/config/app/#permissions)에 `android.permission.REQUEST_INSTALL_PACKAGES`를 추가하고 Play Console 권한 신고에서 용도를 설명하세요. 권한이 없으면 `isSideLoadingEnabled()`는 `false`를 반환합니다.
 
 ## Device attestation(App Attest / Play Integrity) {#device-attestation-app-attest--play-integrity}
 
