@@ -1,6 +1,6 @@
 ---
 translationOf: api/device-integrity.md
-sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
+sourceCommit: d5d83d0947190ea95a890f68aae6c2af3efbb66c
 ---
 
 # 기기 무결성 API {#device-integrity-api}
@@ -44,7 +44,7 @@ Android 루팅 또는 iOS 탈옥 기기를 탐지하는 **로컬 전용** 무결
 isDeviceCompromised(): boolean
 ```
 
-**반환값:** 루팅·탈옥 등 보안 침해 징후를 탐지하면 `true`, 그 외 `false`
+**반환값:** 루팅·탈옥 징후를 찾으면 `true`, 그 외 `false`. 루팅이나 탈옥을 하지 않은 기기도 `true`가 될 수 있습니다.
 
 **에뮬레이터 정책:** 개발 편의를 위해 에뮬레이터·시뮬레이터에서는 `false`를 반환합니다.
 
@@ -60,7 +60,7 @@ isDeviceCompromised(): boolean
 verifyDeviceIntegrity(): Promise<boolean>
 ```
 
-**반환값:** 루팅·탈옥을 탐지하면 `true`로 resolve되는 Promise
+**반환값:** 루팅·탈옥 징후를 찾으면 `true`로 resolve되는 Promise
 
 **플랫폼 차이:**
 
@@ -138,13 +138,15 @@ prebuild를 쓰는 Expo 앱은 `app.json`에 전체 목록을 적습니다. 앱�
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 function SecurityCheck() {
-  const isCompromised = DeviceInfoModule.isDeviceCompromised();
+  const integritySignal = DeviceInfoModule.isDeviceCompromised();
 
-  if (isCompromised) {
-    return <SecurityWarning />;
-  }
-
-  return <SecureContent />;
+  // Show a notice, but keep the content available
+  return (
+    <>
+      {integritySignal && <SecurityNotice />}
+      <Content />
+    </>
+  );
 }
 ```
 
@@ -154,17 +156,21 @@ function SecurityCheck() {
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 async function performTransaction(amount: number) {
-  // Use async API for enhanced verification
-  const isCompromised = await DeviceInfoModule.verifyDeviceIntegrity();
+  const integritySignal = await DeviceInfoModule.verifyDeviceIntegrity();
 
-  if (isCompromised) {
-    throw new Error('Transaction blocked: Device integrity check failed');
+  // Your server weighs this signal together with others
+  const { needsVerification } = await requestRiskCheck({ amount, integritySignal });
+
+  if (needsVerification) {
+    await requestExtraAuthentication();
   }
 
-  // Proceed with transaction
+  // Your server confirms the extra authentication before it pays
   return processPayment(amount);
 }
 ```
+
+`requestRiskCheck()`, `requestExtraAuthentication()`, `processPayment()`는 앱에서 직접 만드는 함수입니다. `true`는 여러 신호 중 하나일 뿐 증거가 아닙니다. 루팅이나 탈옥을 하지 않은 기기도 `true`가 될 수 있으므로, 이 결과 하나만으로 거래를 거부하지 마세요.
 
 ### 조건에 따른 기능 접근 {#conditional-feature-access}
 
@@ -172,21 +178,20 @@ async function performTransaction(amount: number) {
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 function DeviceAuthenticationLogin() {
-  const isSecure = !DeviceInfoModule.isDeviceCompromised();
   const hasDeviceAuthentication = DeviceInfoModule.isPinOrFingerprintSet;
 
-  if (!isSecure) {
-    // Fall back to password-only login on compromised devices
-    return <PasswordLogin />;
-  }
+  // Each login method sends this signal to your server with the login request
+  const integritySignal = DeviceInfoModule.isDeviceCompromised();
 
   if (hasDeviceAuthentication) {
-    return <DeviceAuthenticationPrompt />;
+    return <DeviceAuthenticationPrompt integritySignal={integritySignal} />;
   }
 
-  return <PasswordLogin />;
+  return <PasswordLogin integritySignal={integritySignal} />;
 }
 ```
+
+이 신호에 따라 사용자에게 보이는 로그인 방법이 바뀌지는 않습니다. 서버가 다른 신호와 함께 판단해 추가 단계를 요구할 수 있습니다.
 
 ## 플랫폼 지원 {#platform-support}
 

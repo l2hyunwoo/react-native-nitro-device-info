@@ -43,7 +43,7 @@ Synchronously checks if the device is rooted (Android) or jailbroken (iOS).
 isDeviceCompromised(): boolean
 ```
 
-**Returns:** `true` if device is compromised, `false` otherwise
+**Returns:** `true` if a check finds a sign of rooting or jailbreaking, `false` otherwise. A device that is not rooted or jailbroken can also return `true`.
 
 **Emulator Policy:** Returns `false` on emulators/simulators for development convenience.
 
@@ -59,7 +59,7 @@ Asynchronous wrapper for device integrity verification.
 verifyDeviceIntegrity(): Promise<boolean>
 ```
 
-**Returns:** Promise resolving to `true` if device is rooted/jailbroken
+**Returns:** Promise resolving to `true` if a check finds a sign of rooting or jailbreaking
 
 **Platform Differences:**
 - **iOS:** Includes SSH port scanning (ports 22, 44) in addition to all checks performed by `isDeviceCompromised()`. This additional check can detect OpenSSH installed by jailbreak tools. Each port check waits up to 100 ms.
@@ -136,13 +136,15 @@ In an Expo app that uses prebuild, put the complete list in `app.json`, together
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 function SecurityCheck() {
-  const isCompromised = DeviceInfoModule.isDeviceCompromised();
+  const integritySignal = DeviceInfoModule.isDeviceCompromised();
 
-  if (isCompromised) {
-    return <SecurityWarning />;
-  }
-
-  return <SecureContent />;
+  // Show a notice, but keep the content available
+  return (
+    <>
+      {integritySignal && <SecurityNotice />}
+      <Content />
+    </>
+  );
 }
 ```
 
@@ -152,17 +154,21 @@ function SecurityCheck() {
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 async function performTransaction(amount: number) {
-  // Use async API for enhanced verification
-  const isCompromised = await DeviceInfoModule.verifyDeviceIntegrity();
+  const integritySignal = await DeviceInfoModule.verifyDeviceIntegrity();
 
-  if (isCompromised) {
-    throw new Error('Transaction blocked: Device integrity check failed');
+  // Your server weighs this signal together with others
+  const { needsVerification } = await requestRiskCheck({ amount, integritySignal });
+
+  if (needsVerification) {
+    await requestExtraAuthentication();
   }
 
-  // Proceed with transaction
+  // Your server confirms the extra authentication before it pays
   return processPayment(amount);
 }
 ```
+
+`requestRiskCheck()`, `requestExtraAuthentication()`, and `processPayment()` are functions of your app. `true` is one signal, not proof: a device that is not rooted or jailbroken can also return `true`. Do not reject a transaction because of this result alone.
 
 ### Conditional Feature Access
 
@@ -170,21 +176,20 @@ async function performTransaction(amount: number) {
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 function DeviceAuthenticationLogin() {
-  const isSecure = !DeviceInfoModule.isDeviceCompromised();
   const hasDeviceAuthentication = DeviceInfoModule.isPinOrFingerprintSet;
 
-  if (!isSecure) {
-    // Fall back to password-only login on compromised devices
-    return <PasswordLogin />;
-  }
+  // Each login method sends this signal to your server with the login request
+  const integritySignal = DeviceInfoModule.isDeviceCompromised();
 
   if (hasDeviceAuthentication) {
-    return <DeviceAuthenticationPrompt />;
+    return <DeviceAuthenticationPrompt integritySignal={integritySignal} />;
   }
 
-  return <PasswordLogin />;
+  return <PasswordLogin integritySignal={integritySignal} />;
 }
 ```
+
+The signal does not change which login method the user sees. Your server weighs it together with others and can ask for one more step.
 
 ## Platform Support
 
