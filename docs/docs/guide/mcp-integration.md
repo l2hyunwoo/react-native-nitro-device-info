@@ -20,7 +20,7 @@ With the MCP server, AI coding assistants such as Claude, Cursor, and Copilot ca
 
 Run `init` in your React Native project. It sets up Cursor and Claude Code.
 
-If `init` cannot read a file that you already have as JSON, for example because of a comment or a trailing comma, it does not change the file. It prints the entry instead, and you add it by hand.
+If `init` cannot read a file that you already have as JSON, for example because of a comment or a trailing comma, it does not change the file. It prints the entry instead, and you add it by hand. Versions before 1.2.7 replace the whole file in this case, so check the version if you installed the server before.
 
 ```bash
 cd your-react-native-project
