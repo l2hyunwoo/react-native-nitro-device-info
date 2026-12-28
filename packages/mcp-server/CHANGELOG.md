@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.7
+
+### Patch Changes
+
+- 67b3f17: Correct the docs: the `tsconfig.json` settings, the APIs whose values differ from `react-native-device-info`, what the codemod does not change, the `getHasGms()` dependency, carrier values on iOS, and the `deviceYearClass` table.
+- 32702bb: Expo config plugin: add the `enableJailbreakUrlSchemes` option, off by default. It declares the five URL schemes that `isDeviceCompromised()` and `verifyDeviceIntegrity()` look for on iOS and keeps the schemes that your app already declares.
+- cd8cbb6: `init` no longer replaces a `.mcp.json` or `.cursor/mcp.json` that it cannot read. A comment, a trailing comma, or a byte order mark in the file made it write a new file, and the settings of your other MCP servers were lost. It now leaves such a file as it is, prints the entry to add, and exits with an error. Files with a byte order mark are read normally.
+- 1df5778: Rewrite the READMEs. The library README on npm now has a code example, the install steps, and a note about Android model names. The MCP server README starts with the quick setup.
+
 ## 1.2.6
 
 ### Patch Changes
