@@ -2,6 +2,15 @@
 
 Entries before 2.x are for the 1.x package `@react-native-nitro-device-info/mcp-server`.
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- 5ed9751: Update the Basic Check and Conditional Feature Access examples of the device integrity docs. They now use the result of `isDeviceCompromised()` as one signal and do not block the content or device authentication because of it.
+- 916c3d4: Index `isiOSAppOnMac`.
+- d36d8b1: Show the support of each API on iOS, Mac Catalyst, and tvOS.
+- 77a790d: The server now reports the version of the installed package to MCP clients. It always reported `1.0.0` before.
+
 ## 2.0.0-next.7
 
 ### Patch Changes
