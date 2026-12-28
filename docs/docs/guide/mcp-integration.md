@@ -16,14 +16,14 @@ With the MCP server, AI coding assistants such as Claude, Cursor, and Copilot ca
 
 ## Quick Setup (Recommended)
 
-Run `init` in your React Native project. It sets up Cursor and Claude Code:
+Run `init` in your React Native project. It sets up Cursor and Claude Code. If your project already has `.cursor/mcp.json` or `.mcp.json`, back it up or commit it first.
 
 ```bash
 cd your-react-native-project
 npx @nitro-device-info/mcp-server@next init
 ```
 
-This creates two files. If a file exists, `init` adds the server to it:
+This creates two files. If a file already exists and is valid JSON, `init` adds the server to it:
 
 - `.cursor/mcp.json`: Cursor
 - `.mcp.json`: Claude Code

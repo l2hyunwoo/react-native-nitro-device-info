@@ -5,7 +5,7 @@ sourceCommit: db826ad4836671c87ab00e38c3e3c941cc3b414f
 
 # 시작하기 {#getting-started}
 
-`@nitro-device-info/react-native`를 설치하고 네이티브 앱을 다시 빌드한 뒤 값을 읽을 수 있는지 확인합니다. Expo를 쓴다면 이 쪽 대신 [Expo 설정](/ko/guide/expo-setup)을 따르세요.
+`@nitro-device-info/react-native`를 설치하고 네이티브 앱을 다시 빌드한 뒤 값을 읽을 수 있는지 확인합니다. Expo를 쓴다면 이 페이지 대신 [Expo 설정](/ko/guide/expo-setup)을 따르세요.
 
 ## 요구 사항 {#prerequisites}
 

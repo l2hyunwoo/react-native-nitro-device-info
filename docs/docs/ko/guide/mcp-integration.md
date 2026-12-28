@@ -21,14 +21,14 @@ MCP 서버를 연결하면 Claude, Cursor, Copilot 같은 AI 코딩 도우미가
 
 ## 빠른 설정(권장) {#quick-setup-recommended}
 
-React Native 프로젝트에서 `init`을 실행하면 Cursor와 Claude Code에 서버를 연결합니다.
+React Native 프로젝트에서 `init`을 실행하면 Cursor와 Claude Code에 서버를 연결합니다. 프로젝트에 `.cursor/mcp.json`이나 `.mcp.json`이 이미 있다면 실행하기 전에 백업하거나 커밋해 두세요.
 
 ```bash
 cd your-react-native-project
 npx @nitro-device-info/mcp-server@next init
 ```
 
-다음 두 파일을 만듭니다. 파일이 이미 있으면 서버 설정만 추가합니다.
+다음 두 파일을 만듭니다. 파일이 이미 있고 올바른 JSON이면 그 파일에 서버 설정을 추가합니다.
 
 - `.cursor/mcp.json`: Cursor
 - `.mcp.json`: Claude Code

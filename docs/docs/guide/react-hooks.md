@@ -22,7 +22,7 @@ The hooks are part of `@nitro-device-info/react-native`, so there is nothing els
 | `useIsHeadphonesConnected()`, `useIsWiredHeadphonesConnected()`, `useIsBluetoothHeadphonesConnected()` | Headphones connect or disconnect | Initially `false` |
 | `useBrightness()` | Screen brightness changes (iOS) | Initially `null`; always `null` on Android |
 
-The battery is low when its level is **below 20% on iOS** or **below 15% on Android**. `useBatteryLevelIsLow()` then returns the level. To use a different limit, compare the value of `useBatteryLevel()` yourself.
+The battery is low when its level is **below 20% on iOS and web** or **below 15% on Android**. `useBatteryLevelIsLow()` then returns the level. To use a different limit, compare the value of `useBatteryLevel()` yourself.
 
 The operating system decides when to send an event. For example, iOS reports battery level changes [at most once a minute](https://developer.apple.com/documentation/uikit/uidevice/batteryleveldidchangenotification). On web, only the battery hooks update.
 

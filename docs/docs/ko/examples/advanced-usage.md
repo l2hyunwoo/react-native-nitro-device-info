@@ -133,7 +133,7 @@ export async function getCachedIpAddress(ttlMs = 60_000): Promise<string | undef
 }
 ```
 
-기기가 다른 네트워크로 옮기면 저장해 둔 주소가 맞지 않을 수 있습니다.
+기기가 다른 네트워크에 연결되면 저장해 둔 주소가 맞지 않을 수 있습니다.
 
 ### 비동기 호출 묶기 {#batch-async-calls}
 
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-화면을 분할해도 `isTablet`은 바뀌지 않습니다. 레이아웃이 창 크기를 따라가야 한다면 React Native의 `useWindowDimensions()`를 사용하세요.
+화면 분할처럼 창 크기가 바뀌는 경우에는 `isTablet` 대신 React Native의 `useWindowDimensions()`를 사용하세요.
 
 노치 때문에 고정된 여백을 넣지 마세요. `getHasNotch()`는 iPhone의 노치만 찾고 크기는 알려 주지 않으므로, `react-native-safe-area-context` 같은 라이브러리의 안전 영역(safe area) 값을 쓰는 것이 맞습니다.
 

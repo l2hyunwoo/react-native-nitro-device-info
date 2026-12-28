@@ -3,7 +3,7 @@ layout: home
 title: Device information for React Native
 home:
   title: "Device Info at the\nSpeed of Nitro ⚡️"
-  lead: Read device, battery, network, and app information with properties, methods, and hooks. Runs on iOS and Android. On the web, you get the values that browser APIs provide.
+  lead: Read device, battery, network, and app information with properties, methods, and hooks. Runs on iOS, Android, and tvOS. On the web, you get the values that browser APIs provide.
   install: |-
     npm install @nitro-device-info/react-native@next \
       react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 \
