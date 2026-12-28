@@ -74,7 +74,7 @@ npx -p @nitro-device-info/react-native@next nitro-device-info migrate
 npx -p @nitro-device-info/react-native@next nitro-device-info migrate --expo
 ```
 
-이 명령은 import를 바꿉니다. 값이 다른 API가 있으니 기존 패키지를 지우기 전에 [1.x에서 옮기기](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/ko/guide/v2)나 [다른 라이브러리에서 옮기기](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/ko/api/migration)를 읽으세요.
+이 명령은 import를 바꿉니다. 값이 다른 API가 있으니 기존 패키지를 지우기 전에 [1.x에서 옮기기](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/ko/guide/v2)나 [다른 라이브러리에서 옮기기](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/ko/api/migration)를 읽으세요. 1.x에서 옮긴다면 빌드하기 전에 `react-native-nitro-device-info`를 제거하세요. 한 Android 앱에 두 패키지를 함께 넣을 수 없습니다.
 
 ## 더 알아보기
 

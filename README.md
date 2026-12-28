@@ -110,7 +110,7 @@ npx -p @nitro-device-info/react-native@next nitro-device-info migrate
 npx -p @nitro-device-info/react-native@next nitro-device-info migrate --expo
 ```
 
-The command rewrites your imports. Some values differ, so read the guide before you remove the old package: [from 1.x](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/guide/v2) or [from another library](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/api/migration).
+The command rewrites your imports. Some values differ, so read the guide before you remove the old package: [from 1.x](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/guide/v2) or [from another library](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/api/migration). If you come from 1.x, remove `react-native-nitro-device-info` before you build, because one Android app cannot contain both.
 
 ## Use the docs with AI tools
 

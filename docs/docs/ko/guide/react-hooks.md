@@ -31,7 +31,7 @@ sourceCommit: 033f8f3082afa478ab241e18a741527175a8292d
 
 이벤트를 언제 보낼지는 운영체제가 정합니다. 예를 들어 iOS는 배터리 잔량 변화를 [최대 1분에 한 번](https://developer.apple.com/documentation/uikit/uidevice/batteryleveldidchangenotification) 알립니다. 웹에서는 배터리 훅만 갱신됩니다.
 
-React 밖에서 같은 이벤트를 받으려면 [이벤트 리스너](/ko/api/events#event-listeners-10-apis)를 사용하세요.
+React 밖에서 같은 이벤트를 받으려면 [이벤트 리스너](/ko/api/events#event-listeners-10-apis)를 사용하세요. 화면 주사율, 발열 상태, 메모리 압박, 폴더블 기기의 자세는 훅이 없으므로 컴포넌트 안에서도 이벤트 리스너를 사용하세요.
 
 훅은 아래 예제처럼 패키지 루트에서 import하세요. `/compat`의 헤드폰 훅은 이와 달리 `{ loading, result }`를 반환합니다. 자세한 내용은 [옮기기 안내](/ko/api/migration)에 있습니다.
 

@@ -26,7 +26,7 @@ The battery is low when its level is **below 20% on iOS and web** or **below 15%
 
 The operating system decides when to send an event. For example, iOS reports battery level changes [at most once a minute](https://developer.apple.com/documentation/uikit/uidevice/batteryleveldidchangenotification). On web, only the battery hooks update.
 
-To get the same events outside React, use the [event listeners](/api/events#event-listeners-10-apis).
+To get the same events outside React, use the [event listeners](/api/events#event-listeners-10-apis). Refresh rate, thermal state, memory pressure, and fold posture have no hook, so use event listeners for them in components too.
 
 Import the hooks from the package root, as in the examples below. The headphone hooks in `/compat` are different: they return `{ loading, result }`. See the [Migration Guide](/api/migration).
 
