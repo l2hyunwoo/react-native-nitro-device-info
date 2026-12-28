@@ -4,11 +4,11 @@ description: "Write code that works in 1.x and 2.x of Nitro Device Info, and see
 
 # Prepare for 2.x
 
-2.x is a separate package, `@nitro-device-info/react-native`. It is a prerelease now. 1.x keeps its values and types, so you do not have to change anything today.
+2.x is a separate package, `@nitro-device-info/react-native`, and is a prerelease now. 1.x keeps its values and types, so you do not have to change anything today. If you want to be ready, check the values below and write code that works in both versions.
 
 ## What changes
 
-1.x returns a placeholder such as `"unknown"` or `-1` when there is no value. 2.x returns `undefined`, so TypeScript shows you where to handle it. Real values stay the same.
+1.x returns a fallback value such as `"unknown"` or `-1` when there is no value. 2.x returns `undefined`, so TypeScript shows you where to handle it. Real values stay the same.
 
 | Group | API | 1.x without a value | 2.x |
 | --- | --- | --- | --- |
@@ -23,7 +23,15 @@ description: "Write code that works in 1.x and 2.x of Nitro Device Info, and see
 | Model on Android | `model`, `deviceId` | `Build.DEVICE`, `Build.MODEL` | `Build.MODEL`, `Build.BOARD` |
 | Windows | `isMouseConnected`, `isKeyboardConnected`, `hostNames`, `isTabletMode` | `false`, `[]` | Removed |
 
-`compat` and `compat/expo` keep their 1.x values in 2.x. The exceptions are the carrier functions of `compat`: when iOS gives `"--"`, they return `"unknown"`, and `getCarrierSync()` returns `""` on Android devices without telephony. The main `useBrightness` hook returns `null` instead of `-1` on Android, and `batteryLevel` from the main `usePowerState` hook is `undefined` instead of `-1` when it is unavailable. Other hooks do not change.
+`compat` and `compat/expo` keep their 1.x values in 2.x. Only the carrier functions of `compat` differ:
+
+- When iOS gives `"--"`, they return `"unknown"`.
+- `getCarrierSync()` returns `""` on Android devices without telephony.
+
+Two hooks from the package root change:
+
+- `useBrightness` returns `null` instead of `-1` on Android.
+- In `usePowerState`, `batteryLevel` is `undefined` instead of `-1` when it cannot be read.
 
 ## Write code that works in both
 
@@ -41,13 +49,13 @@ if (battery != null && battery >= 0) {
 }
 ```
 
-Read `device` on Android if you need the current `model` value.
+On Android, `model` has another value in 2.x. If you need the value that `model` has now, read `device`, which is the same in both versions.
 
-`isTablet` keeps its value. It tells the type of the device. On a foldable, `getIsTabletSized()` is also `true` while the device is open to the size of a tablet. It does not follow split screen, so read the size of the app window from `useWindowDimensions()`.
+`isTablet` keeps its value. It tells the type of the device. `getIsTabletSized()` is also `true` while a foldable is open to the size of a tablet. It does not follow split screen, so read the size of the app window from `useWindowDimensions()`.
 
 ## Development warnings
 
-A development build warns once per API when you read a value that 2.x changes. Release builds do not warn. These reads do not warn either:
+When you run a debug build, the console warns once per API if you read a value that changes in 2.x. Release builds do not warn. These reads do not warn either:
 
 - `compat`, `compat/expo`, and the hooks
 - objects from `createDeviceInfo()`

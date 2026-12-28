@@ -4,7 +4,20 @@ description: "What react-native-nitro-device-info can read, and which of its two
 
 # Introduction
 
-`react-native-nitro-device-info` reads device information from Swift and Kotlin through [Nitro Modules](https://nitro.margelo.com/). It provides synchronous properties, synchronous methods, Promise-based methods, and React hooks.
+`react-native-nitro-device-info` reads information about the device and your app, such as the model, battery level, free storage, and app version. You read a property or call a method, and React hooks follow the values that change. The native code is Swift and Kotlin, connected through [Nitro Modules](https://nitro.margelo.com/).
+
+## When to use it {#when-to-use-it}
+
+- **You want values without waiting for a Promise.** Most values are properties or synchronous methods. Only some calls, such as `getIpAddress()`, return a Promise.
+- **Your screen has to follow a value.** The [hooks](/guide/react-hooks) for battery and headphones, and for brightness on iOS, listen to native events and do not poll.
+- **You are replacing `react-native-device-info`.** The `/compat` entry point has the same function names, so one command changes your imports. A few values differ, and the [Migration Guide](/api/migration) lists the main ones.
+
+Something else can be a better fit:
+
+- An Expo app that needs only the model, OS version, or app version can use `expo-device` and `expo-application`.
+- If you only need to know the operating system or its version, `Platform` from React Native can be enough.
+- 1.x needs CocoaPods on iOS. If your app has to stay on Swift Package Manager, look at the [2.x prerelease](/guide/prepare-for-v2).
+- Windows, visionOS, and Expo Go are not supported.
 
 ## Start with your task
 
@@ -16,12 +29,14 @@ description: "What react-native-nitro-device-info can read, and which of its two
 | Update a component when device state changes | [React Hooks Guide](/guide/react-hooks) |
 | Replace `react-native-device-info` | [Migration Guide](/api/migration) |
 | Build for web or server rendering | [Web Support](/guide/web-support) |
-| Find an exact signature or platform fallback | [API Reference](/api/) |
-| Use documentation with an AI assistant | [MCP Integration](/guide/mcp-integration) |
+| Look up a signature or the value that a platform returns | [API Reference](/api/) |
+| Use the docs with an AI assistant | [MCP Integration](/guide/mcp-integration) |
 
 ## Choose an API entry point
 
-The package has two API entry points. Their names and return types differ.
+You can import the library from two places. The names and return types are not the same, so do not mix them.
+
+For new code, import `DeviceInfoModule` from the package root:
 
 ```typescript
 // Native API: named singleton, properties, and methods.
@@ -29,6 +44,8 @@ import { DeviceInfoModule } from 'react-native-nitro-device-info';
 const model = DeviceInfoModule.model;
 const battery = DeviceInfoModule.getBatteryLevel();
 ```
+
+For code that comes from `react-native-device-info`, import from `/compat`:
 
 ```typescript
 // Compatibility API: react-native-device-info-style functions.
@@ -40,18 +57,20 @@ async function readBattery() {
 const model = DeviceInfo.getModel();
 ```
 
-The compatibility layer targets `react-native-device-info` 15.x. Review its [placeholder values and behavior differences](/api/migration#compat-layer-caveats) before migrating.
+`/compat` matches `react-native-device-info` 15.x. Before you migrate, read [which values are fallback values and what behaves differently](/api/migration#compat-layer-caveats).
 
 ## Platforms and return values
 
-- **iOS**: The library's deployment target is 15.1+.
-- **tvOS**: The deployment target is 15.1+, with `react-native-tvos`. See [Platform Support](/api/platform-support).
-- **Android**: The library's minimum SDK is API 24 (Android 7.0).
-- **Web**: A JavaScript fallback provides browser-derived values where available. Other APIs return placeholders; see [Web Support](/guide/web-support).
+- **iOS**: 15.1 or later.
+- **tvOS**: 15.1 or later, with `react-native-tvos`. See [Platform Support](/api/platform-support).
+- **Android**: API 24 (Android 7.0) or later.
+- **Web**: You get the values that a browser can provide. Other APIs return fallback values. See [Web Support](/guide/web-support).
 
-Your React Native and Nitro versions can impose higher platform requirements. Synchronous calls return directly and run on the calling thread. They do not guarantee a particular execution time.
+These are the minimums of this library. Your React Native and Nitro versions can need a higher one.
 
-Unsupported or unavailable values can be `"unknown"`, `-1`, `false`, or an empty collection. Check each API's contract before using a result.
+Synchronous calls run on the thread that calls them and return the value directly. How long a call takes can vary.
+
+When a platform does not support a value or cannot read it, you can get `"unknown"`, `-1`, `false`, or an empty collection. Look up the API to see which one it returns, and handle it before you use the result.
 
 ## Device information and security
 
@@ -59,4 +78,4 @@ Unsupported or unavailable values can be `"unknown"`, `-1`, `false`, or an empty
 
 For tokens that your backend verifies, use the separate, optional [`react-native-nitro-device-integrity` package](/api/device-attestation).
 
-For the architecture and measurement guidance, read [Why Nitro Module](/guide/why-nitro-module).
+To see how a call reaches native code and how to measure it, read [Why Nitro Module](/guide/why-nitro-module).

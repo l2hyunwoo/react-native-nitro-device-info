@@ -2,31 +2,41 @@
 
 [English](README.md) | [한국어](README-ko.md)
 
-MCP (Model Context Protocol) server for react-native-nitro-device-info that enables AI tools like Claude, Cursor, and Copilot to accurately access library documentation and API information.
+With this MCP (Model Context Protocol) server, AI tools such as Claude, Cursor, and Copilot can look up the docs and API details of [react-native-nitro-device-info](https://github.com/l2hyunwoo/react-native-nitro-device-info) while they work in your project.
 
-## Prerequisites
+You need Node.js 20.0.0 or higher, npm 10.0.0 or higher, and an AI tool that supports MCP.
 
-| Requirement | Version | Notes |
-|-------------|---------|-------|
-| Node.js | ≥20.0.0 | LTS recommended. Check with `node --version` |
-| npm | ≥10.0.0 | Bundled with Node.js 20+ |
+## Quick Setup (Recommended)
 
-## Installation
+Run `init` in your React Native project. It sets up Cursor and Claude Code.
 
-### Option 1: npx (Recommended)
+If `init` cannot read a file that you already have as JSON, for example because of a comment or a trailing comma, it does not change the file. It prints the entry instead, and you add it by hand.
 
-No installation required. Configure your AI tool to run directly:
+```bash
+cd your-react-native-project
+npx @react-native-nitro-device-info/mcp-server init
+```
+
+This creates two files. If a file already exists and is valid JSON, `init` adds the server to it:
+
+- `.cursor/mcp.json`: Cursor
+- `.mcp.json`: Claude Code
+
+Restart your editor, then [check that the server works](#verification).
+
+## Manual Installation
+
+The quick setup runs the server with npx. You can also run it yourself.
+
+### Using npx
+
+There is nothing to install. npx runs the version that is installed locally or globally, or the latest one if there is none. Configure your AI tool to run:
 
 ```bash
 npx @react-native-nitro-device-info/mcp-server
 ```
 
-**Advantages**:
-- Always uses latest version
-- No global installation needed
-- Works immediately after npm registry access
-
-### Option 2: Global Install
+### Global Installation
 
 ```bash
 npm install -g @react-native-nitro-device-info/mcp-server
@@ -38,28 +48,16 @@ Then run:
 nitro-device-info-mcp
 ```
 
-## Quick Setup (Recommended)
-
-Run the `init` command in your React Native project to automatically configure MCP for Cursor and Claude Code:
-
-```bash
-cd your-react-native-project
-npx @react-native-nitro-device-info/mcp-server init
-```
-
-This creates:
-- `.cursor/mcp.json` - Cursor IDE configuration
-- `.mcp.json` - Claude Code project configuration
-
-Then restart your IDE and start asking questions!
-
 ## Manual Configuration
 
-### Claude Desktop (macOS)
+### Claude Desktop
 
-**Configuration file**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+Open the configuration file, or create it if it does not exist:
 
-**Windows path**: `%APPDATA%\Claude\claude_desktop_config.json`
+- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+
+Add the server:
 
 ```json
 {
@@ -72,15 +70,11 @@ Then restart your IDE and start asking questions!
 }
 ```
 
-**Steps**:
-1. Open the configuration file (create if doesn't exist)
-2. Add the `mcpServers` entry above
-3. Restart Claude Desktop completely (Cmd+Q, then reopen)
-4. Verify: Ask "What battery APIs does react-native-nitro-device-info have?"
+Save the file, quit Claude Desktop completely (Cmd+Q on macOS), and open it again.
 
 ### Cursor IDE
 
-**Configuration file**: `.cursor/mcp.json` (in your project root)
+Create `.cursor/mcp.json` in your project root:
 
 ```json
 {
@@ -93,9 +87,9 @@ Then restart your IDE and start asking questions!
 }
 ```
 
-### Generic MCP Client
+### Other MCP Clients
 
-For any MCP-compatible client using stdio transport:
+For any other client that supports the stdio transport:
 
 ```json
 {
@@ -107,50 +101,30 @@ For any MCP-compatible client using stdio transport:
 
 ## Verification
 
-### Step 1: Check Server Loading
-
-In Claude Desktop or your AI tool, ask:
-
-> "What tools does the nitro-device-info MCP server provide?"
-
-**Expected response**: Should mention `search_docs`, `get_api`, and `list_apis`.
-
-### Step 2: Test API Lookup
-
-> "Show me the getBatteryLevel API from react-native-nitro-device-info"
-
-### Step 3: Test Search
-
-> "How do I check if headphones are connected?"
-
-### Step 4: Test List
-
-> "List all battery-related APIs"
+1. Ask your AI tool: "What tools does the nitro-device-info MCP server provide?"
+2. The answer should mention `search_docs`, `get_api`, and `list_apis`.
 
 ## Available Tools
 
-| Tool | Purpose | Example Query |
+| Tool | Purpose | Example question |
 |------|---------|---------------|
-| `search_docs` | Search documentation with natural language | "how to get device model" |
-| `get_api` | Get detailed info about a specific API | "show me getBatteryLevel" |
+| `search_docs` | Search the docs in natural language | "how to get device model" |
+| `get_api` | Show the details of one API | "show me getBatteryLevel" |
 | `list_apis` | List APIs by category, platform, or type | "list all network APIs" |
 
 ## Usage Examples
 
-### Basic Questions
+### Basic API Questions
 
 > "How do I get the device's battery level?"
 
-The AI will query the MCP server and provide accurate API information:
+The AI looks up the API in the MCP server and can answer with code like this:
 
 ```typescript
-import { NitroModules } from 'react-native-nitro-modules';
-import type { DeviceInfo } from 'react-native-nitro-device-info';
-
-const deviceInfo = NitroModules.createHybridObject<DeviceInfo>('DeviceInfo');
+import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 // Get battery level (0.0 to 1.0)
-const batteryLevel = deviceInfo.getBatteryLevel();
+const batteryLevel = DeviceInfoModule.getBatteryLevel();
 console.log(batteryLevel < 0
   ? 'Battery: unavailable'
   : `Battery: ${Math.round(batteryLevel * 100)}%`);
@@ -160,46 +134,45 @@ console.log(batteryLevel < 0
 
 > "What APIs are available for network information?"
 
+### Platform-Specific Questions
+
+> "Why does getIpAddress return "unknown" on iOS?"
+
+### Code Generation
+
+> "Generate code to display all device info on a screen"
+
 ### Device Attestation
 
 The server does not index the attestation APIs. They are in a separate package, [`react-native-nitro-device-integrity`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity).
 
-### Documentation snapshot
+## Which docs the server uses
 
-The published package includes the core API spec, site Markdown, and library README under `data/`. The server indexes that bundled snapshot without fetching the website or requiring a sibling source checkout.
+The server searches the docs inside the package, so it needs neither the website nor the source repository. If an answer does not match your code, trust the TypeScript types of the library version you installed.
 
-Rebuild the MCP package after editing source documentation. Publish a new MCP release to deliver those edits to installed clients; deploying the website alone does not update them. Check the installed library declarations when they differ from this snapshot.
-
-The root API and `/compat` API differ. The API lookup returns native root signatures; use the migration guide for compatibility mappings. Korean search terms are retained, but matching still requires corresponding Korean content. The server does not translate queries.
-
-## Troubleshooting Questions
-
-> "Why does getIpAddress return empty on iOS simulator?"
+- `get_api` returns the signatures of the package root. For `/compat`, use the migration guide.
+- You can search in Korean, but the words must match the text of the Korean pages. The server does not translate your question.
 
 ## Troubleshooting
 
 ### Server Not Loading
 
-**Symptom**: AI doesn't recognize react-native-nitro-device-info questions
-
-**Diagnostic steps**:
-
-1. **Check Node.js version**:
+1. Check that Node.js is v20.0.0 or higher:
    ```bash
-   node --version  # Must be v20.0.0 or higher
+   node --version
    ```
 
-2. **Verify npx works**:
+2. Check that npx works:
    ```bash
    npx --version
    ```
 
-3. **Test server directly**:
+3. Run the server directly:
    ```bash
    npx @react-native-nitro-device-info/mcp-server --help
    ```
 
-4. **Check Claude Desktop logs** (macOS):
+4. Read the Claude Desktop logs (macOS):
    ```bash
    tail -f ~/Library/Logs/Claude/mcp*.log
    ```
@@ -208,12 +181,14 @@ The root API and `/compat` API differ. The API lookup returns native root signat
 
 | Issue | Cause | Solution |
 |-------|-------|----------|
-| "command not found" | Node.js not in PATH | Reinstall Node.js or add to PATH |
-| "npm ERR! 404" | Package not published | Wait for npm publish or build from source |
-| JSON parse error | Invalid config syntax | Check for trailing commas, quotes |
-| Server timeout | Slow network/registry | Use global install for offline use |
+| "command not found" | Node.js is not in PATH | Reinstall Node.js or add it to PATH |
+| "npm ERR! 404" | npm cannot find the package | Check the package name and your npm registry setting |
+| JSON parse error | The configuration file has a syntax error | Check for trailing commas and missing quotes |
+| Server timeout | The network or registry is slow | Install the server globally, so that it does not have to be downloaded |
 
 ## Development
+
+The build copies the API spec, the website docs, and the library README into `data/`. After you change them, build the package again. Users get the change with the next release of this package.
 
 ### Run from Source
 

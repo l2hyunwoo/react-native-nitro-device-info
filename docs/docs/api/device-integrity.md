@@ -33,7 +33,7 @@ These APIs perform **local detection only** (file system checks, package detecti
 
 :::
 
-Read the [availability badge definitions](/api/#availability-badges). Both APIs belong to the core package; web only returns fallback values.
+You do not need to install another package for these two APIs. On web, both always return `false`. [Availability badges](/api/#availability-badges) explains the badges below.
 
 ## API Reference
 
@@ -57,7 +57,7 @@ isDeviceCompromised(): boolean
 
 <span class="rp-badge rp-badge--tip">Since v1.4.2</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Asynchronous wrapper for device integrity verification.
+The same kind of check, with a Promise as the result.
 
 ```typescript
 verifyDeviceIntegrity(): Promise<boolean>
@@ -203,10 +203,10 @@ The signal does not change which login method the user sees. Your server weighs 
 ## Best Practices
 
 1. **Don't rely solely on detection** - Use as one layer of defense-in-depth
-2. **Handle gracefully** - Don't crash, provide alternative flows
-3. **Log for analytics** - Track detection rates for security insights
+2. **Keep the app usable** - Do not close the app. Offer another way to continue
+3. **Record the results** - Keep how often the checks return `true` and use it in your security analysis
 4. **Test on real devices** - Emulators always return `false`
-5. **Update regularly** - New rooting tools emerge frequently
+5. **Keep the library up to date** - New rooting tools appear often
 
 ## See Also
 

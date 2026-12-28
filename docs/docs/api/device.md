@@ -12,13 +12,13 @@ import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 ## Core Device Information {#core-device-information-9-apis}
 
-These properties return synchronously.
+Read these properties without `await`.
 
 ### `deviceId: string`
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Device model identifier.
+On iOS, the identifier that Apple gives each model. On Android, the model name that the manufacturer sets (`Build.MODEL`).
 
 ```typescript
 const deviceId = DeviceInfoModule.deviceId;
@@ -32,21 +32,21 @@ const deviceId = DeviceInfoModule.deviceId;
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Device brand/manufacturer name.
+The brand the device is sold under. On Android, this is `Build.BRAND` as the device reports it. Upper and lower case differ by manufacturer, so ignore case when you compare.
 
 ```typescript
 const brand = DeviceInfoModule.brand;
 // iOS: "Apple"
-// Android: "Samsung", "Google", "OnePlus", etc.
+// Android: Build.BRAND, such as "google" for a Pixel
 ```
 
 ### `model: string`
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-On iOS, the model marketing name. Maps the hardware identifier to a human-readable name, falling back to a generic name for unknown devices.
+On iOS, the product name of the device. A device that this release does not know yet gets a general name instead.
 
-On Android, the device code name (`Build.DEVICE`). Use [`deviceId`](#deviceid-string) for `Build.MODEL`.
+On Android, the code name of the device (`Build.DEVICE`). To show the user a model name, read [`deviceId`](#deviceid-string) there.
 
 ```typescript
 const model = DeviceInfoModule.model;
@@ -58,7 +58,7 @@ const model = DeviceInfoModule.model;
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Operating system name.
+The name of the operating system.
 
 ```typescript
 const systemName = DeviceInfoModule.systemName;
@@ -70,7 +70,7 @@ const systemName = DeviceInfoModule.systemName;
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Operating system version string.
+The version of the operating system.
 
 ```typescript
 const systemVersion = DeviceInfoModule.systemVersion;
@@ -82,7 +82,7 @@ const systemVersion = DeviceInfoModule.systemVersion;
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Device type category.
+What kind of device the app runs on.
 
 ```typescript
 const deviceType = DeviceInfoModule.deviceType;
@@ -95,7 +95,7 @@ When an iPhone or iPad app runs on a Mac with Apple silicon, the value is not `"
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get unique device identifier.
+Get an identifier for the device. The same device can get another value later.
 
 ```typescript
 const uniqueId = DeviceInfoModule.uniqueId;
@@ -104,43 +104,45 @@ const uniqueId = DeviceInfoModule.uniqueId;
 // Example: "FCDBD8EF-62FC-4ECB-B2F5-92C9E79AC7F9"
 ```
 
-- **iOS**: Reads the current IDFV, or `""` when unavailable. Do not assume that it survives removal of all apps from the vendor.
-- **Android**: Reads ANDROID_ID, or `""` when unavailable. Its scope and reset behavior depend on Android.
+- **iOS**: The IDFV, an identifier that all apps of one developer (vendor) share on a device. It can change after the user deletes all of these apps.
+- **Android**: ANDROID_ID. The Android version decides which apps share it and when it resets.
 
-Do not use this value as a permanent device identity or account identifier. See [Apple IDFV](https://developer.apple.com/documentation/uikit/uidevice/identifierforvendor) and [Android ANDROID_ID](https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID).
+When iOS or Android gives no identifier, the value is `""`. On web, it is always `"unknown"`. Do not use this value to identify a device forever or in place of a user account. See [Apple IDFV](https://developer.apple.com/documentation/uikit/uidevice/identifierforvendor) and [Android ANDROID_ID](https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID).
 
 ### `manufacturer: string`
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Get device manufacturer name.
+The company that made the device. On Android, this is `Build.MANUFACTURER` as the device reports it.
 
 ```typescript
 const manufacturer = DeviceInfoModule.manufacturer;
 // iOS: "Apple"
-// Android: "Samsung", "Google", "Xiaomi", etc.
+// Android: Build.MANUFACTURER, such as "Google" for a Pixel
 ```
 
 ### `deviceName: string`
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get user-assigned device name.
+The name of the device in its settings.
 
 ```typescript
 const deviceName = DeviceInfoModule.deviceName;
 // Example: "John's iPhone", "My Galaxy S21"
 ```
 
+From iOS 16, the value is a general name such as `"iPhone"`, unless Apple gave your app the [entitlement for the name that the user set](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.device-information.user-assigned-device-name). On Android, it is `"unknown"` when the name cannot be read.
+
 ## Device Capabilities {#device-capabilities-10-apis}
 
-Boolean checks for device features and hardware availability.
+Check what kind of device it is and which hardware it has.
 
 ### `isTablet: boolean`
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check if device is a tablet.
+Check if the device is a tablet.
 
 ```typescript
 const isTablet = DeviceInfoModule.isTablet;
@@ -148,12 +150,12 @@ const isTablet = DeviceInfoModule.isTablet;
 // iPhone → false
 ```
 
-- **iOS**: Based on UIDevice.userInterfaceIdiom
-- **Android**: Based on smallest screen width >= 600dp
+- **iOS**: `true` when iOS reports an iPad (`UIDevice.userInterfaceIdiom`).
+- **Android**: `true` when the smallest screen width is 600 dp or more.
 
 ### `getIsTabletSized(): boolean`
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.11.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Same as `isTablet`, but also `true` while a foldable is open to the size of a tablet.
 
@@ -180,7 +182,7 @@ function Screen() {
 
 ### `getFoldPosture(): Promise<FoldPosture>`
 
-<span class="rp-badge rp-badge--info">iOS 27.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.11.0</span> <span class="rp-badge rp-badge--info">iOS 27.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Get how far a foldable device is open. The promise never rejects.
 
@@ -213,7 +215,7 @@ To follow changes, use [`addFoldPostureListener()`](/api/events#addfoldpostureli
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check if running in simulator/emulator.
+Check if the app runs on an iOS simulator or an Android emulator.
 
 ```typescript
 const isEmulator = DeviceInfoModule.isEmulator;
@@ -221,7 +223,7 @@ const isEmulator = DeviceInfoModule.isEmulator;
 
 ### `isiOSAppOnMac: boolean`
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.13.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Check if this is an iPhone or iPad app that runs on a Mac with Apple silicon. Apple calls this "Designed for iPad" or "Designed for iPhone".
 
@@ -246,7 +248,7 @@ It is also `false` in a Mac Catalyst app, which is a separate build for the Mac.
 
 <span class="rp-badge rp-badge--tip">Since v1.4.2</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get estimated device year class based on hardware specifications.
+Get the year in which a device with this much memory was a high-end model. Use it to choose how much work your app does on the device.
 
 ```typescript
 const yearClass = DeviceInfoModule.deviceYearClass;
@@ -260,9 +262,7 @@ if (yearClass >= 2020) {
 }
 ```
 
-Returns an estimated "year class" representing when this device's hardware would have been considered flagship/high-end. Based on extended Facebook device-year-class algorithm updated for 2025.
-
-**RAM → Year Class mapping**:
+The value is an estimate, not the release year. The library looks up the memory (RAM) in this table, which extends the device-year-class table of Facebook:
 
 | RAM | Android | iOS |
 |-----|---------|-----|
@@ -284,31 +284,35 @@ At 1.5 GB or less, the Android value also depends on the CPU.
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+ (since v1.9.0)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-The iOS implementation is available from v1.9.0. Published versions through v1.8.3 return `true` unconditionally. See the [implementation change](https://github.com/l2hyunwoo/react-native-nitro-device-info/commit/be976f0).
-
-Check if camera hardware is available. On iOS, returns `false` on the simulator or when no video capture device exists. This check does not request camera permission; a `true` result does not mean the app has permission to capture video.
+Check if the device has a camera. On an iOS simulator, it is `false`.
 
 ```typescript
 const hasCamera = DeviceInfoModule.isCameraPresent;
 ```
 
+This check does not ask for the camera permission. Even when it is `true`, your app needs the permission before it can use the camera.
+
+On iOS, versions before v1.9.0 always return `true`. See the [change](https://github.com/l2hyunwoo/react-native-nitro-device-info/commit/be976f0).
+
 ### `isPinOrFingerprintSet: boolean`
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+ (since v1.9.0)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-The iOS implementation is available from v1.9.0. Published versions through v1.8.3 return `false` unconditionally. See the [implementation change](https://github.com/l2hyunwoo/react-native-nitro-device-info/commit/801903e).
-
-Check if PIN, fingerprint, or Face ID is configured. On iOS, checks whether device-owner authentication is available, including the device passcode fallback when biometrics are unavailable or locked out. Returns `false` when no passcode is set. This check does not authenticate the user or show a prompt; the result is checked again on each read.
+Check if the user set a screen lock, such as a PIN, a fingerprint, or Face ID. On iOS, it is `true` when the device can check its owner. This includes the passcode, also when Face ID or Touch ID is locked. Without a passcode, it is `false`.
 
 ```typescript
 const isSecure = DeviceInfoModule.isPinOrFingerprintSet;
 ```
 
+This check does not authenticate the user and shows no prompt. Each read checks again.
+
+On iOS, versions before v1.9.0 always return `false`. See the [change](https://github.com/l2hyunwoo/react-native-nitro-device-info/commit/801903e).
+
 ### `isHardwareKeyStoreAvailable: boolean`
 
 <span class="rp-badge rp-badge--tip">Since v1.2.1</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android API 24+: limited</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check platform key-storage availability. Android does not verify hardware backing.
+Check if the key storage of the platform is available. On Android, `true` does not mean that hardware protects the keys.
 
 ```typescript
 const hasHardwareKeyStore = DeviceInfoModule.isHardwareKeyStoreAvailable;
@@ -328,40 +332,41 @@ if (hasHardwareKeyStore) {
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check if device is classified as low RAM device.
+Check if Android classifies the device as one with little memory (RAM).
 
 ```typescript
 const isLowRam = DeviceInfoModule.isLowRamDevice;
-// Android API 19+: true/false
+// Android: true/false
 // iOS: false
 ```
 
-**Platform**: Android. The OS classification API exists from API 19, but this package requires API 24+.
+On iOS and web, it is always `false`.
 
 ## Display & Screen {#display--screen-9-apis}
 
-Screen and display-related properties.
+Read the shape, brightness, and refresh rate of the screen.
 
 ### `getHasNotch(): boolean`
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check if device has a display notch.
+Check if the iPhone has a notch. An iPhone with a Dynamic Island has no notch, so the result is `false` there. Use [`getHasDynamicIsland()`](#gethasdynamicisland-boolean) for those.
 
 ```typescript
 const hasNotch = DeviceInfoModule.getHasNotch();
 // iPhone X, 11, 12, 13 → true
-// iPhone SE, 8 → false
+// iPhone SE, 8, 14 Pro, 15 → false
 ```
 
-- **iOS only** - Detects iPhone X and later models
-- **Android**: Always returns `false`
+- The library looks at the space that iOS keeps free at the top of the app window. Before the window appears, the result is `false`. Do not call it while the app starts.
+- On iPad, Android, and web, the result is always `false`.
+- To keep content away from the notch, use the insets of `react-native-safe-area-context`, not this result.
 
 ### `getHasDynamicIsland(): boolean`
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--info">iOS 16+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check if device has Dynamic Island.
+Check if the iPhone has a Dynamic Island.
 
 ```typescript
 const hasDynamicIsland = DeviceInfoModule.getHasDynamicIsland();
@@ -369,14 +374,13 @@ const hasDynamicIsland = DeviceInfoModule.getHasDynamicIsland();
 // iPhone 14, 13 → false
 ```
 
-- **iOS 16+ only** - iPhone 14 Pro and later
-- **Android**: Always returns `false`
+It also looks at the app window, so the result is `false` before the window appears. On iPad, Android, and web, it is always `false`.
 
 ### `isDisplayZoomed: boolean`
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check if iOS Display Zoom is enabled.
+Check if the user turned on Display Zoom in the iOS settings.
 
 ```typescript
 const isZoomed = DeviceInfoModule.isDisplayZoomed;
@@ -384,38 +388,40 @@ const isZoomed = DeviceInfoModule.isDisplayZoomed;
 // Android: false
 ```
 
-**Platform**: iOS only
-
 ### `getIsLandscape(): boolean`
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Check if device is in landscape orientation.
+Check if the device is in landscape. The platforms look at different things:
+
+- **iOS**: How the user holds the **device**, not how the screen is drawn. When the device lies flat, the result is `false`, even if the screen shows a landscape layout.
+- **Android**: The orientation of the screen configuration.
+- **Web**: `true` when the screen is wider than it is high.
 
 ```typescript
 const isLandscape = DeviceInfoModule.getIsLandscape();
 ```
 
+To choose a layout, compare the width and height from `useWindowDimensions()` of React Native instead. It follows the app window, and your component renders again when the window changes.
+
 ### `getBrightness(): number`
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get current screen brightness level (0.0 to 1.0).
+Get the brightness of the screen, from `0` (dark) to `1` (bright). Only iOS gives this value.
 
 ```typescript
 const brightness = DeviceInfoModule.getBrightness();
 console.log(`Brightness: ${(brightness * 100).toFixed(0)}%`);
 // iOS: 0.0 to 1.0
-// Android: -1
+// Android and web: -1
 ```
-
-**Platform**: iOS only
 
 ### `getFontScale(): number`
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get current font scale multiplier.
+Get how much larger or smaller the user made the text in the system settings. The default size is `1`.
 
 ```typescript
 const fontScale = DeviceInfoModule.getFontScale();
@@ -426,7 +432,7 @@ const fontScale = DeviceInfoModule.getFontScale();
 
 <span class="rp-badge rp-badge--tip">Since v1.2.1</span> <span class="rp-badge rp-badge--info">iOS 26+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check if the liquid glass effect is available on the device.
+Check if your app can use the Liquid Glass effect of iOS 26.
 
 ```typescript
 const hasLiquidGlass = DeviceInfoModule.isLiquidGlassAvailable;
@@ -440,13 +446,11 @@ if (hasLiquidGlass) {
 }
 ```
 
-**Platform**: iOS 26.0+
-
-Requires a Swift 6.2+ compiler. Returns `false` on older compiler builds or when `UIDesignRequiresCompatibility` is enabled.
+The result is `false` when you build the app with a Swift compiler older than 6.2, or when the `Info.plist` of the app sets `UIDesignRequiresCompatibility` to `true`.
 
 ### `getRefreshRate(): number`
 
-<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.11.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Get the current refresh rate of the main display in Hz, rounded to two decimals. The system can lower it to save power.
 
@@ -458,7 +462,7 @@ Returns `-1` on iOS and web. iOS has no API for the current rate; use [`getMaxRe
 
 ### `getMaxRefreshRate(): number`
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.11.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Get the highest refresh rate that the main display supports, in Hz.
 

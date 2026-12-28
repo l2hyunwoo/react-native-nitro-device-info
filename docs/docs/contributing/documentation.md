@@ -4,11 +4,11 @@ description: "Run the Nitro Device Info documentation site locally, and add or c
 
 # Contributing to Documentation
 
-The documentation site uses VitePress. Source pages are in `docs/docs/`. The menu and site settings are in `docs/.vitepress/site.mts`.
+This site is built with VitePress. The pages are in `docs/docs/`, and the menu and site settings are in `docs/.vitepress/site.mts`.
 
 ## Run the site
 
-From the repository root:
+Run these commands from the repository root:
 
 ```bash
 cd docs
@@ -16,16 +16,16 @@ yarn install --immutable
 yarn dev
 ```
 
-Open the URL printed by VitePress, including the `/react-native-nitro-device-info/` base path.
+Open the URL that VitePress prints. It must include the `/react-native-nitro-device-info/` base path.
 
-From the same directory, build and preview the production site:
+To build and preview the production site, run these in the same directory:
 
 ```bash
 yarn build
 yarn preview
 ```
 
-Build output is `doc_build/` inside this directory. The build fails when a translation, link, or heading anchor is missing.
+The result is in `doc_build/`. The build fails if a translation, link, or heading anchor is missing.
 
 ## Choose the right page
 
@@ -47,25 +47,25 @@ These paths are relative to `docs/docs/`. Static assets belong in `docs/docs/pub
 - Include imports in standalone examples. Label fragments that depend on earlier code.
 - Explain unavailable values, units, platform restrictions, and Promise rejection.
 - Keep required setup before the code that needs it.
-- Label intentional type errors. Do not present nonexistent members as autocomplete examples.
-- State measured performance with the test conditions. A synchronous return type is not a timing guarantee.
+- Label type errors that are there on purpose, and do not show members that do not exist.
+- When you give a performance number, include the test conditions. Do not call an API fast only because it is synchronous.
 
-Use the exported TypeScript types. The signature source is [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts); Swift, Kotlin, and web implementations determine platform behavior.
+Use the TypeScript types that the package exports. Signatures come from [`DeviceInfo.nitro.ts`](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/packages/react-native-nitro-device-info/src/DeviceInfo.nitro.ts). For what each platform does, read the Swift, Kotlin, and web code.
 
 ## Maintain availability badges
 
-Add introduction and platform badges to every new API section or grouped property row. Use the existing `rp-badge` spans. Keep the text inside each span so Markdown exports and MCP searches retain it.
+Every new API section, and every row that groups properties, needs a badge for its first version and badges for its platforms. Use the existing `rp-badge` spans, and keep the text inside each span so that it also appears in Markdown exports and MCP searches.
 
-Check the [badge definitions and version evidence](/api/#availability-badges). Confirm a published npm version and its source before replacing `Unreleased` with `Since v…`. A manifest version or declaration alone does not prove a released platform implementation.
+See the [badge definitions](/api/#availability-badges). Before you replace `Unreleased` with `Since v…`, confirm that the version is on npm and read its source. Check the native code too: an API can be declared before a platform implements it.
 
-When a platform replaces a constant fallback with a real implementation, update its badge and explain the first functional release. Preserve the original API introduction version. Check the Swift, Kotlin, and web implementations separately.
+When a platform starts to return a real value instead of a fallback value, update its badge and say which release was the first to do so. Keep the version in which the API first appeared. Check the Swift, Kotlin, and web code separately.
 
 ## Add or change a page
 
 1. Create or edit a Markdown file under the appropriate content directory.
 2. Add new pages to `groups` in `docs/.vitepress/site.mts`, with an English and a Korean title.
 3. Use content-root links such as `/guide/quick-start`, or relative Markdown links. On Korean pages, start root links with `/ko/`. Do not repeat the deployment base in internal links.
-4. Preserve existing routes and heading anchors when possible.
+4. Keep existing page paths and heading anchors when possible.
 5. Update related examples and both READMEs if the change affects them.
 6. Build and preview the site. Check changed links and search results.
 
@@ -75,9 +75,9 @@ English is the source language. Keep a Korean counterpart for every page under `
 
 The site build generates page Markdown, `llms.txt`, and `llms-full.txt` for each language.
 
-The MCP server bundles a separate documentation snapshot during its build. Website deployment alone does not refresh a published MCP package. Rebuild and test that package when updating its documentation corpus.
+The MCP server has its own copy of the docs, made when the package is built. Publishing the website does not update an MCP package that is already on npm. After you change the docs, rebuild and test that package.
 
-Keep API names, import paths, platform fallbacks, and compatibility caveats explicit in each relevant section. Search results may contain a single section without the rest of the page.
+A search result can show one section without the rest of the page. In each section, write out the API names, import paths, fallback values, and compatibility differences that it depends on.
 
 The library package includes the English `guide/`, `api/`, and `examples/` pages in `docs/`. `yarn prepare` copies them with relative links and without badge markup. Edit only the pages in `docs/docs/`.
 
@@ -87,6 +87,6 @@ The tables in `api/platform-support.md` come from `packages/react-native-nitro-d
 
 ## Deployment
 
-Pull requests that change `docs/**` run the documentation validation workflow. It builds the site and uploads an artifact for review.
+When a pull request changes `docs/**`, a workflow builds the site and uploads the result for review.
 
 A merge does not publish the site. The docs of a version are published after npm accepts that version. To publish a docs fix earlier, follow [Publishing the site](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/docs/README.md#publishing-the-site). If publication fails, check the [Actions logs](https://github.com/l2hyunwoo/react-native-nitro-device-info/actions) and GitHub Pages settings.
