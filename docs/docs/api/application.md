@@ -8,13 +8,13 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 ## Application Metadata {#application-metadata-9-apis}
 
-App bundle and version information.
+Read the version, the identifier, and the install time of your app.
 
 ### `version: string`
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get application version string.
+Get the version of your app that users see. It is `CFBundleShortVersionString` on iOS and `versionName` on Android.
 
 ```typescript
 const version = DeviceInfoModule.version;
@@ -25,7 +25,7 @@ const version = DeviceInfoModule.version;
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get application build number.
+Get the build number of your app. It is `CFBundleVersion` on iOS and `versionCode` on Android.
 
 ```typescript
 const buildNumber = DeviceInfoModule.buildNumber;
@@ -36,7 +36,7 @@ const buildNumber = DeviceInfoModule.buildNumber;
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get bundle ID (iOS) or package name (Android).
+Get the bundle ID on iOS or the package name on Android.
 
 ```typescript
 const bundleId = DeviceInfoModule.bundleId;
@@ -47,7 +47,7 @@ const bundleId = DeviceInfoModule.bundleId;
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get application display name.
+Get the name of your app as the device shows it.
 
 ```typescript
 const appName = DeviceInfoModule.applicationName;
@@ -58,7 +58,7 @@ const appName = DeviceInfoModule.applicationName;
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get human-readable version string (version.buildNumber).
+Get the version and the build number in one string, with a dot between them.
 
 ```typescript
 const readableVersion = DeviceInfoModule.readableVersion;
@@ -69,9 +69,7 @@ const readableVersion = DeviceInfoModule.readableVersion;
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--warning">iOS 16.0+: limited</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-On iOS, this estimates installation time from the Documents directory creation time. It returns `undefined` when unavailable.
-
-Get timestamp when app was first installed (ms since epoch).
+Get when the app was first installed, in milliseconds since the epoch. iOS does not give apps this time, so the library uses the creation time of the Documents directory. When it cannot read that time, the result is `undefined`.
 
 ```typescript
 const installTime = await DeviceInfoModule.getFirstInstallTime();
@@ -80,12 +78,11 @@ if (installTime !== undefined) {
 }
 ```
 
-
 ### `getLastUpdateTime(): Promise<number | undefined>` {#getlastupdatetime-promisenumber}
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--warning">iOS 16.0+: limited</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get timestamp of most recent app update (ms since epoch).
+Get when the app was last updated, in milliseconds since the epoch.
 
 ```typescript
 const updateTime = await DeviceInfoModule.getLastUpdateTime();
@@ -94,15 +91,13 @@ if (updateTime !== undefined) {
 }
 ```
 
-**iOS limitation**: Reads the Documents directory modification time, not an App Store update timestamp. Returns `undefined` if unavailable.
+On iOS, this is the time when the Documents directory last changed, not the time of the App Store update. Do not use it there to detect an update. When the time cannot be read, the result is `undefined`.
 
 ### `firstInstallTimeSync: number | undefined` {#firstinstalltimesync-number}
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--warning">iOS 16.0+: limited</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-On iOS, this caches the Documents directory creation time on first access. It returns `undefined` when unavailable.
-
-Synchronous version of `getFirstInstallTime()`.
+The same value as `getFirstInstallTime()`, without `await`. On iOS, it is read once and then cached, and it is `undefined` when it cannot be read.
 
 ```typescript
 const firstInstallTimeSync = DeviceInfoModule.firstInstallTimeSync;
@@ -112,7 +107,7 @@ const firstInstallTimeSync = DeviceInfoModule.firstInstallTimeSync;
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Synchronous variant. It is `undefined` on iOS.
+The same value as `getLastUpdateTime()`, without `await`. On iOS, it is always `undefined`.
 
 ```typescript
 const lastUpdateTimeSync = DeviceInfoModule.lastUpdateTimeSync;
@@ -120,13 +115,13 @@ const lastUpdateTimeSync = DeviceInfoModule.lastUpdateTimeSync;
 
 ## Installation & Distribution {#installation--distribution-4-apis}
 
-App installation and distribution metadata.
+Read where the app came from and how it was installed.
 
 ### `installerPackageName: string | undefined` {#installerpackagename-string}
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get package name of the app store that installed this app.
+Get the store that installed the app. On iOS, the library tells the App Store from TestFlight by the receipt in the app. A build that you install yourself can have a TestFlight receipt too, so use [`getInstallEnvironment()`](#getinstallenvironment-promiseinstallenvironment) to tell these apart.
 
 ```typescript
 const installer = DeviceInfoModule.installerPackageName;
@@ -134,11 +129,13 @@ const installer = DeviceInfoModule.installerPackageName;
 // Android: "com.android.vending" (Play Store)
 ```
 
+When the store is not known, the value is `undefined`.
+
 ### `getInstallEnvironment(): Promise<InstallEnvironment>`
 
-<span class="rp-badge rp-badge--info">iOS 16+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.10.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get how the running app was installed.
+Get how the running app was installed. Use it, for example, to show a feedback button in TestFlight builds. The button also appears during App Review.
 
 ```typescript
 const environment = await DeviceInfoModule.getInstallEnvironment();
@@ -169,15 +166,13 @@ if (environment === 'testFlight') {
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get install referrer information (Android Play Store).
+Get the install referrer: the text that Google Play passes on from the link that led to the install. Use it to see which campaign a user came from. On iOS, and when Google Play gives no referrer, the result is `undefined`.
 
 ```typescript
 const referrer = await DeviceInfoModule.getInstallReferrer();
-// Android with Play Services: referrer data
+// Android from Google Play: referrer data
 // iOS: undefined
 ```
-
-**Platform**: Android only (requires Google Play Services)
 
 This method uses Google's Install Referrer library, which adds the `BIND_GET_INSTALL_REFERRER_SERVICE` permission to your app. If you do not need the referrer, remove the library in `android/gradle.properties`:
 
@@ -191,44 +186,38 @@ NitroDeviceInfo_enableInstallReferrer=false
 
 <span class="rp-badge rp-badge--tip">Since v1.4.2</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check if sideloading (installing from unknown sources) is enabled.
+Check if apps from outside the app store can be installed (sideloading). What the result means depends on the Android version.
 
 ```typescript
 const canSideload = DeviceInfoModule.isSideLoadingEnabled();
 
 if (canSideload) {
-  console.warn('Device allows sideloading - potential security risk');
+  console.warn('Apps from outside the store can be installed');
 }
 ```
 
-**Platform behavior difference**:
-- **Android 7 and below**: Returns whether the device allows unknown sources globally (checks `Settings.Global.INSTALL_NON_MARKET_APPS`)
-- **Android 8.0+**: Returns whether THIS APP has permission to install other apps (per-app permission via `canRequestPackageInstalls()`)
-- **iOS**: This API always returns `false`; it does not detect sideloading.
-
-**Important**: On Android 8.0+, even if the user has enabled "Install unknown apps" for other apps, this will return `false` unless they specifically granted permission to this app.
-
-**Use cases**:
-- Security policy enforcement
-- Distribution channel detection
-- Enterprise deployment verification
-
-**Platform**: Android (returns `false` on iOS)
+- **Android 8.0 and later**: `true` when the user lets **your app** install other apps (`canRequestPackageInstalls()`). Your app must declare the `REQUEST_INSTALL_PACKAGES` permission. The result says nothing about other apps: it stays `false` when the user turned on "Install unknown apps" only for a browser.
+- **Android 7 and below**: `true` when the device allows unknown sources for all apps (`Settings.Global.INSTALL_NON_MARKET_APPS`).
+- **iOS**: Always `false`. This API does not detect sideloading there.
 
 ## Localization {#localization-1-api}
 
-Language and regional settings.
+Read the language that the user chose.
 
 ### `systemLanguage: string`
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Get device system language in BCP 47 format.
+Get the language of the system as a BCP 47 tag, a standard code such as `ko-KR` that has a language and often a region or script. The region can be missing, so compare only the start of the string:
 
 ```typescript
 const language = DeviceInfoModule.systemLanguage;
-// iOS: "en-US", "ko-KR", "ja-JP", "zh-Hans-CN"
-// Android: "en-US", "ko-KR", "ja-JP", "zh-Hans-CN"
+
+if (language.startsWith('ko')) {
+  console.log('Korean device detected');
+} else if (language.startsWith('ja')) {
+  console.log('Japanese device detected');
+}
 ```
 
 **Examples**:
@@ -241,15 +230,3 @@ const language = DeviceInfoModule.systemLanguage;
 | Simplified Chinese | `zh-Hans-CN` |
 | French (France) | `fr-FR` |
 | German | `de-DE` |
-
-**Use Case**:
-
-```typescript
-const language = DeviceInfoModule.systemLanguage;
-
-if (language.startsWith('ko')) {
-  console.log('Korean device detected');
-} else if (language.startsWith('ja')) {
-  console.log('Japanese device detected');
-}
-```

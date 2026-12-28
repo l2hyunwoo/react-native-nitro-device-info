@@ -10,7 +10,7 @@ for (const [source, destination] of [
   ['packages/core/src/DeviceInfo.nitro.ts', 'DeviceInfo.nitro.ts'],
   ['packages/core/platform-support.json', 'platform-support.json'],
   ['docs/docs', 'docs'],
-  // The root README describes 1.x; the package README describes 2.x.
+  // The server documents the React Native package, so it uses that README.
   ['packages/react-native/README.md', 'README.md'],
 ]) {
   cpSync(path.join(repo, source), path.join(data, destination), {

@@ -1,170 +1,137 @@
 # React Hooks Guide
 
-This guide shows how to use React hooks for monitoring runtime device properties in your React Native application.
+Use these hooks when a component has to change along with the battery, headphones, or screen brightness.
 
 ## Overview
 
-React hooks read device getters after mount and listen to native events for updates. They use no timers. They remove their listeners when the component unmounts.
+A hook reads the value after the component mounts, then updates it when the system sends an event. The hooks do not poll, and they remove their listeners when the component unmounts.
 
-**Benefits**:
-- Automatic cleanup on component unmount
-- Reactive updates when device state changes
-- Familiar React hook pattern
-- TypeScript support out of the box
+If you need a value only once, read it from [`DeviceInfoModule`](/guide/quick-start) instead.
 
 ## Installation
 
-The hooks are included with `@nitro-device-info/react-native`:
-
-```bash
-# npm
-npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
-
-# yarn
-yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
-
-# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm update)
-npx react-native spm add --deintegrate --yes
-```
+The hooks are part of `@nitro-device-info/react-native`, so there is nothing else to install. If you have not installed the library yet, follow [Getting Started](/guide/getting-started).
 
 ## Update sources and initial values
 
-| Root hook | Updates when | Initial or unavailable value |
+| Hook | Updates when | Initial or unavailable value |
 | --- | --- | --- |
 | `useBatteryLevel()` | The system reports a new battery level | `null` |
 | `useBatteryLevelIsLow()` | The system reports a new battery level | `null`; also returned when the battery is not low |
 | `usePowerState()` | Battery level, charging state, or low power mode changes | Initially `{}`; `batteryLevel` can be `undefined` |
-| Headphone hooks | Headphones connect or disconnect | Initially `false` |
+| `useIsHeadphonesConnected()`, `useIsWiredHeadphonesConnected()`, `useIsBluetoothHeadphonesConnected()` | Headphones connect or disconnect | Initially `false` |
 | `useBrightness()` | Screen brightness changes (iOS) | Initially `null`; always `null` on Android |
+
+The battery is low when its level is **below 20% on iOS and web** or **below 15% on Android**. `useBatteryLevelIsLow()` then returns the level. To use a different limit, compare the value of `useBatteryLevel()` yourself.
 
 The operating system decides when to send an event. For example, iOS reports battery level changes [at most once a minute](https://developer.apple.com/documentation/uikit/uidevice/batteryleveldidchangenotification). On web, only the battery hooks update.
 
-To get the same events outside React, use the [event listeners](/api/events#event-listeners-10-apis).
+To get the same events outside React, use the [event listeners](/api/events#event-listeners-10-apis). Refresh rate, thermal state, memory pressure, and fold posture have no hook, so use event listeners for them in components too.
 
-The examples use root imports. Headphone hooks from `/compat` instead return `{ loading, result }`; see the [Migration Guide](/api/migration).
+Import the hooks from the package root, as in the examples below. The headphone hooks in `/compat` are different: they return `{ loading, result }`. See the [Migration Guide](/api/migration).
 
 ## Quick Examples
 
 ### Battery Monitoring
 
-Monitor battery level with automatic re-renders:
+Show the battery level and whether the device is charging:
 
 ```tsx
+import { Text, View } from 'react-native';
 import { useBatteryLevel, usePowerState } from '@nitro-device-info/react-native';
 
-function BatteryWidget() {
+export function BatteryWidget() {
   const batteryLevel = useBatteryLevel();
   const powerState = usePowerState();
 
   return (
-    <View style={styles.widget}>
-      <Text style={styles.label}>Battery</Text>
-      <Text style={styles.value}>
+    <View>
+      <Text>Battery</Text>
+      <Text>
         {batteryLevel !== null
           ? `${Math.round(batteryLevel * 100)}%`
           : 'Loading or unavailable'}
       </Text>
-      <Text style={styles.status}>
-        {powerState.batteryState === 'charging' ? '⚡ Charging' : '🔋 On Battery'}
+      <Text>
+        {powerState.batteryState === 'charging' ? '⚡ Charging' : '🔋 Not charging'}
       </Text>
     </View>
   );
 }
-// Note: styles (widget, label, value, status) need to be defined in a StyleSheet
 ```
 
 ### Low Battery Alerts
 
-Show warnings when battery is low:
+Show a warning only while the battery is low:
 
 ```tsx
+import { Text, View } from 'react-native';
 import { useBatteryLevelIsLow } from '@nitro-device-info/react-native';
 
-function LowBatteryAlert() {
+export function LowBatteryAlert() {
   const lowBattery = useBatteryLevelIsLow();
 
-  // Only renders when battery is below threshold
+  // null: the battery is not low, or the level cannot be read
   if (lowBattery === null) {
     return null;
   }
 
   return (
-    <View style={styles.alert}>
-      <Text style={styles.alertText}>
-        ⚠️ Low Battery: {Math.round(lowBattery * 100)}%
-      </Text>
-      <Text style={styles.alertHint}>
-        Please connect your charger
-      </Text>
+    <View>
+      <Text>⚠️ Low Battery: {Math.round(lowBattery * 100)}%</Text>
+      <Text>Please connect your charger</Text>
     </View>
   );
 }
-// Note: styles (alert, alertText, alertHint) need to be defined in a StyleSheet
 ```
 
 ### Headphone Detection
 
-Adapt your UI based on audio output:
+Show which kind of headphones is connected:
 
 ```tsx
+import { Text } from 'react-native';
 import {
-  useIsHeadphonesConnected,
   useIsWiredHeadphonesConnected,
-  useIsBluetoothHeadphonesConnected
+  useIsBluetoothHeadphonesConnected,
 } from '@nitro-device-info/react-native';
 
-function AudioOutputIndicator() {
-  const anyHeadphones = useIsHeadphonesConnected();
+export function AudioOutputIndicator() {
   const wiredHeadphones = useIsWiredHeadphonesConnected();
   const bluetoothHeadphones = useIsBluetoothHeadphonesConnected();
 
-  const getOutputIcon = () => {
-    if (bluetoothHeadphones) return '🎧 Bluetooth';
-    if (wiredHeadphones) return '🔌 Wired';
-    return '🔊 Speaker';
-  };
-
-  return (
-    <View style={styles.indicator}>
-      <Text>{getOutputIcon()}</Text>
-    </View>
-  );
+  if (bluetoothHeadphones) return <Text>🎧 Bluetooth</Text>;
+  if (wiredHeadphones) return <Text>🔌 Wired</Text>;
+  return <Text>🔊 No headphones</Text>;
 }
 ```
 
+If the kind does not matter, use `useIsHeadphonesConnected()`.
+
 ### Brightness Monitoring (iOS)
 
-Track screen brightness changes:
+Show the screen brightness:
 
 ```tsx
+import { Text } from 'react-native';
 import { useBrightness } from '@nitro-device-info/react-native';
 
-function BrightnessDisplay() {
+export function BrightnessDisplay() {
   const brightness = useBrightness();
 
   if (brightness === null) {
     return <Text>Brightness is not available</Text>;
   }
 
-  return (
-    <View>
-      <Text>Brightness: {Math.round(brightness * 100)}%</Text>
-      <View
-        style={[
-          styles.brightnessBar,
-          { width: `${brightness * 100}%` }
-        ]}
-      />
-    </View>
-  );
+  return <Text>Brightness: {Math.round(brightness * 100)}%</Text>;
 }
-// Note: styles.brightnessBar needs to be defined in a StyleSheet
 ```
 
 ## Complete Example: Device Monitor Dashboard
 
+This screen uses all of the hooks, with styles included:
+
 ```tsx
-import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import {
   useBatteryLevel,
@@ -240,7 +207,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function formatPercent(value: number | null): string {
-  if (value === null) return 'Loading...';
+  if (value === null) return 'Loading or unavailable';
   return `${Math.round(value * 100)}%`;
 }
 
@@ -293,25 +260,29 @@ const styles = StyleSheet.create({
 
 ### Hook returns null indefinitely
 
-Check that the native module is properly linked:
+First check that the hook is supposed to return a value. `useBatteryLevelIsLow()` stays `null` while the battery is not low, and `useBrightness()` is always `null` on Android.
+
+If `useBatteryLevel()` stays `null`, read the level directly:
 
 ```tsx
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
-// Debug: check if module is available
-console.log('DeviceInfoModule:', DeviceInfoModule);
+console.log('Battery level:', DeviceInfoModule.getBatteryLevel());
 ```
+
+- **`undefined`**: The device does not report a battery level. This is always the case on tvOS and in browsers without the Battery Status API.
+- **An error**: The native module is not in the app that you are running. Rebuild and install the native app, because restarting Metro does not add native code. The hooks print this error to the console and keep their initial value.
 
 ### Updates not received
 
-Ensure the app is in the foreground to receive updates from hooks.
+Check that the app is in the foreground. Also give it time: the operating system decides when to report a change.
 
 ### Brightness returns null
 
-This is expected on Android - brightness monitoring is iOS-only.
+This is expected on Android. Brightness monitoring works only on iOS.
 
 ## See Also
 
-- [Hooks API Reference](/api/hooks) - Complete hook signatures and types
-- [Migration Guide](/api/migration) - Migrating from react-native-device-info
-- [Basic Usage Examples](/examples/basic-usage) - More usage examples
+- [Hooks API Reference](/api/hooks): signatures and types of all hooks
+- [Migration Guide](/api/migration): move from `react-native-device-info`
+- [Basic Usage Examples](/examples/basic-usage): read values without hooks

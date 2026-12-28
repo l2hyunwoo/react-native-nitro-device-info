@@ -1,10 +1,10 @@
 # Basic Usage Examples
 
-Learn how to use `@nitro-device-info/react-native` with practical examples.
+Copy one of these examples when you need device, battery, storage, app, or network values.
 
 ## Getting Started
 
-Import the module in your component:
+Every example imports this module. [Install the library](/guide/getting-started) and rebuild your app first.
 
 ```typescript
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
@@ -14,7 +14,7 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 ### Accessing Device Properties
 
-The simplest way to get device information is through direct property access:
+Read a property to get its value. You do not need `await`.
 
 ```typescript
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
@@ -28,19 +28,22 @@ function showDeviceInfo() {
 }
 
 showDeviceInfo();
-// Output:
+// Output on an iPhone 13 Pro:
 // Device ID: iPhone14,2
 // Brand: Apple
 // Model: iPhone 13 Pro
 // OS: iOS
-// OS Version: 15.0
+// OS Version: 18.0
 ```
+
+On Android, `model` is the product name, such as `"Pixel 7"`, and `deviceId` is the board name, such as `"panther"`.
 
 ### Basic React Component
 
-```typescript
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+These values do not change while the app runs, so the component can read them directly:
+
+```tsx
+import { StyleSheet, Text, View } from 'react-native';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 export default function DeviceInfoCard() {
@@ -73,15 +76,13 @@ const styles = StyleSheet.create({
 
 ### Check Device Type
 
+`isTablet` tells you the type of the device, not the size of your app's window. For the layout, use the window size from `useWindowDimensions()` in React Native.
+
 ```typescript
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getDeviceCategory(): string {
-  if (DeviceInfoModule.isTablet) {
-    return 'This is a tablet';
-  } else {
-    return 'This is a phone';
-  }
+  return DeviceInfoModule.isTablet ? 'Tablet' : 'Not a tablet';
 }
 
 console.log(getDeviceCategory());
@@ -89,44 +90,47 @@ console.log(getDeviceCategory());
 
 ### Check for Specific Features
 
+The notch and Dynamic Island checks find a feature only on iPhones. On Android, `getHasNotch()` is always `undefined` and `getHasDynamicIsland()` is always `false`.
+
 ```typescript
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
-// Check if device has a notch
 if (DeviceInfoModule.getHasNotch()) {
-  console.log('Device has a notch - adjust UI accordingly');
+  console.log('iPhone with a notch');
 }
 
-// Check if device has Dynamic Island (iPhone 14 Pro+)
 if (DeviceInfoModule.getHasDynamicIsland()) {
-  console.log('Device has Dynamic Island');
+  console.log('iPhone with a Dynamic Island');
 }
 
-// Check if camera is available
 if (DeviceInfoModule.isCameraPresent) {
   console.log('Camera is available');
 }
 
-// Check if running in simulator/emulator
 if (DeviceInfoModule.isEmulator) {
-  console.log('Running in simulator/emulator');
+  console.log('Running in a simulator or emulator');
 }
 ```
 
 ## Battery Information
 
+These examples read the battery once. To follow it while the screen is open, use the [battery hooks](/guide/react-hooks#battery-monitoring).
+
 ### Simple Battery Display
 
-```typescript
-import React from 'react';
-import { View, Text } from 'react-native';
+The level is a fraction from `0` to `1`, or `undefined` when it cannot be read.
+
+```tsx
+import { Text, View } from 'react-native';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 export default function BatteryIndicator() {
   const batteryLevel = DeviceInfoModule.getBatteryLevel();
   const isCharging = DeviceInfoModule.getIsBatteryCharging();
 
-  const batteryText = batteryLevel === undefined ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`;
+  const batteryText = batteryLevel === undefined
+    ? 'Unavailable'
+    : `${(batteryLevel * 100).toFixed(0)}%`;
 
   return (
     <View>
@@ -137,7 +141,11 @@ export default function BatteryIndicator() {
 }
 ```
 
+`getIsBatteryCharging()` is also `true` when the battery is full and the device is connected to power.
+
 ### Battery Level Warning
+
+Check for a missing level first. The limits here are only an example:
 
 ```typescript
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
@@ -146,35 +154,35 @@ function checkBatteryStatus() {
   const batteryLevel = DeviceInfoModule.getBatteryLevel();
 
   if (batteryLevel === undefined) {
-    console.log('Battery: unavailable');
     return 'unavailable';
   }
-
   if (batteryLevel < 0.2) {
-    console.warn(`Battery low: ${(batteryLevel * 100).toFixed(0)}%`);
     return 'low';
-  } else if (batteryLevel < 0.5) {
-    console.log(`Battery moderate: ${(batteryLevel * 100).toFixed(0)}%`);
-    return 'moderate';
-  } else {
-    console.log(`Battery good: ${(batteryLevel * 100).toFixed(0)}%`);
-    return 'good';
   }
+  if (batteryLevel < 0.5) {
+    return 'moderate';
+  }
+  return 'good';
 }
+
+console.log('Battery:', checkBatteryStatus());
 ```
 
 ### Complete Power State
 
-```typescript
-import React from 'react';
-import { View, Text } from 'react-native';
+`getPowerState()` returns the level, the charging state, and the low power mode in one call. On Android, low power mode is Battery Saver.
+
+```tsx
+import { Text, View } from 'react-native';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 import type { PowerState } from '@nitro-device-info/react-native';
 
 export default function PowerStateDisplay() {
   const powerState: PowerState = DeviceInfoModule.getPowerState();
 
-  const batteryText = powerState.batteryLevel === undefined ? 'Unavailable' : `${(powerState.batteryLevel * 100).toFixed(0)}%`;
+  const batteryText = powerState.batteryLevel === undefined
+    ? 'Unavailable'
+    : `${(powerState.batteryLevel * 100).toFixed(0)}%`;
 
   return (
     <View>
@@ -188,24 +196,35 @@ export default function PowerStateDisplay() {
 
 ## System Resources
 
+Memory and storage values are in bytes. `getUsedMemory()`, `totalDiskCapacity`, and `getFreeDiskStorage()` are `undefined` when they cannot be read, and `totalMemory` is `-1` in browsers that do not tell it.
+
 ### Memory Usage Display
 
-```typescript
-import React from 'react';
-import { View, Text } from 'react-native';
+`getUsedMemory()` is the memory that your app uses, not the whole device.
+
+```tsx
+import { Text, View } from 'react-native';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
+
+const MB = 1024 ** 2;
+const GB = 1024 ** 3;
 
 export default function MemoryInfo() {
   const totalMemory = DeviceInfoModule.totalMemory;
   const usedMemory = DeviceInfoModule.getUsedMemory();
 
-  const totalGB = (totalMemory / 1024 / 1024 / 1024).toFixed(1);
-  const usedMB = ((usedMemory ?? 0) / 1024 / 1024).toFixed(0);
-
   return (
     <View>
-      <Text>Total RAM: {totalGB} GB</Text>
-      <Text>App Memory Usage: {usedMB} MB</Text>
+      <Text>
+        Total RAM: {totalMemory > 0
+          ? `${(totalMemory / GB).toFixed(1)} GB`
+          : 'Unavailable'}
+      </Text>
+      <Text>
+        App Memory Usage: {usedMemory !== undefined
+          ? `${(usedMemory / MB).toFixed(0)} MB`
+          : 'Unavailable'}
+      </Text>
     </View>
   );
 }
@@ -213,48 +232,41 @@ export default function MemoryInfo() {
 
 ### Storage Information
 
-```typescript
-import React from 'react';
-import { View, Text } from 'react-native';
+```tsx
+import { Text, View } from 'react-native';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
+function formatGB(bytes: number | undefined): string {
+  return bytes !== undefined ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : 'Unavailable';
+}
+
 export default function StorageInfo() {
-  const totalDisk = DeviceInfoModule.totalDiskCapacity;
-  const freeDisk = DeviceInfoModule.getFreeDiskStorage();
-
-  const totalGB = ((totalDisk ?? 0) / 1024 / 1024 / 1024).toFixed(0);
-  const freeGB = ((freeDisk ?? 0) / 1024 / 1024 / 1024).toFixed(1);
-
   return (
     <View>
-      <Text>Total Storage: {totalGB} GB</Text>
-      <Text>Free Space: {freeGB} GB</Text>
+      <Text>Total Storage: {formatGB(DeviceInfoModule.totalDiskCapacity)}</Text>
+      <Text>Free Space: {formatGB(DeviceInfoModule.getFreeDiskStorage())}</Text>
     </View>
   );
 }
 ```
 
+On iOS, Apple allows disk space only for certain uses. See the [privacy manifest section](/guide/getting-started#ios-privacy-manifest).
+
 ## Application Information
 
 ### App Version Display
 
-```typescript
-import React from 'react';
-import { View, Text } from 'react-native';
+```tsx
+import { Text, View } from 'react-native';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 export default function AppVersionInfo() {
-  const appName = DeviceInfoModule.applicationName;
-  const version = DeviceInfoModule.version;
-  const buildNumber = DeviceInfoModule.buildNumber;
-  const bundleId = DeviceInfoModule.bundleId;
-
   return (
     <View>
-      <Text>{appName}</Text>
-      <Text>Version: {version}</Text>
-      <Text>Build: {buildNumber}</Text>
-      <Text>Bundle ID: {bundleId}</Text>
+      <Text>{DeviceInfoModule.applicationName}</Text>
+      <Text>Version: {DeviceInfoModule.version}</Text>
+      <Text>Build: {DeviceInfoModule.buildNumber}</Text>
+      <Text>Bundle ID: {DeviceInfoModule.bundleId}</Text>
     </View>
   );
 }
@@ -262,69 +274,68 @@ export default function AppVersionInfo() {
 
 ### Readable Version String
 
+`readableVersion` joins the version and the build number, for example to show in a settings screen:
+
 ```typescript
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
-// Get formatted version string
 const version = DeviceInfoModule.readableVersion;
 console.log(`App version: ${version}`); // "1.2.3.42"
 ```
 
 ## Network Information (Async)
 
+These methods return a Promise. If the device has no IP address or carrier name, the Promise does not reject. It resolves to `undefined`, so check the value itself.
+
 ### Get IP Address
 
-```typescript
-import React, { useEffect, useState } from 'react';
-import { View, Text } from 'react-native';
+```tsx
+import { useEffect, useState } from 'react';
+import { Text } from 'react-native';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 export default function NetworkInfo() {
-  const [ipAddress, setIpAddress] = useState<string>('Loading...');
+  const [ipAddress, setIpAddress] = useState('Loading...');
 
   useEffect(() => {
     DeviceInfoModule.getIpAddress()
-      .then(ip => setIpAddress(ip ?? 'Unavailable'))
+      .then((ip) => setIpAddress(ip ?? 'Unavailable'))
       .catch(() => setIpAddress('Unavailable'));
   }, []);
 
-  return (
-    <View>
-      <Text>IP Address: {ipAddress}</Text>
-    </View>
-  );
+  return <Text>IP Address: {ipAddress}</Text>;
 }
 ```
 
 ### Get Carrier Information
 
-```typescript
-import React, { useEffect, useState } from 'react';
-import { View, Text } from 'react-native';
+A missing name does not always mean that there is no SIM. The platform may not tell the carrier.
+
+```tsx
+import { useEffect, useState } from 'react';
+import { Text } from 'react-native';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 export default function CarrierInfo() {
-  const [carrier, setCarrier] = useState<string>('Loading...');
+  const [carrier, setCarrier] = useState('Loading...');
 
   useEffect(() => {
     DeviceInfoModule.getCarrier()
-      .then(name => setCarrier(name ?? 'Unavailable'))
-      .catch(() => setCarrier('No SIM'));
+      .then((name) => setCarrier(name ?? 'Unavailable'))
+      .catch(() => setCarrier('Unavailable'));
   }, []);
 
-  return (
-    <View>
-      <Text>Carrier: {carrier}</Text>
-    </View>
-  );
+  return <Text>Carrier: {carrier}</Text>;
 }
 ```
 
 ### Multiple Async Calls
 
-```typescript
-import React, { useEffect, useState } from 'react';
-import { View, Text } from 'react-native';
+Use `Promise.all` to start the calls together instead of one after another:
+
+```tsx
+import { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 type NetworkState = {
@@ -334,30 +345,29 @@ type NetworkState = {
 };
 
 export default function CompleteNetworkInfo() {
-  const [networkState, setNetworkState] = useState<NetworkState>({
-    ipAddress: 'Loading...',
-    carrier: 'Loading...',
-    locationEnabled: false,
-  });
+  const [networkState, setNetworkState] = useState<NetworkState | null>(null);
 
   useEffect(() => {
-    // Fetch all network info in parallel
     Promise.all([
       DeviceInfoModule.getIpAddress(),
       DeviceInfoModule.getCarrier(),
       DeviceInfoModule.isLocationEnabled(),
     ])
-      .then(([ip, carrier, location]) => {
+      .then(([ipAddress, carrier, locationEnabled]) => {
         setNetworkState({
-          ipAddress: ip ?? 'Unavailable',
+          ipAddress: ipAddress ?? 'Unavailable',
           carrier: carrier ?? 'Unavailable',
-          locationEnabled: location,
+          locationEnabled,
         });
       })
-      .catch(error => {
+      .catch((error) => {
         console.error('Failed to fetch network info:', error);
       });
   }, []);
+
+  if (networkState === null) {
+    return <Text>Loading...</Text>;
+  }
 
   return (
     <View>
@@ -371,30 +381,26 @@ export default function CompleteNetworkInfo() {
 
 ## Complete Example App
 
-Here's a complete example combining multiple features:
+This screen shows the device and storage values right away, follows the battery with a hook, and loads the IP address after it opens:
 
-```typescript
-import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import { DeviceInfoModule } from '@nitro-device-info/react-native';
+```tsx
+import { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { DeviceInfoModule, useBatteryLevel } from '@nitro-device-info/react-native';
+
+function formatGB(bytes: number | undefined): string {
+  return bytes !== undefined && bytes >= 0
+    ? `${(bytes / 1024 ** 3).toFixed(1)} GB`
+    : 'Unavailable';
+}
 
 export default function DeviceInfoScreen() {
-  const [ipAddress, setIpAddress] = useState<string>('Loading...');
+  const [ipAddress, setIpAddress] = useState('Loading...');
+  const batteryLevel = useBatteryLevel();
 
-  // Synchronous values
-  const deviceId = DeviceInfoModule.deviceId;
-  const brand = DeviceInfoModule.brand;
-  const model = DeviceInfoModule.model;
-  const systemVersion = DeviceInfoModule.systemVersion;
-  const isTablet = DeviceInfoModule.isTablet;
-  const batteryLevel = DeviceInfoModule.getBatteryLevel();
-  const totalMemory = DeviceInfoModule.totalMemory;
-  const freeDisk = DeviceInfoModule.getFreeDiskStorage();
-
-  // Async data - fetch on mount
   useEffect(() => {
     DeviceInfoModule.getIpAddress()
-      .then(ip => setIpAddress(ip ?? 'Unavailable'))
+      .then((ip) => setIpAddress(ip ?? 'Unavailable'))
       .catch(() => setIpAddress('Unavailable'));
   }, []);
 
@@ -402,18 +408,22 @@ export default function DeviceInfoScreen() {
     <ScrollView style={styles.container}>
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Device Information</Text>
-        <Text>Brand: {brand}</Text>
-        <Text>Model: {model}</Text>
-        <Text>Device ID: {deviceId}</Text>
-        <Text>OS Version: {systemVersion}</Text>
-        <Text>Type: {isTablet ? 'Tablet' : 'Phone'}</Text>
+        <Text>Brand: {DeviceInfoModule.brand}</Text>
+        <Text>Model: {DeviceInfoModule.model}</Text>
+        <Text>Device ID: {DeviceInfoModule.deviceId}</Text>
+        <Text>OS Version: {DeviceInfoModule.systemVersion}</Text>
+        <Text>Tablet: {DeviceInfoModule.isTablet ? 'Yes' : 'No'}</Text>
       </View>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>System Status</Text>
-        <Text>Battery: {batteryLevel === undefined ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
-        <Text>RAM: {(totalMemory / 1024 / 1024 / 1024).toFixed(1)} GB</Text>
-        <Text>Free Storage: {((freeDisk ?? 0) / 1024 / 1024 / 1024).toFixed(1)} GB</Text>
+        <Text>
+          Battery: {batteryLevel === null
+            ? 'Loading or unavailable'
+            : `${(batteryLevel * 100).toFixed(0)}%`}
+        </Text>
+        <Text>RAM: {formatGB(DeviceInfoModule.totalMemory)}</Text>
+        <Text>Free Storage: {formatGB(DeviceInfoModule.getFreeDiskStorage())}</Text>
       </View>
 
       <View style={styles.section}>
@@ -445,7 +455,7 @@ const styles = StyleSheet.create({
 
 ## Next Steps
 
-- Explore [Advanced Usage](/examples/advanced-usage) for more complex patterns
-- Learn about [React Hooks](/guide/react-hooks) for reactive state monitoring
-- Check the [API Reference](/api/device-info) for all available methods
-- View [Type Definitions](/api/types) for TypeScript support
+- [Advanced Usage](/examples/advanced-usage): platform-specific values, custom hooks, and errors
+- [React Hooks](/guide/react-hooks): follow values that change
+- [API Reference](/api/device-info): all properties and methods
+- [Type Definitions](/api/types): the TypeScript types
