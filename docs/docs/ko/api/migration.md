@@ -28,7 +28,7 @@ sourceCommit: 033f8f3082afa478ab241e18a741527175a8292d
 
 ### 1. iOS 기기 ID 저장 {#save-ios-ids}
 
-iOS에서 `getUniqueId()`를 쓰지 않는다면 건너뛰세요.
+iOS에서 `getUniqueId()`와 `getUniqueIdSync()`를 모두 쓰지 않는다면 건너뛰세요. 두 함수는 같은 ID를 반환합니다.
 
 RNDI는 ID를 Keychain에 보관합니다. `@nitro-device-info/react-native`는 이 ID를 읽지 않으므로 다른 값을 반환할 수 있습니다. 앱이나 서버가 이 ID로 기기를 알아본다면 **앱에 RNDI가 있는 동안** 저장해 두세요.
 
@@ -65,12 +65,33 @@ npx react-native spm update
 
 ### 3. codemod 실행 {#2-run-the-codemod}
 
-**1단계에서 iOS ID를 저장했다면 그 코드부터 고치세요.** codemod는 저장 코드의 import도 바꾸므로, 같은 호출이 그때부터 새 ID를 반환합니다. ID를 저장하는 코드를 지우고, 앞으로는 저장한 ID를 읽으세요. 저장한 값이 없을 때만 `getUniqueId()`를 씁니다.
+**1단계에서 iOS ID를 저장했다면 그 코드부터 고치세요.** codemod는 저장 코드의 import도 바꾸므로, 같은 호출이 그때부터 새 ID를 반환합니다. ID를 저장하는 코드를 지우고, 앞으로는 저장한 ID를 읽으세요. 저장한 값이 없을 때만 `getUniqueId()`나 `getUniqueIdSync()`를 씁니다.
 
 ```typescript
 import DeviceInfo from 'react-native-device-info';
 
 const deviceId = (await readDeviceId()) ?? (await DeviceInfo.getUniqueId());
+```
+
+`getUniqueIdSync()`를 호출하는 코드도 바꿔야 합니다. 저장소를 비동기로만 읽을 수 있다면 앱을 시작할 때 저장한 ID를 한 번 읽어 메모리에 두세요.
+
+```typescript
+import DeviceInfo from 'react-native-device-info';
+
+let deviceId: string | null = null;
+
+// Call this once when the app starts, and wait for it before you show screens that need the ID.
+export async function loadDeviceId(): Promise<void> {
+  deviceId = (await readDeviceId()) ?? DeviceInfo.getUniqueIdSync();
+}
+
+// Use this in place of getUniqueIdSync().
+export function getDeviceIdSync(): string {
+  if (deviceId === null) {
+    throw new Error('Call loadDeviceId() first.');
+  }
+  return deviceId;
+}
 ```
 
 패키지에 들어 있는 명령이 import 경로를 `react-native-device-info`에서 `@nitro-device-info/react-native/compat`으로 바꿉니다. 호출하는 코드는 바꾸지 않습니다.
@@ -94,9 +115,9 @@ import DeviceInfo from '@nitro-device-info/react-native/compat';
 import { getModel, useBatteryLevel } from '@nitro-device-info/react-native/compat';
 ```
 
-이 명령은 `jest.mock('react-native-device-info')`와 동적 `import()`를 바꾸지 않고, `node_modules`, `lib`, `build`, `dist` 폴더도 열지 않습니다. 이런 코드는 이전 패키지를 제거하기 전에 직접 바꾸세요.
+이 명령은 `jest.mock('react-native-device-info')`와 동적 `import()`를 바꾸지 않습니다. Jest의 `moduleNameMapper` 같은 설정도 바꾸지 않고, `node_modules`, `lib`, `build`, `dist` 폴더도 열지 않습니다. 이런 코드는 이전 패키지를 제거하기 전에 직접 바꾸세요.
 
-이 단계를 전부 손으로 할 수도 있습니다. 프로젝트에서 `'react-native-device-info'`를 찾아 `'@nitro-device-info/react-native/compat'`으로 바꾸면 mock과 동적 import까지 함께 바뀝니다. 작은따옴표와 큰따옴표를 모두 찾되 소스 파일에서만 바꾸고, `package.json`과 lockfile은 바꾸지 마세요. 의존성 이름까지 바뀌면 npm이 패키지를 설치하지 못합니다.
+이 단계를 전부 손으로 할 수도 있습니다. 프로젝트에서 `'react-native-device-info'`를 찾아 `'@nitro-device-info/react-native/compat'`으로 바꾸면 mock과 동적 import까지 함께 바뀝니다. 작은따옴표와 큰따옴표를 모두 찾되 소스 파일에서만 바꾸세요. `package.json`과 lockfile에 있는 의존성 이름은 바꾸지 마세요. 의존성 이름이 바뀌면 npm이 패키지를 설치하지 못합니다. 다만 `package.json`이나 Jest 설정 파일의 `moduleNameMapper` 같은 설정에 옛 이름이 있다면 그 이름은 직접 바꾸세요. 그대로 두면 테스트가 mock 대신 실제 모듈을 불러옵니다.
 
 ### 4. 값이 다른 함수 확인 {#4-review-the-documented-caveats}
 
@@ -157,7 +178,7 @@ npm uninstall react-native-device-info
 
 ### iOS `getUniqueId()` {#ios-unique-id}
 
-- RNDI는 처음 읽은 ID를 Keychain과 `NSUserDefaults`에 저장하고, 그 뒤로는 항상 저장한 ID를 반환합니다.
+- RNDI는 처음 읽은 ID를 Keychain과 `NSUserDefaults`에 저장하고, 그 뒤로 `getUniqueId()`와 `getUniqueIdSync()`는 항상 저장한 ID를 반환합니다.
 - `@nitro-device-info/react-native`는 읽을 때마다 현재 `identifierForVendor`를 반환합니다. RNDI가 저장한 ID는 읽지 않습니다.
 
 그래서 라이브러리를 옮기고 나면 값이 달라질 수 있습니다. 새 값은 사용자가 같은 회사(vendor)의 앱을 모두 삭제하고 다시 설치할 때도 바뀔 수 있습니다. 이 ID로 기기를 알아보는 앱이라면 RNDI를 제거하기 전에 [기존 ID를 저장하세요](#save-ios-ids).

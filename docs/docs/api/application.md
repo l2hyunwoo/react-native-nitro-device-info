@@ -135,7 +135,7 @@ When the store is not known, the value is `undefined`.
 
 <span class="rp-badge rp-badge--tip">Since v1.10.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get how the running app was installed. Use it, for example, to show a feedback button only to TestFlight users.
+Get how the running app was installed. Use it, for example, to show a feedback button in TestFlight builds. The button also appears during App Review.
 
 ```typescript
 const environment = await DeviceInfoModule.getInstallEnvironment();

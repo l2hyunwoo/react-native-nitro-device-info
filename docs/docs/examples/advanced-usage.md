@@ -435,7 +435,7 @@ export function FeatureAwareUI() {
 
 ### Graceful Async Error Handling
 
-A missing value and an error are not the same. `getIpAddress()` and `getCarrier()` resolve even when there is no value, so check the result. `getDeviceToken()` rejects on Android and web, and on iOS when it cannot get a token, so catch the error.
+A missing value and an error are not the same. `getIpAddress()` and `getCarrier()` resolve even when there is no value, so check the result. The example also catches errors from these calls, so that one failed call does not lose the other values. `getDeviceToken()` rejects on Android and web, and on iOS when it cannot get a token, so catch the error.
 
 ```typescript
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
@@ -451,8 +451,8 @@ async function readDeviceToken(): Promise<string | null> {
 
 async function getDeviceInfoSafely() {
   const [ipAddress, carrier, deviceToken] = await Promise.all([
-    DeviceInfoModule.getIpAddress(),
-    DeviceInfoModule.getCarrier(),
+    DeviceInfoModule.getIpAddress().catch(() => null),
+    DeviceInfoModule.getCarrier().catch(() => null),
     readDeviceToken(),
   ]);
 
