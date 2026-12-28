@@ -114,16 +114,14 @@ Add these five entries to your app's `Info.plist`. If the key already exists, ad
 </array>
 ```
 
-In an Expo app that uses prebuild, put the complete list in `app.json`, together with the schemes that your app already declares. Then run prebuild and build the app again:
+In an Expo app that uses prebuild, turn on `enableJailbreakUrlSchemes` of the [config plugin](/guide/expo-setup#plugin-options). It adds the entries and keeps the schemes that your app already declares. Then run prebuild and build the app again:
 
 ```json
 {
   "expo": {
-    "ios": {
-      "infoPlist": {
-        "LSApplicationQueriesSchemes": ["cydia", "sileo", "zbra", "filza", "activator"]
-      }
-    }
+    "plugins": [
+      ["react-native-nitro-device-info", { "enableJailbreakUrlSchemes": true }]
+    ]
   }
 }
 ```

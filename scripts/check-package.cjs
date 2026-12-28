@@ -354,8 +354,8 @@ function checkPackage(filename) {
         const assert = require('node:assert/strict');
         const plugin = require(process.argv[1]);
         assert.equal(typeof plugin, 'function');
-        const config = plugin({ name: 'package-smoke', slug: 'package-smoke', _internal: { projectRoot: process.cwd() } }, { enableSerialNumber: true });
-        assert.ok(config.mods && (config.mods.android || config.mods.ios), 'Plugin did not register a native mod');
+        const config = plugin({ name: 'package-smoke', slug: 'package-smoke', _internal: { projectRoot: process.cwd() } }, { enableSerialNumber: true, enableJailbreakUrlSchemes: true });
+        assert.ok(config.mods?.android && config.mods.ios, 'Plugin did not register both native mods');
       `,
           path.join(packageRoot, 'app.plugin.js'),
         ],

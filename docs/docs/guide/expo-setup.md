@@ -48,8 +48,9 @@ Rebuild and install the native app after prebuild, using `npx expo run:ios`, `np
 | Option | Default | Effect |
 | --- | --- | --- |
 | `enableSerialNumber` | `false` | Declares Android `READ_PHONE_STATE`. Your app must request runtime permission separately. Android 10+ restricts serial access further, so ordinary apps generally receive `"unknown"` even after granting it. |
+| `enableJailbreakUrlSchemes` | `false` | Adds five URL schemes to `LSApplicationQueriesSchemes` in the iOS `Info.plist` and keeps the schemes that your app declares. Without them, [the URL scheme check](/api/device-integrity#declare-the-url-schemes) always finds nothing. They count toward the iOS limit on declared schemes. |
 
-The plugin only declares the permission; it does not request it at runtime or bypass [Android serial-number restrictions](https://developer.android.com/reference/android/os/Build#getSerial()). The library caches `serialNumber` on first access, so request any required permission before reading it.
+For the serial number, the plugin only declares the permission; it does not request it at runtime or bypass [Android serial-number restrictions](https://developer.android.com/reference/android/os/Build#getSerial()). The library caches `serialNumber` on first access, so request any required permission before reading it.
 
 ### What is NOT injected (by design)
 
@@ -73,5 +74,6 @@ The optional `react-native-nitro-device-integrity` package has its own config pl
 After `npx expo prebuild --clean`, you can confirm the injected settings:
 
 - `android/app/src/main/AndroidManifest.xml` contains `<uses-permission android:name="android.permission.READ_PHONE_STATE" />` when `enableSerialNumber` is on.
+- `ios/<your app>/Info.plist` contains the five schemes under `LSApplicationQueriesSchemes` when `enableJailbreakUrlSchemes` is on.
 
-Running prebuild again does not duplicate this entry. The plugin is idempotent.
+Running prebuild again does not duplicate these entries. The plugin is idempotent.
