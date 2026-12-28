@@ -8,13 +8,13 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 ## Android Platform {#android-platform-20-apis}
 
-Android-specific APIs and build information.
+Read the Android version, features, and build. On iOS and web, most of them return `undefined`.
 
 ### `apiLevel: number | undefined` {#apilevel-number}
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get Android API level.
+Get the API level of the Android version on the device.
 
 ```typescript
 const apiLevel = DeviceInfoModule.apiLevel;
@@ -23,15 +23,13 @@ const apiLevel = DeviceInfoModule.apiLevel;
 // iOS → undefined
 ```
 
-**Platform**: Android only
-
 ### `apiLevelFull: number | undefined` {#apilevelfull-number}
 
-<span class="rp-badge rp-badge--warning">Unreleased</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.10.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get Android API level with the minor version (`Build.VERSION.SDK_INT_FULL`).
+Get the API level with the minor version (`Build.VERSION.SDK_INT_FULL`). Since Android 16, Android also has minor releases that add APIs, and `apiLevel` is the same for all of them. Use this value to check for an API from a minor release.
 
-The value is the major version times 100000, plus the minor version. Android has minor SDK releases since Android 16, and `apiLevel` is the same for all of them. Use this value to check for an API added in a minor release. Below Android 16 (API 36) it is `apiLevel * 100000`.
+The value is the API level times 100000, plus the minor version. Below Android 16 (API 36), it is `apiLevel * 100000`.
 
 ```typescript
 const apiLevelFull = DeviceInfoModule.apiLevelFull;
@@ -44,13 +42,11 @@ const apiLevelFull = DeviceInfoModule.apiLevelFull;
 const hasBaklava1Apis = apiLevelFull !== undefined && apiLevelFull >= 3600001;
 ```
 
-**Platform**: Android only
-
 ### `navigationMode: NavigationMode`
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get Android navigation mode.
+Get how the user goes back and home: with gestures or with buttons. Use it, for example, to add space below a bottom sheet for the gesture area.
 
 ```typescript
 const navMode = DeviceInfoModule.navigationMode;
@@ -60,20 +56,12 @@ const navMode = DeviceInfoModule.navigationMode;
 // iOS → "unknown"
 ```
 
-**Type**: `'gesture' | 'buttons' | 'twobuttons' | 'unknown'`
-
-**Platform**: Android only (returns "unknown" on iOS)
-
-**Values**:
-
 | Value | Description |
 |-------|-------------|
-| `gesture` | Full gesture navigation (swipe-based) |
-| `buttons` | Traditional 3-button navigation (Back, Home, Recent) |
-| `twobuttons` | 2-button navigation (Back, Home with swipe up) |
-| `unknown` | Cannot determine (always on iOS) |
-
-**Use Case**:
+| `gesture` | Gestures only |
+| `buttons` | Three buttons: Back, Home, and Recent. Also the value below Android 10 (API 29), which has no gesture navigation |
+| `twobuttons` | Back and Home buttons, with a swipe up from Home |
+| `unknown` | The mode cannot be read. Always the value on iOS and web |
 
 ```typescript
 const navMode = DeviceInfoModule.navigationMode;
@@ -88,13 +76,11 @@ if (navMode === 'gesture') {
 }
 ```
 
-**Note**: Navigation mode detection requires Android 10 (API 29) or later. On older Android versions, returns `"buttons"` since gesture navigation was not available.
-
 ### `getHasGms(): boolean`
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check if Google Mobile Services is available.
+Check if Google Mobile Services (GMS, also called Google Play services) are available on the device. Push notifications and maps from Google, for example, need them.
 
 ```typescript
 const hasGms = DeviceInfoModule.getHasGms();
@@ -113,13 +99,11 @@ dependencies {
 
 If Expo generates your `android` folder, `npx expo prebuild --clean` removes this edit. Add the dependency with a config plugin instead.
 
-**Platform**: Android only
-
 ### `getHasHms(): boolean`
 
 <span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check if the HMS Core (Huawei Mobile Services) package is installed. This method does not check whether the services can be used.
+Check if HMS Core (Huawei Mobile Services) is installed. The result does not tell you if your app can use the services.
 
 ```typescript
 const hasHms = DeviceInfoModule.getHasHms();
@@ -127,15 +111,18 @@ const hasHms = DeviceInfoModule.getHasHms();
 // Otherwise, and on iOS → false
 ```
 
-**Platform**: Android (Huawei devices) only
-
 From Android 11, an app that targets API 30 or higher cannot find most other apps unless its manifest declares them. The library declares the packages that it checks, and the build adds them to your app's merged manifest as `<queries>`. You do not need to add anything.
 
 ### `hasSystemFeature(feature: string): boolean`
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Check if specific system feature is available.
+Check if the device has one Android feature. Pass a name from [`PackageManager`](https://developer.android.com/reference/android/content/pm/PackageManager), such as:
+
+- `android.hardware.camera`
+- `android.hardware.nfc`
+- `android.hardware.bluetooth`
+- `android.hardware.wifi`
 
 ```typescript
 const hasNfc = DeviceInfoModule.hasSystemFeature('android.hardware.nfc');
@@ -143,20 +130,11 @@ const hasNfc = DeviceInfoModule.hasSystemFeature('android.hardware.nfc');
 // iOS → false
 ```
 
-**Platform**: Android only
-
-**Common features**:
-
-- `android.hardware.camera`
-- `android.hardware.nfc`
-- `android.hardware.bluetooth`
-- `android.hardware.wifi`
-
 ### `systemAvailableFeatures: string[]`
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get list of all available system features.
+Get the names of all Android features that the device has.
 
 ```typescript
 const features = DeviceInfoModule.systemAvailableFeatures;
@@ -164,13 +142,11 @@ const features = DeviceInfoModule.systemAvailableFeatures;
 // iOS: []
 ```
 
-**Platform**: Android only
-
 ### `supportedMediaTypeList: string[]`
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get list of supported media/codec types.
+Get the audio and video formats (MIME types) that the device has a codec for.
 
 ```typescript
 const mediaTypes = DeviceInfoModule.supportedMediaTypeList;
@@ -178,13 +154,11 @@ const mediaTypes = DeviceInfoModule.supportedMediaTypeList;
 // iOS: []
 ```
 
-**Platform**: Android only
-
 ### `mediaPerformanceClass: number | undefined` {#mediaperformanceclass-number}
 
-<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.11.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get the [media performance class](https://developer.android.com/topic/performance/performance-class) that the manufacturer declares. The value is the API level whose requirements the device meets.
+Get the [media performance class](https://developer.android.com/topic/performance/performance-class) of the device. The manufacturer declares it. The value `33`, for example, means that the device meets the media requirements of Android 13 (API 33).
 
 ```typescript
 if ((DeviceInfoModule.mediaPerformanceClass ?? 0) >= 33) {
@@ -196,19 +170,19 @@ Returns `0` if the device declares none, and `undefined` on iOS, on web, and bel
 
 ### `socManufacturer: string | undefined` {#socmanufacturer-string}
 
-<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.11.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Get the manufacturer of the main chip (SoC), such as `"Google"` or `"QTI"`. Returns `undefined` on iOS, on web, and below Android 12 (API 31).
 
 ### `socModel: string | undefined` {#socmodel-string}
 
-<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.11.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 31+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Get the model of the main chip (SoC), such as `"SM8650"`. Returns `undefined` on iOS, on web, and below Android 12 (API 31).
 
 ### `getIsDeveloperOptionsEnabled(): boolean | undefined` {#getisdeveloperoptionsenabled-boolean}
 
-<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.11.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Check if the user turned on developer options. Returns `undefined` on iOS and web.
 
@@ -216,9 +190,7 @@ Many developers and power users leave them on, so do not treat this as a sign of
 
 ### Android Build Information
 
-Synchronous properties providing Android system build information.
-
-**Platform**: Android only. On iOS all of them are `undefined`, except `buildId`. On Android a property is `undefined` when the device does not provide the value
+Read these properties to find out which Android build the device runs. On iOS, only `buildId` has a real value. The others are `undefined`. On Android, a property is `undefined` when the device does not give the value.
 
 ```typescript
 const serialNumber = DeviceInfoModule.serialNumber; // Android 8–9 needs granted READ_PHONE_STATE; Android 10+ is restricted
@@ -266,17 +238,17 @@ const buildId = DeviceInfoModule.buildId;
 
 `buildId` is `Build.ID` on Android and the OS build version, such as `23F77`, on iOS. On an iOS simulator it is the host macOS build.
 
-`serialNumber` is cached on first access. Android 8–9 requires a granted `READ_PHONE_STATE` permission. Android 10+ restricts ordinary apps even with that permission.
+To read `serialNumber` on Android 8 and 9, the user must grant `READ_PHONE_STATE` to your app. From Android 10, ordinary apps cannot read it, even with that permission. The first result is cached, so ask for the permission before you read the value.
 
 ## iOS Platform {#ios-platform-2-apis}
 
-iOS-specific APIs.
+Get a DeviceCheck token, or save the device identifier.
 
 ### `getDeviceToken(): Promise<string>`
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: rejects</span> <span class="rp-badge rp-badge--warning">Web: rejects</span>
 
-Get Apple DeviceCheck token.
+Get a token for Apple DeviceCheck. Send it to your server, which can then ask Apple for the two bits that Apple stores for each device.
 
 ```typescript
 try {
@@ -287,13 +259,13 @@ try {
 }
 ```
 
-**Platform**: iOS. DeviceCheck exists from iOS 11, but this package requires iOS 16.0+. Rejects on Android.
+The Promise rejects on Android and web, and when iOS cannot create a token.
 
 ### `syncUniqueId(): Promise<string | undefined>` {#syncuniqueid-promisestring}
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: ID only</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Write the current IDFV to an app-specific Keychain item on iOS. This method does not enable iCloud Keychain synchronization or restore an earlier IDFV.
+Save the current identifier ([`uniqueId`](/api/device#uniqueid-string)) in the iOS Keychain of your app, and return it. The method only writes: it does not give you an identifier that was saved earlier, and it does not sync the value to iCloud Keychain. On Android, it returns `uniqueId` and saves nothing.
 
 ```typescript
 const uniqueId = await DeviceInfoModule.syncUniqueId();
@@ -301,32 +273,26 @@ const uniqueId = await DeviceInfoModule.syncUniqueId();
 // Android: Returns uniqueId without a Keychain operation.
 ```
 
-**Platform**: iOS (no-op on Android)
-
 ## Legacy Compatibility {#legacy-compatibility-2-apis}
 
-Deprecated APIs for backward compatibility.
+These APIs keep old code working. Do not use them in new code.
 
 ### `totalDiskCapacityOld: number | undefined` {#totaldiskcapacityold-number}
 
 <span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get total disk capacity using legacy Android API.
+The old name of [`totalDiskCapacity`](/api/system#totaldiskcapacity-number). It returns the same value.
 
 ```typescript
 const totalDiskOld = DeviceInfoModule.totalDiskCapacityOld;
-// Android: Uses old StatFs API (pre-Jelly Bean compatibility)
-// iOS: Alias to totalDiskCapacity
 ```
 
 ### `getFreeDiskStorageOld(): number | undefined` {#getfreediskstorageold-number}
 
 <span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get free disk storage using legacy Android API.
+The old name of [`getFreeDiskStorage()`](/api/system#getfreediskstorage-number). It returns the same value.
 
 ```typescript
 const freeDiskOld = DeviceInfoModule.getFreeDiskStorageOld();
-// Android: Uses old StatFs API (pre-Jelly Bean compatibility)
-// iOS: Alias to getFreeDiskStorage()
 ```
