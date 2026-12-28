@@ -87,11 +87,46 @@ verifyDeviceIntegrity(): Promise<boolean>
 | Method | Description |
 |--------|-------------|
 | Jailbreak apps | Cydia, Sileo, Zebra, Installer 5 |
-| URL schemes | `cydia://`, `sileo://`, `zbra://`, `filza://` |
+| URL schemes | `cydia://`, `sileo://`, `zbra://`, `filza://`, `activator://`. Your app must [declare them](#declare-the-url-schemes) |
 | System file write | `/private/jailbreak.txt` write test |
 | DYLD injection | MobileSubstrate, libhooker, TweakInject |
 | Symbolic links | `/Applications`, `/Library/Ringtones` |
 | SSH ports | Port 22 (OpenSSH), Port 44 (checkra1n) |
+
+#### Declare the URL schemes
+
+The URL scheme check works only when your app declares the schemes. **Without the declaration, this check always finds nothing**, also on a device that has one of these apps. The other iOS checks do not need it and run as usual.
+
+Add these five entries to your app's `Info.plist`. If the key already exists, add them to its array:
+
+```xml
+<key>LSApplicationQueriesSchemes</key>
+<array>
+  <string>cydia</string>
+  <string>sileo</string>
+  <string>zbra</string>
+  <string>filza</string>
+  <string>activator</string>
+</array>
+```
+
+In an Expo app that uses prebuild, put the complete list in `app.json`, together with the schemes that your app already declares. Then run prebuild and build the app again:
+
+```json
+{
+  "expo": {
+    "ios": {
+      "infoPlist": {
+        "LSApplicationQueriesSchemes": ["cydia", "sileo", "zbra", "filza", "activator"]
+      }
+    }
+  }
+}
+```
+
+- iOS returns `false` for every scheme that is not declared. See [`canOpenURL(_:)`](https://developer.apple.com/documentation/uikit/uiapplication/canopenurl%28_:%29) in the Apple documentation.
+- The number of entries is limited. Apple's limit is 25 for apps that are built with the iOS 27 SDK or later, and 50 for apps built with the iOS 15 to iOS 26 SDKs. Count the schemes that your app already declares.
+- Any app can register the same scheme. A match is a sign, not proof, so do not decide on this check alone. The API returns one result for all checks and does not tell you which one matched, so do not block a user on that result alone.
 
 ## Usage Examples
 
