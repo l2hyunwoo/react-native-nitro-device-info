@@ -49,8 +49,9 @@ prebuild 후 `npx expo run:ios`, `npx expo run:android` 또는 EAS Build로 네�
 | 옵션 | 기본값 | 효과 |
 | --- | --- | --- |
 | `enableSerialNumber` | `false` | Android `READ_PHONE_STATE`를 선언합니다. 앱에서 런타임 권한을 별도로 요청해야 합니다. Android 10 이상은 일련번호 접근을 추가로 제한하므로 일반 앱은 권한을 받아도 대개 `undefined`를 받습니다. |
+| `enableJailbreakUrlSchemes` | `false` | iOS `Info.plist`의 `LSApplicationQueriesSchemes`에 URL 스킴 다섯 개를 추가합니다. 앱이 이미 선언한 스킴은 그대로 둡니다. 선언하지 않으면 [URL 스킴 검사](/ko/api/device-integrity#declare-the-url-schemes) 결과는 항상 "없음"입니다. 추가한 스킴도 iOS의 선언 개수 제한에 포함됩니다. |
 
-Plugin은 권한을 선언할 뿐 런타임에 요청하거나 [Android 일련번호 제한](https://developer.android.com/reference/android/os/Build#getSerial())을 우회하지 않습니다. 라이브러리는 처음 접근할 때 `serialNumber`를 캐시하므로 필요한 권한은 읽기 전에 요청하세요.
+일련번호 옵션에서 plugin은 권한을 선언할 뿐 런타임에 요청하거나 [Android 일련번호 제한](https://developer.android.com/reference/android/os/Build#getSerial())을 우회하지 않습니다. 라이브러리는 처음 접근할 때 `serialNumber`를 캐시하므로 필요한 권한은 읽기 전에 요청하세요.
 
 ### 자동으로 추가하지 않는 설정 {#what-is-not-injected-by-design}
 
@@ -106,5 +107,6 @@ Play Integrity(Android)와 DeviceCheck(iOS)는 entitlement나 권한이 필요�
 
 - `enableSerialNumber`를 켰다면 `android/app/src/main/AndroidManifest.xml`에 `<uses-permission android:name="android.permission.READ_PHONE_STATE" />`가 있어야 합니다.
 - `appAttest`를 켰다면 `ios/<app>/<app>.entitlements`에 `appattest-environment` 키가 있어야 합니다.
+- `enableJailbreakUrlSchemes`를 켰다면 `ios/<앱 이름>/Info.plist`의 `LSApplicationQueriesSchemes`에 스킴 다섯 개가 있어야 합니다.
 
 Plugin은 멱등성을 유지하므로 prebuild를 다시 실행해도 항목이 중복되지 않습니다.
