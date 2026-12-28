@@ -294,7 +294,7 @@
       "supported": ["ios"],
       "fallback": null,
       "notes": {
-        "ios": "Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
+        "ios": "Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
         "catalyst": "No cellular modem.",
         "tvos": "No CoreTelephony."
       }
@@ -303,7 +303,7 @@
       "supported": ["ios"],
       "fallback": null,
       "notes": {
-        "ios": "Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
+        "ios": "Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
         "catalyst": "No cellular modem.",
         "tvos": "No CoreTelephony."
       }
@@ -312,7 +312,7 @@
       "supported": ["ios"],
       "fallback": null,
       "notes": {
-        "ios": "Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
+        "ios": "Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
         "catalyst": "No cellular modem.",
         "tvos": "No CoreTelephony."
       }
@@ -321,7 +321,7 @@
       "supported": ["ios"],
       "fallback": null,
       "notes": {
-        "ios": "Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
+        "ios": "Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
         "catalyst": "No cellular modem.",
         "tvos": "No CoreTelephony."
       }
@@ -330,7 +330,7 @@
       "supported": ["ios"],
       "fallback": null,
       "notes": {
-        "ios": "Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
+        "ios": "Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
         "catalyst": "No cellular modem.",
         "tvos": "No CoreTelephony."
       }
@@ -339,7 +339,7 @@
       "supported": ["ios"],
       "fallback": null,
       "notes": {
-        "ios": "Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
+        "ios": "Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
         "catalyst": "No cellular modem.",
         "tvos": "No CoreTelephony."
       }
@@ -348,7 +348,7 @@
       "supported": ["ios"],
       "fallback": null,
       "notes": {
-        "ios": "Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
+        "ios": "Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement.",
         "catalyst": "No cellular modem.",
         "tvos": "No CoreTelephony."
       }

@@ -2,7 +2,7 @@
 
 Complete API documentation for the DeviceInfo module. Read the [availability badge definitions](/api/#availability-badges) before choosing an API.
 
-The native build minimums are iOS 15.1 and Android API 24. Dependencies can require higher minimums. Web entry points and fallbacks were added in v1.8.0.
+The native build minimums are iOS 16.0 and Android API 24. Dependencies can require higher minimums. Web entry points and fallbacks were added in v1.8.0.
 
 ## Import
 

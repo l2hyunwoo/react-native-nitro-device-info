@@ -7,7 +7,7 @@ sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 
 앱 실행 중 기기 속성의 변화를 관찰하는 React 훅입니다. 네이티브 이벤트를 구독하고 값이 바뀌면 다시 렌더링합니다. [갱신 시점과 초기값](/ko/guide/react-hooks#update-sources-and-initial-values)을 참고하세요.
 
-7개 훅 모두 v1.4.0에 도입했습니다. 네이티브 최소 버전은 iOS 15.1과 Android API 24입니다. 웹은 v1.8.0 이상이 필요합니다. [지원 여부 배지](/ko/api/#availability-badges)를 참고하세요.
+7개 훅 모두 v1.4.0에 도입했습니다. 네이티브 최소 버전은 iOS 16.0과 Android API 24입니다. 웹은 v1.8.0 이상이 필요합니다. [지원 여부 배지](/ko/api/#availability-badges)를 참고하세요.
 
 이 페이지는 패키지 루트에서 export하는 훅을 설명합니다. `/compat`의 헤드폰 훅은 `boolean` 대신 `{ loading, result }`를 반환합니다.
 
@@ -31,7 +31,7 @@ import {
 
 ### `useBatteryLevel()` {#usebatterylevel}
 
-<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
 마운트 후 배터리 잔량을 읽고, 시스템이 변화를 알리면 값을 갱신합니다.
 
@@ -61,7 +61,7 @@ function BatteryIndicator() {
 
 ### `useBatteryLevelIsLow()` {#usebatterylevelislow}
 
-<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
 플랫폼별 임계값으로 배터리 부족 상태를 관찰합니다.
 
@@ -100,7 +100,7 @@ function LowBatteryWarning() {
 
 ### `usePowerState()` {#usepowerstate}
 
-<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
 배터리 잔량, 충전 상태, 저전력 모드 등 전체 전원 상태를 관찰합니다.
 
@@ -143,7 +143,7 @@ function PowerStatus() {
 
 ### `useIsHeadphonesConnected()` {#useisheadphonesconnected}
 
-<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 헤드폰 연결 상태를 관찰합니다(유선 또는 Bluetooth).
 
@@ -173,7 +173,7 @@ function AudioOutput() {
 
 ### `useIsWiredHeadphonesConnected()` {#useiswiredheadphonesconnected}
 
-<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 유선 헤드폰 연결 상태를 관찰합니다.
 
@@ -204,7 +204,7 @@ function WiredAudioStatus() {
 
 ### `useIsBluetoothHeadphonesConnected()` {#useisbluetoothheadphonesconnected}
 
-<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 Bluetooth 헤드폰·오디오 기기의 연결 상태를 관찰합니다.
 
@@ -237,7 +237,7 @@ function BluetoothAudioStatus() {
 
 ### `useBrightness()` {#usebrightness}
 
-<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.4.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 화면 밝기 변화를 관찰합니다(iOS 전용).
 
