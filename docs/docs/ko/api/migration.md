@@ -3,47 +3,86 @@ translationOf: api/migration.md
 sourceCommit: 033f8f3082afa478ab241e18a741527175a8292d
 ---
 
-# 마이그레이션 가이드 {#migration-guide}
+# 옮기기 안내 {#migration-guide}
 
-`react-native-device-info`에서 `@nitro-device-info/react-native`로 전환하는 방법입니다.
+`react-native-device-info`, `expo-device`, `expo-application`, `react-native-carrier-info`를 `@nitro-device-info/react-native`로 바꾸는 방법입니다. 지금 쓰는 라이브러리의 절로 가세요.
 
-## 개요 {#overview}
+- [react-native-device-info](#overview)
+- [expo-device와 expo-application](#migrating-from-expo-device)
+- [react-native-carrier-info](#migrating-from-react-native-carrier-info)
 
-`@nitro-device-info/react-native`는 `react-native-device-info`(RNDI) 15.x와 같은 함수 이름, 시그니처, 기본 `DeviceInfo` 객체, 훅을 제공하는 **호환 계층**이 있습니다. `react-native-device-info` 대신 `@nitro-device-info/react-native/compat`에서 import하면 **호출 코드는 유지할 수 있습니다**.
+## react-native-device-info에서 옮기기 {#overview}
 
-어디까지 바꿀지에 따라 호환 API와 네이티브 API 중 하나를 선택하세요.
+`@nitro-device-info/react-native/compat`에는 `react-native-device-info`(RNDI) 15.x와 같은 함수와 훅, 기본 `DeviceInfo` 객체가 있습니다. import 경로만 바꾸고 나머지 코드는 그대로 두면 됩니다. 다만 RNDI와 다른 값을 반환하는 함수가 있으니 앱을 배포하기 전에 확인하세요.
 
-| 경로 | 작업량 | 결과 |
+네이티브 API인 `DeviceInfoModule`에 맞춰 코드를 고칠 수도 있습니다.
+
+| 방법 | 할 일 | 결과 |
 | --- | --- | --- |
-| **호환 API(권장)** | 명령 하나로 import 경로만 변경 | 호출 코드 유지. fallback 값과 플랫폼 차이는 확인해야 합니다. |
-| **네이티브 API(선택)** | 호출 코드 수동 변경 | 속성을 직접 읽고 동기 getter 사용 |
+| **호환 API(권장)** | 명령 하나로 import를 바꾼 다음, 값이 다른 함수를 확인합니다. | 호출하는 코드는 그대로입니다. |
+| **네이티브 API(선택)** | 호출하는 코드를 하나씩 직접 고칩니다. | 대부분의 값을 `await` 없이 읽습니다. 이벤트 리스너 같은 새 API는 여기에만 있습니다. |
 
-호환 API부터 사용하세요. 필요하면 나중에 개별 호출을 네이티브 API로 옮길 수 있습니다. 두 API를 함께 사용할 수 있습니다.
+호환 API부터 시작하세요. 한 앱에서 둘을 함께 쓸 수 있으므로 나중에 필요한 호출만 네이티브 API로 옮기면 됩니다.
 
-## 호환 API로 마이그레이션하기(권장) {#drop-in-migration-recommended}
+## 호환 API로 옮기기(권장) {#drop-in-migration-recommended}
 
-### 1. 설치 {#1-install}
+### 1. iOS 기기 ID 저장 {#save-ios-ids}
 
-```bash
-# Install the new library + its peer dependency
-npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
-# (or: yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887)
+iOS에서 `getUniqueId()`를 쓰지 않는다면 건너뛰세요.
 
-# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm update)
-npx react-native spm add --deintegrate --yes
+RNDI는 ID를 Keychain에 보관합니다. `@nitro-device-info/react-native`는 이 ID를 읽지 않으므로 다른 값을 반환할 수 있습니다. 앱이나 서버가 이 ID로 기기를 알아본다면 **앱에 RNDI가 있는 동안** 저장해 두세요.
+
+이미 저장한 값이 있으면 다시 쓰지 마세요. 다시 쓰면 나중 버전에서 옛 ID가 새 ID로 바뀔 수 있습니다.
+
+```typescript
+import DeviceInfo from 'react-native-device-info';
+
+// readDeviceId() and saveDeviceId() are functions of your app that use its own storage.
+// readDeviceId() returns null when nothing is saved.
+if ((await readDeviceId()) === null) {
+  await saveDeviceId(await DeviceInfo.getUniqueId());
+}
 ```
 
-### 2. codemod 실행 {#2-run-the-codemod}
+이 버전을 배포하고, 대부분의 사용자가 연 뒤에 다음 단계로 가세요. 이 버전을 열지 않은 사용자의 ID는 저장되지 않습니다. 두 값이 어떻게 다른지는 [iOS `getUniqueId()`](#ios-unique-id)에 있습니다.
 
-라이브러리에 포함된 codemod는 정적으로 import한 `react-native-device-info`를 `@nitro-device-info/react-native/compat`으로 바꿉니다. **import 경로만 수정**하며 호출 코드는 바꾸지 않습니다.
+### 2. 설치 {#1-install}
+
+이 패키지에는 iOS 16.0 이상과 Swift Package Manager(SPM)가 필요합니다. 먼저 iOS 배포 타깃을 16.0 이상으로 올리세요. 첫 번째 iOS 명령은 프로젝트 파일을 바꾸므로 변경한 내용도 미리 커밋해 두세요. 자세한 내용과 React Native 0.89의 Android에서 더 할 일은 [2.x 안내](/ko/guide/v2)에 있습니다.
+
+```bash
+npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
+# or: yarn add @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
+
+# iOS app that uses CocoaPods: convert it to SPM
+npx react-native spm add --deintegrate --yes
+
+# iOS app that already uses SPM
+npx react-native spm update
+```
+
+설치한 뒤에는 앱을 다시 빌드하세요. Metro만 다시 시작하면 네이티브 코드가 들어가지 않습니다.
+
+### 3. codemod 실행 {#2-run-the-codemod}
+
+**1단계에서 iOS ID를 저장했다면 그 코드부터 고치세요.** codemod는 저장 코드의 import도 바꾸므로, 같은 호출이 그때부터 새 ID를 반환합니다. ID를 저장하는 코드를 지우고, 앞으로는 저장한 ID를 읽으세요. 저장한 값이 없을 때만 `getUniqueId()`를 씁니다.
+
+```typescript
+import DeviceInfo from 'react-native-device-info';
+
+const deviceId = (await readDeviceId()) ?? (await DeviceInfo.getUniqueId());
+```
+
+패키지에 들어 있는 명령이 import 경로를 `react-native-device-info`에서 `@nitro-device-info/react-native/compat`으로 바꿉니다. 호출하는 코드는 바꾸지 않습니다.
 
 ```bash
 npx -p @nitro-device-info/react-native nitro-device-info migrate
-# or target a specific directory:
+
+# only one directory
 npx -p @nitro-device-info/react-native nitro-device-info migrate src
 ```
 
-ES import(default, named, namespace), re-export, CommonJS `require()`를 바꿉니다.
+ES import와 re-export, `require()`를 찾아 바꿉니다.
 
 ```typescript
 // Before
@@ -55,31 +94,37 @@ import DeviceInfo from '@nitro-device-info/react-native/compat';
 import { getModel, useBatteryLevel } from '@nitro-device-info/react-native/compat';
 ```
 
-codemod는 `jest.mock('react-native-device-info')`와 동적 `import()`를 바꾸지 않으며 `node_modules`, `lib`, `build`, `dist` 폴더는 열지 않습니다. 이전 패키지를 제거하기 전에 직접 바꾸세요. 수동으로 작업한다면 프로젝트 전체에서 import 문자열 `'react-native-device-info'`를 `'@nitro-device-info/react-native/compat'`으로 바꾸면 이 코드도 함께 바뀝니다. 작은따옴표와 큰따옴표를 모두 찾되 소스 파일에서만 바꾸고, `package.json`과 lockfile은 바꾸지 마세요.
+이 명령은 `jest.mock('react-native-device-info')`와 동적 `import()`를 바꾸지 않고, `node_modules`, `lib`, `build`, `dist` 폴더도 열지 않습니다. 이런 코드는 이전 패키지를 제거하기 전에 직접 바꾸세요.
 
-### 3. 이전 의존성 제거 {#3-remove-the-old-dependency}
+이 단계를 전부 손으로 할 수도 있습니다. 프로젝트에서 `'react-native-device-info'`를 찾아 `'@nitro-device-info/react-native/compat'`으로 바꾸면 mock과 동적 import까지 함께 바뀝니다. 작은따옴표와 큰따옴표를 모두 찾되 소스 파일에서만 바꾸고, `package.json`과 lockfile은 바꾸지 마세요. 의존성 이름까지 바뀌면 npm이 패키지를 설치하지 못합니다.
+
+### 4. 값이 다른 함수 확인 {#4-review-the-documented-caveats}
+
+함수 시그니처는 RNDI와 같으므로 `await`를 더하거나 뺄 필요는 없습니다. 하지만 반환하는 값이 다른 함수가 있습니다.
+
+1. codemod는 마지막에 실제 값을 더는 반환하지 않거나 다른 ID를 반환하는 호출을 보여 줍니다. 여기에 나온 호출을 고치세요. 목록을 다시 보거나 옮기기 전에 확인하려면 다음을 실행합니다.
+
+   ```bash
+   npx -p @nitro-device-info/react-native nitro-device-info check
+   ```
+
+2. [RNDI와 값이 다른 API](#values-that-differ-from-rndi)에 있는 함수를 코드에서 찾아보세요. 이 함수들은 `check`에 나오지 않습니다.
+
+`check`는 파일을 읽기만 합니다. `getUniqueId`, `getInstanceId`, `getAppSetId`, `getUserAgentSync`, `getInstallReferrerSync`를 호출한 파일과 줄, 고칠 방법을 출력합니다. `info`로 나온 줄은 모듈 전체를 다른 코드에 넘기는 곳입니다. 그 뒤에서 무엇을 호출하는지는 검사할 수 없습니다. `build`, `dist`, 심볼릭 링크는 열지 않습니다.
+
+결과를 스크립트에서 쓰려면 `--json`을 붙이세요. 종료 코드는 오류가 있으면 1, 검사를 끝내지 못하면 2입니다.
+
+### 5. 이전 의존성 제거 {#3-remove-the-old-dependency}
+
+앱에서 iOS ID를 쓴다면 대부분의 사용자가 [1단계](#save-ios-ids)의 저장 코드가 든 버전을 연 뒤에 제거하세요. 그 버전을 열지 않은 사용자의 ID는 저장되지 않습니다. 패키지를 제거한 다음에는 앱을 다시 빌드합니다.
 
 ```bash
 npm uninstall react-native-device-info
 ```
 
-### 4. 문서의 주의 사항 확인 {#4-review-the-documented-caveats}
-
-호환 계층은 **RNDI 15.x API**를 대상으로 합니다. 이 라이브러리에 네이티브 대응 기능이 없는 일부 API는 fallback 값을 반환합니다. 아래 [호환 계층 주의 사항](#compat-layer-caveats)을 확인하세요. 실제 값을 반환하지만 RNDI와 다른 API도 있습니다. [RNDI와 값이 다른 API](#values-that-differ-from-rndi)를 확인하세요.
-
-codemod는 마지막에 값이 달라지는 호출을 보여 줍니다. 목록을 다시 보거나 옮기기 전에 확인하려면 다음을 실행하세요.
-
-```bash
-npx -p @nitro-device-info/react-native nitro-device-info check
-```
-
-`check`는 파일을 읽기만 합니다. `getUniqueId`, `getInstanceId`, `getAppSetId`, `getUserAgentSync`, `getInstallReferrerSync` 호출마다 파일, 줄, 고칠 방법을 출력합니다. 도구에서 쓰려면 `--json`을 붙이세요. 종료 코드는 오류가 있으면 1, 검사를 끝내지 못하면 2입니다. `info`는 모듈 전체를 다른 코드에 넘기는 곳입니다. 그 뒤의 호출은 검사가 볼 수 없습니다. `build`, `dist`, 심볼릭 링크는 열지 않습니다.
-
-이 목록에는 [RNDI와 값이 다른 API](#values-that-differ-from-rndi)가 나오지 않으므로 그 호출도 직접 찾아 확인하세요. 함수 시그니처는 RNDI와 같으므로 `await`를 추가하거나 제거할 필요는 없습니다.
-
 ## 호환 계층 주의 사항 {#compat-layer-caveats}
 
-호환 계층은 다음 예외를 포함해 RNDI 전체 API의 시그니처에 맞춥니다.
+다음 함수는 이 라이브러리에 대응하는 기능이 없거나 비동기로만 읽을 수 있습니다. 그래서 항상 표에 적힌 값을 반환합니다.
 
 | API | 호환 계층 동작 | 이유 |
 | --- | --- | --- |
@@ -88,11 +133,11 @@ npx -p @nitro-device-info/react-native nitro-device-info check
 | `getUserAgentSync()` | `''` 반환 | 사용자 에이전트를 비동기로 계산합니다(iOS WebView). 실제 값은 비동기 `getUserAgent()`를 사용하세요. |
 | `getInstallReferrerSync()` | `'unknown'` 반환 | 설치 리퍼러는 비동기로만 읽을 수 있습니다. `getInstallReferrer()`를 사용하세요. |
 
-다른 API는 이 라이브러리의 네이티브 구현에 위임합니다. 플랫폼별 fallback 값을 반환하거나 RNDI와 다르게 동작할 수 있습니다. 일부 결과 형태는 자동 변환합니다. 예를 들어 비동기 오디오 기기 훅은 RNDI의 `{ loading, result }` 형태를 반환합니다.
+나머지 함수는 이 라이브러리에서 값을 읽습니다. 플랫폼에 값이 없을 때는 RNDI와 다른 대체 값이 나올 수 있습니다.
 
 ### RNDI와 값이 다른 API {#values-that-differ-from-rndi}
 
-다음 API는 실제 값을 반환하지만 RNDI가 반환하는 값과 다릅니다. 모든 차이가 아니라 주요한 차이만 적었으니, 앱에서 중요하게 쓰는 값은 직접 확인하세요.
+다음 함수는 실제 값을 반환하지만 RNDI의 값과 다릅니다. 모든 차이가 아니라 주요한 차이만 적었으니, 앱에서 중요하게 쓰는 값은 직접 확인하세요.
 
 | API | RNDI 15 | 호환 계층 |
 | --- | --- | --- |
@@ -112,117 +157,102 @@ npx -p @nitro-device-info/react-native nitro-device-info check
 
 ### iOS `getUniqueId()` {#ios-unique-id}
 
-RNDI는 처음 읽은 ID를 Keychain과 `NSUserDefaults`에 저장하고 이후에는 저장한 ID를 반환합니다. 이 라이브러리는 읽을 때마다 현재 `identifierForVendor`를 반환하며 RNDI가 저장한 ID는 읽지 않습니다. 그래서 이전 후 값이 달라질 수 있습니다. 사용자가 같은 공급업체의 앱을 모두 삭제하고 다시 설치해도 값이 바뀔 수 있습니다.
+- RNDI는 처음 읽은 ID를 Keychain과 `NSUserDefaults`에 저장하고, 그 뒤로는 항상 저장한 ID를 반환합니다.
+- `@nitro-device-info/react-native`는 읽을 때마다 현재 `identifierForVendor`를 반환합니다. RNDI가 저장한 ID는 읽지 않습니다.
 
-이 ID로 재방문 기기를 구분한다면 RNDI를 제거하기 전에 RNDI로 ID를 읽어 직접 저장하세요.
+그래서 라이브러리를 옮기고 나면 값이 달라질 수 있습니다. 새 값은 사용자가 같은 회사(vendor)의 앱을 모두 삭제하고 다시 설치할 때도 바뀔 수 있습니다. 이 ID로 기기를 알아보는 앱이라면 RNDI를 제거하기 전에 [기존 ID를 저장하세요](#save-ios-ids).
 
-## 네이티브 API로 전환하기(선택사항) {#native-migration-optional-for-maximum-performance}
+## 네이티브 API로 옮기기(선택) {#native-migration-optional-for-maximum-performance}
 
-호환 계층 대신 속성을 직접 읽고 동기 getter를 사용하려면 패키지 루트에서 `DeviceInfoModule`을 import하고 아래 표에 따라 호출 코드를 바꾸세요.
+`DeviceInfoModule`을 import하고 아래 표를 보며 호출을 고칩니다. 새로 쓰는 코드나 `await` 없이 값을 읽고 싶은 코드에 알맞습니다.
 
 ### 주요 차이 {#key-differences}
 
-**구조**
-
-- **react-native-device-info**: 설치한 릴리스에 따라 API와 구현이 다릅니다.
-- **@nitro-device-info/react-native**: Nitro HybridObject(JSI)를 사용합니다.
-
-**속성과 메서드**: 대부분의 RNDI 메서드는 직접 읽는 속성으로 바뀝니다.
+- **대부분의 함수가 속성이 됩니다.** 괄호 없이 읽으세요.
+- **대부분의 값에 `await`가 필요 없습니다.** 고유 ID, 메모리, 저장 공간, 배터리 잔량도 바로 읽습니다. IP 주소, MAC 주소, 통신사, 설치 시각은 그대로 Promise로 받습니다.
+- **값이 없으면 `undefined`를 반환합니다.** 결과를 쓰기 전에 확인하세요.
 
 ```typescript
-// react-native-device-info        // native API
-const deviceId = DeviceInfo.getDeviceId();   const deviceId = DeviceInfoModule.deviceId;
-const brand = DeviceInfo.getBrand();         const brand = DeviceInfoModule.brand;
-```
+import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
-**기본 동기 호출**: RNDI에서 비동기였던 값이 동기로 바뀝니다.
+// react-native-device-info: DeviceInfo.getBrand()
+const brand = DeviceInfoModule.brand;
 
-```typescript
-const uniqueId = DeviceInfoModule.uniqueId;            // sync property
-const totalMemory = DeviceInfoModule.totalMemory;       // sync property
-const batteryLevel = DeviceInfoModule.getBatteryLevel(); // sync method
-const isTablet = DeviceInfoModule.isTablet;             // sync property
-```
+// react-native-device-info: await DeviceInfo.getBatteryLevel()
+const batteryLevel = DeviceInfoModule.getBatteryLevel();
 
-**Promise 메서드는 여전히 `await`가 필요합니다**.
-
-```typescript
+// Still a Promise
 const ipAddress = await DeviceInfoModule.getIpAddress();
-const carrier = await DeviceInfoModule.getCarrier();
-const installTime = await DeviceInfoModule.getFirstInstallTime();
 ```
 
 ### 빠른 대응표 {#quick-migration-reference}
+
+[RNDI와 값이 다른 API](#values-that-differ-from-rndi)는 여기서도 값이 다릅니다.
 
 ### 기기 정보 {#device-information}
 
 | react-native-device-info | `@nitro-device-info/react-native` | 참고 |
 | --- | --- | --- |
-| `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | 속성으로 변경 |
-| `DeviceInfo.getBrand()` | `DeviceInfoModule.brand` | 속성으로 변경 |
-| `DeviceInfo.getModel()` | `DeviceInfoModule.model` | 속성으로 변경 |
-| `DeviceInfo.getSystemName()` | `DeviceInfoModule.systemName` | 속성으로 변경 |
-| `DeviceInfo.getSystemVersion()` | `DeviceInfoModule.systemVersion` | 속성으로 변경 |
-| `await DeviceInfo.getUniqueId()` | `DeviceInfoModule.uniqueId` | 동기 속성으로 변경 |
-| `DeviceInfo.getManufacturer()` | `DeviceInfoModule.manufacturer` | 속성으로 변경 |
-| `DeviceInfo.isTablet()` | `DeviceInfoModule.isTablet` | 속성으로 변경 |
+| `DeviceInfo.getDeviceId()` | `DeviceInfoModule.deviceId` | 속성 |
+| `DeviceInfo.getBrand()` | `DeviceInfoModule.brand` | 속성 |
+| `DeviceInfo.getModel()` | `DeviceInfoModule.model` | 속성 |
+| `DeviceInfo.getSystemName()` | `DeviceInfoModule.systemName` | 속성 |
+| `DeviceInfo.getSystemVersion()` | `DeviceInfoModule.systemVersion` | 속성 |
+| `await DeviceInfo.getUniqueId()` | `DeviceInfoModule.uniqueId` | 속성. `await` 없음 |
+| `await DeviceInfo.getManufacturer()` | `DeviceInfoModule.manufacturer` | 속성. `await` 없음 |
+| `DeviceInfo.isTablet()` | `DeviceInfoModule.isTablet` | 속성 |
 
 ### 시스템 리소스 {#system-resources}
 
 | react-native-device-info | `@nitro-device-info/react-native` | 참고 |
 | --- | --- | --- |
-| `await DeviceInfo.getTotalMemory()` | `DeviceInfoModule.totalMemory` | 동기 속성으로 변경 |
-| `await DeviceInfo.getUsedMemory()` | `DeviceInfoModule.getUsedMemory()` | 동기 메서드로 변경 |
-| `await DeviceInfo.getTotalDiskCapacity()` | `DeviceInfoModule.totalDiskCapacity` | 동기 속성으로 변경 |
-| `await DeviceInfo.getFreeDiskStorage()` | `DeviceInfoModule.getFreeDiskStorage()` | 동기 메서드로 변경 |
+| `await DeviceInfo.getTotalMemory()` | `DeviceInfoModule.totalMemory` | 속성. `await` 없음 |
+| `await DeviceInfo.getUsedMemory()` | `DeviceInfoModule.getUsedMemory()` | 메서드. `await` 없음 |
+| `await DeviceInfo.getTotalDiskCapacity()` | `DeviceInfoModule.totalDiskCapacity` | 속성. `await` 없음 |
+| `await DeviceInfo.getFreeDiskStorage()` | `DeviceInfoModule.getFreeDiskStorage()` | 메서드. `await` 없음 |
 
 ### 배터리 정보 {#battery-information}
 
 | react-native-device-info | `@nitro-device-info/react-native` | 참고 |
 | --- | --- | --- |
-| `await DeviceInfo.getBatteryLevel()` | `DeviceInfoModule.getBatteryLevel()` | 동기 메서드로 변경 |
-| `await DeviceInfo.getPowerState()` | `DeviceInfoModule.getPowerState()` | 동기 메서드로 변경 |
-| `await DeviceInfo.isBatteryCharging()` | `DeviceInfoModule.getIsBatteryCharging()` | 동기 메서드로 변경 |
+| `await DeviceInfo.getBatteryLevel()` | `DeviceInfoModule.getBatteryLevel()` | 메서드. `await` 없음 |
+| `await DeviceInfo.getPowerState()` | `DeviceInfoModule.getPowerState()` | 메서드. `await` 없음 |
+| `await DeviceInfo.isBatteryCharging()` | `DeviceInfoModule.getIsBatteryCharging()` | 메서드. `await` 없음 |
 
 ### 앱 메타데이터 {#application-metadata}
 
 | react-native-device-info | `@nitro-device-info/react-native` | 참고 |
 | --- | --- | --- |
-| `DeviceInfo.getVersion()` | `DeviceInfoModule.version` | 속성으로 변경 |
-| `DeviceInfo.getBuildNumber()` | `DeviceInfoModule.buildNumber` | 속성으로 변경 |
-| `DeviceInfo.getBundleId()` | `DeviceInfoModule.bundleId` | 속성으로 변경 |
-| `DeviceInfo.getApplicationName()` | `DeviceInfoModule.applicationName` | 속성으로 변경 |
-| `DeviceInfo.getReadableVersion()` | `DeviceInfoModule.readableVersion` | 속성으로 변경 |
+| `DeviceInfo.getVersion()` | `DeviceInfoModule.version` | 속성 |
+| `DeviceInfo.getBuildNumber()` | `DeviceInfoModule.buildNumber` | 속성 |
+| `DeviceInfo.getBundleId()` | `DeviceInfoModule.bundleId` | 속성 |
+| `DeviceInfo.getApplicationName()` | `DeviceInfoModule.applicationName` | 속성 |
+| `DeviceInfo.getReadableVersion()` | `DeviceInfoModule.readableVersion` | 속성 |
 
 ### 네트워크와 연결 {#network--connectivity}
 
 | react-native-device-info | `@nitro-device-info/react-native` | 참고 |
 | --- | --- | --- |
-| `await DeviceInfo.getIpAddress()` | `await DeviceInfoModule.getIpAddress()` | 비동기 유지(I/O) |
-| `await DeviceInfo.getMacAddress()` | `await DeviceInfoModule.getMacAddress()` | 비동기 유지(I/O) |
-| `await DeviceInfo.getCarrier()` | `await DeviceInfoModule.getCarrier()` | 비동기 유지(I/O) |
-| `await DeviceInfo.isLocationEnabled()` | `await DeviceInfoModule.isLocationEnabled()` | 비동기 유지(I/O) |
+| `await DeviceInfo.getIpAddress()` | `await DeviceInfoModule.getIpAddress()` | 그대로 Promise |
+| `await DeviceInfo.getMacAddress()` | `await DeviceInfoModule.getMacAddress()` | 그대로 Promise |
+| `await DeviceInfo.getCarrier()` | `await DeviceInfoModule.getCarrier()` | 그대로 Promise |
+| `await DeviceInfo.isLocationEnabled()` | `await DeviceInfoModule.isLocationEnabled()` | 그대로 Promise |
 
-### 네이티브 API로 전환하는 순서 {#step-by-step-native-path}
-
-> 네이티브 API로 전환하는 절차입니다. 호출 코드를 유지하려면 [호환 API 마이그레이션](#drop-in-migration-recommended)을 사용하세요.
+### 네이티브 API로 옮기는 순서 {#step-by-step-native-path}
 
 #### 1. 새 라이브러리 설치 {#1-install-the-new-library}
 
-```bash
-# Remove old library
-npm uninstall react-native-device-info
-
-# Install new library
-npm install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
-
-# iOS: convert an app that uses CocoaPods (already on Swift Package Manager: npx react-native spm update)
-npx react-native spm add --deintegrate --yes
-```
+호환 API로 옮길 때의 [1단계](#save-ios-ids)와 [2단계](#1-install)를 그대로 하세요. iOS ID를 쓴다면 저장 코드가 든 버전을 배포하고, 대부분의 사용자가 그 버전을 연 뒤에 패키지를 설치합니다. 이전 패키지는 아직 지우지 마세요.
 
 #### 2. import 수정 {#2-update-imports}
 
-코드 전체에서 import를 찾아 바꾸세요.
+iOS ID를 저장했다면 저장하는 코드를 지우세요. 앞으로는 저장한 ID를 읽고, 저장한 값이 없을 때만 `uniqueId`를 씁니다.
+
+```typescript
+const deviceId = (await readDeviceId()) ?? DeviceInfoModule.uniqueId;
+```
+
+그런 다음 import를 바꿉니다.
 
 ```typescript
 // Before
@@ -234,61 +264,48 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 #### 3. 모듈 이름 수정 {#3-update-module-name}
 
-모든 `DeviceInfo` 참조를 `DeviceInfoModule`로 바꾸세요.
+모든 호출에서 `DeviceInfo`를 `DeviceInfoModule`로 바꿉니다.
+
+#### 4. 메서드 호출을 속성으로 변경 {#4-convert-method-calls-to-properties}
+
+호출마다 위의 표에서 대응하는 API를 찾으세요. 속성으로 바뀐 것은 `get`과 괄호를 뺍니다.
 
 ```typescript
 // Before
-const brand = DeviceInfo.getBrand();
-
-// After
-const brand = DeviceInfoModule.brand; // Also changed to property
-```
-
-#### 4. 메서드 호출을 속성 접근으로 변경 {#4-convert-method-calls-to-properties}
-
-메서드가 속성으로 바뀌었다면 호출 대신 속성을 읽도록 수정하세요.
-
-```typescript
-// Before
-const deviceId = DeviceInfo.getDeviceId();
-const brand = DeviceInfo.getBrand();
-const model = DeviceInfo.getModel();
 const systemName = DeviceInfo.getSystemName();
-const systemVersion = DeviceInfo.getSystemVersion();
 const readableVersion = DeviceInfo.getReadableVersion();
 
 // After
-const deviceId = DeviceInfoModule.deviceId;
-const brand = DeviceInfoModule.brand;
-const model = DeviceInfoModule.model;
 const systemName = DeviceInfoModule.systemName;
-const systemVersion = DeviceInfoModule.systemVersion;
 const readableVersion = DeviceInfoModule.readableVersion;
 ```
 
-#### 5. 불필요한 `await` 제거 {#5-remove-unnecessary-await-keywords}
-
-동기로 바뀐 메서드의 `await`를 제거하세요.
+#### 5. 필요 없는 `await` 제거 {#5-remove-unnecessary-await-keywords}
 
 ```typescript
 // Before
 const uniqueId = await DeviceInfo.getUniqueId();
-const totalMemory = await DeviceInfo.getTotalMemory();
 const batteryLevel = await DeviceInfo.getBatteryLevel();
 
-// After (no await needed, now sync properties/methods)
+// After
 const uniqueId = DeviceInfoModule.uniqueId;
-const totalMemory = DeviceInfoModule.totalMemory;
 const batteryLevel = DeviceInfoModule.getBatteryLevel();
 ```
 
 #### 6. 변경 테스트 {#6-test-your-changes}
 
-앱을 실행하고 확인하세요.
+먼저 TypeScript를 실행해 잘못된 이름과 빠진 인자를 찾습니다. 그런 다음 iOS와 Android에서 앱을 실행하고 다음을 확인하세요.
 
-- 모든 기기 정보 호출의 정상 동작
-- 비동기·동기 변경으로 인한 런타임 오류 여부
-- TypeScript 타입의 정확성
+- 기기 정보를 보여 주는 화면마다 값이 맞게 나옵니다.
+- 값이 없을 때도 앱이 제대로 동작합니다. 예를 들어 iOS 시뮬레이터에서는 배터리 잔량을 읽을 수 없습니다.
+
+#### 7. 이전 라이브러리 제거 {#remove-the-old-library}
+
+`react-native-device-info`를 import하는 곳이 더 없으면 패키지를 제거하고 앱을 다시 빌드합니다. 앱에서 iOS ID를 쓴다면 대부분의 사용자가 [1단계](#save-ios-ids)의 저장 코드가 든 버전을 연 뒤에 제거하세요. 그 버전을 열지 않은 사용자의 ID는 저장되지 않습니다.
+
+```bash
+npm uninstall react-native-device-info
+```
 
 ## 전체 예제 {#complete-example}
 
@@ -296,6 +313,7 @@ const batteryLevel = DeviceInfoModule.getBatteryLevel();
 
 ```typescript
 import React, { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 
 function DeviceInfoScreen() {
@@ -332,7 +350,7 @@ function DeviceInfoScreen() {
       <Text>Device: {brand} {deviceId}</Text>
       <Text>Unique ID: {uniqueId}</Text>
       <Text>Memory: {totalMemory}</Text>
-      <Text>Battery: {batteryLevel === undefined ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
+      <Text>Battery: {batteryLevel < 0 ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
       <Text>IP: {ipAddress}</Text>
     </View>
   );
@@ -343,10 +361,11 @@ function DeviceInfoScreen() {
 
 ```typescript
 import React, { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function DeviceInfoScreen() {
-  const [ipAddress, setIpAddress] = useState('');
+  const [ipAddress, setIpAddress] = useState<string>();
 
   // Synchronous: no state needed
   const deviceId = DeviceInfoModule.deviceId;
@@ -363,45 +382,22 @@ function DeviceInfoScreen() {
   return (
     <View>
       <Text>Device: {brand} {deviceId}</Text>
-      <Text>Unique ID: {uniqueId}</Text>
+      <Text>Unique ID: {uniqueId ?? 'Unavailable'}</Text>
       <Text>Memory: {totalMemory}</Text>
       <Text>Battery: {batteryLevel === undefined ? 'Unavailable' : `${(batteryLevel * 100).toFixed(0)}%`}</Text>
-      <Text>IP: {ipAddress}</Text>
+      <Text>IP: {ipAddress ?? 'Unavailable'}</Text>
     </View>
   );
 }
 ```
 
-## 코드에서 달라지는 점 {#benefits-of-migration}
+## React 훅 옮기기 {#react-hooks-migration}
 
-### Promise 없이 읽는 값 {#1-performance-improvement}
-
-```typescript
-// react-native-device-info: model and brand already return synchronously.
-const brand = DeviceInfo.getBrand();
-const model = DeviceInfo.getModel();
-const memory = await DeviceInfo.getTotalMemory();
-
-// Native API: direct properties.
-const brand = DeviceInfoModule.brand;
-const model = DeviceInfoModule.model;
-const memory = DeviceInfoModule.totalMemory;
-```
-
-### 타입이 있는 반환값 {#3-better-typescript-support}
-
-```typescript
-import type { PowerState, BatteryState } from '@nitro-device-info/react-native';
-
-const powerState: PowerState = DeviceInfoModule.getPowerState();
-// TypeScript knows: powerState.batteryLevel, powerState.batteryState, powerState.lowPowerMode
-```
-
-## React 훅 마이그레이션 {#react-hooks-migration}
-
-**호환 API:** 모든 RNDI 훅을 같은 시그니처로 re-export합니다. 비동기 훅의 `{ loading, result }` 형태도 포함합니다. codemod가 import를 수정하며 사용법은 같습니다.
+**호환 API:** `@nitro-device-info/react-native/compat`에 있는 훅의 이름과 결과 형태는 RNDI와 같습니다. 다만 잔량을 읽을 수 없으면 RNDI는 `-1`, compat은 `null`이고, 헤드폰 훅의 `loading`은 항상 `false`입니다. codemod가 import를 바꾸고 나머지 코드는 그대로 둡니다.
 
 ```tsx
+import { Text } from 'react-native';
+
 // Before
 import { useBatteryLevel, useDeviceName } from 'react-native-device-info';
 
@@ -415,7 +411,7 @@ function BatteryWidget() {
 }
 ```
 
-**네이티브 API:** 패키지 루트에서는 `AsyncHookResult` 래퍼 없이 값 자체를 반환하는 훅 7개를 직접 export합니다. 호출 코드를 네이티브 API로 옮길 때 사용하세요.
+**네이티브 API:** `@nitro-device-info/react-native`에는 훅이 일곱 개 있습니다. 헤드폰 훅은 `boolean`을 바로 반환합니다.
 
 | react-native-device-info | 패키지 루트의 훅 | 참고 |
 | --- | --- | --- |
@@ -427,54 +423,44 @@ function BatteryWidget() {
 | `useIsBluetoothHeadphonesConnected()` | `useIsBluetoothHeadphonesConnected()` | `boolean` 반환(호환 계층은 래퍼 사용) |
 | `useBrightness()` | `useBrightness()` | 동일(`number \| null`) |
 
-나머지 RNDI 훅(`useFirstInstallTime`, `useDeviceName`, `useHasSystemFeature`, `useIsEmulator`, `useManufacturer`)은 **호환 API에서만** 제공하며 RNDI의 `AsyncHookResult<T>` 형태를 반환합니다.
+RNDI의 나머지 훅(`useFirstInstallTime`, `useDeviceName`, `useHasSystemFeature`, `useIsEmulator`, `useManufacturer`)은 `/compat`에만 있습니다. 네이티브 API를 쓴다면 이 값들은 `DeviceInfoModule`에서 읽으세요.
 
-전체 훅 설명은 [React 훅 가이드](/ko/guide/react-hooks)를 참고하세요.
+훅마다 자세한 설명은 [훅 API](/ko/api/hooks)에 있습니다.
 
-### 네이티브 API로 전환할 때 달라지는 동작 {#behavioral-changes-native-path-only}
+### 이벤트 {#behavioral-changes-native-path-only}
 
-다음 차이는 **네이티브 API**(`DeviceInfoModule`)를 사용할 때 적용됩니다. 호환 계층은 함수 시그니처와 훅 결과 형태를 맞추지만 모든 플랫폼 동작을 재현하지는 않습니다. [호환 계층 주의 사항](#compat-layer-caveats)을 확인하세요.
-
-1. **기본 동기 호출**: 대부분의 메서드는 더 이상 Promise를 반환하지 않습니다.
-2. **속성 접근**: 일부 getter는 속성입니다.
-3. **모듈 이름**: `DeviceInfo` 대신 `DeviceInfoModule`을 사용합니다.
-4. **이벤트 리스너**: 원시 배터리·네트워크 상태 리스너를 export하지 않습니다. 상태 관찰에는 제공하는 React 훅(`useBatteryLevel`, `usePowerState` 등)을 사용하세요. 호환 계층은 RNDI 훅을 같은 형태로 re-export합니다.
+React 밖에서 값이 바뀔 때 코드를 실행하려면 `addPowerStateListener()`나 `addHeadphonesListener()` 같은 `DeviceInfoModule`의 [이벤트 리스너](/ko/api/events)를 쓰세요. 네트워크 변화를 알려 주는 리스너는 없으므로 `@react-native-community/netinfo`를 쓰면 됩니다.
 
 ## 문제 해결 {#troubleshooting}
 
-### 마이그레이션 후 TypeScript 오류 {#typescript-errors-after-migration}
+### 옮긴 뒤 TypeScript 오류가 날 때 {#typescript-errors-after-migration}
 
-타입 오류가 발생하면 다음을 확인하세요.
+- **`Cannot find module '@nitro-device-info/react-native/compat'`**(`TS2307`) 오류: `moduleResolution`을 `bundler`로 설정하세요. [TypeScript 설정](/ko/api/types#typescript-configuration)에 자세한 설명이 있습니다.
+- **맞게 쓴 호출에 오류가 표시될 때**: 편집기가 예전 타입을 아직 쓰고 있을 수 있습니다. 편집기의 TypeScript 서버를 다시 시작하세요.
 
-```bash
-# Clear TypeScript cache
-rm -rf node_modules/.cache
-yarn install
+### 실행 중 오류가 날 때 {#runtime-errors}
 
-# Restart TypeScript server in your IDE
-```
+"Cannot read property" 같은 오류는 대개 앱에 네이티브 코드가 들어가지 않았을 때 납니다.
 
-### 런타임 오류 {#runtime-errors}
+1. 앱의 `dependencies`에 `react-native-nitro-modules`와 `nitro-core`가 있는지 확인하세요.
+2. iOS에서는 `npx react-native spm update`를 다시 실행하세요.
+3. 이전 빌드를 지우고 다시 빌드하세요. Android에서는 `android` 폴더에서 `./gradlew clean`을 실행하고, Xcode에서는 **Product > Clean Build Folder**를 선택합니다.
 
-"Cannot read property" 오류가 발생하면 확인하세요.
+### 메서드를 찾을 수 없을 때 {#missing-methods}
 
-1. peer dependencies `react-native-nitro-modules` 설치 여부
-2. iOS의 `npx react-native spm update` 실행 여부
-3. 정리 후 빌드(`yarn android` / `yarn ios`)
-
-### 메서드를 찾을 수 없는 경우 {#missing-methods}
-
-1. [API 레퍼런스](/ko/api/device-info)에서 정확한 메서드 이름을 확인하세요.
-2. 일부 메서드는 이름이 바뀌거나 통합됐을 수 있습니다.
-3. 필요한 메서드가 없으면 GitHub 이슈를 등록하세요.
+1. 이름이 바뀐 메서드도 있으니 위의 표에서 예전 이름을 찾아보세요.
+2. 표에 없으면 [API 레퍼런스](/ko/api/device-info)에서 필요한 값을 찾아보세요.
+3. 그래도 없으면 [GitHub 이슈](https://github.com/l2hyunwoo/react-native-nitro-device-info/issues)를 등록해 주세요.
 
 ---
 
-## expo-device와 expo-application에서 마이그레이션 {#migrating-from-expo-device}
+## expo-device와 expo-application에서 옮기기 {#migrating-from-expo-device}
 
-`@nitro-device-info/react-native/compat/expo`는 `expo-device`, `expo-application`과 같은 이름과 타입을 export하므로 호출 코드를 바꾸지 않아도 됩니다. 두 패키지는 export 이름이 겹치지 않아 진입점 하나로 모두 대체합니다.
+`@nitro-device-info/react-native/compat/expo`에는 `expo-device`, `expo-application`과 같은 이름과 타입이 있어서 import만 바꾸면 됩니다. 두 패키지에는 겹치는 이름이 없으므로 진입점 하나로 둘 다 대신할 수 있습니다.
 
 ### import만 바꾸기(권장) {#expo-drop-in}
+
+먼저 [패키지를 설치](#1-install)하고 다음을 실행하세요.
 
 ```bash
 npx -p @nitro-device-info/react-native nitro-device-info migrate --expo
@@ -490,9 +476,9 @@ import * as Device from '@nitro-device-info/react-native/compat/expo';
 import * as Application from '@nitro-device-info/react-native/compat/expo';
 ```
 
-`--expo`를 붙여도 `react-native-device-info` import는 옵션이 없을 때처럼 함께 바뀝니다. `expo` 패키지는 필요하지 않습니다. 앱에서 쓰는 API를 테스트한 뒤 이전 패키지를 제거하세요.
+`--expo`를 붙여도 `react-native-device-info` import는 함께 바뀝니다. `expo` 패키지는 없어도 됩니다. 앱에서 쓰는 API를 테스트한 뒤 이전 패키지를 제거하세요.
 
-Expo와 마찬가지로 읽을 수 없는 값은 `null`이고, 플랫폼이 지원하지 않는 메서드는 `ERR_UNAVAILABLE` 코드로 실패합니다.
+Expo와 마찬가지로 읽을 수 없는 값은 `null`입니다. 플랫폼이 지원하지 않는 메서드는 `ERR_UNAVAILABLE` 코드로 실패합니다.
 
 ### Expo와 다른 점 {#expo-differences}
 
@@ -509,25 +495,26 @@ Expo와 마찬가지로 읽을 수 없는 값은 `null`이고, 플랫폼이 지�
 | `getIosPushNotificationServiceEnvironmentAsync()` | 서명 종류로 판단합니다. 앱에 푸시 권한(entitlement)이 있는지는 알 수 없습니다. |
 | 웹 | 사용자 에이전트를 분석하지 않습니다. `manufacturer`, `modelName`, `osVersion`은 `null`이고 `deviceType`은 `UNKNOWN`입니다. |
 
-TestFlight와 개발 빌드를 구분하려면 [`getInstallEnvironment()`](./application.md#getinstallenvironment-promiseinstallenvironment)를 사용하세요. Expo는 둘 다 `sandbox`로 표시합니다.
+TestFlight와 개발 빌드를 구분하려면 [`getInstallEnvironment()`](./application.md#getinstallenvironment-promiseinstallenvironment)를 쓰세요. Expo는 둘 다 `sandbox`로 알려 줍니다.
 
-### 네이티브 API로 전환하기(선택사항) {#expo-native-path}
+### 네이티브 API로 옮기기(선택) {#expo-native-path}
 
-대부분의 API는 `DeviceInfoModule`에도 대응하는 API가 있습니다.
+대부분의 값은 `DeviceInfoModule`에서도 읽을 수 있습니다.
 
 ### 주요 차이 {#key-differences-1}
 
 | 항목 | expo-device | @nitro-device-info/react-native |
 | --- | --- | --- |
-| 구조 | Expo Module API | Nitro Modules(JSI) |
-| 동기/비동기 | 혼합(일부 비동기) | 대부분 동기 |
-| Expo 의존성 | Expo 필요 | 일반 React Native에서 동작 |
-| 성능 | 양호 | 직접 동기 접근. 앱에서 측정하세요. |
+| 값 읽기 | 일부는 `await` 필요 | 대부분 `await` 없음 |
+| 값이 없을 때 | `null` | `undefined` |
+| Expo | 필요 | 필요 없음 |
+| 네이티브 모듈 | Expo Modules | Nitro Modules(JSI) |
 
 ### API 대응표 {#api-migration-reference}
 
 | expo-device | @nitro-device-info/react-native | 참고 |
 | --- | --- | --- |
+| `Device.isDevice` | `!DeviceInfoModule.isEmulator` | `isEmulator`는 뜻이 반대 |
 | `Device.brand` | `DeviceInfoModule.brand` | 동일 |
 | `Device.manufacturer` | `DeviceInfoModule.manufacturer` | 동일 |
 | `Device.modelName` | `DeviceInfoModule.model` | 속성 이름 다름 |
@@ -536,7 +523,7 @@ TestFlight와 개발 빌드를 구분하려면 [`getInstallEnvironment()`](./app
 | `Device.productName` | `DeviceInfoModule.product` | Android 전용 |
 | `Device.deviceYearClass` | `DeviceInfoModule.deviceYearClass` | 동일 |
 | `Device.totalMemory` | `DeviceInfoModule.totalMemory` | 동일 |
-| `Device.supportedCpuArchitectures` | `DeviceInfoModule.supportedAbis` | Android 전용 |
+| `Device.supportedCpuArchitectures` | `DeviceInfoModule.supportedAbis` | 속성 이름 다름 |
 | `Device.osName` | `DeviceInfoModule.systemName` | 속성 이름 다름 |
 | `Device.osVersion` | `DeviceInfoModule.systemVersion` | 속성 이름 다름 |
 | `Device.osBuildId` | `DeviceInfoModule.display` | iOS에서는 `buildId` 사용 |
@@ -544,13 +531,31 @@ TestFlight와 개발 빌드를 구분하려면 [`getInstallEnvironment()`](./app
 | `Device.osBuildFingerprint` | `DeviceInfoModule.fingerprint` | Android 전용 |
 | `Device.platformApiLevel` | `DeviceInfoModule.apiLevel` | Android 전용 |
 | `Device.deviceName` | `DeviceInfoModule.deviceName` | 동일 |
-| `Device.DeviceType` | `DeviceInfoModule.deviceType` | 문자열 열거형 반환 |
-| `Device.getDeviceTypeAsync()` | `DeviceInfoModule.deviceType` | 동기로 변경 |
-| `Device.getUptimeAsync()` | `DeviceInfoModule.getUptime()` | 동기로 변경. 밀리초 반환 |
-| `Device.isRootedExperimentalAsync()` | `DeviceInfoModule.isDeviceCompromised()` | 동기. 더 넓은 탐지 범위 |
-| `Device.isSideLoadingEnabledAsync()` | `DeviceInfoModule.isSideLoadingEnabled()` | 동기로 변경. Android 전용 |
+| `Device.deviceType` | `DeviceInfoModule.deviceType` | 숫자가 아니라 `"Handset"` 같은 문자열 |
+| `Device.getDeviceTypeAsync()` | `DeviceInfoModule.deviceType` | `await` 없음 |
+| `Device.getUptimeAsync()` | `DeviceInfoModule.getUptime()` | `await` 없음. 단위는 똑같이 밀리초 |
+| `Device.isRootedExperimentalAsync()` | `DeviceInfoModule.isDeviceCompromised()` | `await` 없음. 검사 범위가 더 넓음 |
+| `Device.isSideLoadingEnabledAsync()` | `DeviceInfoModule.isSideLoadingEnabled()` | `await` 없음. Android 전용 |
+| `Device.getMaxMemoryAsync()` | `DeviceInfoModule.maxMemory` | `await` 없음. iOS에서도 값이 있음 |
+| `Device.getPlatformFeaturesAsync()` | `DeviceInfoModule.systemAvailableFeatures` | `await` 없음. Android 전용 |
+| `Device.hasPlatformFeatureAsync(feature)` | `DeviceInfoModule.hasSystemFeature(feature)` | `await` 없음. Android 전용 |
 
-### 마이그레이션 예제 {#migration-example}
+`expo-application`의 API는 다음과 같이 대응합니다.
+
+| expo-application | @nitro-device-info/react-native | 참고 |
+| --- | --- | --- |
+| `Application.applicationName` | `DeviceInfoModule.applicationName` | 동일 |
+| `Application.applicationId` | `DeviceInfoModule.bundleId` | 속성 이름 다름 |
+| `Application.nativeApplicationVersion` | `DeviceInfoModule.version` | 속성 이름 다름 |
+| `Application.nativeBuildVersion` | `DeviceInfoModule.buildNumber` | 속성 이름 다름 |
+| `Application.getAndroidId()` | `DeviceInfoModule.androidId` | 속성. Android 전용 |
+| `Application.getIosIdForVendorAsync()` | `DeviceInfoModule.uniqueId` | `await` 없음. Android에서는 `ANDROID_ID` |
+| `Application.getInstallReferrerAsync()` | `DeviceInfoModule.getInstallReferrer()` | 그대로 Promise. Android 전용 |
+| `Application.getInstallationTimeAsync()` | `DeviceInfoModule.getFirstInstallTime()` | 그대로 Promise. `Date`가 아니라 밀리초 |
+| `Application.getLastUpdateTimeAsync()` | `DeviceInfoModule.getLastUpdateTime()` | 그대로 Promise. `Date`가 아니라 밀리초 |
+| `Application.getIosApplicationReleaseTypeAsync()` | `DeviceInfoModule.getInstallEnvironment()` | 그대로 Promise. [값이 다름](./application.md#getinstallenvironment-promiseinstallenvironment) |
+
+### 옮기는 예제 {#migration-example}
 
 **변경 전**(`expo-device`):
 
@@ -580,7 +585,6 @@ async function getDeviceInfo() {
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getDeviceInfo() {
-  // All synchronous - no async/await needed!
   return {
     brand: DeviceInfoModule.brand,
     model: DeviceInfoModule.model,
@@ -593,26 +597,13 @@ function getDeviceInfo() {
 }
 ```
 
-### 제공하지 않는 API {#apis-not-available}
-
-다음 `expo-device` API에는 직접 대응하는 API가 없습니다.
-
-| expo-device API | 대안 |
-| --- | --- |
-| `Device.isDevice` | `!DeviceInfoModule.isEmulator` 사용 |
-| `Device.getPlatformFeaturesAsync()` | `DeviceInfoModule.systemAvailableFeatures` |
-
 ### 플랫폼별 주의 사항 {#platform-specific-considerations}
 
-#### 가동 시간 동작 {#uptime-behavior}
+#### 가동 시간 {#uptime-behavior}
 
-iOS의 `getUptime()`은 앱 이벤트 시간 측정에만 지원합니다. 경과 시간 측정, 타이머, 또는 `startupTime`으로 앱 이벤트 uptime을 절대 타임스탬프로 변환하는 용도입니다. 원시 가동 시간과 부팅 타임스탬프는 일반 기기 정보 데이터에 포함하지 마세요. 선언한 목적과 전송 제한은 [iOS privacy info manifest](../guide/getting-started.md#ios-privacy-manifest)를 참고하세요.
+`getUptime()`은 `expo-device`의 `getUptimeAsync()`처럼 밀리초를 반환하며, 기기가 깊은 절전에 들어간 시간은 세지 않습니다.
 
-- **expo-device**: 깊은 절전을 제외한 가동 시간을 밀리초로 반환
-- **@nitro-device-info/react-native**: 깊은 절전을 제외한 가동 시간을 밀리초로 반환
-  - iOS: `systemUptime` 사용
-  - Android: `uptimeMillis()` 사용
-  - 두 플랫폼 모두 expo-device와 같은 활성 시간 반환
+iOS의 `getUptime()`은 앱 이벤트 시간 측정에만 지원합니다. 경과 시간 측정, 타이머, 또는 `startupTime`으로 앱 이벤트 uptime을 절대 타임스탬프로 변환하는 용도입니다. 원시 가동 시간과 부팅 타임스탬프는 일반 기기 정보 데이터에 포함하지 마세요. 선언한 목적과 전송 제한은 [iOS 개인정보 매니페스트](../guide/getting-started.md#ios-privacy-manifest)를 참고하세요.
 
 #### year class {#device-year-class}
 
@@ -627,22 +618,27 @@ iOS의 `getUptime()`은 앱 이벤트 시간 측정에만 지원합니다. 경�
 
 ---
 
-## react-native-carrier-info에서 마이그레이션 {#migrating-from-react-native-carrier-info}
+## react-native-carrier-info에서 옮기기 {#migrating-from-react-native-carrier-info}
 
-통신사 정보에 `react-native-carrier-info`를 사용하고 있다면 `@nitro-device-info/react-native`로 통합할 수 있습니다.
+`@nitro-device-info/react-native`로도 통신사 정보를 읽을 수 있으므로 호출을 바꾼 뒤 `react-native-carrier-info`를 제거하면 됩니다. 먼저 [패키지를 설치](#1-install)하세요.
+
+> [!WARNING]
+> iOS 16.4 SDK 이상으로 빌드한 앱은 SIM이 있어도 iOS에서 실제 통신사 정보를 읽을 수 없습니다. iOS의 제한입니다. [통신사 정보](/ko/api/connectivity#carrier-information-7-apis)를 참고하세요.
 
 ### API 대응표 {#api-migration-reference-1}
 
+이제 모두 `await` 없이 읽습니다.
+
 | react-native-carrier-info | @nitro-device-info/react-native | 참고 |
 | --- | --- | --- |
-| `await CarrierInfo.allowsVOIP()` | `DeviceInfoModule.carrierAllowsVOIP` | 동기 속성으로 변경 |
-| `await CarrierInfo.carrierName()` | `DeviceInfoModule.getCarrierSync()` | 동기 메서드로 변경 |
-| `await CarrierInfo.isoCountryCode()` | `DeviceInfoModule.carrierIsoCountryCode` | 동기 속성으로 변경 |
-| `await CarrierInfo.mobileCountryCode()` | `DeviceInfoModule.mobileCountryCode` | 동기 속성으로 변경 |
-| `await CarrierInfo.mobileNetworkCode()` | `DeviceInfoModule.mobileNetworkCode` | 동기 속성으로 변경 |
-| `await CarrierInfo.mobileNetworkOperator()` | `DeviceInfoModule.mobileNetworkOperator` | 동기 속성으로 변경 |
+| `await CarrierInfo.allowsVOIP()` | `DeviceInfoModule.carrierAllowsVOIP` | 속성 |
+| `await CarrierInfo.carrierName()` | `DeviceInfoModule.getCarrierSync()` | 메서드 |
+| `await CarrierInfo.isoCountryCode()` | `DeviceInfoModule.carrierIsoCountryCode` | 속성 |
+| `await CarrierInfo.mobileCountryCode()` | `DeviceInfoModule.mobileCountryCode` | 속성 |
+| `await CarrierInfo.mobileNetworkCode()` | `DeviceInfoModule.mobileNetworkCode` | 속성 |
+| `await CarrierInfo.mobileNetworkOperator()` | `DeviceInfoModule.mobileNetworkOperator` | 속성 |
 
-### 마이그레이션 예제 {#migration-example-1}
+### 옮기는 예제 {#migration-example-1}
 
 **변경 전**(`react-native-carrier-info`):
 
@@ -667,7 +663,6 @@ async function getCarrierDetails() {
 import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 function getCarrierDetails() {
-  // All synchronous - no async/await needed!
   return {
     carrierName: DeviceInfoModule.getCarrierSync(),
     allowsVOIP: DeviceInfoModule.carrierAllowsVOIP,
@@ -679,18 +674,10 @@ function getCarrierDetails() {
 }
 ```
 
-### 주요 이점 {#key-benefits}
-
-1. **async/await 불필요**: 모든 통신사 속성은 동기입니다.
-2. **단일 의존성**: 별도 carrier-info 패키지가 필요하지 않습니다.
-3. **통합 API**: 다른 80개 이상의 기기 속성과 통신사 정보를 함께 제공합니다.
-
 ### 플랫폼 참고 사항 {#platform-notes}
 
-- **iOS**: `CTTelephonyNetworkInfo`와 `CTCarrier` API 사용. iOS 16.4 SDK 이상으로 빌드한 앱에서는 SIM이 있어도 실제 통신사 정보를 읽을 수 없습니다. [통신사 정보](/ko/api/connectivity#carrier-information-7-apis)를 참고하세요
-- **Android**: `TelephonyManager` API 사용
-- **carrierAllowsVOIP**: iOS에서는 위와 같은 이유로 실제 통신사 정책이 아닌 값, Android에서는 대응 API가 없어 항상 `undefined`
-- **SIM 카드가 없을 때**: 모든 속성이 `undefined`
+- **`carrierAllowsVOIP`**: iOS에서는 위와 같은 이유로 실제 통신사 정책이 아닙니다. Android에는 이런 API가 없어서 항상 `undefined`입니다.
+- **SIM 카드가 없을 때**: 모든 속성과 메서드가 `undefined`를 반환합니다.
 
 ## 도움이 필요한 경우 {#need-help}
 

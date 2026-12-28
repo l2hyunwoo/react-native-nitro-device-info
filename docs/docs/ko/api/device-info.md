@@ -5,9 +5,9 @@ sourceCommit: 033f8f3082afa478ab241e18a741527175a8292d
 
 # DeviceInfo 모듈 {#deviceinfo-module}
 
-DeviceInfo 모듈의 전체 API 문서입니다. API를 선택하기 전에 [지원 여부 배지 설명](/ko/api/#availability-badges)을 읽으세요.
+모든 기기 정보는 `DeviceInfoModule` 객체에서 읽습니다. 여기서는 API를 설명하는 쪽을 찾고, 시간이 걸리는 호출이 무엇인지 확인합니다.
 
-네이티브 빌드의 최소 버전은 iOS 16.0과 Android API 24입니다. 의존성은 더 높은 최소 버전을 요구할 수 있습니다. 웹용 entry point와 fallback 값은 v1.8.0에서 추가했습니다.
+이 패키지에는 iOS 16.0 이상과 Android API 24 이상이 필요합니다. 사용하는 React Native나 Nitro 버전에 따라 더 높은 버전이 필요할 수 있습니다. NitroUI 앱에서는 `DeviceInfoModule`을 `@nitro-device-info/nitro-ui`에서 import하세요.
 
 ## import {#import}
 
@@ -17,7 +17,7 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 ## API 찾기 {#find-an-api}
 
-| 페이지 | 예 |
+| 쪽 | 예 |
 | --- | --- |
 | [기기와 화면](/ko/api/device) | `deviceId`, `isTablet`, `getHasNotch()` |
 | [시스템, 배터리, CPU](/ko/api/system) | `totalMemory`, `getBatteryLevel()`, `supportedAbis` |
@@ -28,28 +28,28 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 ## 성능 참고 사항 {#performance-notes}
 
-동기 속성과 메서드는 호출한 스레드에서 실행합니다. 일부 API는 OS를 조회하거나 캐시를 초기화하므로 동기 호출이 즉시 완료된다는 뜻은 아닙니다.
+속성이나 동기 메서드를 읽는 동안 JavaScript는 결과를 기다립니다. OS에 물어보거나 캐시를 먼저 채우는 API도 있어서 호출에 시간이 걸릴 수 있습니다. 렌더링할 때마다 다시 읽지 말고, 한 번 읽어 저장해 두거나 [훅](/ko/api/hooks)을 쓰세요.
 
-Promise 메서드는 완료 시간을 보장하지 않습니다. iOS의 `getUserAgent()`는 처음 성공하는 호출에서 WebView를 초기화하고 결과를 캐시합니다. 렌더링 중 비용이 큰 API를 반복 호출하지 마세요.
+Promise 메서드가 끝나는 데 걸리는 시간은 기기와 OS에 따라 다릅니다. iOS에서 `getUserAgent()`를 처음 호출하면 WebView를 만들기 때문에 그다음 호출보다 오래 걸립니다.
 
 ### 캐시 {#caching}
 
-다음 동기 메서드는 5초 캐시를 사용합니다.
+다음 동기 메서드는 결과를 5초 동안 캐시합니다.
 
 - `getIpAddressSync()`
 - `getMacAddressSync()`
 - `getCarrierSync()`
 
-캐시를 갱신할 때 OS를 조회합니다. 만료 후 다음 호출까지 이전 값이 남을 수 있습니다. 계속 바뀌는 배터리·오디오 상태에는 [React 훅](/ko/api/hooks)을 사용하세요.
+5초 안에는 값이 바뀌었더라도 같은 결과가 나오고, 5초가 지난 뒤 처음 호출할 때 OS에 다시 물어봅니다. 배터리나 헤드폰 상태를 계속 따라가려면 [React 훅](/ko/api/hooks)을 쓰세요.
 
-실제 앱의 기기, OS, 빌드 모드, 캐시 상태에서 지연 시간을 측정하세요.
+앱에서 호출이 얼마나 걸리는지 알고 싶다면 실제 기기에서 릴리스 빌드로 재 보세요.
 
 ## 플랫폼 호환성 {#platform-compatibility-matrix}
 
-같은 범주에 있는 속성·메서드도 지원 여부가 다릅니다. 각 API나 속성 묶음 옆의 배지를 확인하세요. [배지 정의](/ko/api/#availability-badges)와 [웹 제한](/ko/guide/web-support)을 참고하세요.
+같은 쪽에 있는 API라도 지원하는 플랫폼이 다르니 API마다 배지를 확인하세요. 배지의 뜻은 [개요](/ko/api/#availability-badges)에 있습니다. 브라우저에서 동작하는 API는 [웹 지원](/ko/guide/web-support)에서, tvOS와 Mac Catalyst에서 동작하는 API는 [플랫폼 지원](/ko/api/platform-support)에서 확인하세요.
 
 ## 다음 단계 {#next-steps}
 
-- [타입 정의](/ko/api/types)에서 TypeScript 타입 확인
-- [사용 예제](/ko/examples/basic-usage) 확인
-- `react-native-device-info`에서 전환하려면 [마이그레이션 가이드](/ko/api/migration) 확인
+- [타입 정의](/ko/api/types)에서 타입마다 어떤 값이 있고 무슨 뜻인지 확인합니다.
+- [사용 예제](/ko/examples/basic-usage)에서 동작하는 컴포넌트를 가져다 씁니다.
+- `react-native-device-info`를 쓰고 있었다면 [옮기기 안내](/ko/api/migration)를 따라 하세요.

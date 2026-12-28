@@ -30,13 +30,13 @@ Android 루팅 또는 iOS 탈옥 기기를 탐지하는 **로컬 전용** 무결
 
 :::
 
-[지원 여부 배지 설명](/ko/api/#availability-badges)을 읽으세요. 두 API는 핵심 패키지에 속하며 웹에서는 fallback 값만 반환합니다.
+두 API를 쓰려고 다른 패키지를 설치할 필요는 없습니다. 웹에서는 둘 다 항상 `false`입니다. 아래 배지의 뜻은 [지원 여부 배지](/ko/api/#availability-badges)에 있습니다.
 
 ## API 레퍼런스 {#api-reference}
 
 ### `isDeviceCompromised()` {#isdevicecompromised}
 
-<span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
 루팅(Android) 또는 탈옥(iOS) 여부를 동기로 검사합니다.
 
@@ -52,15 +52,15 @@ isDeviceCompromised(): boolean
 
 ### `verifyDeviceIntegrity()` {#verifydeviceintegrity}
 
-<span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
-기기 무결성 검사의 비동기 래퍼입니다.
+같은 종류의 검사를 하고 결과를 Promise로 돌려줍니다.
 
 ```typescript
 verifyDeviceIntegrity(): Promise<boolean>
 ```
 
-**반환값:** 루팅·탈옥 징후를 찾으면 `true`로 resolve되는 Promise
+**반환값:** 루팅·탈옥 징후를 찾으면 `true`가 되는 Promise
 
 **플랫폼 차이:**
 
@@ -201,10 +201,10 @@ function DeviceAuthenticationLogin() {
 ## 권장 사용법 {#best-practices}
 
 1. **탐지에만 의존하지 마세요.** 다층 방어의 한 수단으로 사용하세요.
-2. **실패를 처리하세요.** 앱을 강제 종료하지 말고 대체 흐름을 제공하세요.
-3. **분석할 수 있도록 기록하세요.** 보안 분석에 사용할 탐지율을 확인하세요.
+2. **앱을 계속 쓸 수 있게 하세요.** 앱을 강제로 종료하지 말고 다른 방법으로 이어 갈 수 있게 하세요.
+3. **결과를 기록하세요.** `true`가 나오는 비율을 남겨 두면 보안 분석에 쓸 수 있습니다.
 4. **실제 기기에서 테스트하세요.** 에뮬레이터는 항상 `false`를 반환합니다.
-5. **정기적으로 갱신하세요.** 새로운 루팅 도구가 계속 등장합니다.
+5. **라이브러리를 최신 버전으로 유지하세요.** 새로운 루팅 도구가 계속 나옵니다.
 
 ## 관련 문서 {#see-also}
 
