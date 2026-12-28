@@ -202,6 +202,8 @@ Android MAC address getters share a 5-second cache and return `"unknown"` when a
 
 Android headphone detection distinguishes wired/USB headsets (USB on API 26+) from Bluetooth; async and sync getters use the same detection.
 
+On iOS, the URL scheme check of `isDeviceCompromised()` and `verifyDeviceIntegrity()` always finds nothing until your app [declares five schemes in `Info.plist`](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/api/device-integrity#declare-the-url-schemes). The other checks run without it.
+
 > **Need server-verifiable attestation?** The local checks above are bypassable.
 > For hardware-backed, server-verified attestation (Play Integrity on Android,
 > App Attest / DeviceCheck on iOS), use the opt-in

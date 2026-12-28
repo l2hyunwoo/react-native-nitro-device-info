@@ -201,6 +201,8 @@ Android MAC 주소 getter는 5초 캐시를 공유하며 접근이 제한되거�
 
 Android 헤드폰 감지는 유선·USB 헤드셋(API 26 이상 USB 지원)과 Bluetooth를 구별합니다. 비동기·동기 getter가 같은 감지를 사용합니다.
 
+iOS에서 `isDeviceCompromised()`와 `verifyDeviceIntegrity()`의 URL 스킴 검사는 앱이 [`Info.plist`에 스킴 다섯 개를 선언](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/ko/api/device-integrity#declare-the-url-schemes)하지 않으면 결과가 항상 "없음"입니다. 나머지 검사는 선언하지 않아도 실행됩니다.
+
 > **서버에서 검증하는 device attestation이 필요한가요?** 위 로컬 검사는 우회할 수 있습니다. 하드웨어 기반의 서버 검증(Play Integrity / App Attest / DeviceCheck)에는 선택 패키지 [`@nitro-device-integrity/react-native`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/v2/README-ko.md)를 사용하세요. 패키지가 발급한 토큰은 백엔드에서 검증해야 합니다.
 
 ## API 레퍼런스

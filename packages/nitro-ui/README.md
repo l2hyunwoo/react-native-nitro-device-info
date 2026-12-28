@@ -16,4 +16,6 @@ import { DeviceInfoModule } from '@nitro-device-info/nitro-ui';
 const model = DeviceInfoModule.model;
 ```
 
+On iOS, the URL scheme check of `isDeviceCompromised()` and `verifyDeviceIntegrity()` always finds nothing until your app [declares five schemes in `Info.plist`](https://l2hyunwoo.github.io/react-native-nitro-device-info/next/api/device-integrity#declare-the-url-schemes). The other checks run without it.
+
 See the [2.x guide](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/v2/docs/docs/guide/v2.md) for the version table.
