@@ -52,7 +52,7 @@ nitro-device-info-mcp
 
 ### Claude Desktop
 
-설정 파일을 여세요.
+설정 파일을 여세요. 없으면 만드세요.
 
 - **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
 - **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`

@@ -52,7 +52,7 @@ nitro-device-info-mcp
 
 ### Claude Desktop
 
-Open the configuration file:
+Open the configuration file, or create it if it does not exist:
 
 - **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
 - **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
@@ -151,7 +151,7 @@ The server does not index the attestation APIs. They are in a separate package, 
 The server searches the docs inside the package, so it needs neither the website nor the source repository. If an answer does not match your code, trust the TypeScript types of the library version you installed.
 
 - `get_api` returns the signatures of the package root. For `/compat`, use the migration guide.
-- You can search in Korean, and the server finds the Korean pages. It does not translate your question.
+- You can search in Korean, but the words must match the text of the Korean pages. The server does not translate your question.
 
 ## Troubleshooting
 
