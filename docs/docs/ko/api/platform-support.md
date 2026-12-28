@@ -97,13 +97,13 @@ Android TV는 Android 코드를 사용하며 `deviceType`은 `"Tv"`입니다.
 | `getIpAddressSync` | ✅ | ✅ | ✅ |  |
 | `getUserAgent` | ✅ | ✅ | `"unknown"` | tvOS: No WebKit. |
 | `getWebViewVersion` | ✅ | ✅ | `"unknown"` | tvOS: No WebKit. |
-| `getCarrier` | ✅ | `"unknown"` | `"unknown"` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
-| `getCarrierSync` | ✅ | `"unknown"` | `"unknown"` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
-| `carrierAllowsVOIP` | ✅ | `true` | `true` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
-| `carrierIsoCountryCode` | ✅ | `""` | `""` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
-| `mobileCountryCode` | ✅ | `""` | `""` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
-| `mobileNetworkCode` | ✅ | `""` | `""` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
-| `mobileNetworkOperator` | ✅ | `""` | `""` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `getCarrier` | ✅ | `"unknown"` | `"unknown"` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `getCarrierSync` | ✅ | `"unknown"` | `"unknown"` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `carrierAllowsVOIP` | ✅ | `true` | `true` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `carrierIsoCountryCode` | ✅ | `""` | `""` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `mobileCountryCode` | ✅ | `""` | `""` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `mobileNetworkCode` | ✅ | `""` | `""` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `mobileNetworkOperator` | ✅ | `""` | `""` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
 | `isHeadphonesConnected` | ✅ | ✅ | ✅ |  |
 | `getIsHeadphonesConnected` | ✅ | ✅ | ✅ |  |
 | `getIsWiredHeadphonesConnected` | ✅ | ✅ | ✅ |  |

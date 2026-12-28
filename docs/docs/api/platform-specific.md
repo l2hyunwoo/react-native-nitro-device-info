@@ -103,6 +103,14 @@ const hasGms = DeviceInfoModule.getHasGms();
 // iOS → false
 ```
 
+Your app must contain `com.google.android.gms:play-services-base`. The library does not add it, and without it this method returns `false` even on a device with Google Play Services. Many Google and Firebase libraries already include it. If your app has none of them, add it to `android/app/build.gradle`:
+
+```groovy
+dependencies {
+    implementation "com.google.android.gms:play-services-base:18.5.0"
+}
+```
+
 **Platform**: Android only
 
 ### `getHasHms(): boolean`

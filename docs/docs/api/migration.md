@@ -34,7 +34,7 @@ cd ios && pod install && cd ..
 
 ### 2. Run the codemod
 
-The library bundles a codemod that rewrites every `react-native-device-info` import to
+The library bundles a codemod that rewrites static `react-native-device-info` imports to
 `react-native-nitro-device-info/compat`. It **only rewrites import specifiers** — it never touches
 your call sites.
 
@@ -56,8 +56,8 @@ import DeviceInfo from 'react-native-nitro-device-info/compat';
 import { getModel, useBatteryLevel } from 'react-native-nitro-device-info/compat';
 ```
 
-Prefer to do it by hand? A project-wide find-and-replace of the import string
-`'react-native-device-info'` → `'react-native-nitro-device-info/compat'` achieves the same result.
+The codemod does not change `jest.mock('react-native-device-info')` or dynamic `import()` calls, and it does not open `node_modules`, `lib`, `build`, or `dist`. Change these by hand before you remove the old package. Prefer to do it by hand? A project-wide find-and-replace of the import string
+`'react-native-device-info'` → `'react-native-nitro-device-info/compat'` also changes them.
 
 ### 3. Remove the old dependency
 
@@ -69,7 +69,7 @@ npm uninstall react-native-device-info
 
 The compat layer targets the RNDI **15.x API surface**. A small number of APIs return placeholder
 values because they have no native equivalent in this library — see
-[Compat Layer Caveats](#compat-layer-caveats) below. If your app doesn't use those APIs, you're done.
+[Compat Layer Caveats](#compat-layer-caveats) below. Some other APIs return a real value that differs from RNDI — see [Values that differ from RNDI](#values-that-differ-from-rndi).
 
 The codemod ends with a list of the calls whose value changes. To see the list again, or before you migrate, run:
 
@@ -79,7 +79,7 @@ npx react-native-nitro-device-info check
 
 `check` only reads files. It prints the file, line, and fix for each call to `getUniqueId`, `getInstanceId`, `getAppSetId`, `getUserAgentSync`, and `getInstallReferrerSync`. Add `--json` for tools. The exit code is 1 for errors and 2 if the check did not finish. `info` marks code that passes the whole module on, because the check cannot see the calls there. The check does not open `build`, `dist`, or symbolic links.
 
-If the list is empty and your app does not re-export these functions from its own module, you do not need to change call sites or `await`.
+The list does not include the APIs in [Values that differ from RNDI](#values-that-differ-from-rndi). If your app does not use those APIs, the list is empty, and your app does not re-export these functions from its own module, you do not need to change call sites or `await`.
 
 ## Compat Layer Caveats
 
@@ -93,10 +93,25 @@ exceptions:
 | `getUserAgentSync()` | Returns `''` | This library computes the user agent asynchronously (iOS WebView). Use the async `getUserAgent()` for a real value. |
 | `getInstallReferrerSync()` | Returns `'unknown'` | The install referrer is only available asynchronously. Use the async `getInstallReferrer()`. |
 
-Other APIs delegate to this library’s native implementation. They can still return platform-specific placeholders or behave differently from RNDI. A few APIs differ in *shape* but are converted
-for you (e.g. `getAvailableLocationProviders()` returns RNDI's `{ gps: true, network: true }` map,
-`getFreeDiskStorage(storageType?)` accepts and ignores the iOS storage-type argument, and the async
+Other APIs delegate to this library’s native implementation. They can still return platform-specific placeholders. A few APIs differ in *shape* but are converted
+for you (e.g. `getFreeDiskStorage(storageType?)` accepts and ignores the iOS storage-type argument, and the async
 accessory hooks return RNDI's `{ loading, result }` shape).
+
+### Values that differ from RNDI
+
+These APIs return a real value, but not the value that RNDI returns:
+
+| API | RNDI 15 | Compat layer |
+|-----|---------|--------------|
+| `getStartupTime()` | The time when the app process started | The time when the device started |
+| `hasNotch()` | Uses a list of models. `true` for iPhones with a Dynamic Island and for the Android devices in the list | `false` for iPhones with a Dynamic Island and for all Android devices |
+| `getInstallerPackageName()` on iOS | `AppStore`, `TestFlight`, or `Other` | `com.apple.AppStore`, `com.apple.TestFlight`, or `unknown`. `unknown` is not always the same case as `Other` |
+| `getAvailableLocationProviders()` on iOS | `locationServicesEnabled`, `significantLocationChangeMonitoringAvailable`, `headingAvailable`, and `isRangingAvailable` | Only the available providers, such as `{ gps: true, network: true }` |
+| `getAvailableLocationProviders()` on Android | Includes disabled providers with `false` | Only the enabled providers |
+| `isBatteryCharging()` on iOS | `false` when the battery is full | `true` when the battery is full and the device is connected to power |
+| `getUsedMemory()` on iOS | Resident size | Physical footprint, as in the Xcode memory gauge |
+
+The `Sync` variants have the same differences.
 
 ### Android `getModel()` and `getDeviceId()` {#android-model-values}
 
@@ -693,10 +708,10 @@ function getCarrierDetails() {
 
 ### Platform Notes
 
-- **iOS**: Uses `CTTelephonyNetworkInfo` and `CTCarrier` APIs
+- **iOS**: Uses `CTTelephonyNetworkInfo` and `CTCarrier` APIs. In apps built with the iOS 16.4 SDK or later, these properties do not contain the real carrier, even with a SIM card. See [Carrier Information](/api/connectivity#carrier-information-7-apis)
 - **Android**: Uses `TelephonyManager` APIs
-- **carrierAllowsVOIP**: Returns actual value on iOS, always `true` on Android (no equivalent API)
-- **Empty strings**: All properties return `""` when no SIM card is present
+- **carrierAllowsVOIP**: Not the real carrier policy on iOS (see above), always `true` on Android (no equivalent API)
+- **No SIM card**: The string properties return `""`, except `getCarrierSync()`, which returns `"unknown"` on iOS
 
 ## Need Help?
 
