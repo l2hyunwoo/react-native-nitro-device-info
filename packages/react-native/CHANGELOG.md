@@ -2,6 +2,17 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 2.0.0-next.10
+
+### Minor Changes
+
+- 58fbd02: Expo config plugin: add the `enableJailbreakUrlSchemes` option, off by default. It declares the five URL schemes that `isDeviceCompromised()` and `verifyDeviceIntegrity()` look for on iOS and keeps the schemes that your app already declares.
+
+### Patch Changes
+
+- c4314fc: Docs: iOS apps must declare five URL schemes in `Info.plist` for the URL scheme check of `isDeviceCompromised()` and `verifyDeviceIntegrity()`. Without the declaration, this check always finds nothing. The other checks are not affected. The device integrity page has the entries to add.
+- 62f3cb5: Say in the npm description and keywords what the package does.
+
 ## 2.0.0-next.9
 
 ### Minor Changes
