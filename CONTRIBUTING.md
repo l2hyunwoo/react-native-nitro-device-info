@@ -8,15 +8,25 @@ We want this community to be friendly and respectful to each other. Please follo
 
 ## Development workflow
 
-This project is a monorepo managed using [Yarn workspaces](https://yarnpkg.com/features/workspaces). It contains the following packages:
+This guide is for the `v2` branch. To change 1.x, use the `main` branch and [its guide](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/CONTRIBUTING.md).
 
-- Core library, optional attestation library, and MCP server in `packages/`.
-- Showcase, benchmark, and integrity demo apps in `example/`.
-- The documentation site in `docs/`, with its own dependency installation.
+This repository contains:
+
+| Directory | Contents | Installed with |
+| --- | --- | --- |
+| `packages/core` | TypeScript, Swift, and Kotlin code that both libraries share. It is not published. | Nothing to install |
+| `packages/react-native` | `@nitro-device-info/react-native` | Yarn |
+| `packages/nitro-ui` | `@nitro-device-info/nitro-ui` | Bun |
+| `packages/mcp-server` | `@nitro-device-info/mcp-server` | Yarn |
+| `example/showcase` | React Native example app | Yarn |
+| `example-nitro-ui` | NitroUI example app | Bun |
+| `docs` | Documentation site | Yarn, with its own lockfile |
+
+The directories that use Yarn, except `docs`, are [Yarn workspaces](https://yarnpkg.com/features/workspaces).
 
 To get started with the project, make sure you have the correct version of [Node.js](https://nodejs.org/) installed. See the [`.nvmrc`](./.nvmrc) file for the version used in this project.
 
-Run `yarn` in the root directory to install the required dependencies for each package:
+Run `yarn` in the root directory to install the dependencies of the workspaces:
 
 ```sh
 yarn
@@ -26,33 +36,49 @@ yarn
 
 This project uses Nitro Modules. If you're not familiar with how Nitro works, make sure to check the [Nitro Modules Docs](https://nitro.margelo.com/).
 
-You need to run [Nitrogen](https://nitro.margelo.com/docs/nitrogen) to generate the boilerplate code required for this project. The example app will not build without this step.
+You need to run [Nitrogen](https://nitro.margelo.com/docs/nitrogen) to generate the boilerplate code required for this project. The example apps will not build without this step.
 
 Run **Nitrogen** in following cases:
 
 - When you make changes to any `*.nitro.ts` files.
 - When running the project for the first time (since the generated files are not committed to the repository).
 
-To invoke **Nitrogen**, use the following command:
+For the React Native package, run this command in the root directory:
 
 ```sh
 yarn nitrogen
 ```
 
-For integrity bindings, use `yarn nitrogen:integrity`.
+For the NitroUI package, install [Bun](https://bun.sh/) and run:
 
-The example apps ([showcase](example/showcase/README.md) and [benchmark](example/benchmark/README.md)) demonstrate usage of the library. You need to run one of them to test any changes you make.
+```sh
+cd packages/nitro-ui
+bun install --frozen-lockfile
+bun run specs
+```
 
-For attestation changes, use the [Integrity Demo](example/integrity-demo/README.md).
+### Changing the shared code
 
-Both apps are configured to use the local version of the library, so any changes you make to the library's source code will be reflected in the example apps. Changes to the library's JavaScript code will be reflected in the example apps without a rebuild, but native code changes will require a rebuild.
+`packages/react-native` and `packages/nitro-ui` have copies of the code in `packages/core`. Change the code in `packages/core`, not in the copies. Then update the copies, and commit them with your change:
+
+```sh
+yarn materialize
+```
+
+If you changed a `*.nitro.ts` file, run `yarn materialize` before Nitrogen, because Nitrogen reads the copies.
+
+CI fails when a copy differs. A few files belong to one package only, such as `src/host.ts` and `src/compat/`. [`scripts/materialize.mjs`](scripts/materialize.mjs) lists them.
+
+### Example apps
+
+Use the [showcase app](example/showcase/README.md) to test your changes in React Native. It uses the local version of the library. JavaScript changes appear without a rebuild, but native changes need one.
 
 If you want to use Android Studio or Xcode to edit the native code:
 
 - **iOS**: Run `yarn react-native spm --yes` in `example/showcase`, then open `example/showcase/ios/NitroDeviceInfoExample.xcodeproj` in Xcode
   - Find library source files at `Package Dependencies > NitroDeviceInfo`
 - **Android**: Open `example/showcase/android` in Android Studio
-  - Find library source files at `react-native-nitro-device-info` under `Android`
+  - Find library source files at `nitro-device-info_react-native` under `Android`
 
 You can use various commands from the root directory to work with the project.
 
@@ -67,32 +93,37 @@ yarn showcase start
 # Run on Android
 yarn showcase android
 
-# Run on iOS
+# Run on iOS (set up the Swift packages first)
+(cd example/showcase && yarn react-native spm --yes)
 yarn showcase ios
 ```
 
-### Running the Benchmark App
-
-To start the Metro bundler and run the benchmark app:
+To confirm that the app is running with the new architecture, check the Metro logs for a message like this:
 
 ```sh
-# Start Metro bundler
-yarn benchmark start
-
-# Run on Android
-yarn benchmark android
-
-# Run on iOS
-yarn benchmark ios
-```
-
-To confirm that the apps are running with the new architecture, you can check the Metro logs for a message like this:
-
-```sh
-Running "NitroDeviceInfoShowcase" with {"fabric":true,"initialProps":{"concurrentRoot":true},"rootTag":1}
+Running "NitroDeviceInfoExample" with {"fabric":true,"initialProps":{"concurrentRoot":true},"rootTag":1}
 ```
 
 Note the `"fabric":true` and `"concurrentRoot":true` properties.
+
+### Running the NitroUI app
+
+The app copies the library when you install it, so generate the code of the NitroUI package [as above](#development-workflow) first. Then run:
+
+```sh
+cd example-nitro-ui
+bun install --frozen-lockfile
+
+# Run on Android
+bun run android
+
+# Run on iOS
+bun run ios
+```
+
+After you change the library, run `bun install --frozen-lockfile` again in `example-nitro-ui` to copy the new code.
+
+### Checks
 
 Make sure your code passes TypeScript and oxlint. Run the following to verify:
 
@@ -113,23 +144,29 @@ Remember to add tests for your change if possible. Run the unit tests by:
 yarn test
 ```
 
-CI runs the core library Jest suite for library, dependency, and CI/Jest configuration changes. Run it alone with `yarn workspace react-native-nitro-device-info test --runInBand`. Root `yarn test` also runs the MCP server suite; device harness suites require their own runner.
+CI runs the Jest suite of the React Native package for library, dependency, and CI/Jest configuration changes. Run it alone with `yarn workspace @nitro-device-info/react-native test --runInBand`. Root `yarn test` also runs the MCP server suite; device harness suites require their own runner.
 
-After `yarn prepare`, run `npm pack` in `packages/react-native-nitro-device-info`, then run `yarn test:web` from the repository root. This checks hooks, compat, browser/source conditions, and SSR fallbacks against the packed artifact using the showcase toolchain's installed esbuild. CI runs it in Validate NPM Package.
+After `yarn prepare`, test the web build with the packed package. CI runs the same commands:
 
-Integrity package or demo changes run lint, `yarn workspace react-native-nitro-device-integrity typecheck`, and `yarn workspace react-native-nitro-device-integrity prepare`, followed by iOS and Android demo builds. Root `yarn prepare` builds only the core library. Dependency and CI workflow changes run both libraries' checks. Validate workflow syntax with `actionlint .github/workflows/ci.yml` and check that path filters cover the affected packages and configuration.
+```sh
+npm pack ./packages/react-native --ignore-scripts --pack-destination ./packages/react-native
+yarn test:web
+```
+
+This checks hooks, `/compat`, the web entry, and server rendering.
+
+If you change a CI workflow, check it with `actionlint .github/workflows/ci.yml`, and check that the path filters cover the packages that you changed. You can ignore its messages about unknown runner labels.
 
 ### Android Harness port recovery
 
-The example apps patch Harness 1.6 to restore ADB reverse tunnels before each app launch, including retries.
+The showcase app patches Harness 1.6 to restore ADB reverse tunnels before each app launch, including retries.
 An ADB reconnect can remove these tunnels while Metro remains healthy.
 Without restoration, restarting the app can fail with "The app did not request its Metro bundle after 3 launch attempts".
 The deprecated `withRnHarness` Metro wrapper does not restore these connections.
 
-Build and install the example debug APKs on a running Android emulator before running this regression:
+Build and install the debug APK of the showcase app on a running Android emulator before running this regression:
 
 ```sh
-yarn test:harness:android:reconnect integrity-demo emulator-5554
 yarn test:harness:android:reconnect showcase emulator-5554
 ```
 
@@ -141,25 +178,9 @@ Keep other tools from stopping the ADB server during tests: a shutdown can still
 Remove the Yarn patch when an upstream version restores the tunnels on every launch and passes this regression.
 CI does not run these device suites.
 
-### Integrity tests
+### Device attestation
 
-After installing workspace dependencies, build the integrity package from the repository root:
-
-```sh
-yarn workspace react-native-nitro-device-integrity prepare
-```
-
-Run the suites for the platforms available on your machine:
-
-| Command | Coverage | Requirements |
-| --- | --- | --- |
-| `yarn test:integrity` | Android runtime dependency, Expo plugin idempotence, demo SHA-256 vectors and stale key results | Workspace dependencies |
-| `yarn test:integrity:android` | Provider refresh races, retry limits, invalid project numbers | JDK 17 and the demo's Android SDK setup |
-| `yarn test:integrity:ios` | Base64 decoding and 32-byte hash validation | macOS and Xcode's `swiftc` with Foundation |
-
-Android tests live in `android/src/test` and run with JUnit and Google SDK mocks through the demo's Gradle project. Gradle supplies Kotlin. The iOS suite compiles production Swift with small platform doubles. CI runs each native suite in its platform job. These suites do not call Google or Apple servers.
-
-For native-to-JavaScript rejection tests and device selection, follow the [Integrity Demo harness instructions](example/integrity-demo/README.md#device-tests).
+The device attestation library is in another repository, [react-native-nitro-device-integrity](https://github.com/l2hyunwoo/react-native-nitro-device-integrity). Send changes to it there.
 
 ### Commit message convention
 
@@ -184,11 +205,11 @@ The pre-commit hook lints staged JavaScript and TypeScript files. The commit-msg
 
 ### Publishing to npm
 
-2.x publishes two packages from the `v2` branch: `@nitro-device-info/react-native` and `@nitro-device-info/nitro-ui`. They share one version and are in [Changesets](.changeset/config.json) prerelease mode with the `next` tag (`2.0.0-next.N`). Examples and the private root are excluded.
+2.x publishes three packages from the `v2` branch. `@nitro-device-info/react-native` and `@nitro-device-info/nitro-ui` share one version. `@nitro-device-info/mcp-server` has its own version. All are in [Changesets](.changeset/config.json) prerelease mode with the `next` tag (`2.0.0-next.N`). Examples and the private root are excluded.
 
-Run `yarn changeset` with a user-visible change. Select only `@nitro-device-info/react-native`, choose the bump, and describe the change. `@nitro-device-info/nitro-ui` is a Bun package that Changesets does not see; `yarn version-packages` copies the version to it.
+Run `yarn changeset` with a user-visible change. Select `@nitro-device-info/react-native` for a change in either library, and `@nitro-device-info/mcp-server` for a change in the MCP server. Choose the bump, and describe the change. `@nitro-device-info/nitro-ui` is a Bun package that Changesets does not see; `yarn version-packages` copies the version to it.
 
-The Release (next) workflow creates a version PR on `v2`, and merging it publishes both packages with the `next` dist-tag. See the [maintainer release guide](.github/RELEASING.md) for setup, the first publication, dry runs, and recovery.
+The Release (next) workflow creates a version PR on `v2`, and merging it publishes the new versions with the `next` dist-tag. See the [maintainer release guide](.github/RELEASING.md) for setup, the first publication, dry runs, and recovery.
 
 ### Scripts
 
@@ -199,19 +220,15 @@ The `package.json` file contains various scripts for common tasks:
 - `yarn lint`: lint files with oxlint (fast Rust-based linter).
 - `yarn lint:eslint`: lint files with ESLint (alternative linter).
 - `yarn test`: run unit tests with Jest.
-- `yarn nitrogen`: generate native bindings from `.nitro.ts` files.
-- `yarn prepare`: build the core library.
-- `yarn workspace react-native-nitro-device-integrity prepare`: build the attestation library.
-- `yarn test:integrity`: run integrity source regressions.
-- `yarn test:integrity:android`: run Android JUnit regressions through Gradle.
-- `yarn test:integrity:ios`: run Swift hash validation regressions.
-- `yarn test:release`: test release logic and packed artifacts after building both packages (npm 11.5.1+ required).
+- `yarn nitrogen`: generate native bindings of the React Native package from `.nitro.ts` files.
+- `yarn materialize`: copy `packages/core` into both libraries.
+- `yarn prepare`: build the React Native package.
+- `yarn test:web`: test the web build of the packed React Native package.
+- `yarn test:release`: test release logic and packed artifacts after building the packages (npm 11.5.1+ required).
 - `yarn changeset`: describe the affected packages and version bumps.
 - `yarn version-packages`: apply pending changesets locally for review.
 - `yarn release:prepare` / `yarn release:verify`: prepare and check local release archives without publishing.
-- `yarn integrity-demo <command>`: run integrity demo commands (start/ios/android).
 - `yarn showcase <command>`: run showcase app commands (start/ios/android).
-- `yarn benchmark <command>`: run benchmark app commands (start/ios/android).
 
 ### Sending a pull request
 
