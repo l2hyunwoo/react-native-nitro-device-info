@@ -2,6 +2,18 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 1.14.0
+
+### Minor Changes
+
+- 32702bb: Expo config plugin: add the `enableJailbreakUrlSchemes` option, off by default. It declares the five URL schemes that `isDeviceCompromised()` and `verifyDeviceIntegrity()` look for on iOS and keeps the schemes that your app already declares.
+
+### Patch Changes
+
+- 67b3f17: Correct the docs: the `tsconfig.json` settings, the APIs whose values differ from `react-native-device-info`, what the codemod does not change, the `getHasGms()` dependency, carrier values on iOS, and the `deviceYearClass` table.
+- 5571372: Say in the npm description and keywords what the package does.
+- 1df5778: Rewrite the READMEs. The library README on npm now has a code example, the install steps, and a note about Android model names. The MCP server README starts with the quick setup.
+
 ## 1.13.0
 
 ### Minor Changes
