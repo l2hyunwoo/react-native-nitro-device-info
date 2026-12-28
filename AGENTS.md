@@ -86,12 +86,13 @@ A fresh worktree needs its own `yarn install` (node-modules linker) before `yarn
 
 **Development Workflow**:
 1. Modify API in `DeviceInfo.nitro.ts`
-2. Run `yarn nitrogen` (generates C++/Java/Swift boilerplate)
-3. Implement native code in Swift (iOS) and Kotlin (Android)
-4. Run `yarn prepare` to build library
-5. Test in the showcase app
-6. Update docs (`docs/docs/api/`, `docs/`, `README.md`, `README-ko.md`, showcase app)
-7. Verify: `yarn typecheck`, `yarn lint`, `yarn test`
+2. After changing code in `packages/core`, run `yarn materialize` before `yarn nitrogen`, because Nitrogen reads the copies in each package
+3. Run `yarn nitrogen` (generates C++/Java/Swift boilerplate)
+4. Implement native code in Swift (iOS) and Kotlin (Android)
+5. Run `yarn prepare` to build library
+6. Test in the showcase app
+7. Update docs (`docs/docs/api/`, `docs/`, `README.md`, `README-ko.md`, showcase app)
+8. Verify: `yarn typecheck`, `yarn lint`, `yarn test`
 
 **File Rules**:
 - **Never** edit files in `nitrogen/generated/` or `lib/` (auto-generated)
