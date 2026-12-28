@@ -79,7 +79,7 @@ npx react-native-nitro-device-info check
 
 `check` only reads files. It prints the file, line, and fix for each call to `getUniqueId`, `getInstanceId`, `getAppSetId`, `getUserAgentSync`, and `getInstallReferrerSync`. Add `--json` for tools. The exit code is 1 for errors and 2 if the check did not finish. `info` marks code that passes the whole module on, because the check cannot see the calls there. The check does not open `build`, `dist`, or symbolic links.
 
-The list does not include the APIs in [Values that differ from RNDI](#values-that-differ-from-rndi). If your app does not use those APIs, the list is empty, and your app does not re-export these functions from its own module, you do not need to change call sites or `await`.
+`check` does not list the APIs in [Values that differ from RNDI](#values-that-differ-from-rndi), so look for those calls too. The function signatures are the same as in RNDI, so you do not need to add or remove `await`.
 
 ## Compat Layer Caveats
 
@@ -93,22 +93,25 @@ exceptions:
 | `getUserAgentSync()` | Returns `''` | This library computes the user agent asynchronously (iOS WebView). Use the async `getUserAgent()` for a real value. |
 | `getInstallReferrerSync()` | Returns `'unknown'` | The install referrer is only available asynchronously. Use the async `getInstallReferrer()`. |
 
-Other APIs delegate to this library’s native implementation. They can still return platform-specific placeholders. A few APIs differ in *shape* but are converted
+Other APIs delegate to this library’s native implementation. They can still return platform-specific placeholders or behave differently from RNDI. A few APIs differ in *shape* but are converted
 for you (e.g. the async accessory hooks return RNDI's `{ loading, result }` shape).
 
 ### Values that differ from RNDI
 
-These APIs return a real value, but not the value that RNDI returns:
+These APIs return a real value, but not the value that RNDI returns. The table has the main differences, not all of them, so test the values that your app depends on.
 
 | API | RNDI 15 | Compat layer |
 |-----|---------|--------------|
 | `getStartupTime()` | The time when the app process started | The time when the device started |
 | `hasNotch()` | Uses a list of models. `true` for iPhones with a Dynamic Island and for the Android devices in the list | `false` for iPhones with a Dynamic Island and for all Android devices |
-| `getInstallerPackageName()` on iOS | `AppStore`, `TestFlight`, or `Other` | `com.apple.AppStore`, `com.apple.TestFlight`, or `unknown`. `unknown` is not always the same case as `Other` |
+| `getInstallerPackageName()` on iOS | `AppStore`, `TestFlight`, or `Other` | `com.apple.AppStore`, `com.apple.TestFlight`, or `unknown`. It reads only the App Store receipt, so a build that is `Other` in RNDI is not always `unknown` |
 | `getAvailableLocationProviders()` on iOS | `locationServicesEnabled`, `significantLocationChangeMonitoringAvailable`, `headingAvailable`, and `isRangingAvailable` | Only the available providers, such as `{ gps: true, network: true }` |
 | `getAvailableLocationProviders()` on Android | Includes disabled providers with `false` | Only the enabled providers |
-| `isBatteryCharging()` on iOS | `false` when the battery is full | `true` when the battery is full and the device is connected to power |
+| `isBatteryCharging()` | `false` when the battery is full | `true` when the battery is full and the device is connected to power |
 | `getFreeDiskStorage(storageType)` on iOS | The capacity for `important` or `opportunistic` use, if you pass that type | Ignores the argument and returns the free disk space |
+| `getTotalDiskCapacity()` and `getFreeDiskStorage()` on Android | The system and data partitions together | The data partition only |
+| `getTotalDiskCapacityOld()` on Android | The system partition | The data partition |
+| `getFreeDiskStorageOld()` on Android | The shared (external) storage | The data partition |
 | `getUsedMemory()` on iOS | Resident size | Physical footprint, as in the Xcode memory gauge |
 
 The `Sync` variants have the same differences.
