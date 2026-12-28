@@ -1,8 +1,8 @@
 # DeviceInfo Module
 
-Complete API documentation for the DeviceInfo module. Read the [availability badge definitions](/api/#availability-badges) before choosing an API.
+`DeviceInfoModule` is the object that you read all device information from. This page helps you find the page for an API and shows which calls take longer.
 
-The native build minimums are iOS 15.1 and Android API 24. Dependencies can require higher minimums. Web entry points and fallbacks were added in v1.8.0.
+The package needs iOS 16.0 and Android API 24 or later. Your React Native or Nitro version can need a higher version. NitroUI apps import `DeviceInfoModule` from `@nitro-device-info/nitro-ui`.
 
 ## Import
 
@@ -23,28 +23,28 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 ## Performance Notes
 
-Synchronous properties and methods run on the calling thread. Some query the OS or initialize a cache, so synchronous does not mean instantaneous.
+JavaScript waits until a property or a synchronous method returns. Some of them ask the OS or fill a cache first, so a call can take a moment. Do not read them again on every render. Read the value once and keep it, or use a [hook](/api/hooks).
 
-Promise-based methods do not have a guaranteed completion time. On iOS, `getUserAgent()` initializes a WebView on its first successful call and caches that result. Avoid repeated calls to expensive APIs during rendering.
+How long a Promise-based method takes depends on the device and the OS. On iOS, the first `getUserAgent()` call creates a WebView, so it takes longer than the next calls.
 
 ### Caching
 
-These synchronous methods use a five-second cache:
+These synchronous methods keep their result for five seconds:
 
 - `getIpAddressSync()`
 - `getMacAddressSync()`
 - `getCarrierSync()`
 
-A cache refresh queries the OS. Values can remain stale until the next call after expiry. For continuously changing battery or audio state, use [React hooks](/api/hooks).
+Within that time you get the same value, even if it changed. The first call after five seconds asks the OS again. To follow the battery or the headphones, use [React hooks](/api/hooks).
 
-Measure latency in your app with its actual device, OS, build mode, and cache state.
+To know how long a call takes in your app, measure it in a release build on a real device.
 
 ## Platform Compatibility Matrix
 
-Support differs between members in the same category. Use the badges beside each API or grouped property. See [badge definitions](/api/#availability-badges) and [web limitations](/guide/web-support).
+APIs on the same page can support different platforms, so check the badges of each API. The [overview](/api/#availability-badges) explains the badges. [Web Support](/guide/web-support) and [Platform Support](/api/platform-support) list what works in a browser, on tvOS, and on Mac Catalyst.
 
 ## Next Steps
 
-- View [Type Definitions](/api/types) for TypeScript types
-- Check out [Usage Examples](/examples/basic-usage)
-- Read the [Migration Guide](/api/migration) for upgrading from `react-native-device-info`
+- [Type Definitions](/api/types): what each value of a type means
+- [Usage Examples](/examples/basic-usage): copy a working component
+- [Migration Guide](/api/migration): replace `react-native-device-info`

@@ -3,15 +3,15 @@ translationOf: api/device-attestation.md
 sourceCommit: fe4734e26c07bb1ad819c34784ba0e69391db281
 ---
 
-# Device attestation API {#device-attestation-api}
+# 기기 증명(device attestation) API {#device-attestation-api}
 
 선택 패키지 `@nitro-device-integrity/react-native`는 하드웨어 기반 **device attestation** 토큰을 발급합니다. 기기가 보낸 토큰은 서버에서 검증해야 합니다.
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span>
 
-이 패키지의 2.x는 prerelease이며 `next` 태그로 설치합니다. 이 페이지의 버전 배지는 1.x 패키지 `react-native-nitro-device-integrity`를 기준으로 합니다. npm의 [v0.1.0](https://www.npmjs.com/package/react-native-nitro-device-integrity/v/0.1.0)은 [이 소스](https://github.com/l2hyunwoo/react-native-nitro-device-info/tree/react-native-nitro-device-integrity%400.1.0/packages/react-native-nitro-device-integrity)에 해당합니다.
+이 패키지의 2.x는 사전 배포 버전이며 `next` 태그로 설치합니다. 아래의 버전 배지는 1.x 패키지 `react-native-nitro-device-integrity`를 기준으로 합니다. npm의 [v0.1.0](https://www.npmjs.com/package/react-native-nitro-device-integrity/v/0.1.0)은 [이 소스](https://github.com/l2hyunwoo/react-native-nitro-device-info/tree/react-native-nitro-device-integrity%400.1.0/packages/react-native-nitro-device-integrity)에 해당합니다.
 
-[지원 여부 배지 설명](/ko/api/#availability-badges)을 읽으세요. 2.x 패키지에는 iOS 16.0 이상과 Android API 24 이상이 필요합니다. 배지의 iOS 버전이 더 낮아도 같습니다. 웹용 entry point는 없습니다.
+[지원 여부 배지 설명](/ko/api/#availability-badges)을 읽으세요. 2.x 패키지에는 iOS 16.0 이상과 Android API 24 이상이 필요합니다. 배지의 iOS 버전이 더 낮아도 같습니다. 웹용 진입점은 없습니다.
 
 - **Android** → [Play Integrity API](https://developer.android.com/google/play/integrity)
 - **iOS** → [App Attest(`DCAppAttestService`)](https://developer.apple.com/documentation/devicecheck/dcappattestservice) + [DeviceCheck(`DCDevice`)](https://developer.apple.com/documentation/devicecheck/dcdevice)
@@ -22,7 +22,7 @@ sourceCommit: fe4734e26c07bb1ad819c34784ba0e69391db281
 이 API는 핵심 [기기 무결성 API](./device-integrity)를 **보완**합니다.
 
 - **로컬 탐지**([`isDeviceCompromised()`](./device-integrity)): 빠르고 오프라인에서 동작하지만 쉽게 우회할 수 있습니다. 첫 단계 사전 필터로 사용합니다.
-- **device attestation**(이 페이지): 플랫폼이 발급한 결과를 **서버에서 검증**합니다.
+- **device attestation**(지금 보는 API): 플랫폼이 발급한 결과를 **서버에서 검증**합니다.
 
 서버에서 검증한 attestation과 서비스의 다른 위험 신호를 함께 사용해 접근 정책을 적용하세요.
 :::
@@ -92,7 +92,7 @@ readonly isSupported: boolean
 readonly providerType: 'playIntegrity' | 'appAttest' | 'unsupported'
 ```
 
-기기에서 사용하는 provider를 나타냅니다. 플랫폼 전용 메서드를 호출하기 전에 이 값을 확인해 클라이언트 코드를 분기하세요.
+기기가 어느 서비스를 쓰는지 알려 줍니다. 한 플랫폼에서만 동작하는 메서드를 호출하기 전에 확인하세요.
 
 ---
 
@@ -100,19 +100,19 @@ readonly providerType: 'playIntegrity' | 'appAttest' | 'unsupported'
 
 #### `prepareStandardProvider()` {#preparestandardprovider}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: reject</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: 거부됨</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
 
 ```typescript
 prepareStandardProvider(cloudProjectNumber: string): Promise<void>
 ```
 
-Play Integrity **Standard** 토큰 provider를 준비합니다. 네이티브에서 provider를 캐시하므로 세션마다 한 번 호출하세요. JavaScript 숫자 정밀도 손실을 막기 위해 `cloudProjectNumber`는 문자열로 전달합니다.
+Play Integrity **Standard** 토큰 provider를 준비합니다. 네이티브 코드가 provider를 보관하므로 세션마다 한 번만 호출하면 됩니다. JavaScript의 숫자는 자릿수를 잃을 수 있으므로 `cloudProjectNumber`는 문자열로 넘기세요.
 
 프로젝트 번호가 잘못되면 오류 메시지는 `CLOUD_PROJECT_NUMBER_IS_INVALID`로 시작합니다. SDK 오류는 `STANDARD_INTEGRITY_ERROR_<숫자 코드>`로 시작합니다. 예를 들어 네트워크 오류는 `STANDARD_INTEGRITY_ERROR_-3`입니다. iOS에서는 `UNSUPPORTED_PLATFORM`입니다.
 
 #### `requestIntegrityToken()` {#requestintegritytoken}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: reject</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: 거부됨</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
 
 ```typescript
 requestIntegrityToken(requestHash: string): Promise<string>
@@ -124,7 +124,7 @@ Standard 토큰을 요청합니다. 먼저 `prepareStandardProvider`를 호출�
 
 #### `requestClassicIntegrityToken()` {#requestclassicintegritytoken}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: reject</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--warning">iOS: 거부됨</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
 
 ```typescript
 requestClassicIntegrityToken(nonce: string, cloudProjectNumber: string): Promise<string>
@@ -138,7 +138,7 @@ Play Integrity **Classic** 흐름입니다(일회성, 서버 nonce 기반). 자�
 
 #### `generateKey()` {#generatekey}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--warning">Android: reject</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--warning">Android: 거부됨</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
 
 ```typescript
 generateKey(): Promise<string>
@@ -147,22 +147,22 @@ generateKey(): Promise<string>
 Secure Enclave에서 App Attest 키 쌍을 만들고 `keyId`를 반환합니다.
 
 :::warning keyId를 직접 저장하세요
-`keyId`는 이 키에 접근하는 유일한 핸들입니다. Keychain 등에 저장하세요. 라이브러리는 `keyId`를 저장하지 않습니다. App Attest 키는 **앱 재설치 후 유지되지 않습니다**. `DCError.invalidKey`가 발생하면 다시 생성하세요.
+이 키는 `keyId`로만 다시 쓸 수 있으니 Keychain 같은 곳에 저장하세요. 라이브러리는 `keyId`를 저장하지 않습니다. App Attest 키는 **앱 재설치 후 유지되지 않습니다**. `DCError.invalidKey`가 발생하면 다시 생성하세요.
 :::
 
 #### `attestKey()` {#attestkey}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--warning">Android: reject</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--warning">Android: 거부됨</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
 
 ```typescript
 attestKey(keyId: string, clientDataHash: string): Promise<string>
 ```
 
-키 attestation을 수행하며 Apple에 네트워크 요청을 보냅니다(설치마다 키당 **한 번**). `clientDataHash`는 `SHA-256(server challenge)`의 base64 값이며, 해독한 길이가 정확히 **32바이트**여야 합니다. 라이브러리는 해시를 계산하지 않습니다. 잘못된 base64는 `INVALID_BASE64`, 해독한 길이가 다르면 `INVALID_INPUT`으로 reject됩니다. 이 검사는 iOS 기기 지원 여부보다 먼저 수행합니다. 불투명한 CBOR attestation 객체를 base64로 인코딩해 반환합니다.
+키 attestation을 수행하며 Apple에 네트워크 요청을 보냅니다(설치마다 키당 **한 번**). `clientDataHash`는 `SHA-256(server challenge)`의 base64 값이며, 해독한 길이가 정확히 **32바이트**여야 합니다. 라이브러리는 해시를 계산하지 않습니다. 잘못된 base64는 `INVALID_BASE64`, 해독한 길이가 다르면 `INVALID_INPUT`으로 거부됩니다. 이 검사는 iOS 기기 지원 여부보다 먼저 수행합니다. 불투명한 CBOR attestation 객체를 base64로 인코딩해 반환합니다.
 
 #### `generateAssertion()` {#generateassertion}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--warning">Android: reject</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--warning">Android: 거부됨</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
 
 ```typescript
 generateAssertion(keyId: string, clientDataHash: string): Promise<string>
@@ -176,7 +176,7 @@ generateAssertion(keyId: string, clientDataHash: string): Promise<string>
 
 #### `getDeviceCheckToken()` {#getdevicechecktoken}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--warning">Android: reject</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--warning">Android: 거부됨</span> <span class="rp-badge rp-badge--warning">웹: 미지원</span>
 
 ```typescript
 getDeviceCheckToken(): Promise<string>
@@ -186,7 +186,7 @@ Apple DeviceCheck 토큰을 생성합니다(기기 수준이며 App Attest보다
 
 ## 오류 {#errors}
 
-reject 시 `Error.message` 앞부분에 오류 코드를 포함합니다. JavaScript `error.code` 속성은 별도로 보장하지 않습니다.
+메서드가 거부되면 `Error.message`가 아래 표의 코드로 시작합니다. `error.code`는 이 API에서 보장하지 않으므로 쓰지 마세요.
 
 | 메시지 앞부분 | 의미 |
 | --- | --- |
@@ -199,7 +199,7 @@ reject 시 `Error.message` 앞부분에 오류 코드를 포함합니다. JavaSc
 | `INVALID_INPUT` | 해독한 iOS 해시가 32바이트가 아니거나 Apple이 잘못된 입력으로 처리함. |
 | `INVALID_KEY`, `SERVER_UNAVAILABLE`, `FEATURE_UNSUPPORTED`, `UNKNOWN_SYSTEM_FAILURE`, `UNKNOWN` | Apple DeviceCheck / App Attest 오류를 변환한 코드. 다른 네이티브 오류는 원래 메시지를 유지함. |
 
-SDK 숫자 코드를 `NETWORK_ERROR` 같은 이름으로 변환하지 않고 유지합니다. [Standard SDK 오류 코드](https://developer.android.com/google/play/integrity/reference/com/google/android/play/core/integrity/model/StandardIntegrityErrorCode)를 참고하세요. reject를 처리하고 이를 신뢰할 수 있는 판정으로 간주하지 마세요.
+SDK 숫자 코드를 `NETWORK_ERROR` 같은 이름으로 변환하지 않고 유지합니다. [Standard SDK 오류 코드](https://developer.android.com/google/play/integrity/reference/com/google/android/play/core/integrity/model/StandardIntegrityErrorCode)를 참고하세요. 거부된 경우를 처리하되, 거부를 신뢰할 수 있는 판정으로 여기지 마세요.
 
 ## 사용법 {#usage}
 

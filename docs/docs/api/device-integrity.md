@@ -29,13 +29,13 @@ These APIs perform **local detection only** (file system checks, package detecti
 
 :::
 
-Read the [availability badge definitions](/api/#availability-badges). Both APIs belong to the core package; web only returns fallback values.
+You do not need to install another package for these two APIs. On web, both always return `false`. [Availability badges](/api/#availability-badges) explains the badges below.
 
 ## API Reference
 
 ### `isDeviceCompromised()`
 
-<span class="rp-badge rp-badge--tip">Since v1.4.2</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.4.2</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Synchronously checks if the device is rooted (Android) or jailbroken (iOS).
 
@@ -51,9 +51,9 @@ isDeviceCompromised(): boolean
 
 ### `verifyDeviceIntegrity()`
 
-<span class="rp-badge rp-badge--tip">Since v1.4.2</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.4.2</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Asynchronous wrapper for device integrity verification.
+The same kind of check, with a Promise as the result.
 
 ```typescript
 verifyDeviceIntegrity(): Promise<boolean>
@@ -87,11 +87,44 @@ verifyDeviceIntegrity(): Promise<boolean>
 | Method | Description |
 |--------|-------------|
 | Jailbreak apps | Cydia, Sileo, Zebra, Installer 5 |
-| URL schemes | `cydia://`, `sileo://`, `zbra://`, `filza://` |
+| URL schemes | `cydia://`, `sileo://`, `zbra://`, `filza://`, `activator://`. Your app must [declare them](#declare-the-url-schemes) |
 | System file write | `/private/jailbreak.txt` write test |
 | DYLD injection | MobileSubstrate, libhooker, TweakInject |
 | Symbolic links | `/Applications`, `/Library/Ringtones` |
 | SSH ports | Port 22 (OpenSSH), Port 44 (checkra1n) |
+
+#### Declare the URL schemes
+
+The URL scheme check works only when your app declares the schemes. **Without the declaration, this check always finds nothing**, also on a device that has one of these apps. The other iOS checks do not need it and run as usual.
+
+Add these five entries to your app's `Info.plist`. If the key already exists, add them to its array:
+
+```xml
+<key>LSApplicationQueriesSchemes</key>
+<array>
+  <string>cydia</string>
+  <string>sileo</string>
+  <string>zbra</string>
+  <string>filza</string>
+  <string>activator</string>
+</array>
+```
+
+In an Expo app that uses prebuild, turn on `enableJailbreakUrlSchemes` of the [config plugin](/guide/expo-setup#plugin-options). It adds the entries and keeps the schemes that your app already declares. Then run prebuild and build the app again:
+
+```json
+{
+  "expo": {
+    "plugins": [
+      ["@nitro-device-info/react-native", { "enableJailbreakUrlSchemes": true }]
+    ]
+  }
+}
+```
+
+- iOS returns `false` for every scheme that is not declared. See [`canOpenURL(_:)`](https://developer.apple.com/documentation/uikit/uiapplication/canopenurl%28_:%29) in the Apple documentation.
+- The number of entries is limited. Apple's limit is 25 for apps that are built with the iOS 27 SDK or later, and 50 for apps built with the iOS 15 to iOS 26 SDKs. Count the schemes that your app already declares.
+- Any app can register the same scheme. A match is a sign, not proof, so do not decide on this check alone. The API returns one result for all checks and does not tell you which one matched, so do not block a user on that result alone.
 
 ## Usage Examples
 
@@ -166,10 +199,10 @@ The signal does not change which login method the user sees. Your server weighs 
 ## Best Practices
 
 1. **Don't rely solely on detection** - Use as one layer of defense-in-depth
-2. **Handle gracefully** - Don't crash, provide alternative flows
-3. **Log for analytics** - Track detection rates for security insights
+2. **Keep the app usable** - Do not close the app. Offer another way to continue
+3. **Record the results** - Keep how often the checks return `true` and use it in your security analysis
 4. **Test on real devices** - Emulators always return `false`
-5. **Update regularly** - New rooting tools emerge frequently
+5. **Keep the library up to date** - New rooting tools appear often
 
 ## See Also
 

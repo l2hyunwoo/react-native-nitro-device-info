@@ -22,7 +22,7 @@ Primary demonstration app displaying all 80+ device information properties. Used
 | `src/` | TypeScript source (App.tsx, screens/, components/) |
 | `android/` | Android native project |
 | `ios/` | iOS native project |
-| `__tests__/` | E2E tests (core-properties, dynamic-state, edge-cases, hooks, platform-specific) |
+| `src/__tests__/` | E2E tests (core-properties, dynamic-state, edge-cases, hooks, platform-specific) |
 
 ## For AI Agents
 
@@ -33,7 +33,7 @@ Primary demonstration app displaying all 80+ device information properties. Used
 - All new features must be demonstrated in this app (per project checklist)
 
 ### Testing Requirements
-- E2E tests via react-native-harness in `__tests__/`
+- E2E tests via react-native-harness in `src/__tests__/`
 - CI runs build:android and build:ios via GitHub Actions
 - Verify all 80+ properties render without crashes
 - Test both sync getters and async methods
@@ -46,10 +46,10 @@ Primary demonstration app displaying all 80+ device information properties. Used
 ## Dependencies
 
 ### Internal
-- `react-native-nitro-device-info` (workspace:*)
+- `@nitro-device-info/react-native` (workspace:*)
 
 ### External
-- react 19.2.3, react-native 0.85.3, react-native-nitro-modules ^0.35.9
+- react, react-native, react-native-nitro-modules, nitro-core (versions in `package.json`)
 - react-native-harness (e2e testing)
 
 <!-- MANUAL: -->

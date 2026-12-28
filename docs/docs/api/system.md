@@ -8,13 +8,13 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 ## System Resources {#system-resources-10-apis}
 
-Memory, storage, thermal, and uptime information.
+Read the memory, storage, temperature, and running time of the device.
 
 ### `totalMemory: number`
 
-<span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+<span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Get total device RAM in bytes.
+Get the total memory (RAM) of the device in bytes.
 
 ```typescript
 const totalMemory = DeviceInfoModule.totalMemory;
@@ -24,9 +24,9 @@ console.log(`Total RAM: ${(totalMemory / 1024 / 1024 / 1024).toFixed(1)}GB`);
 
 ### `getUsedMemory(): number | undefined` {#getusedmemory-number}
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get current app memory usage in bytes. On iOS this is `phys_footprint`, the value jetsam and Xcode's memory gauge use.
+Get how much memory your app uses now, in bytes. On iOS, it is the same number as in the Xcode memory gauge (`phys_footprint`). On Android, it is the PSS of the app: its own memory plus its part of the memory that it shares with other apps.
 
 ```typescript
 const usedMemory = DeviceInfoModule.getUsedMemory();
@@ -38,14 +38,14 @@ if (usedMemory !== undefined) {
 
 ### `maxMemory: number | undefined` {#maxmemory-number}
 
-<span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get maximum memory available to app (in bytes).
+Get how much memory your app can use at most, in bytes.
 
 ```typescript
 const maxMemory = DeviceInfoModule.maxMemory;
 // Android: max Java heap size
-// iOS: memory limit before jetsam terminates the app
+// iOS: memory limit before the system ends the app (jetsam)
 //      (getUsedMemory() + os_proc_available_memory())
 ```
 
@@ -55,21 +55,23 @@ On Android, `maxMemory` and `getUsedMemory()` are not comparable: `maxMemory` is
 
 ### `totalDiskCapacity: number | undefined` {#totaldiskcapacity-number}
 
-<span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Get total internal storage size in bytes.
 
 ```typescript
 const totalDisk = DeviceInfoModule.totalDiskCapacity;
 // Example: 128849018880 (120 GB)
-console.log(`Total Storage: ${(totalDisk / 1024 / 1024 / 1024).toFixed(0)}GB`);
+if (totalDisk !== undefined) {
+  console.log(`Total Storage: ${(totalDisk / 1024 / 1024 / 1024).toFixed(0)}GB`);
+}
 ```
 
 ### `getFreeDiskStorage(): number | undefined` {#getfreediskstorage-number}
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get available free storage space in bytes.
+Get the free storage space in bytes.
 
 ```typescript
 const freeDisk = DeviceInfoModule.getFreeDiskStorage();
@@ -81,7 +83,7 @@ if (freeDisk !== undefined) {
 
 ### `getAvailableMemory(): number | undefined` {#getavailablememory-number}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.11.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Get available memory in bytes. The two platforms measure different things:
 
@@ -97,7 +99,7 @@ if (available !== undefined) {
 
 ### `getThermalState(): ThermalState`
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 29+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.11.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 29+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Get how hot the device is. Below Android 10 (API 29) and on web, it returns `"unknown"`.
 
@@ -112,7 +114,7 @@ To follow changes, use [`addThermalStateListener()`](/api/events#addthermalstate
 
 ### `getThermalHeadroom(forecastSeconds: number): number | undefined` {#getthermalheadroomforecastseconds-number-number}
 
-<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 30+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.11.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 30+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Get how close the device is to severe thermal throttling, now (`0`) or up to `60` seconds ahead. `1.0` is the point where `getThermalState()` becomes `serious`. The value can be greater than `1.0`.
 
@@ -129,11 +131,11 @@ if (headroom !== undefined && headroom >= 0.9) {
 
 ### `getUptime(): number`
 
-<span class="rp-badge rp-badge--tip">Since v1.4.2</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.4.2</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get device uptime since boot in milliseconds, excluding deep sleep time.
+Get how long the device was awake since it started, in milliseconds. The clock stops while the device sleeps, as in `getUptimeAsync()` of `expo-device`. Use it to measure the time between two events in your app.
 
-On iOS, use this clock only for app-event timing: elapsed time or timers (`35F9.1`), or app-event uptime converted into an absolute timestamp using `startupTime` (`8FFB.1`). Do not display or collect raw uptime as general device information, send it off-device, or use it for fingerprinting. Only elapsed time between app events or the resulting absolute app-event timestamps may be sent off-device.
+On iOS, use this clock only for app-event timing: elapsed time or timers (`35F9.1`), or app-event uptime converted into an absolute timestamp using `startupTime` (`8FFB.1`). These codes are the reasons for using the API that the library declares in its [iOS privacy manifest](../guide/getting-started.md#ios-privacy-manifest). Do not display or collect raw uptime as general device information, send it off-device, or use it for fingerprinting. Only elapsed time between app events or the resulting absolute app-event timestamps may be sent off-device.
 
 ```typescript
 const startedAt = DeviceInfoModule.getUptime();
@@ -142,17 +144,16 @@ const elapsedMs = DeviceInfoModule.getUptime() - startedAt;
 console.log({ usedMemory, elapsedMs });
 ```
 
-**Platform behavior**:
-- **iOS**: Uses `systemUptime` (excludes deep sleep)
-- **Android**: Uses `uptimeMillis()` (excludes deep sleep)
-
-Both platforms return consistent "active time" since boot, matching the behavior of `expo-device.getUptimeAsync()`.
+The value comes from `systemUptime` on iOS and from `uptimeMillis()` on Android.
 
 ### `startupTime: number`
 
-<span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get device boot time (milliseconds since epoch).
+Get the time when the device started, in milliseconds since the epoch. This is not the time when your app started.
+
+- **Android**: The time when the device started.
+- **iOS**: The current time minus [`getUptime()`](#getuptime-number). The time that the device slept is not in the uptime, so this value is later than the real start time by that amount.
 
 On iOS, use this value only as the time base for converting app-event uptime into an absolute timestamp (`8FFB.1`). Do not display or collect the raw boot timestamp as general device information, send it off-device, or use it for fingerprinting. Only the resulting absolute timestamps of events within the app may be sent off-device.
 
@@ -163,22 +164,19 @@ const eventTimestamp = DeviceInfoModule.startupTime + eventUptime;
 console.log(`App event at: ${new Date(eventTimestamp).toISOString()}`);
 ```
 
-This is the device boot time, not app startup time. See [iOS Privacy Manifest](../guide/getting-started.md#ios-privacy-manifest) for the supported purposes and Apple's usage limits.
+Do not use this calculation on Android. There, `startupTime` counts the time that the device slept and `getUptime()` does not, so the result is too early. Use `Date.now()` instead. See [iOS Privacy Manifest](../guide/getting-started.md#ios-privacy-manifest) for the supported purposes and Apple's usage limits.
 
 ## Battery & Power {#battery--power-6-apis}
 
-Battery and power state information.
+Read the battery level, and whether the device is charging or saves power.
 
 ### `getBatteryLevel(): number | undefined` {#getbatterylevel-number}
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Get current battery level (0.0 to 1.0), or `undefined` if unavailable. A known empty battery returns `0`.
+Get the battery level, from `0` (empty) to `1` (full). It is `undefined` when the level cannot be read, for example on an iOS simulator, so check for that before you show a percentage.
 
-On web, battery getters read the live BatteryManager after the initial async
-request resolves. Before resolution, or if the API is unavailable or denied,
-level is `undefined`, charging is `false`, battery state is `"unknown"`, and
-`isLowBatteryLevel()` returns `false`.
+On web, the value needs the Battery Status API, and the browser answers a moment after the page loads. Until then, and in browsers without the API, the level is `undefined`, the state is `"unknown"`, and `getIsBatteryCharging()` and `isLowBatteryLevel()` return `false`.
 
 ```typescript
 const batteryLevel = DeviceInfoModule.getBatteryLevel();
@@ -190,11 +188,11 @@ console.log(batteryLevel === undefined
 
 ### `getPowerState(): PowerState`
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-On Android, `lowPowerMode` is `true` while Battery Saver is on. Earlier releases always returned `false`.
+Get the battery level, the charging status, and low power mode together.
 
-Get comprehensive power state information.
+On Android, `lowPowerMode` is `true` while Battery Saver is on. Before v1.10.0, it was always `false` there.
 
 ```typescript
 const powerState = DeviceInfoModule.getPowerState();
@@ -205,7 +203,7 @@ console.log(`Status: ${powerState.batteryState}`);
 console.log(`Low Power Mode: ${powerState.lowPowerMode}`);
 ```
 
-**PowerState** interface:
+The result is a [`PowerState`](/api/types#powerstate):
 
 ```typescript
 interface PowerState {
@@ -217,9 +215,9 @@ interface PowerState {
 
 ### `getIsBatteryCharging(): boolean`
 
-<span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+<span class="rp-badge rp-badge--tip">Since v1.3.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Check if battery is currently charging.
+Check if the battery is charging. On iOS, it is also `true` when the battery is full and the device is connected to power.
 
 ```typescript
 const isCharging = DeviceInfoModule.getIsBatteryCharging();
@@ -227,9 +225,9 @@ const isCharging = DeviceInfoModule.getIsBatteryCharging();
 
 ### `isLowBatteryLevel(threshold: number): boolean`
 
-<span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+<span class="rp-badge rp-badge--tip">Since v1.1.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
-Check if a valid battery level is below threshold. Returns `false` for an unavailable reading; a known `0%` reading still counts as low.
+Check if the battery level is below the number that you pass, from `0` to `1`. An empty battery (`0%`) counts as low. When the level cannot be read, the result is `false`.
 
 ```typescript
 const isLowBattery = DeviceInfoModule.isLowBatteryLevel(0.2); // 20%
@@ -240,7 +238,7 @@ if (isLowBattery) {
 
 ### `getChargingState(): ChargingState`
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+<span class="rp-badge rp-badge--tip">Since v1.11.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
 Get what the battery does and where the power comes from. Unlike `getPowerState()`, it tells a device that is connected but does not charge from one that runs on the battery.
 
@@ -271,7 +269,7 @@ On web, it needs the Battery Status API. To follow changes, use [`addChargingSta
 
 ### `getBatteryCycleCount(): number | undefined` {#getbatterycyclecount-number}
 
-<span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 34+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.11.0</span> <span class="rp-badge rp-badge--warning">iOS: fallback</span> <span class="rp-badge rp-badge--info">Android API 34+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Get how many full charge cycles the battery has gone through.
 
@@ -283,13 +281,13 @@ Returns `undefined` on iOS, on web, and below Android 14 (API 34). Some devices 
 
 ## CPU & Architecture {#cpu--architecture-3-apis}
 
-Processor and ABI information.
+Read which processor architectures (ABIs) the device can run.
 
 ### `supportedAbis: string[]`
 
-<span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get supported CPU architectures.
+Get all architectures that the device supports.
 
 ```typescript
 const abis = DeviceInfoModule.supportedAbis;
@@ -299,26 +297,24 @@ const abis = DeviceInfoModule.supportedAbis;
 
 ### `supported32BitAbis: string[]`
 
-<span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get list of supported 32-bit ABIs.
+Get the 32-bit architectures that the device supports. iOS has none, so the array is always empty there.
 
 ```typescript
 const abis32 = DeviceInfoModule.supported32BitAbis;
 // iOS: []
-// Android API 21+: ["armeabi-v7a", "x86"]
+// Android: ["armeabi-v7a", "armeabi"]
 ```
-
-**Platform**: Android API 21+, returns `[]` on iOS
 
 ### `supported64BitAbis: string[]`
 
-<span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.2.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get list of supported 64-bit ABIs.
+Get the 64-bit architectures that the device supports.
 
 ```typescript
 const abis64 = DeviceInfoModule.supported64BitAbis;
 // iOS: ["arm64"]
-// Android API 21+: ["arm64-v8a", "x86_64"]
+// Android: ["arm64-v8a"]
 ```

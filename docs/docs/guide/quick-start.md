@@ -1,8 +1,8 @@
 # Quick Start
 
-Complete [Getting Started](/guide/getting-started) or [Expo Setup](/guide/expo-setup) and rebuild your native app first.
+Install the library with [Getting Started](/guide/getting-started) or [Expo Setup](/guide/expo-setup) and rebuild your native app first.
 
-This page uses the native API from the package root. For `react-native-device-info`-style functions, use the [`/compat` entry point](/api/migration).
+The examples import from the package root. If you want functions in the style of `react-native-device-info`, use the [`/compat` entry point](/api/migration).
 
 ## Read a property, call a method, await a Promise
 
@@ -37,11 +37,13 @@ console.log(batteryLevel === undefined
 void readNetworkInfo();
 ```
 
-`getBatteryLevel()` returns `undefined` when unavailable. `getHasGms()` returns `false` on iOS. Promise return types do not specify a completion deadline.
+`getBatteryLevel()` returns `undefined` when the level cannot be read. `getHasGms()` tells whether Google Play Services is available. It returns `false` on iOS, and also on Android if your app does not contain [`play-services-base`](/api/platform-specific#gethasgms-boolean).
+
+A Promise can take a while to settle, so show a loading state if the screen depends on it.
 
 ## Display changing values in React
 
-A direct getter reads a snapshot. Use a hook when the component must update as the value changes.
+Calling a getter gives you the value at that moment. If the component has to change along with the value, use a hook.
 
 ```tsx
 import { Text, View } from 'react-native';
@@ -65,22 +67,22 @@ export default function DeviceInfoScreen() {
 }
 ```
 
-`useBatteryLevel()` reads after mount and updates when the system reports a change. It returns `null` before the first reading or when the battery level is unavailable. See [React Hooks](/guide/react-hooks) for update sources and other return types.
+`useBatteryLevel()` reads the level after the component mounts and updates it when the system reports a change. It returns `null` before the first reading, and when the level cannot be read. The [React Hooks Guide](/guide/react-hooks) covers the other hooks.
 
 ## Check units and unsupported values
 
 | Value | Unit or meaning | Check before use |
 | --- | --- | --- |
-| `totalMemory`, `getUsedMemory()` | Bytes; device RAM and current app memory respectively | Availability depends on the platform |
-| `getBatteryLevel()` | Fraction from `0` to `1` | `undefined` means unavailable |
+| `totalMemory`, `getUsedMemory()` | Bytes. The RAM of the device, and the memory that your app uses now | Not available on every platform |
+| `getBatteryLevel()` | Fraction from `0` to `1` | `undefined` when it cannot be read |
 | `getBrightness()` | Fraction from `0` to `1` on iOS | `undefined` on Android |
 | `apiLevel` | Android API level | `undefined` on iOS |
-| `uniqueId` | iOS IDFV or Android ANDROID_ID | Can change; do not treat it as an account or permanent device identity |
+| `uniqueId` | `identifierForVendor` (IDFV) on iOS, `ANDROID_ID` on Android | It can change, so do not use it as an account or a permanent device ID |
 
-See [DeviceInfo Module](/api/device-info) for exact signatures, caching, permissions, and platform behavior. Web uses [fallback values](/guide/web-support).
+The [DeviceInfo Module](/api/device-info) page has the signatures, caching, permissions, and platform behavior. On the web, you get [the values that a browser can provide](/guide/web-support).
 
 ## Next steps
 
 - [Basic Usage](/examples/basic-usage): examples grouped by task
-- [API Reference](/api/): find properties, methods, hooks, and types
-- [Migration Guide](/api/migration): choose compatibility or native APIs
+- [API Reference](/api/): all properties, methods, hooks, and types
+- [Migration Guide](/api/migration): move from `react-native-device-info`

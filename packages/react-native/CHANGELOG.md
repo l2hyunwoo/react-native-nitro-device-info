@@ -2,6 +2,35 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 2.0.0-next.10
+
+### Minor Changes
+
+- 58fbd02: Expo config plugin: add the `enableJailbreakUrlSchemes` option, off by default. It declares the five URL schemes that `isDeviceCompromised()` and `verifyDeviceIntegrity()` look for on iOS and keeps the schemes that your app already declares.
+
+### Patch Changes
+
+- c4314fc: Docs: iOS apps must declare five URL schemes in `Info.plist` for the URL scheme check of `isDeviceCompromised()` and `verifyDeviceIntegrity()`. Without the declaration, this check always finds nothing. The other checks are not affected. The device integrity page has the entries to add.
+- 62f3cb5: Say in the npm description and keywords what the package does.
+
+## 2.0.0-next.9
+
+### Minor Changes
+
+- fcd59df: Add `npx -p @nitro-device-info/react-native nitro-device-info check`, which lists the calls whose value changes after a move from `react-native-device-info`. `migrate` now prints the same list. The package also contains a skill for coding agents.
+- 916c3d4: Add `isiOSAppOnMac`. It is `true` when an iPhone or iPad app runs on a Mac with Apple silicon ("Designed for iPad"), and `false` in Mac Catalyst apps and on every other platform. `deviceType` does not change.
+- d36d8b1: Support tvOS 16.0+ in React Native apps that use `react-native-tvos`. APIs without a value on tvOS, such as the battery getters, return `undefined` or their documented fallback. NitroUI does not support tvOS.
+
+### Patch Changes
+
+- 79b859f: Find other installed apps on Android 11 and later. In apps that target API 30 or higher, the checks that look for an installed app failed there unless the app declared the package itself. For example, `getHasHms()` returned `false` when Huawei Mobile Services was installed. The results of `getHasHms()` and of other APIs that use these checks can change after this update.
+
+  The library manifest now declares the 13 packages that it looks up in `<queries>`. They also appear in the merged manifest of your app. No permissions are added.
+
+- d36d8b1: Mac Catalyst: `deviceId` is now the Mac model identifier instead of the CPU architecture, and the jailbreak checks no longer report every Mac as compromised. `getBrightness()` is now `undefined` instead of `-1`.
+- 48deb37: The device tests in this repository now use only the simulator or device that you name. The package code did not change.
+- 60eee9b: Android: moved root detection and the year class into their own source files. The behavior and the API did not change.
+
 ## 2.0.0-next.8
 
 ### Patch Changes

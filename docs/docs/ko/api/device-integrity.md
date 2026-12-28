@@ -30,13 +30,13 @@ Android 루팅 또는 iOS 탈옥 기기를 탐지하는 **로컬 전용** 무결
 
 :::
 
-[지원 여부 배지 설명](/ko/api/#availability-badges)을 읽으세요. 두 API는 핵심 패키지에 속하며 웹에서는 fallback 값만 반환합니다.
+두 API를 쓰려고 다른 패키지를 설치할 필요는 없습니다. 웹에서는 둘 다 항상 `false`입니다. 아래 배지의 뜻은 [지원 여부 배지](/ko/api/#availability-badges)에 있습니다.
 
 ## API 레퍼런스 {#api-reference}
 
 ### `isDeviceCompromised()` {#isdevicecompromised}
 
-<span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
 루팅(Android) 또는 탈옥(iOS) 여부를 동기로 검사합니다.
 
@@ -52,15 +52,15 @@ isDeviceCompromised(): boolean
 
 ### `verifyDeviceIntegrity()` {#verifydeviceintegrity}
 
-<span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
-기기 무결성 검사의 비동기 래퍼입니다.
+같은 종류의 검사를 하고 결과를 Promise로 돌려줍니다.
 
 ```typescript
 verifyDeviceIntegrity(): Promise<boolean>
 ```
 
-**반환값:** 루팅·탈옥 징후를 찾으면 `true`로 resolve되는 Promise
+**반환값:** 루팅·탈옥 징후를 찾으면 `true`가 되는 Promise
 
 **플랫폼 차이:**
 
@@ -89,11 +89,44 @@ verifyDeviceIntegrity(): Promise<boolean>
 | 방식 | 설명 |
 | --- | --- |
 | 탈옥 앱 | Cydia, Sileo, Zebra, Installer 5 |
-| URL 스킴 | `cydia://`, `sileo://`, `zbra://`, `filza://` |
+| URL 스킴 | `cydia://`, `sileo://`, `zbra://`, `filza://`, `activator://`. 앱에서 [선언](#declare-the-url-schemes)해야 합니다 |
 | 시스템 파일 쓰기 | `/private/jailbreak.txt` 쓰기 검사 |
 | DYLD 주입 | MobileSubstrate, libhooker, TweakInject |
 | 심볼릭 링크 | `/Applications`, `/Library/Ringtones` |
 | SSH 포트 | 포트 22(OpenSSH), 포트 44(checkra1n) |
+
+#### URL 스킴 선언 {#declare-the-url-schemes}
+
+URL 스킴 검사는 앱이 스킴을 선언했을 때만 동작합니다. **선언하지 않으면 이런 앱이 설치된 기기에서도 이 검사 결과는 항상 "없음"입니다.** 나머지 iOS 검사는 선언이 필요 없으며 그대로 실행됩니다.
+
+앱의 `Info.plist`에 다음 다섯 항목을 추가하세요. 키가 이미 있으면 그 배열에 추가합니다.
+
+```xml
+<key>LSApplicationQueriesSchemes</key>
+<array>
+  <string>cydia</string>
+  <string>sileo</string>
+  <string>zbra</string>
+  <string>filza</string>
+  <string>activator</string>
+</array>
+```
+
+prebuild를 쓰는 Expo 앱은 [config plugin](/ko/guide/expo-setup#plugin-options)의 `enableJailbreakUrlSchemes`를 켜세요. 앱이 이미 선언한 스킴은 그대로 두고 다섯 항목을 추가합니다. 그런 다음 prebuild를 실행하고 앱을 다시 빌드합니다.
+
+```json
+{
+  "expo": {
+    "plugins": [
+      ["@nitro-device-info/react-native", { "enableJailbreakUrlSchemes": true }]
+    ]
+  }
+}
+```
+
+- iOS는 선언하지 않은 스킴에 항상 `false`를 반환합니다. Apple 문서의 [`canOpenURL(_:)`](https://developer.apple.com/documentation/uikit/uiapplication/canopenurl%28_:%29)을 참고하세요.
+- 선언할 수 있는 개수에는 제한이 있습니다. Apple의 제한은 iOS 27 이상 SDK로 빌드한 앱은 25개, iOS 15~26 SDK로 빌드한 앱은 50개입니다. 앱이 이미 선언한 스킴도 함께 세세요.
+- 다른 앱도 같은 스킴을 등록할 수 있습니다. 스킴을 찾았다는 것은 징후일 뿐 증거가 아니므로 이 검사 하나로 판정하지 마세요. API는 모든 검사의 결과를 하나로 반환하며 어떤 검사에서 찾았는지는 알려 주지 않으므로, 그 결과만으로 사용자를 차단하지 마세요.
 
 ## 사용 예제 {#usage-examples}
 
@@ -168,10 +201,10 @@ function DeviceAuthenticationLogin() {
 ## 권장 사용법 {#best-practices}
 
 1. **탐지에만 의존하지 마세요.** 다층 방어의 한 수단으로 사용하세요.
-2. **실패를 처리하세요.** 앱을 강제 종료하지 말고 대체 흐름을 제공하세요.
-3. **분석할 수 있도록 기록하세요.** 보안 분석에 사용할 탐지율을 확인하세요.
+2. **앱을 계속 쓸 수 있게 하세요.** 앱을 강제로 종료하지 말고 다른 방법으로 이어 갈 수 있게 하세요.
+3. **결과를 기록하세요.** `true`가 나오는 비율을 남겨 두면 보안 분석에 쓸 수 있습니다.
 4. **실제 기기에서 테스트하세요.** 에뮬레이터는 항상 `false`를 반환합니다.
-5. **정기적으로 갱신하세요.** 새로운 루팅 도구가 계속 등장합니다.
+5. **라이브러리를 최신 버전으로 유지하세요.** 새로운 루팅 도구가 계속 나옵니다.
 
 ## 관련 문서 {#see-also}
 

@@ -1,8 +1,13 @@
 # Expo Setup
 
-If you use Expo with [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/) (`expo prebuild` / dev client), `@nitro-device-info/react-native` ships **config plugins** so you can adopt it without editing `ios/` or `android/` by hand.
+Install `@nitro-device-info/react-native` in an Expo app and build the app again. If you use [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/) (`expo prebuild`), you do not have to edit `ios/` or `android/` by hand. The library has a config plugin for the few APIs that need native settings.
 
-Use an [Expo development build](https://docs.expo.dev/develop/development-builds/introduction/) or EAS Build. Expo Go does not include this native module. Choose React Native and Nitro versions compatible with your Expo SDK.
+## Requirements {#requirements}
+
+- An [Expo development build](https://docs.expo.dev/develop/development-builds/introduction/) or EAS Build. Expo Go does not contain the native code of this library.
+- An Expo SDK with React Native 0.88.0 or later and React 19.3.0 or later.
+- iOS 16.0 or later as the deployment target, and Swift Package Manager. 2.x does not support CocoaPods on iOS, so check which one your Expo project uses before you install.
+- On Android with React Native 0.89, [temporary C++ flags](/guide/v2#react-native-089-on-android) in `android/build.gradle`. Expo generates this file, and we have not tested these flags with Expo.
 
 ## Install
 
@@ -10,7 +15,9 @@ Use an [Expo development build](https://docs.expo.dev/develop/development-builds
 npx expo install @nitro-device-info/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
 
-Autolinking registers the native module — for most APIs that is all you need, and you can run `npx expo prebuild` without listing any plugin.
+Then make a new development build with `npx expo run:ios`, `npx expo run:android`, or EAS Build. A build that you made before you installed the library does not contain its native code.
+
+Most APIs now work, and you do not have to list a plugin in your app config. To check, [read a few values](/guide/getting-started#verify-installation).
 
 ## When you need the config plugin
 
@@ -44,20 +51,22 @@ Rebuild and install the native app after prebuild, using `npx expo run:ios`, `np
 | Option | Default | Effect |
 | --- | --- | --- |
 | `enableSerialNumber` | `false` | Declares Android `READ_PHONE_STATE`. Your app must request runtime permission separately. Android 10+ restricts serial access further, so ordinary apps generally receive `undefined` even after granting it. |
+| `enableJailbreakUrlSchemes` | `false` | Adds five URL schemes to `LSApplicationQueriesSchemes` in the iOS `Info.plist` and keeps the schemes that your app declares. Without them, [the URL scheme check](/api/device-integrity#declare-the-url-schemes) always finds nothing. They count toward the iOS limit on declared schemes. |
 
-The plugin only declares the permission; it does not request it at runtime or bypass [Android serial-number restrictions](https://developer.android.com/reference/android/os/Build#getSerial()). The library caches `serialNumber` on first access, so request any required permission before reading it.
+For the serial number, the plugin only declares the permission; it does not request it at runtime or bypass [Android serial-number restrictions](https://developer.android.com/reference/android/os/Build#getSerial()). The library caches `serialNumber` on first access, so request any required permission before reading it.
 
 ### What is NOT injected (by design)
 
-- **`getInstallReferrer()`, `getHasGms()`** — the Play Install Referrer and Google Play Services dependencies are bundled in the library's Gradle build, so the consuming app needs no manifest or Gradle change.
-- **Location and carrier APIs** — `getIsLocationEnabled()` and the carrier getters read global system state without requesting authorization, so they need no `Info.plist` usage-description keys.
-- **`isSideLoadingEnabled()`** — see below.
+- **`getInstallReferrer()`**: The library already includes Google's Install Referrer library, so you do not have to change the manifest or Gradle files. If you do not need the referrer, you can [remove it](/api/application#getinstallreferrer-promisestring).
+- **`getHasGms()`**: The library does not bundle Google Play Services. If neither your app nor another library includes `com.google.android.gms:play-services-base`, this method returns `false` even on a device with Google Play Services. See [`getHasGms()`](/api/platform-specific#gethasgms-boolean).
+- **Location and carrier APIs**: `getIsLocationEnabled()` and the carrier getters read the state of the system and do not ask the user for permission. You do not need usage descriptions in `Info.plist`.
+- **`isSideLoadingEnabled()`**: See the next section.
 
 ## `isSideLoadingEnabled()` requires manual setup
 
-`isSideLoadingEnabled()` calls `canRequestPackageInstalls()`, which only returns `true` when the app declares the Android `REQUEST_INSTALL_PACKAGES` permission. The plugin does **not** add this permission, because Google Play classifies it as a restricted permission: it is only an acceptable use when your app actually installs packages with user-initiated flows. Declaring it just to query sideloading status can fail Play review.
+`isSideLoadingEnabled()` calls `canRequestPackageInstalls()`, which can return `true` only when the app declares the Android `REQUEST_INSTALL_PACKAGES` permission. The plugin does **not** add this permission, because Google Play restricts it. Google Play accepts it only if your app installs packages in a flow that the user starts. If you declare it only to read the sideloading status, your app can fail Play review.
 
-If your app genuinely qualifies, add the permission yourself with the [`expo-build-properties`](https://docs.expo.dev/versions/latest/sdk/build-properties/) plugin or a small custom plugin, and be ready to justify it in the Play Console permissions declaration. Without the permission, `isSideLoadingEnabled()` simply returns `false`.
+If your app meets that condition, add `android.permission.REQUEST_INSTALL_PACKAGES` to [`android.permissions`](https://docs.expo.dev/versions/latest/config/app/#permissions) in your app config, and explain the use in the Play Console permissions declaration. Without the permission, `isSideLoadingEnabled()` returns `false`.
 
 ## Device attestation (App Attest / Play Integrity)
 
@@ -100,5 +109,6 @@ After `npx expo prebuild --clean`, you can confirm the injected settings:
 
 - `android/app/src/main/AndroidManifest.xml` contains `<uses-permission android:name="android.permission.READ_PHONE_STATE" />` when `enableSerialNumber` is on.
 - `ios/<app>/<app>.entitlements` contains the `appattest-environment` key when `appAttest` is on.
+- `ios/<your app>/Info.plist` contains the five schemes under `LSApplicationQueriesSchemes` when `enableJailbreakUrlSchemes` is on.
 
 Running prebuild again does not duplicate these entries — the plugins are idempotent.

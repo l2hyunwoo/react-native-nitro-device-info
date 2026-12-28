@@ -2,16 +2,16 @@
 
 The library runs on iOS, Mac Catalyst, tvOS, Android, Android TV, and web. This page covers tvOS, Mac Catalyst, and Android TV. For browsers, see [Web Support](/guide/web-support).
 
-An API without a value on a platform does not throw. It returns the fallback value in the [table](#apple-platforms), which is `undefined` for most APIs.
+When a platform has no value for an API, the API does not throw. On Apple platforms, it returns the fallback value in the [table](#apple-platforms), which is `undefined` for most APIs.
 
 ## tvOS
 
-<span class="rp-badge rp-badge--warning">Unreleased</span> <span class="rp-badge rp-badge--info">tvOS 16.0+</span>
+<span class="rp-badge rp-badge--tip">Since v2.0.0-next.9</span> <span class="rp-badge rp-badge--info">tvOS 16.0+</span>
 
 Only `@nitro-device-info/react-native` supports tvOS. Your app must use [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos) in place of `react-native`. `@nitro-device-info/nitro-ui` does not support tvOS, because NitroUI 0.8.0 has no tvOS support. See [tvOS Configuration](/guide/getting-started#tvos-configuration).
 
 - `deviceType` is `"Tv"` and `systemName` is `"tvOS"`.
-- Apple TV has no battery, so the battery getters return their fallback. `getPowerState().lowPowerMode` is still a real value, so `addPowerStateListener()` reports its changes.
+- Apple TV has no battery, so the battery getters return their fallback value. `lowPowerMode` in `getPowerState()` is still a real value, and `addPowerStateListener()` reports when it changes.
 - `getFontScale()` is `1` at the default text size of tvOS.
 - `getAvailableLocationProviders()` returns `["network"]`, or `[]` when location services are off.
 - React Native reports `Platform.OS === 'ios'` on tvOS. Use `Platform.isTV` to tell them apart.
@@ -32,9 +32,9 @@ Android reports level `0` for a TV without a battery. `getBatteryLevel()` is the
 
 ## Apple platforms
 
-✅ means that the API returns a real value. Other cells show the fallback value. APIs that have no value on any Apple platform, such as `androidId`, are not listed. See their fallback in the [DeviceInfo reference](/api/device-info).
+✅ means that the API returns a real value. The other cells show the fallback value. For `getPowerState`, only the fields in the cell have a fallback value.
 
-`getPowerState` falls back only in the listed fields.
+The table leaves out APIs that have no value on any Apple platform, such as `androidId`. The section of each API gives its fallback value. Find it in the [DeviceInfo reference](/api/device-info).
 
 <!-- platform-support:start -->
 
@@ -92,13 +92,13 @@ Android reports level `0` for a TV without a battery. `getBatteryLevel()` is the
 | `getIpAddressSync` | ✅ | ✅ | ✅ |  |
 | `getUserAgent` | ✅ | ✅ | `undefined` | tvOS: No WebKit. |
 | `getWebViewVersion` | ✅ | ✅ | `undefined` | tvOS: No WebKit. |
-| `getCarrier` | ✅ | `undefined` | `undefined` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
-| `getCarrierSync` | ✅ | `undefined` | `undefined` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
-| `carrierAllowsVOIP` | ✅ | `undefined` | `undefined` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
-| `carrierIsoCountryCode` | ✅ | `undefined` | `undefined` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
-| `mobileCountryCode` | ✅ | `undefined` | `undefined` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
-| `mobileNetworkCode` | ✅ | `undefined` | `undefined` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
-| `mobileNetworkOperator` | ✅ | `undefined` | `undefined` | iOS: Placeholder without a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `getCarrier` | ✅ | `undefined` | `undefined` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `getCarrierSync` | ✅ | `undefined` | `undefined` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `carrierAllowsVOIP` | ✅ | `undefined` | `undefined` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `carrierIsoCountryCode` | ✅ | `undefined` | `undefined` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `mobileCountryCode` | ✅ | `undefined` | `undefined` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `mobileNetworkCode` | ✅ | `undefined` | `undefined` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
+| `mobileNetworkOperator` | ✅ | `undefined` | `undefined` | iOS: Not the real value in apps built with the iOS 16.4 SDK or later, even with a SIM. CTCarrier is deprecated since iOS 16 and has no replacement. Mac Catalyst: No cellular modem. tvOS: No CoreTelephony. |
 | `isHeadphonesConnected` | ✅ | ✅ | ✅ |  |
 | `getIsHeadphonesConnected` | ✅ | ✅ | ✅ |  |
 | `getIsWiredHeadphonesConnected` | ✅ | ✅ | ✅ |  |
