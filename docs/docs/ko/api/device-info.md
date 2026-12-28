@@ -7,7 +7,7 @@ sourceCommit: 033f8f3082afa478ab241e18a741527175a8292d
 
 DeviceInfo 모듈의 전체 API 문서입니다. API를 선택하기 전에 [지원 여부 배지 설명](/ko/api/#availability-badges)을 읽으세요.
 
-네이티브 빌드의 최소 버전은 iOS 15.1과 Android API 24입니다. 의존성은 더 높은 최소 버전을 요구할 수 있습니다. 웹용 entry point와 fallback 값은 v1.8.0에서 추가했습니다.
+네이티브 빌드의 최소 버전은 iOS 16.0과 Android API 24입니다. 의존성은 더 높은 최소 버전을 요구할 수 있습니다. 웹용 entry point와 fallback 값은 v1.8.0에서 추가했습니다.
 
 ## import {#import}
 

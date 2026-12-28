@@ -289,7 +289,7 @@ export default function NetworkInfo() {
 
   useEffect(() => {
     DeviceInfoModule.getIpAddress()
-      .then(setIpAddress)
+      .then(ip => setIpAddress(ip ?? 'Unavailable'))
       .catch(() => setIpAddress('Unavailable'));
   }, []);
 
@@ -313,7 +313,7 @@ export default function CarrierInfo() {
 
   useEffect(() => {
     DeviceInfoModule.getCarrier()
-      .then(setCarrier)
+      .then(name => setCarrier(name ?? 'Unavailable'))
       .catch(() => setCarrier('No SIM'));
   }, []);
 
@@ -354,8 +354,8 @@ export default function CompleteNetworkInfo() {
     ])
       .then(([ip, carrier, location]) => {
         setNetworkState({
-          ipAddress: ip,
-          carrier: carrier,
+          ipAddress: ip ?? 'Unavailable',
+          carrier: carrier ?? 'Unavailable',
           locationEnabled: location,
         });
       })
@@ -399,7 +399,7 @@ export default function DeviceInfoScreen() {
   // Async data - fetch on mount
   useEffect(() => {
     DeviceInfoModule.getIpAddress()
-      .then(setIpAddress)
+      .then(ip => setIpAddress(ip ?? 'Unavailable'))
       .catch(() => setIpAddress('Unavailable'));
   }, []);
 

@@ -16,7 +16,7 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 ### `getIpAddress(): Promise<string | undefined>` {#getipaddress-promisestring}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 기기의 로컬 IP 주소를 읽습니다.
 
@@ -28,7 +28,7 @@ const ipAddress = await DeviceInfoModule.getIpAddress();
 
 ### `getIpAddressSync(): string | undefined` {#getipaddresssync-string}
 
-<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 동기 버전입니다(5초 캐시 사용).
 
@@ -61,7 +61,7 @@ const macAddressSync = DeviceInfoModule.getMacAddressSync();
 
 ### `getUserAgent(): Promise<string | undefined>` {#getuseragent-promisestring}
 
-<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
 HTTP User-Agent 문자열을 읽습니다.
 
@@ -74,7 +74,7 @@ iOS는 WebView를 초기화하고 처음 성공한 결과를 캐시합니다. An
 
 ### `getWebViewVersion(): string | undefined` {#getwebviewversion}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 26+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 26+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 WebView가 쓰는 웹 엔진의 버전을 읽습니다. WebView를 로드하지 않습니다.
 
@@ -107,9 +107,14 @@ const isAirplaneMode = DeviceInfoModule.getIsAirplaneMode();
 
 통신 앱, 분석, 지역 판단에 사용하는 이동통신사 정보입니다.
 
+> [!WARNING]
+> **iOS에서는 실제 통신사 정보를 읽을 수 없습니다**
+>
+> iOS 16.4 SDK 이상으로 빌드한 앱은 SIM이 있어도 `CTCarrier`에서 고정된 값을 받습니다. 이때 이 절의 문자열 API는 iOS에서 `undefined`를 반환하고, `carrierAllowsVOIP`는 통신사 정책을 나타내지 않습니다. Apple이 제공하는 대체 API는 없습니다.
+
 ### `getCarrier(): Promise<string | undefined>` {#getcarrier-promisestring}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+ (v1.8.0부터)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+ (v1.8.0부터)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 iOS에서 실제 값을 반환하는 구현은 v1.8.0부터 제공합니다. 이전 버전에서는 대응하는 동기 API가 구현되어 있어도 이 비동기 API는 고정 fallback 값을 반환합니다. [iOS 구현 변경](https://github.com/l2hyunwoo/react-native-nitro-device-info/commit/cb6eb026)을 참고하세요.
 
@@ -123,7 +128,7 @@ const carrier = await DeviceInfoModule.getCarrier();
 
 ### `getCarrierSync(): string | undefined` {#getcarriersync-string}
 
-<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 동기 버전입니다(5초 캐시 사용).
 
@@ -133,13 +138,13 @@ const carrierSync = DeviceInfoModule.getCarrierSync();
 
 ### `carrierAllowsVOIP: boolean | undefined` {#carrierallowsvoip-boolean}
 
-<span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 통신사가 네트워크에서 VoIP 통화를 허용하는지 확인합니다.
 
 ```typescript
 const allowsVOIP = DeviceInfoModule.carrierAllowsVOIP;
-// iOS: true/false based on carrier policy
+// iOS: not the real carrier policy in apps built with the iOS 16.4 SDK or later
 // Android: undefined (no equivalent API)
 ```
 
@@ -147,7 +152,7 @@ const allowsVOIP = DeviceInfoModule.carrierAllowsVOIP;
 
 ### `carrierIsoCountryCode: string | undefined` {#carrierisocountrycode-string}
 
-<span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 통신사의 ISO 3166-1 alpha-2 국가 코드를 읽습니다.
 
@@ -159,7 +164,7 @@ const countryCode = DeviceInfoModule.carrierIsoCountryCode;
 
 ### `mobileCountryCode: string | undefined` {#mobilecountrycode-string}
 
-<span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 ITU-T 권고 E.212에 따른 이동통신 국가 코드(MCC)를 읽습니다.
 
@@ -181,7 +186,7 @@ const mcc = DeviceInfoModule.mobileCountryCode;
 
 ### `mobileNetworkCode: string | undefined` {#mobilenetworkcode-string}
 
-<span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 국가 내 통신사를 구별하는 이동통신 네트워크 코드(MNC)를 읽습니다.
 
@@ -193,7 +198,7 @@ const mnc = DeviceInfoModule.mobileNetworkCode;
 
 ### `mobileNetworkOperator: string | undefined` {#mobilenetworkoperator-string}
 
-<span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.5.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 MCC + MNC를 합친 문자열을 읽습니다.
 
@@ -216,7 +221,7 @@ const operator = DeviceInfoModule.mobileNetworkOperator;
 
 ### `isHeadphonesConnected(): Promise<boolean>` {#isheadphonesconnected-promiseboolean}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+ (v1.8.0부터)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+ (v1.8.0부터)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 iOS에서 실제 값을 반환하는 구현은 v1.8.0부터 제공합니다. 이전 버전에서는 대응하는 동기 API가 구현되어 있어도 이 비동기 API는 고정 fallback 값을 반환합니다. [iOS 구현 변경](https://github.com/l2hyunwoo/react-native-nitro-device-info/commit/cb6eb026)을 참고하세요.
 
@@ -229,7 +234,7 @@ const hasHeadphones = await DeviceInfoModule.isHeadphonesConnected();
 
 ### `getIsHeadphonesConnected(): boolean` {#getisheadphonesconnected-boolean}
 
-<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 동기 버전입니다.
 
@@ -239,7 +244,7 @@ const isHeadphonesConnected = DeviceInfoModule.getIsHeadphonesConnected();
 
 ### `getIsWiredHeadphonesConnected(): boolean` {#getiswiredheadphonesconnected-boolean}
 
-<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 유선 헤드폰 연결 여부를 확인합니다. Android에서는 유선 헤드폰·헤드셋과 [API 26 이상의 USB 헤드셋](https://developer.android.com/reference/android/media/AudioDeviceInfo#TYPE_USB_HEADSET)을 포함합니다. 내장 스피커와 Bluetooth 기기는 유선 헤드폰에 포함하지 않습니다.
 
@@ -249,7 +254,7 @@ const hasWiredHeadphones = DeviceInfoModule.getIsWiredHeadphonesConnected();
 
 ### `getIsBluetoothHeadphonesConnected(): boolean` {#getisbluetoothheadphonesconnected-boolean}
 
-<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 Bluetooth 헤드폰 연결 여부를 확인합니다.
 
@@ -263,7 +268,7 @@ const hasBluetoothHeadphones = DeviceInfoModule.getIsBluetoothHeadphonesConnecte
 
 ### `isLocationEnabled(): Promise<boolean>` {#islocationenabled-promiseboolean}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+ (v1.8.0부터)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+ (v1.8.0부터)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 iOS에서 실제 값을 반환하는 구현은 v1.8.0부터 제공합니다. 이전 버전에서는 대응하는 동기 API가 구현되어 있어도 이 비동기 API는 고정 fallback 값을 반환합니다. [iOS 구현 변경](https://github.com/l2hyunwoo/react-native-nitro-device-info/commit/cb6eb026)을 참고하세요.
 
@@ -276,7 +281,7 @@ const isLocationEnabled = await DeviceInfoModule.isLocationEnabled();
 
 ### `getIsLocationEnabled(): boolean` {#getislocationenabled-boolean}
 
-<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 동기 버전입니다.
 
@@ -286,7 +291,7 @@ const isLocationEnabled = DeviceInfoModule.getIsLocationEnabled();
 
 ### `getAvailableLocationProviders(): string[]` {#getavailablelocationproviders-string}
 
-<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 활성화된 위치 provider 목록을 읽습니다.
 
