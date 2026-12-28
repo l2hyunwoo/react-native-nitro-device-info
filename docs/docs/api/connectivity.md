@@ -18,7 +18,7 @@ Read the addresses of the device, the user agent, and airplane mode.
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
-Get the IP address of the device on its local network. This is not the public address that servers see.
+Get the address of a network interface of the device. Servers can see another address, for example when the device is behind a router.
 
 ```typescript
 const ipAddress = await DeviceInfoModule.getIpAddress();

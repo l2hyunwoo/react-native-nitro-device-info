@@ -202,7 +202,7 @@ export default function PowerStateDisplay() {
 
 ## 시스템 리소스 {#system-resources}
 
-메모리와 저장 공간의 단위는 바이트입니다. 읽을 수 없으면 `-1`이 오고, iOS에서는 `0`이 오는 값도 있어서 예제에서는 `0`보다 큰 값만 씁니다.
+메모리와 저장 공간의 단위는 바이트입니다. 읽을 수 없으면 `-1`이 오고, iOS에서는 `0`이 오는 값도 있습니다. 예제에서는 이런 값을 읽을 수 없는 값으로 표시합니다. Android에서 남은 저장 공간이 `0`이면 공간이 가득 찼다는 실제 값입니다.
 
 ### 메모리 사용량 표시 {#memory-usage-display}
 
@@ -239,11 +239,13 @@ export default function MemoryInfo() {
 ### 저장 공간 정보 {#storage-information}
 
 ```tsx
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
+// On Android, 0 bytes means that the disk is full. On iOS, it can mean that the value could not be read.
 function formatGB(bytes: number): string {
-  return bytes > 0 ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : 'Unavailable';
+  const known = Platform.OS === 'android' ? bytes >= 0 : bytes > 0;
+  return known ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : 'Unavailable';
 }
 
 export default function StorageInfo() {
@@ -397,13 +399,13 @@ export default function CompleteNetworkInfo() {
 
 ```tsx
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { DeviceInfoModule, useBatteryLevel } from 'react-native-nitro-device-info';
 
+// On Android, 0 bytes means that the disk is full. On iOS, it can mean that the value could not be read.
 function formatGB(bytes: number): string {
-  return bytes > 0
-    ? `${(bytes / 1024 ** 3).toFixed(1)} GB`
-    : 'Unavailable';
+  const known = Platform.OS === 'android' ? bytes >= 0 : bytes > 0;
+  return known ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : 'Unavailable';
 }
 
 export default function DeviceInfoScreen() {

@@ -138,7 +138,7 @@ const installer = DeviceInfoModule.installerPackageName;
 
 <span class="rp-badge rp-badge--tip">v1.10.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: 대체 값</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
-실행 중인 앱을 어떻게 설치했는지 읽습니다. TestFlight 사용자에게만 의견 보내기 버튼을 보여 주는 데 쓸 수 있습니다.
+실행 중인 앱을 어떻게 설치했는지 읽습니다. TestFlight 빌드에서 의견 보내기 버튼을 보여 주는 데 쓸 수 있습니다. 이 버튼은 App Review 심사 중에도 보입니다.
 
 ```typescript
 const environment = await DeviceInfoModule.getInstallEnvironment();

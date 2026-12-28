@@ -19,7 +19,7 @@ import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
-기기가 연결된 네트워크 안에서 쓰는 IP 주소를 읽습니다. 서버에 보이는 공인 IP 주소가 아닙니다.
+기기의 네트워크 인터페이스에 할당된 IP 주소를 읽습니다. 공유기를 거칠 때처럼 서버에는 다른 주소가 보일 수 있습니다.
 
 ```typescript
 const ipAddress = await DeviceInfoModule.getIpAddress();

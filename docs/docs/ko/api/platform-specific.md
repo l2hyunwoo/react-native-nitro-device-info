@@ -13,7 +13,7 @@ import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 ## Android 플랫폼 {#android-platform-20-apis}
 
-Android의 버전과 기능, 빌드 정보를 읽습니다. iOS와 웹에서는 대체 값을 반환합니다.
+Android의 버전과 기능, 빌드 정보를 읽습니다. iOS와 웹에서는 대체 값을 반환합니다. 다만 `buildId`는 iOS에서도 실제 값입니다.
 
 ### `apiLevel: number` {#apilevel-number}
 

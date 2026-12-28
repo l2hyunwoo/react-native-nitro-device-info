@@ -441,7 +441,7 @@ Dynamic Island가 있는 iPhone에서 `getHasNotch()`는 `false`이므로 두 �
 
 ### 비동기 오류 처리 {#graceful-async-error-handling}
 
-값이 없는 것과 오류는 다릅니다. `getIpAddress()`와 `getCarrier()`는 값이 없어도 Promise가 거부되지 않으니 결과를 확인하세요. `getDeviceToken()`은 Android와 웹에서, 그리고 iOS에서 토큰을 받지 못했을 때 Promise가 거부되므로 오류를 잡아야 합니다.
+값이 없는 것과 오류는 다릅니다. `getIpAddress()`와 `getCarrier()`는 값이 없어도 Promise가 거부되지 않으니 결과를 확인하세요. 예제에서는 한 호출이 실패해도 나머지 값을 잃지 않도록 두 호출의 오류도 잡습니다. `getDeviceToken()`은 Android와 웹에서, 그리고 iOS에서 토큰을 받지 못했을 때 Promise가 거부되므로 오류를 잡아야 합니다.
 
 ```typescript
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
@@ -461,16 +461,16 @@ async function readDeviceToken(): Promise<string | null> {
 
 async function getDeviceInfoSafely() {
   const [ipAddress, carrier, deviceToken] = await Promise.all([
-    DeviceInfoModule.getIpAddress(),
-    DeviceInfoModule.getCarrier(),
+    DeviceInfoModule.getIpAddress().then(orNull).catch(() => null),
+    DeviceInfoModule.getCarrier().then(orNull).catch(() => null),
     readDeviceToken(),
   ]);
 
   return {
     brand: DeviceInfoModule.brand,
     model: DeviceInfoModule.model,
-    ipAddress: orNull(ipAddress),
-    carrier: orNull(carrier),
+    ipAddress,
+    carrier,
     deviceToken,
   };
 }

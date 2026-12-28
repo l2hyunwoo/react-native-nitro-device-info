@@ -107,7 +107,7 @@ const uniqueId = DeviceInfoModule.uniqueId;
 - **iOS**: The IDFV, an identifier that all apps of one developer (vendor) share on a device. It can change after the user deletes all of these apps.
 - **Android**: ANDROID_ID. The Android version decides which apps share it and when it resets.
 
-When the platform gives no identifier, the value is `""`. Do not use this value to identify a device forever or in place of a user account. See [Apple IDFV](https://developer.apple.com/documentation/uikit/uidevice/identifierforvendor) and [Android ANDROID_ID](https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID).
+When iOS or Android gives no identifier, the value is `""`. On web, it is always `"unknown"`. Do not use this value to identify a device forever or in place of a user account. See [Apple IDFV](https://developer.apple.com/documentation/uikit/uidevice/identifierforvendor) and [Android ANDROID_ID](https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID).
 
 ### `manufacturer: string`
 

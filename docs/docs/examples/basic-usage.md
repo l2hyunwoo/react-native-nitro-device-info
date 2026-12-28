@@ -200,7 +200,7 @@ export default function PowerStateDisplay() {
 
 ## System Resources
 
-Memory and storage values are in bytes. When a value cannot be read, you get `-1`, or `0` for some values on iOS, so these examples accept only values above `0`.
+Memory and storage values are in bytes. When a value cannot be read, you get `-1`, or `0` for some values on iOS. The examples show these as unavailable. On Android, `0` bytes of free storage is a real value: the disk is full.
 
 ### Memory Usage Display
 
@@ -237,11 +237,13 @@ export default function MemoryInfo() {
 ### Storage Information
 
 ```tsx
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
+// On Android, 0 bytes means that the disk is full. On iOS, it can mean that the value could not be read.
 function formatGB(bytes: number): string {
-  return bytes > 0 ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : 'Unavailable';
+  const known = Platform.OS === 'android' ? bytes >= 0 : bytes > 0;
+  return known ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : 'Unavailable';
 }
 
 export default function StorageInfo() {
@@ -395,13 +397,13 @@ This screen shows the device and storage values right away, follows the battery 
 
 ```tsx
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { DeviceInfoModule, useBatteryLevel } from 'react-native-nitro-device-info';
 
+// On Android, 0 bytes means that the disk is full. On iOS, it can mean that the value could not be read.
 function formatGB(bytes: number): string {
-  return bytes > 0
-    ? `${(bytes / 1024 ** 3).toFixed(1)} GB`
-    : 'Unavailable';
+  const known = Platform.OS === 'android' ? bytes >= 0 : bytes > 0;
+  return known ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : 'Unavailable';
 }
 
 export default function DeviceInfoScreen() {

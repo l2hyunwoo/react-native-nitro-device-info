@@ -108,7 +108,7 @@ const uniqueId = DeviceInfoModule.uniqueId;
 - **iOS**: IDFV입니다. 한 기기에서 같은 개발사(vendor)의 앱이 함께 쓰는 식별자이며, 사용자가 그 앱을 모두 삭제하면 바뀔 수 있습니다.
 - **Android**: ANDROID_ID입니다. 어떤 앱끼리 같은 값을 쓰고 언제 초기화되는지는 Android 버전에 따라 다릅니다.
 
-플랫폼이 식별자를 주지 않으면 `""`입니다. 이 값으로 기기를 영구히 구별하거나 사용자 계정을 대신하지 마세요. [Apple IDFV](https://developer.apple.com/documentation/uikit/uidevice/identifierforvendor)와 [Android ANDROID_ID](https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID)를 참고하세요.
+iOS나 Android가 식별자를 주지 않으면 `""`이고, 웹에서는 항상 `"unknown"`입니다. 이 값으로 기기를 영구히 구별하거나 사용자 계정을 대신하지 마세요. [Apple IDFV](https://developer.apple.com/documentation/uikit/uidevice/identifierforvendor)와 [Android ANDROID_ID](https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID)를 참고하세요.
 
 ### `manufacturer: string` {#manufacturer-string}
 

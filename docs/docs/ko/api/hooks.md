@@ -266,7 +266,7 @@ function BrightnessIndicator() {
 
 ## 플랫폼 지원 요약 {#platform-support-summary}
 
-❌는 그 플랫폼에 값이 없다는 뜻이며, 이때 훅은 항상 괄호 안의 값을 반환합니다.
+❌는 그 플랫폼에 값이 없다는 뜻이며, 이때 훅은 첫 렌더링 뒤로 항상 괄호 안의 값을 반환합니다.
 
 | 훅 | iOS | Android |
 | --- | --- | --- |

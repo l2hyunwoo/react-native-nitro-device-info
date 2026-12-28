@@ -261,7 +261,7 @@ function BrightnessIndicator() {
 
 ## Platform Support Summary
 
-❌ means that the platform has no such value. The hook then always returns the value in parentheses.
+❌ means that the platform has no such value. After the first render, the hook always returns the value in parentheses.
 
 | Hook | iOS | Android |
 |------|-----|---------|

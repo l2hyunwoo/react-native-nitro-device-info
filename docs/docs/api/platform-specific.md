@@ -12,7 +12,7 @@ import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 ## Android Platform {#android-platform-20-apis}
 
-Read the Android version, features, and build. On iOS and web, these APIs return a fallback value.
+Read the Android version, features, and build. On iOS and web, these APIs return a fallback value, except `buildId`, which also has a real value on iOS.
 
 ### `apiLevel: number`
 

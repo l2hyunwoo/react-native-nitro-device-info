@@ -30,7 +30,7 @@ import type {
 
 ### PowerState
 
-The battery level, the charging status, and low power mode. You get it from [`getPowerState()`](/api/system#getpowerstate-powerstate) and `addPowerStateListener()`.
+The battery level, the charging status, and low power mode. [`getPowerState()`](/api/system#getpowerstate-powerstate) returns it, and `addPowerStateListener()` passes it to your callback.
 
 ```typescript
 interface PowerState {

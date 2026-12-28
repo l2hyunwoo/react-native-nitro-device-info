@@ -32,7 +32,7 @@ import type {
 
 ### PowerState {#powerstate}
 
-배터리 잔량, 충전 상태, 저전력 모드를 담습니다. [`getPowerState()`](/ko/api/system#getpowerstate-powerstate)와 `addPowerStateListener()`가 돌려줍니다.
+배터리 잔량, 충전 상태, 저전력 모드를 담습니다. [`getPowerState()`](/ko/api/system#getpowerstate-powerstate)가 반환하고, `addPowerStateListener()`에 넘긴 콜백이 인자로 받습니다.
 
 ```typescript
 interface PowerState {
