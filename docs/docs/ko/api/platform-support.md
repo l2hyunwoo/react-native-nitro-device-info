@@ -5,18 +5,18 @@ sourceCommit: db826ad4836671c87ab00e38c3e3c941cc3b414f
 
 # 플랫폼 지원 {#platform-support}
 
-이 라이브러리는 iOS, Mac Catalyst, tvOS, Android, Android TV, 웹에서 동작합니다. 이 페이지는 tvOS, Mac Catalyst, Android TV를 설명합니다. 브라우저는 [웹 지원](/ko/guide/web-support)을 참고하세요.
+이 라이브러리는 iOS, Mac Catalyst, tvOS, Android, Android TV, 웹에서 동작합니다. 여기서는 tvOS, Mac Catalyst, Android TV에서 다른 점을 설명합니다. 브라우저는 [웹 지원](/ko/guide/web-support)을 참고하세요.
 
-플랫폼에 값이 없는 API는 예외를 던지지 않고 [표](#apple-platforms)에 적힌 fallback 값을 반환합니다. 대부분 `undefined`입니다.
+플랫폼에 값이 없어도 API는 예외를 던지지 않습니다. Apple 플랫폼에서는 [표](#apple-platforms)에 적힌 대체 값을 반환하며, 대부분 `undefined`입니다.
 
 ## tvOS {#tvos}
 
-<span class="rp-badge rp-badge--warning">미배포</span> <span class="rp-badge rp-badge--info">tvOS 16.0+</span>
+<span class="rp-badge rp-badge--tip">v2.0.0-next.9부터</span> <span class="rp-badge rp-badge--info">tvOS 16.0+</span>
 
 tvOS는 `@nitro-device-info/react-native`만 지원합니다. 앱에서 `react-native` 대신 [`react-native-tvos`](https://github.com/react-native-tvos/react-native-tvos)를 사용해야 합니다. NitroUI 0.8.0에 tvOS 지원이 없으므로 `@nitro-device-info/nitro-ui`는 tvOS를 지원하지 않습니다. [tvOS 설정](/ko/guide/getting-started#tvos-configuration)을 참고하세요.
 
 - `deviceType`은 `"Tv"`, `systemName`은 `"tvOS"`입니다.
-- Apple TV에는 배터리가 없으므로 배터리 getter는 fallback 값을 반환합니다. `getPowerState().lowPowerMode`는 실제 값이므로 `addPowerStateListener()`가 이 값의 변경을 알립니다.
+- Apple TV에는 배터리가 없으므로 배터리 getter는 대체 값을 반환합니다. `getPowerState()`의 `lowPowerMode`는 실제 값이며, 이 값이 바뀌면 `addPowerStateListener()`가 알려 줍니다.
 - `getFontScale()`은 tvOS 기본 글자 크기에서 `1`입니다.
 - `getAvailableLocationProviders()`는 `["network"]`를 반환하고, 위치 서비스가 꺼져 있으면 `[]`를 반환합니다.
 - React Native는 tvOS에서도 `Platform.OS`를 `'ios'`로 알려 줍니다. 둘을 구분하려면 `Platform.isTV`를 사용하세요.
@@ -37,9 +37,9 @@ Android TV는 Android 코드를 사용하며 `deviceType`은 `"Tv"`입니다.
 
 ## Apple 플랫폼 {#apple-platforms}
 
-✅는 실제 값을 반환한다는 뜻입니다. 나머지 칸에는 fallback 값을 적었습니다. `androidId`처럼 모든 Apple 플랫폼에 값이 없는 API는 표에 없습니다. 이 API의 fallback 값은 [DeviceInfo 레퍼런스](/ko/api/device-info)를 참고하세요.
+✅는 실제 값을 반환한다는 뜻이고, 나머지 칸에는 대체 값을 적었습니다. `getPowerState`는 칸에 적힌 필드만 대체 값입니다.
 
-`getPowerState`는 표에 적힌 필드만 fallback 값입니다.
+`androidId`처럼 어느 Apple 플랫폼에도 값이 없는 API는 표에서 뺐습니다. 대체 값은 각 API 설명에 있으니 [DeviceInfo 레퍼런스](/ko/api/device-info)에서 찾아보세요.
 
 <!-- platform-support:start -->
 
