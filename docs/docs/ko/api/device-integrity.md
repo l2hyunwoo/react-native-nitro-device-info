@@ -112,16 +112,14 @@ URL 스킴 검사는 앱이 스킴을 선언했을 때만 동작합니다. **선
 </array>
 ```
 
-prebuild를 쓰는 Expo 앱은 `app.json`에 전체 목록을 적습니다. 앱이 이미 선언한 스킴도 함께 적으세요. 그런 다음 prebuild를 실행하고 앱을 다시 빌드합니다.
+prebuild를 쓰는 Expo 앱은 [config plugin](/ko/guide/expo-setup#plugin-options)의 `enableJailbreakUrlSchemes`를 켜세요. 앱이 이미 선언한 스킴은 그대로 두고 다섯 항목을 추가합니다. 그런 다음 prebuild를 실행하고 앱을 다시 빌드합니다.
 
 ```json
 {
   "expo": {
-    "ios": {
-      "infoPlist": {
-        "LSApplicationQueriesSchemes": ["cydia", "sileo", "zbra", "filza", "activator"]
-      }
-    }
+    "plugins": [
+      ["@nitro-device-info/react-native", { "enableJailbreakUrlSchemes": true }]
+    ]
   }
 }
 ```

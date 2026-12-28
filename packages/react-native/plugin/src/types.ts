@@ -1,9 +1,8 @@
 /**
  * Options for the @nitro-device-info/react-native Expo config plugin.
  *
- * Every native capability that needs an extra permission is opt-in and
- * defaults to off — declaring permissions a user does not need risks Play
- * Store / App Store rejection.
+ * Every option is opt-in and defaults to off — declaring permissions a user
+ * does not need risks Play Store / App Store rejection.
  */
 export type DeviceInfoPluginProps = {
   /**
@@ -19,4 +18,17 @@ export type DeviceInfoPluginProps = {
    * @default false
    */
   enableSerialNumber?: boolean;
+
+  /**
+   * Declare the URL schemes that `isDeviceCompromised()` and
+   * `verifyDeviceIntegrity()` look for on iOS (`LSApplicationQueriesSchemes`).
+   * Without the declaration, the URL scheme check always finds nothing. The
+   * other checks do not need it.
+   *
+   * iOS limits the number of declared schemes: 25 for apps built with the iOS
+   * 27 SDK or later. This option uses five of them.
+   *
+   * @default false
+   */
+  enableJailbreakUrlSchemes?: boolean;
 };
