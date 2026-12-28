@@ -117,7 +117,7 @@ class DeviceInfoCache {
   private static cache: Map<string, any> = new Map();
 
   // Cache User-Agent (slow on iOS first call)
-  static async getUserAgent(): Promise<string> {
+  static async getUserAgent(): Promise<string | undefined> {
     if (this.cache.has('userAgent')) {
       return this.cache.get('userAgent');
     }
@@ -128,7 +128,7 @@ class DeviceInfoCache {
   }
 
   // Cache IP address with TTL
-  static async getIpAddress(ttlMs: number = 60000): Promise<string> {
+  static async getIpAddress(ttlMs: number = 60000): Promise<string | undefined> {
     const now = Date.now();
     const cached = this.cache.get('ipAddress');
 
@@ -142,11 +142,11 @@ class DeviceInfoCache {
   }
 
   // Use synchronous cached values when available
-  static getIpAddressSync(): string {
+  static getIpAddressSync(): string | undefined {
     return DeviceInfoModule.getIpAddressSync();
   }
 
-  static getCarrierSync(): string {
+  static getCarrierSync(): string | undefined {
     return DeviceInfoModule.getCarrierSync();
   }
 }
@@ -356,7 +356,7 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 type MemoryInfo = {
   totalMemory: number;
   usedMemory?: number;
-  usedPercentage: number;
+  usedPercentage?: number;
 };
 
 export function useMemoryMonitor(intervalMs: number = 1000): MemoryInfo {
@@ -366,7 +366,7 @@ export function useMemoryMonitor(intervalMs: number = 1000): MemoryInfo {
     return {
       totalMemory: total,
       usedMemory: used,
-      usedPercentage: (used / total) * 100,
+      usedPercentage: used === undefined ? undefined : (used / total) * 100,
     };
   });
 
@@ -377,7 +377,7 @@ export function useMemoryMonitor(intervalMs: number = 1000): MemoryInfo {
       setMemoryInfo({
         totalMemory: total,
         usedMemory: used,
-        usedPercentage: (used / total) * 100,
+        usedPercentage: used === undefined ? undefined : (used / total) * 100,
       });
     }, intervalMs);
 
@@ -395,7 +395,7 @@ function MemoryMonitor() {
     <View>
       <Text>Used: {((memory.usedMemory ?? 0) / 1024 / 1024).toFixed(0)} MB</Text>
       <Text>Total: {(memory.totalMemory / 1024 / 1024).toFixed(0)} MB</Text>
-      <Text>Usage: {memory.usedPercentage.toFixed(1)}%</Text>
+      <Text>Usage: {memory.usedPercentage?.toFixed(1) ?? '-'}%</Text>
     </View>
   );
 }
@@ -491,14 +491,14 @@ async function getDeviceInfoSafely() {
 
   // Try to get IP address
   try {
-    deviceInfo.ipAddress = await DeviceInfoModule.getIpAddress();
+    deviceInfo.ipAddress = (await DeviceInfoModule.getIpAddress()) ?? 'Unknown';
   } catch (error) {
     console.warn('Failed to get IP address:', error);
   }
 
   // Try to get carrier
   try {
-    deviceInfo.carrier = await DeviceInfoModule.getCarrier();
+    deviceInfo.carrier = (await DeviceInfoModule.getCarrier()) ?? 'Unknown';
   } catch (error) {
     console.warn('Failed to get carrier:', error);
   }
@@ -610,7 +610,10 @@ export default function AdvancedDeviceInfo() {
       DeviceInfoModule.getCarrier(),
     ])
       .then(([ip, carrier]) => {
-        setAsyncData({ ipAddress: ip, carrier });
+        setAsyncData({
+          ipAddress: ip ?? 'Unavailable',
+          carrier: carrier ?? 'Unavailable',
+        });
       })
       .catch(error => {
         console.error('Failed to fetch async data:', error);

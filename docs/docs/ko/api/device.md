@@ -16,7 +16,7 @@ import { DeviceInfoModule } from '@nitro-device-info/react-native';
 
 ### `deviceId: string` {#deviceid-string}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 기기 모델 식별자입니다. 1.x에서 Android 값은 `Build.MODEL`이었습니다. [바뀐 값](/ko/guide/v2#android-model-values)을 참고하세요.
 
@@ -30,7 +30,7 @@ const deviceId = DeviceInfoModule.deviceId;
 
 ### `brand: string` {#brand-string}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
 기기 브랜드 또는 제조사 이름입니다.
 
@@ -42,7 +42,7 @@ const brand = DeviceInfoModule.brand;
 
 ### `model: string` {#model-string}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 소비자에게 표시하는 기기 모델명입니다. 하드웨어 식별자를 읽기 쉬운 이름으로 변환하고 알 수 없는 기기는 일반 이름으로 표시합니다.
 
@@ -56,7 +56,7 @@ const model = DeviceInfoModule.model;
 
 ### `systemName: string` {#systemname-string}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
 운영체제 이름입니다.
 
@@ -68,7 +68,7 @@ const systemName = DeviceInfoModule.systemName;
 
 ### `systemVersion: string` {#systemversion-string}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 운영체제 버전 문자열입니다.
 
@@ -80,7 +80,7 @@ const systemVersion = DeviceInfoModule.systemVersion;
 
 ### `deviceType: DeviceType` {#devicetype-devicetype}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 기기 유형입니다.
 
@@ -93,7 +93,7 @@ iPhone·iPad 앱을 Apple silicon Mac에서 실행하면 값은 `"Desktop"`이 �
 
 ### `uniqueId: string | undefined` {#uniqueid-string}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 기기 식별자를 읽습니다.
 
@@ -111,7 +111,7 @@ const uniqueId = DeviceInfoModule.uniqueId;
 
 ### `manufacturer: string` {#manufacturer-string}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
 기기 제조사 이름을 읽습니다.
 
@@ -123,7 +123,7 @@ const manufacturer = DeviceInfoModule.manufacturer;
 
 ### `deviceName: string | undefined` {#devicename-string}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 사용자가 지정한 기기 이름을 읽습니다.
 
@@ -138,7 +138,7 @@ const deviceName = DeviceInfoModule.deviceName;
 
 ### `isTablet: boolean` {#istablet-boolean}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 태블릿인지 확인합니다.
 
@@ -153,7 +153,7 @@ const isTablet = DeviceInfoModule.isTablet;
 
 ### `getIsTabletSized(): boolean` {#getistabletsized-boolean}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 `isTablet`과 같지만, 폴더블을 태블릿 크기로 펼친 동안에도 `true`입니다.
 
@@ -211,7 +211,7 @@ Android에서는 [Jetpack Window](https://developer.android.com/jetpack/androidx
 
 ### `isEmulator: boolean` {#isemulator-boolean}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 시뮬레이터 또는 에뮬레이터에서 실행 중인지 확인합니다.
 
@@ -221,7 +221,7 @@ const isEmulator = DeviceInfoModule.isEmulator;
 
 ### `isiOSAppOnMac: boolean` {#isiosapponmac-boolean}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 iPhone·iPad 앱이 Apple silicon Mac에서 실행 중인지 확인합니다. Apple은 이를 "Designed for iPad" 또는 "Designed for iPhone"이라고 부릅니다.
 
@@ -244,7 +244,7 @@ Mac에서 실행하는 iPhone·iPad 앱의 [`deviceType`](#devicetype-devicetype
 
 ### `deviceYearClass: number | undefined` {#deviceyearclass-number}
 
-<span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 하드웨어 사양으로 추정한 year class를 읽습니다.
 
@@ -266,19 +266,25 @@ if (yearClass === undefined) {
 
 **RAM → year class 대응**:
 
-| RAM | year class | 기기 예시 |
-|-----|------------|-----------------|
-| ≤2 GB | 2013 | 보급형 |
-| ≤4 GB | 2015 | 2015-2016년 중급형 |
-| ≤6 GB | 2017 | 2017-2018년 플래그십 |
-| ≤8 GB | 2019 | 2019-2020년 플래그십 |
-| ≤12 GB | 2021 | 2021-2022년 플래그십 |
-| ≤16 GB | 2023 | 2023-2024년 플래그십 |
-| >16 GB | 2025 | 최신 플래그십 |
+| RAM | Android | iOS |
+|-----|---------|-----|
+| ≤512 MB | 2009–2010 | 2010 |
+| ≤1 GB | 2009–2012 | 2012 |
+| ≤1.5 GB | 2012–2013 | 2014 |
+| ≤2 GB | 2013 | 2014 |
+| ≤3 GB | 2014 | 2016 |
+| ≤4 GB | 2015 | 2018 |
+| ≤6 GB | 2017 | 2020 |
+| ≤8 GB | 2019 | 2022 |
+| ≤12 GB | 2021 | 2024 |
+| ≤16 GB | 2023 | 2024 |
+| >16 GB | 2025 | 2024 |
+
+1.5 GB 이하인 Android 기기에서는 CPU에 따라서도 값이 달라집니다.
 
 ### `isCameraPresent: boolean` {#iscamerapresent-boolean}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+ (v1.9.0부터)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+ (v1.9.0부터)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 iOS 구현은 v1.9.0부터 사용할 수 있습니다. v1.8.3까지의 배포 버전은 항상 `true`를 반환합니다. [구현 변경](https://github.com/l2hyunwoo/react-native-nitro-device-info/commit/be976f0)을 참고하세요.
 
@@ -290,7 +296,7 @@ const hasCamera = DeviceInfoModule.isCameraPresent;
 
 ### `isPinOrFingerprintSet: boolean` {#ispinorfingerprintset-boolean}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+ (v1.9.0부터)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+ (v1.9.0부터)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 iOS 구현은 v1.9.0부터 사용할 수 있습니다. v1.8.3까지의 배포 버전은 항상 `false`를 반환합니다. [구현 변경](https://github.com/l2hyunwoo/react-native-nitro-device-info/commit/801903e)을 참고하세요.
 
@@ -302,7 +308,7 @@ const isSecure = DeviceInfoModule.isPinOrFingerprintSet;
 
 ### `isHardwareKeyStoreAvailable: boolean` {#ishardwarekeystoreavailable-boolean}
 
-<span class="rp-badge rp-badge--tip">v1.2.1부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android API 24+: 제한적 지원</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.1부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android API 24+: 제한적 지원</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 플랫폼 키 저장소를 사용할 수 있는지 확인합니다. Android에서는 키를 하드웨어로 보호하는지 검증하지 않습니다.
 
@@ -340,7 +346,7 @@ const isLowRam = DeviceInfoModule.isLowRamDevice;
 
 ### `getHasNotch(): boolean | undefined` {#gethasnotch-boolean}
 
-<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 화면에 노치가 있는지 확인합니다.
 
@@ -370,7 +376,7 @@ const hasDynamicIsland = DeviceInfoModule.getHasDynamicIsland();
 
 ### `isDisplayZoomed: boolean` {#isdisplayzoomed-boolean}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 iOS 디스플레이 확대가 켜져 있는지 확인합니다.
 
@@ -384,7 +390,7 @@ const isZoomed = DeviceInfoModule.isDisplayZoomed;
 
 ### `getIsLandscape(): boolean` {#getislandscape-boolean}
 
-<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+<span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
 기기가 가로 방향인지 확인합니다.
 
@@ -394,7 +400,7 @@ const isLandscape = DeviceInfoModule.getIsLandscape();
 
 ### `getBrightness(): number | undefined` {#getbrightness-number}
 
-<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: fallback 값</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 현재 화면 밝기를 읽습니다(0.0~1.0).
 
@@ -411,7 +417,7 @@ if (brightness !== undefined) {
 
 ### `getFontScale(): number` {#getfontscale-number}
 
-<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 현재 글꼴 배율을 읽습니다.
 
@@ -456,7 +462,7 @@ iOS와 웹에서는 `undefined`입니다. iOS에는 현재 주사율을 읽는 A
 
 ### `getMaxRefreshRate(): number | undefined` {#getmaxrefreshrate}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
 
 기본 화면이 지원하는 가장 높은 주사율(Hz)을 읽습니다.
 

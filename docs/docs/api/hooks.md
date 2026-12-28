@@ -2,7 +2,7 @@
 
 React hooks for monitoring runtime device properties. They listen to native events and re-render when a value changes. See [update sources and initial values](/guide/react-hooks#update-sources-and-initial-values).
 
-All seven hooks were introduced in v1.4.0. Native minimums are iOS 15.1 and Android API 24. Web requires v1.8.0 or later. See [availability badges](/api/#availability-badges).
+All seven hooks were introduced in v1.4.0. Native minimums are iOS 16.0 and Android API 24. Web requires v1.8.0 or later. See [availability badges](/api/#availability-badges).
 
 This page documents root exports. Headphone hooks from `/compat` return `{ loading, result }` instead of `boolean`.
 
@@ -26,7 +26,7 @@ import {
 
 ### `useBatteryLevel()`
 
-<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
 Read battery level after mount and update when the system reports a change.
 
@@ -56,7 +56,7 @@ function BatteryIndicator() {
 
 ### `useBatteryLevelIsLow()`
 
-<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
 Monitor for low battery conditions with platform-specific thresholds.
 
@@ -94,7 +94,7 @@ function LowBatteryWarning() {
 
 ### `usePowerState()`
 
-<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
+<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: limited</span>
 
 Monitor comprehensive power state including battery level, charging status, and low power mode.
 
@@ -136,7 +136,7 @@ function PowerStatus() {
 
 ### `useIsHeadphonesConnected()`
 
-<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Monitor headphone connection state (wired or Bluetooth).
 
@@ -166,7 +166,7 @@ function AudioOutput() {
 
 ### `useIsWiredHeadphonesConnected()`
 
-<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Monitor wired headphone connection state.
 
@@ -197,7 +197,7 @@ function WiredAudioStatus() {
 
 ### `useIsBluetoothHeadphonesConnected()`
 
-<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Monitor Bluetooth headphone/audio device connection state.
 
@@ -230,7 +230,7 @@ function BluetoothAudioStatus() {
 
 ### `useBrightness()`
 
-<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
+<span class="rp-badge rp-badge--tip">Since v1.4.0</span> <span class="rp-badge rp-badge--info">iOS 16.0+</span> <span class="rp-badge rp-badge--warning">Android: fallback</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
 
 Monitor screen brightness changes (iOS only).
 
