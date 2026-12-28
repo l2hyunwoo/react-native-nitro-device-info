@@ -20,32 +20,32 @@ const SERVER_NAME = 'nitro-device-info';
 
 const CONFIG_FILES = [path.join('.cursor', 'mcp.json'), '.mcp.json'];
 
-/** A config file that init must not change, because it could lose the user's settings. */
-class ConfigError extends Error {}
-
 function isObject(value: unknown): value is JsonObject {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** The config in the file, or `{}` when the file does not exist or is empty. */
+/**
+ * The config in the file, or `{}` when the file does not exist or is empty.
+ * Throws for anything else, because writing a new file would lose the user's settings.
+ */
 function readConfig(filePath: string): JsonObject {
   if (!fs.existsSync(filePath)) return {};
 
+  const content = fs.readFileSync(filePath, 'utf-8').replace(/^\uFEFF/, '');
+  if (content.trim() === '') return {};
   let config: unknown;
   try {
-    const content = fs.readFileSync(filePath, 'utf-8').replace(/^\uFEFF/, '');
-    if (content.trim() === '') return {};
     config = JSON.parse(content);
   } catch (error) {
-    throw new ConfigError(
-      `it could not be read as JSON (${(error as Error).message}). Comments and trailing commas are not supported.`
+    throw new Error(
+      `it is not valid JSON (${(error as Error).message}). Comments and trailing commas are not supported.`
     );
   }
   if (!isObject(config)) {
-    throw new ConfigError('it does not contain a JSON object.');
+    throw new Error('it does not contain a JSON object.');
   }
   if (config.mcpServers !== undefined && !isObject(config.mcpServers)) {
-    throw new ConfigError('"mcpServers" is not a JSON object.');
+    throw new Error('"mcpServers" is not a JSON object.');
   }
   return config;
 }
@@ -76,9 +76,8 @@ export async function runInit(): Promise<void> {
       const added = addServer(path.join(projectRoot, file));
       console.log(added ? `✓ Created ${file}` : `• ${file} (already configured)`);
     } catch (error) {
-      if (!(error instanceof ConfigError)) throw error;
       failed = true;
-      console.error(`✗ ${file} was not changed: ${error.message}`);
+      console.error(`✗ Could not update ${file}: ${(error as Error).message}`);
     }
   }
 
