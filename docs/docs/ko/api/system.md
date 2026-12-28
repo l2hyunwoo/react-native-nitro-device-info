@@ -12,13 +12,13 @@ import { DeviceInfoModule } from 'react-native-nitro-device-info';
 
 ## 시스템 리소스 {#system-resources-10-apis}
 
-메모리, 저장 공간, 발열, 가동 시간 정보입니다.
+기기의 메모리와 저장 공간, 발열 상태, 켜져 있던 시간을 읽습니다.
 
 ### `totalMemory: number` {#totalmemory-number}
 
 <span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
-기기 전체 RAM을 바이트로 읽습니다.
+기기의 전체 메모리(RAM)를 바이트로 읽습니다.
 
 ```typescript
 const totalMemory = DeviceInfoModule.totalMemory;
@@ -28,9 +28,9 @@ console.log(`Total RAM: ${(totalMemory / 1024 / 1024 / 1024).toFixed(1)}GB`);
 
 ### `getUsedMemory(): number` {#getusedmemory-number}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
-현재 앱의 메모리 사용량을 바이트로 읽습니다. iOS에서는 jetsam과 Xcode 메모리 게이지가 사용하는 `phys_footprint` 값입니다.
+앱이 지금 쓰고 있는 메모리를 바이트로 읽습니다. iOS에서는 Xcode의 메모리 게이지에 나오는 값(`phys_footprint`)과 같습니다. Android에서는 앱의 PSS입니다. 앱만 쓰는 메모리에, 다른 앱과 함께 쓰는 메모리 가운데 이 앱의 몫을 더한 값입니다.
 
 ```typescript
 const usedMemory = DeviceInfoModule.getUsedMemory();
@@ -40,14 +40,14 @@ console.log(`Used Memory: ${(usedMemory / 1024 / 1024).toFixed(0)}MB`);
 
 ### `maxMemory: number` {#maxmemory-number}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
-앱이 사용할 수 있는 최대 메모리를 바이트로 읽습니다.
+앱이 메모리를 최대 얼마까지 쓸 수 있는지 바이트로 읽습니다.
 
 ```typescript
 const maxMemory = DeviceInfoModule.maxMemory;
 // Android: 최대 Java 힙 크기
-// iOS: jetsam이 앱을 종료하기 전까지의 메모리 한도
+// iOS: 시스템이 앱을 종료하기(jetsam) 전까지의 메모리 한도
 //      (getUsedMemory() + os_proc_available_memory())
 ```
 
@@ -57,7 +57,7 @@ Android에서는 `maxMemory`와 `getUsedMemory()`를 비교할 수 없습니다.
 
 ### `totalDiskCapacity: number` {#totaldiskcapacity-number}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
 전체 내부 저장 공간을 바이트로 읽습니다.
 
@@ -69,7 +69,7 @@ console.log(`Total Storage: ${(totalDisk / 1024 / 1024 / 1024).toFixed(0)}GB`);
 
 ### `getFreeDiskStorage(): number` {#getfreediskstorage-number}
 
-<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
 남은 저장 공간을 바이트로 읽습니다.
 
@@ -81,7 +81,7 @@ console.log(`Free Storage: ${(freeDisk / 1024 / 1024 / 1024).toFixed(1)}GB`);
 
 ### `getAvailableMemory(): number` {#getavailablememory-number}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.11.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
 사용 가능한 메모리를 바이트로 읽습니다. 두 플랫폼의 기준이 다릅니다.
 
@@ -97,7 +97,7 @@ if (available >= 0) {
 
 ### `getThermalState(): ThermalState` {#getthermalstate-thermalstate}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 29+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.11.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 29+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
 기기가 얼마나 뜨거운지 읽습니다. Android 10(API 29) 미만과 웹에서는 `"unknown"`입니다.
 
@@ -112,7 +112,7 @@ if (available >= 0) {
 
 ### `getThermalHeadroom(forecastSeconds: number): number` {#getthermalheadroom}
 
-<span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 30+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.11.0부터</span> <span class="rp-badge rp-badge--warning">iOS: 대체 값</span> <span class="rp-badge rp-badge--info">Android API 30+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
 심한 발열 제한(throttling)에 얼마나 가까운지 읽습니다. `0`은 지금, 최대 `60`초 뒤까지 예측합니다. `1.0`은 `getThermalState()`가 `serious`가 되는 지점이며 `1.0`보다 클 수 있습니다.
 
@@ -129,11 +129,11 @@ if (headroom >= 0.9) {
 
 ### `getUptime(): number` {#getuptime-number}
 
-<span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.4.2부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
-깊은 절전 시간을 제외한 부팅 후 기기 가동 시간을 밀리초로 읽습니다.
+기기를 켠 뒤 깨어 있던 시간을 밀리초로 읽습니다. `expo-device`의 `getUptimeAsync()`처럼 깊은 절전에 들어간 시간은 세지 않습니다. 앱에서 일어난 두 이벤트 사이의 시간을 잴 때 쓰세요.
 
-iOS에서는 앱 이벤트의 시간 측정에만 사용하세요. 경과 시간이나 타이머(`35F9.1`), 또는 `startupTime`으로 앱 이벤트의 uptime을 절대 타임스탬프로 변환하는 용도(`8FFB.1`)입니다. 원시 가동 시간을 일반 기기 정보로 표시·수집하거나 기기 밖으로 전송하거나 핑거프린팅에 사용하지 마세요. 앱 이벤트 사이의 경과 시간 또는 변환한 앱 이벤트의 절대 타임스탬프만 기기 밖으로 전송할 수 있습니다.
+iOS에서는 앱 이벤트의 시간 측정에만 사용하세요. 경과 시간이나 타이머(`35F9.1`), 또는 `startupTime`으로 앱 이벤트의 uptime을 절대 타임스탬프로 변환하는 용도(`8FFB.1`)입니다. 괄호 안의 코드는 라이브러리가 [iOS 개인정보 매니페스트](../guide/getting-started.md#ios-privacy-manifest)에 적은 API 사용 목적입니다. 원시 가동 시간을 일반 기기 정보로 표시·수집하거나 기기 밖으로 전송하거나 핑거프린팅에 사용하지 마세요. 앱 이벤트 사이의 경과 시간 또는 변환한 앱 이벤트의 절대 타임스탬프만 기기 밖으로 전송할 수 있습니다.
 
 ```typescript
 const startedAt = DeviceInfoModule.getUptime();
@@ -142,17 +142,16 @@ const elapsedMs = DeviceInfoModule.getUptime() - startedAt;
 console.log({ usedMemory, elapsedMs });
 ```
 
-**플랫폼 동작**:
-- **iOS**: `systemUptime` 사용(깊은 절전 제외)
-- **Android**: `uptimeMillis()` 사용(깊은 절전 제외)
-
-두 플랫폼 모두 부팅 후의 활성 시간을 반환하며 `expo-device.getUptimeAsync()`의 동작과 같습니다.
+iOS에서는 `systemUptime`, Android에서는 `uptimeMillis()`의 값입니다.
 
 ### `startupTime: number` {#startuptime-number}
 
-<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
-기기 부팅 시각을 읽습니다(epoch 이후 밀리초).
+기기를 켠 시각을 epoch부터 센 밀리초로 읽습니다. 앱을 시작한 시각이 아닙니다.
+
+- **Android**: 기기를 켠 시각입니다.
+- **iOS**: 현재 시각에서 [`getUptime()`](#getuptime-number)을 뺀 값입니다. 가동 시간에는 기기가 잠든 시간이 들어 있지 않으므로, 그만큼 실제로 켠 시각보다 늦습니다.
 
 iOS에서는 앱 이벤트의 uptime을 절대 타임스탬프로 변환하는 기준 시각으로만 사용하세요(`8FFB.1`). 원시 부팅 타임스탬프를 일반 기기 정보로 표시·수집하거나 기기 밖으로 전송하거나 핑거프린팅에 사용하지 마세요. 변환한 앱 내 이벤트의 절대 타임스탬프만 기기 밖으로 전송할 수 있습니다.
 
@@ -163,22 +162,19 @@ const eventTimestamp = DeviceInfoModule.startupTime + eventUptime;
 console.log(`App event at: ${new Date(eventTimestamp).toISOString()}`);
 ```
 
-앱 시작 시각이 아니라 기기 부팅 시각입니다. 지원 목적과 Apple의 사용 제한은 [iOS privacy info manifest](../guide/getting-started.md#ios-privacy-manifest)를 참고하세요.
+Android에서는 이렇게 계산하지 마세요. Android의 `startupTime`은 기기가 잠든 시간까지 세지만 `getUptime()`은 세지 않아서 실제보다 이른 시각이 나옵니다. 대신 `Date.now()`를 쓰세요. 지원 목적과 Apple의 사용 제한은 [iOS 개인정보 매니페스트](../guide/getting-started.md#ios-privacy-manifest)를 참고하세요.
 
 ## 배터리와 전원 {#battery--power-6-apis}
 
-배터리와 전원 상태 정보입니다.
+배터리 잔량을 읽고, 충전 중인지와 전력을 아끼는 중인지 확인합니다.
 
 ### `getBatteryLevel(): number` {#getbatterylevel-number}
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
-현재 배터리 잔량(0.0~1.0)을 읽으며 조회할 수 없으면 `-1`을 반환합니다. 배터리가 빈 상태임을 확인하면 `0`을 반환합니다.
+배터리 잔량을 `0`(방전)부터 `1`(완충) 사이의 수로 읽습니다. iOS 시뮬레이터처럼 잔량을 읽을 수 없으면 `-1`이므로, 퍼센트로 보여 주기 전에 확인하세요.
 
-웹에서는 첫 비동기 요청이 resolve된 뒤 배터리 getter가 같은 BatteryManager 객체에서 현재 값을 읽습니다.
-요청이 resolve되기 전이거나 API가 없거나 요청이 reject된 경우,
-잔량은 `-1`, 충전 여부는 `false`, 배터리 상태는 `"unknown"`이며
-`isLowBatteryLevel()`은 `false`를 반환합니다.
+웹에서는 Battery Status API가 있어야 하고, 브라우저는 페이지를 연 뒤 조금 지나서 값을 줍니다. 그 전이나 이 API가 없는 브라우저에서는 잔량이 `-1`, 상태가 `"unknown"`이고 `getIsBatteryCharging()`과 `isLowBatteryLevel()`은 `false`입니다.
 
 ```typescript
 const batteryLevel = DeviceInfoModule.getBatteryLevel();
@@ -192,9 +188,9 @@ console.log(batteryLevel < 0
 
 <span class="rp-badge rp-badge--tip">v0.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
-Android에서는 절전 모드가 켜져 있으면 `lowPowerMode`가 `true`입니다. 이전 릴리스에서는 항상 `false`를 반환했습니다.
+배터리 잔량과 충전 상태, 저전력 모드를 한 번에 읽습니다.
 
-전체 전원 상태를 읽습니다.
+Android에서는 절전 모드가 켜져 있으면 `lowPowerMode`가 `true`입니다. v1.10.0보다 오래된 버전의 Android에서는 항상 `false`였습니다.
 
 ```typescript
 const powerState = DeviceInfoModule.getPowerState();
@@ -205,7 +201,7 @@ console.log(`Status: ${powerState.batteryState}`);
 console.log(`Low Power Mode: ${powerState.lowPowerMode}`);
 ```
 
-**PowerState** 인터페이스:
+결과는 [`PowerState`](/ko/api/types#powerstate)입니다.
 
 ```typescript
 interface PowerState {
@@ -219,7 +215,7 @@ interface PowerState {
 
 <span class="rp-badge rp-badge--tip">v1.3.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
-배터리를 충전 중인지 확인합니다.
+배터리를 충전하고 있는지 확인합니다. iOS에서는 전원에 연결된 채 완충된 상태도 `true`입니다.
 
 ```typescript
 const isCharging = DeviceInfoModule.getIsBatteryCharging();
@@ -229,7 +225,7 @@ const isCharging = DeviceInfoModule.getIsBatteryCharging();
 
 <span class="rp-badge rp-badge--tip">v1.1.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
-유효한 배터리 잔량이 임계값보다 낮은지 확인합니다. 조회할 수 없으면 `false`를 반환합니다. 확인한 잔량이 `0%`라면 부족한 상태로 판단합니다.
+배터리 잔량이 넘긴 값(`0`~`1`)보다 낮은지 확인합니다. 잔량이 `0%`여도 낮다고 보지만, 잔량을 읽을 수 없을 때는 `false`를 반환합니다.
 
 ```typescript
 const isLowBattery = DeviceInfoModule.isLowBatteryLevel(0.2); // 20%
@@ -240,7 +236,7 @@ if (isLowBattery) {
 
 ### `getChargingState(): ChargingState` {#getchargingstate}
 
-<span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
+<span class="rp-badge rp-badge--tip">v1.11.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 제한적 지원</span>
 
 배터리가 무엇을 하는지와 전원이 어디에서 오는지 읽습니다. `getPowerState()`와 달리 전원에 연결했지만 충전하지 않는 상태와 배터리로 동작하는 상태를 구분합니다.
 
@@ -271,7 +267,7 @@ if (status === 'charging' && powerSource === 'wireless') {
 
 ### `getBatteryCycleCount(): number` {#getbatterycyclecount}
 
-<span class="rp-badge rp-badge--warning">iOS: fallback 값</span> <span class="rp-badge rp-badge--info">Android API 34+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.11.0부터</span> <span class="rp-badge rp-badge--warning">iOS: 대체 값</span> <span class="rp-badge rp-badge--info">Android API 34+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
 배터리를 완전히 충전하고 쓴 횟수(사이클 수)를 읽습니다.
 
@@ -283,13 +279,13 @@ iOS, 웹, Android 14(API 34) 미만에서는 `-1`입니다. 사이클을 세지 
 
 ## CPU와 아키텍처 {#cpu--architecture-3-apis}
 
-프로세서와 ABI 정보입니다.
+기기에서 실행할 수 있는 프로세서 아키텍처(ABI)를 읽습니다.
 
 ### `supportedAbis: string[]` {#supportedabis-string}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
-지원 CPU 아키텍처를 읽습니다.
+기기가 지원하는 모든 아키텍처를 읽습니다.
 
 ```typescript
 const abis = DeviceInfoModule.supportedAbis;
@@ -299,26 +295,24 @@ const abis = DeviceInfoModule.supportedAbis;
 
 ### `supported32BitAbis: string[]` {#supported32bitabis-string}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
-지원하는 32비트 ABI 목록을 읽습니다.
+기기가 지원하는 32비트 아키텍처를 읽습니다. iOS에는 없으므로 항상 빈 배열입니다.
 
 ```typescript
 const abis32 = DeviceInfoModule.supported32BitAbis;
 // iOS: []
-// Android API 21+: ["armeabi-v7a", "x86"]
+// Android: ["armeabi-v7a", "armeabi"]
 ```
-
-**플랫폼**: Android API 21 이상. iOS에서는 `[]` 반환
 
 ### `supported64BitAbis: string[]` {#supported64bitabis-string}
 
-<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: fallback 값</span>
+<span class="rp-badge rp-badge--tip">v1.2.0부터</span> <span class="rp-badge rp-badge--info">iOS 15.1+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">웹: 대체 값</span>
 
-지원하는 64비트 ABI 목록을 읽습니다.
+기기가 지원하는 64비트 아키텍처를 읽습니다.
 
 ```typescript
 const abis64 = DeviceInfoModule.supported64BitAbis;
 // iOS: ["arm64"]
-// Android API 21+: ["arm64-v8a", "x86_64"]
+// Android: ["arm64-v8a"]
 ```
