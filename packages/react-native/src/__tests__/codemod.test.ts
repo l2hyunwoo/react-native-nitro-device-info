@@ -91,6 +91,17 @@ describe('migrate CLI', () => {
     );
   });
 
+  it.each([
+    [[], 'react-native-device-info'],
+    [['--expo'], 'react-native-device-info expo-device expo-application'],
+    [['--from-1x'], 'react-native-nitro-device-info'],
+  ])('prints package names in the uninstall command with %j', (args, names) => {
+    const output = migrate('--dry', ...args);
+    expect(output.match(/npm uninstall .*/g)).toEqual([
+      `npm uninstall ${names}`,
+    ]);
+  });
+
   it('skips dependencies, broken links, and all files on a dry run', () => {
     const source = "import 'react-native-device-info';\n";
     fs.mkdirSync(path.join(project, 'node_modules'));
