@@ -50,7 +50,8 @@ For the serial number, the plugin only declares the permission; it does not requ
 
 ### What is NOT injected (by design)
 
-- **`getInstallReferrer()`, `getHasGms()`** — the Play Install Referrer and Google Play Services dependencies are bundled in the library's Gradle build, so the consuming app needs no manifest or Gradle change.
+- **`getInstallReferrer()`** — the Play Install Referrer dependency is bundled in the library's Gradle build, so the consuming app needs no manifest or Gradle change.
+- **`getHasGms()`** — the library does not bundle Google Play Services. If neither your app nor another library includes `com.google.android.gms:play-services-base`, this method returns `false` even on a device with Google Play Services. See [`getHasGms()`](/api/platform-specific#gethasgms-boolean).
 - **Location and carrier APIs** — `getIsLocationEnabled()` and the carrier getters read global system state without requesting authorization, so they need no `Info.plist` usage-description keys.
 - **`isSideLoadingEnabled()`** — see below.
 
@@ -58,7 +59,7 @@ For the serial number, the plugin only declares the permission; it does not requ
 
 `isSideLoadingEnabled()` calls `canRequestPackageInstalls()`, which only returns `true` when the app declares the Android `REQUEST_INSTALL_PACKAGES` permission. The plugin does **not** add this permission, because Google Play classifies it as a restricted permission: it is only an acceptable use when your app actually installs packages with user-initiated flows. Declaring it just to query sideloading status can fail Play review.
 
-If your app genuinely qualifies, add the permission yourself with the [`expo-build-properties`](https://docs.expo.dev/versions/latest/sdk/build-properties/) plugin or a small custom plugin, and be ready to justify it in the Play Console permissions declaration. Without the permission, `isSideLoadingEnabled()` simply returns `false`.
+If your app genuinely qualifies, add `android.permission.REQUEST_INSTALL_PACKAGES` to [`android.permissions`](https://docs.expo.dev/versions/latest/config/app/#permissions) in your app config, and be ready to justify it in the Play Console permissions declaration. Without the permission, `isSideLoadingEnabled()` simply returns `false`.
 
 ## Device attestation (App Attest / Play Integrity)
 
