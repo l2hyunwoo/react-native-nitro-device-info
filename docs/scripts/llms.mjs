@@ -37,12 +37,18 @@ export function markdownForAi(source, siteUrl, page) {
 
 export async function generateLlmDocs(
   config,
-  { name, description, groups, siteUrl }
+  { name, description, groups, manifest, siteUrl }
 ) {
+  const { version } = JSON.parse(
+    await readFile(new URL(`../${manifest}`, import.meta.url), 'utf8')
+  );
   const listed = [];
   for (const korean of [false, true]) {
     const prefix = korean ? 'ko/' : '';
-    const header = `# ${name}\n\n> ${korean ? description.ko : description.en}`;
+    const notice = korean
+      ? `${name} ${version} 기준 문서입니다. 설치한 패키지 버전과 문서를 맞추세요.`
+      : `These docs cover ${name} ${version}. Match them to your installed package version.`;
+    const header = `# ${name}\n\n> ${korean ? description.ko : description.en}\n\n${notice}`;
     const index = [header];
     const full = [header];
     for (const [english, translated, pages] of groups) {
