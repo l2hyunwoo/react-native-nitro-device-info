@@ -107,6 +107,11 @@ const isAirplaneMode = DeviceInfoModule.getIsAirplaneMode();
 
 Cellular carrier data for telecom apps, analytics, and geo-detection.
 
+> [!WARNING]
+> **iOS does not give the real carrier**
+>
+> Apps built with the iOS 16.4 SDK or later get fixed values from `CTCarrier`, even with a SIM card. On iOS, the string APIs in this section then return `"--"`, `"65535"`, or `"6553565535"`, and `carrierAllowsVOIP` does not show the policy of the carrier. Apple has no replacement API.
+
 ### `getCarrier(): Promise<string>`
 
 <span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 15.1+ (since v1.8.0)</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: fallback</span>
@@ -139,7 +144,7 @@ Check if carrier allows VoIP calls on its network.
 
 ```typescript
 const allowsVOIP = DeviceInfoModule.carrierAllowsVOIP;
-// iOS: true/false based on carrier policy
+// iOS: not the real carrier policy in apps built with the iOS 16.4 SDK or later
 // Android: always true (no equivalent API)
 ```
 

@@ -264,15 +264,21 @@ Returns an estimated "year class" representing when this device's hardware would
 
 **RAM → Year Class mapping**:
 
-| RAM | Year Class | Example Devices |
-|-----|------------|-----------------|
-| ≤2 GB | 2013 | Budget devices |
-| ≤4 GB | 2015 | Mid-range 2015-2016 |
-| ≤6 GB | 2017 | Flagship 2017-2018 |
-| ≤8 GB | 2019 | Flagship 2019-2020 |
-| ≤12 GB | 2021 | Flagship 2021-2022 |
-| ≤16 GB | 2023 | Flagship 2023-2024 |
-| >16 GB | 2025 | Latest flagships |
+| RAM | Android | iOS |
+|-----|---------|-----|
+| ≤512 MB | 2009–2010 | 2010 |
+| ≤1 GB | 2009–2012 | 2012 |
+| ≤1.5 GB | 2012–2013 | 2014 |
+| ≤2 GB | 2013 | 2014 |
+| ≤3 GB | 2014 | 2016 |
+| ≤4 GB | 2015 | 2018 |
+| ≤6 GB | 2017 | 2020 |
+| ≤8 GB | 2019 | 2022 |
+| ≤12 GB | 2021 | 2024 |
+| ≤16 GB | 2023 | 2024 |
+| >16 GB | 2025 | 2024 |
+
+At 1.5 GB or less, the Android value also depends on the CPU.
 
 ### `isCameraPresent: boolean`
 

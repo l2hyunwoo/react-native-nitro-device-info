@@ -108,6 +108,16 @@ const hasGms = DeviceInfoModule.getHasGms();
 // iOS → false
 ```
 
+앱에 `com.google.android.gms:play-services-base`가 있어야 합니다. 라이브러리는 이 의존성을 추가하지 않으며, 없으면 Google Play Services가 있는 기기에서도 `false`를 반환합니다. Google과 Firebase 라이브러리에는 이미 들어 있는 경우가 많습니다. 없다면 `android/app/build.gradle`에 추가하세요.
+
+```groovy
+dependencies {
+    implementation "com.google.android.gms:play-services-base:18.5.0"
+}
+```
+
+Expo가 `android` 폴더를 만드는 앱에서는 `npx expo prebuild --clean`을 실행하면 이 수정이 지워집니다. 대신 config plugin으로 의존성을 추가하세요.
+
 **플랫폼**: Android 전용
 
 ### `getHasHms(): boolean` {#gethashms-boolean}
