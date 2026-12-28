@@ -1,3 +1,7 @@
+---
+description: "Which device values are real and which are fallbacks in React Native for Web and server rendering."
+---
+
 # Web Support
 
 <span class="rp-badge rp-badge--tip">Since v1.8.0</span> <span class="rp-badge rp-badge--warning">Web: limited / fallback</span>

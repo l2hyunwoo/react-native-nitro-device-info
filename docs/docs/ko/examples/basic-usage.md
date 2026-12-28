@@ -1,4 +1,5 @@
 ---
+description: "기기, 배터리, 저장 공간, 앱, 네트워크 값을 읽는 짧은 React Native 예제입니다."
 translationOf: examples/basic-usage.md
 sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 ---

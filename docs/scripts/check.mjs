@@ -60,7 +60,16 @@ function check(from, href) {
   }
 }
 
+const described = new Map();
 for (const [page, text] of html) {
+  const summary = text.match(/<meta name="description" content="([^"]*)"/)?.[1];
+  const key = `${page.startsWith('ko/')} ${summary}`;
+  assert.ok(summary, `${page}: missing description`);
+  assert.ok(
+    !described.has(key),
+    `${page}: same description as ${described.get(key)}. Set one in its frontmatter`
+  );
+  described.set(key, page);
   assert.ok(
     text.includes(`lang="${page.startsWith('ko/') ? 'ko' : 'en'}"`),
     `${page}: wrong language`

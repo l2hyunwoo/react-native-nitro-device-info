@@ -1,3 +1,7 @@
+---
+description: "Run code when the battery, headphones, or another device value changes, without polling."
+---
+
 # Event listeners
 
 Run code when a value changes. In React components, use [hooks](/api/hooks).

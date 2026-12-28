@@ -1,3 +1,7 @@
+---
+description: "Where to find Play Integrity and App Attest support, which moved to a separate package."
+---
+
 # Device Attestation API
 
 The device attestation package `react-native-nitro-device-integrity` moved to its own repository.

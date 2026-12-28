@@ -1,3 +1,7 @@
+---
+description: "Read the device model, brand, identifiers, hardware features, and screen in React Native."
+---
+
 # Device and display
 
 Read the model, identifiers, hardware features, and screen.

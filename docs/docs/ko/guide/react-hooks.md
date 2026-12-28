@@ -1,4 +1,5 @@
 ---
+description: "hook으로 배터리, 헤드폰, 밝기 변화를 React Native 컴포넌트에 보여 줍니다."
 translationOf: guide/react-hooks.md
 sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 ---

@@ -1,3 +1,7 @@
+---
+description: "TypeScript types that react-native-nitro-device-info exports, such as PowerState and DeviceType."
+---
+
 # Type Definitions
 
 Complete TypeScript type definitions for `react-native-nitro-device-info`.

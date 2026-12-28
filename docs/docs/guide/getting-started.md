@@ -1,3 +1,7 @@
+---
+description: "Install react-native-nitro-device-info and Nitro Modules, set up iOS, Android, and tvOS, and verify it."
+---
+
 # Getting Started
 
 This guide will help you install and configure `react-native-nitro-device-info` in your React Native project.

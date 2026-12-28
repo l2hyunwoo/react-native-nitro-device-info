@@ -1,4 +1,5 @@
 ---
+description: "PowerState, DeviceType처럼 react-native-nitro-device-info가 내보내는 TypeScript 타입입니다."
 translationOf: api/types.md
 sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 ---

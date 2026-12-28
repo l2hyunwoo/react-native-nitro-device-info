@@ -1,3 +1,7 @@
+---
+description: "Use react-native-nitro-device-info in an Expo development build, and decide if you need its config plugin."
+---
+
 # Expo Setup
 
 If you use Expo with [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/) (`expo prebuild` / dev client), `react-native-nitro-device-info` ships **config plugins** so you can adopt it without editing `ios/` or `android/` by hand.

@@ -1,4 +1,5 @@
 ---
+description: "MCP 서버로 Claude나 Cursor 같은 코딩 도구를 Nitro Device Info 문서에 연결합니다."
 translationOf: guide/mcp-integration.md
 sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 ---

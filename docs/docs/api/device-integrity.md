@@ -1,3 +1,7 @@
+---
+description: "Detect a rooted Android device or a jailbroken iPhone with local checks, and learn their limits."
+---
+
 # Device Integrity API
 
 **Local-only** device integrity detection APIs for detecting rooted (Android) or jailbroken (iOS) devices.

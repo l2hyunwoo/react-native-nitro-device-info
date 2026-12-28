@@ -1,4 +1,5 @@
 ---
+description: "React Native에서 IP 주소, 헤드폰 연결 상태, 위치 서비스 상태, Android의 통신사를 읽습니다."
 translationOf: api/connectivity.md
 ---
 

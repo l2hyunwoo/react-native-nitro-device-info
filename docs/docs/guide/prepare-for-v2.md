@@ -1,3 +1,7 @@
+---
+description: "Write code that works in 1.x and 2.x of Nitro Device Info, and see what 2.x changes."
+---
+
 # Prepare for 2.x
 
 2.x is a separate package, `@nitro-device-info/react-native`. It is a prerelease now. 1.x keeps its values and types, so you do not have to change anything today.

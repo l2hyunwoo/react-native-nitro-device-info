@@ -1,4 +1,5 @@
 ---
+description: "DeviceInfoModule을 가져오고, 속성과 메서드마다 설명이 있는 쪽을 찾습니다."
 translationOf: api/device-info.md
 sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 ---

@@ -1,3 +1,7 @@
+---
+description: "Run the Nitro Device Info documentation site locally, and add or change a page."
+---
+
 # Contributing to Documentation
 
 The documentation site uses VitePress. Source pages are in `docs/docs/`. The menu and site settings are in `docs/.vitepress/site.mts`.

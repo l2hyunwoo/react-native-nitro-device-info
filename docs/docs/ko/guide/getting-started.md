@@ -1,4 +1,5 @@
 ---
+description: "react-native-nitro-device-info와 Nitro Modules를 설치하고, iOS, Android, tvOS를 설정하고 확인합니다."
 translationOf: guide/getting-started.md
 sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 ---

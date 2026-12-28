@@ -1,4 +1,5 @@
 ---
+description: "JavaScript 호출이 Nitro Modules를 거쳐 Swift와 Kotlin에 닿는 과정과 동기 접근의 비용을 설명합니다."
 translationOf: guide/why-nitro-module.md
 sourceCommit: 3d53f125a194764ed27ccee3131d5dbc8abaf0ec
 ---

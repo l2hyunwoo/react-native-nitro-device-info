@@ -1,4 +1,5 @@
 ---
+description: "tvOS, Mac Catalyst, Android TV에서 react-native-nitro-device-info가 동작하는 방식입니다."
 translationOf: api/platform-support.md
 sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 ---

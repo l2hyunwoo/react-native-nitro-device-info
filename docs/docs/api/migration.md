@@ -1,3 +1,7 @@
+---
+description: "Move an app from react-native-device-info with the /compat entry point and a codemod, and check changed values."
+---
+
 # Migration Guide
 
 Migrating from `react-native-device-info` to `react-native-nitro-device-info`.

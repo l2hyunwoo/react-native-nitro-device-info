@@ -1,4 +1,5 @@
 ---
+description: "기기 안의 검사로 루팅된 Android 기기나 탈옥된 iPhone을 감지하고, 그 한계를 확인합니다."
 translationOf: api/device-integrity.md
 sourceCommit: d5d83d0947190ea95a890f68aae6c2af3efbb66c
 ---

@@ -1,4 +1,5 @@
 ---
+description: "루트 API와 /compat API 가운데 고르고, 지원 배지의 뜻을 확인합니다."
 translationOf: api/index.md
 sourceCommit: 2510f83b2ba9a2273320cc921befa8036fa3f6a3
 ---

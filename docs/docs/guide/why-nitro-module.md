@@ -1,3 +1,7 @@
+---
+description: "How a call from JavaScript reaches Swift and Kotlin through Nitro Modules, and what synchronous access costs."
+---
+
 # Why Nitro Module?
 
 [Nitro Modules](https://nitro.margelo.com/) connects JavaScript to native code through JSI (JavaScript Interface). This library uses a Nitro HybridObject implemented in Swift and Kotlin.

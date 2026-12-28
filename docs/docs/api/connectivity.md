@@ -1,3 +1,7 @@
+---
+description: "Read the IP address, headphone state, location service state, and the Android carrier in React Native."
+---
+
 # Network, carrier, audio, and location
 
 Read network and carrier information, and check headphones and location services.

@@ -1,3 +1,7 @@
+---
+description: "How react-native-nitro-device-info behaves on tvOS, Mac Catalyst, and Android TV."
+---
+
 # Platform Support
 
 The library runs on iOS, Mac Catalyst, tvOS, Android, Android TV, and web. This page covers tvOS, Mac Catalyst, and Android TV. For browsers, see [Web Support](/guide/web-support).
