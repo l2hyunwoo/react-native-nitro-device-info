@@ -106,6 +106,8 @@ function main() {
       : TARGETS;
   const specifier = isFrom1x ? from1x.SPECIFIER : SPECIFIER;
   const sources = Object.keys(targets);
+  // The 1.x sources are import paths of one package.
+  const oldPackages = isFrom1x ? ['react-native-nitro-device-info'] : sources;
   const extensionsArg = args.find(arg => arg.startsWith('--extensions='));
   const extensions = new Set(
     (extensionsArg ? extensionsArg.split('=')[1] : 'js,jsx,ts,tsx')
@@ -177,7 +179,7 @@ function main() {
   console.log('');
   console.log('Next steps:');
   console.log(
-    `  1. Remove the old dependencies you no longer use:  npm uninstall ${sources.join(' ')}`
+    `  1. Remove the old dependencies you no longer use:  npm uninstall ${oldPackages.join(' ')}`
   );
   if (isFrom1x) {
     console.log(
