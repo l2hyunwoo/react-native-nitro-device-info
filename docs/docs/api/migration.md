@@ -39,6 +39,8 @@ if ((await readDeviceId()) === null) {
 }
 ```
 
+If you must recognize a device after the user deletes and reinstalls the app, save the ID in the Keychain, as RNDI does. iOS deletes other storage, such as `NSUserDefaults`, together with the app.
+
 Release this version, and wait until most users have opened it before you go on. The ID of a user who does not open this version is not saved. [iOS `getUniqueId()`](#ios-unique-id) explains the difference.
 
 ### 2. Install {#1-install}

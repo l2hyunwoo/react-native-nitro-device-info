@@ -5,7 +5,7 @@
 ## When to use it {#when-to-use-it}
 
 - **You want values without waiting for a Promise.** Most values are properties or synchronous methods. Only some calls, such as `getIpAddress()`, return a Promise.
-- **Your screen has to follow a value.** The [hooks](/guide/react-hooks) for battery, headphones, and brightness listen to native events and do not poll.
+- **Your screen has to follow a value.** The [hooks](/guide/react-hooks) for battery and headphones, and for brightness on iOS, listen to native events and do not poll.
 - **You are replacing `react-native-device-info`.** The `/compat` entry point has the same function names, so one command changes your imports. A few values differ, and the [Migration Guide](/api/migration) lists the main ones.
 
 Something else can be a better fit:
