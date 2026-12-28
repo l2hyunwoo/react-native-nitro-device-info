@@ -1,51 +1,42 @@
 # MCP Server for AI Integration
 
-Enable AI coding assistants like Claude, Cursor, and Copilot to access accurate react-native-nitro-device-info documentation through the MCP (Model Context Protocol) server.
-
-## Check the documentation version and entry point
-
-The MCP package bundles API specs and Markdown when it is built. It does not fetch the latest website at runtime. Use a server release whose documented APIs match your installed library version, and verify against the installed TypeScript declarations.
-
-For AI-assisted changes, specify these details:
-
-- Installed library version and target platforms
-- Native root imports or `/compat` imports
-- Expo development build, bare React Native, or web/SSR
-- Whether a result can be unavailable or a Promise can reject
-
-Use `get_api` for the exact signature, then `search_docs` for setup and platform caveats. A search result can contain only part of a page.
-
-The website also provides [llms.txt](https://l2hyunwoo.github.io/react-native-nitro-device-info/llms.txt) and [llms-full.txt](https://l2hyunwoo.github.io/react-native-nitro-device-info/llms-full.txt). These follow the website build rather than an installed npm release.
+With the MCP server, AI coding assistants such as Claude, Cursor, and Copilot can look up the react-native-nitro-device-info docs while they work in your project.
 
 ## What is MCP?
 
-[MCP (Model Context Protocol)](https://modelcontextprotocol.io/) is an open protocol by Anthropic that enables AI tools to access external data sources and tools. The MCP server for react-native-nitro-device-info allows AI assistants to:
+[MCP (Model Context Protocol)](https://modelcontextprotocol.io/) is an open protocol by Anthropic that lets AI tools use external data and tools.
 
-- Retrieve API declarations and documentation sections
-- Generate correct TypeScript code with proper types
-- Answer platform-specific questions (iOS vs Android)
-- Help troubleshoot common issues
+## Requirements
+
+- Node.js 20.0.0 or higher
+- npm 10.0.0 or higher
+- An AI tool that supports MCP (Claude Desktop, Cursor, etc.)
 
 ## Quick Setup (Recommended)
 
-Run the `init` command in your React Native project to automatically configure MCP for Cursor and Claude Code:
+Run `init` in your React Native project. It sets up Cursor and Claude Code.
+
+If you already have `.cursor/mcp.json` or `.mcp.json`, commit or back it up first. If the command cannot read the file as JSON, for example because of a comment or a trailing comma, it overwrites the file, and your other server settings can be lost.
 
 ```bash
 cd your-react-native-project
 npx @react-native-nitro-device-info/mcp-server init
 ```
 
-This creates:
-- `.cursor/mcp.json` - Cursor IDE configuration
-- `.mcp.json` - Claude Code project configuration
+This creates two files. If a file already exists and is valid JSON, `init` adds the server to it:
 
-Then restart your IDE and start asking questions!
+- `.cursor/mcp.json`: Cursor
+- `.mcp.json`: Claude Code
+
+Restart your editor, then [check that the server works](#verification).
 
 ## Manual Installation
 
+The quick setup runs the server with npx. You can also run it yourself.
+
 ### Using npx
 
-No installation required. Configure your AI tool to run:
+There is nothing to install. Configure your AI tool to run:
 
 ```bash
 npx @react-native-nitro-device-info/mcp-server
@@ -67,9 +58,12 @@ nitro-device-info-mcp
 
 ### Claude Desktop
 
-**macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+Open the configuration file:
 
-**Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+
+Add the server:
 
 ```json
 {
@@ -82,7 +76,7 @@ nitro-device-info-mcp
 }
 ```
 
-After saving, restart Claude Desktop completely (Cmd+Q, then reopen).
+Save the file, quit Claude Desktop completely (Cmd+Q on macOS), and open it again.
 
 ### Cursor IDE
 
@@ -101,7 +95,7 @@ Create `.cursor/mcp.json` in your project root:
 
 ### Other MCP Clients
 
-For any MCP-compatible client using stdio transport:
+For any other client that supports the stdio transport:
 
 ```json
 {
@@ -111,15 +105,18 @@ For any MCP-compatible client using stdio transport:
 }
 ```
 
+## Verification
+
+1. Ask your AI tool: "What tools does the nitro-device-info MCP server provide?"
+2. The answer should mention `search_docs`, `get_api`, and `list_apis`.
+
 ## Available Tools
 
-The MCP server provides three tools:
-
-| Tool | Purpose | Example Query |
+| Tool | Purpose | Example question |
 |------|---------|---------------|
-| `search_docs` | Natural language documentation search | "how to get device model" |
-| `get_api` | Detailed info about a specific API | "show me getBatteryLevel" |
-| `list_apis` | List APIs by category/platform/type | "list all network APIs" |
+| `search_docs` | Search the docs in natural language | "how to get device model" |
+| `get_api` | Show the details of one API | "show me getBatteryLevel" |
+| `list_apis` | List APIs by category, platform, or type | "list all network APIs" |
 
 ## Usage Examples
 
@@ -127,7 +124,7 @@ The MCP server provides three tools:
 
 > "How do I get the device's battery level?"
 
-The AI will query the MCP server and provide:
+The AI looks up the API in the MCP server and can answer with code like this:
 
 ```typescript
 import { DeviceInfoModule } from 'react-native-nitro-device-info';
@@ -145,39 +142,47 @@ console.log(batteryLevel < 0
 
 ### Platform-Specific Questions
 
-> "Why does getIpAddress return empty on iOS simulator?"
+> "Why does getIpAddress return "unknown" on iOS?"
 
 ### Code Generation
 
 > "Generate code to display all device info on a screen"
 
-## Verification
+## Get answers that match your version {#check-the-documentation-version-and-entry-point}
 
-After configuration, verify the MCP server is working:
+The server answers from the docs that came with it, not from this website. Use a server release that describes the library version in your app. If an answer does not match your code, trust the TypeScript types of the version you installed.
 
-1. Ask your AI tool: "What tools does the nitro-device-info MCP server provide?"
-2. Expected response should mention `search_docs`, `get_api`, and `list_apis`
+When you ask for a code change, tell the AI:
+
+- The installed library version and your target platforms
+- Whether you import from the package root or from `/compat`
+- Whether the app is an Expo development build, bare React Native, or web/SSR
+- What to do when a value is missing or a Promise rejects
+
+`get_api` gives the exact signature. `search_docs` finds setup steps and platform differences, but a result can contain only part of a page.
+
+The website also has [llms.txt](https://l2hyunwoo.github.io/react-native-nitro-device-info/llms.txt) and [llms-full.txt](https://l2hyunwoo.github.io/react-native-nitro-device-info/llms-full.txt). They match the docs on the website, not the version in your app.
 
 ## Troubleshooting
 
 ### Server Not Loading
 
-1. Check Node.js version (requires v20.0.0+):
+1. Check that Node.js is v20.0.0 or higher:
    ```bash
    node --version
    ```
 
-2. Verify npx works:
+2. Check that npx works:
    ```bash
    npx --version
    ```
 
-3. Test server directly:
+3. Run the server directly:
    ```bash
    npx @react-native-nitro-device-info/mcp-server --help
    ```
 
-4. Check Claude Desktop logs (macOS):
+4. Read the Claude Desktop logs (macOS):
    ```bash
    tail -f ~/Library/Logs/Claude/mcp*.log
    ```
@@ -186,13 +191,7 @@ After configuration, verify the MCP server is working:
 
 | Issue | Cause | Solution |
 |-------|-------|----------|
-| "command not found" | Node.js not in PATH | Reinstall Node.js or add to PATH |
-| "npm ERR! 404" | Package not published | Wait for npm publish or build from source |
-| JSON parse error | Invalid config syntax | Check for trailing commas, quotes |
-| Server timeout | Slow network/registry | Use global install for offline use |
-
-## Requirements
-
-- Node.js 20.0.0 or higher
-- npm 10.0.0 or higher
-- MCP-compatible AI tool (Claude Desktop, Cursor, etc.)
+| "command not found" | Node.js is not in PATH | Reinstall Node.js or add it to PATH |
+| "npm ERR! 404" | npm cannot find the package | Check the package name and your npm registry setting |
+| JSON parse error | The configuration file has a syntax error | Check for trailing commas and missing quotes |
+| Server timeout | The network or registry is slow | Install the server globally, so that it does not have to be downloaded |

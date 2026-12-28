@@ -2,55 +2,31 @@
 
 <span class="rp-badge rp-badge--tip">Since v1.8.0</span> <span class="rp-badge rp-badge--warning">Web: limited / fallback</span>
 
-Web entry points were introduced in v1.8.0. Each [API reference section](/api/#availability-badges) distinguishes browser-derived values from fixed fallbacks.
+You can import `react-native-nitro-device-info` in a web app without an error, so an app that runs on native and web (react-native-web, Next.js) can share the same code. Where a browser API has the value, you get it. Otherwise you get a fallback value such as `"unknown"`, not a guess.
 
-`react-native-nitro-device-info` is built on [Nitro](https://nitro.margelo.com/),
-a JSI/native technology. A browser has no native module, so the goal on web is
-narrower than on native: **the package must be import-safe and return honest
-fallback values** — not reproduce every device API.
-
-This lets teams whose monorepo targets both native and web (react-native-web,
-Next.js SSR) depend on the package without their web build crashing.
+The [API reference](/api/#availability-badges) marks which values come from the browser.
 
 ## How it works
 
-The package ships a pure-JS web implementation (`DeviceInfo.web.ts`) that
-satisfies the full `DeviceInfo` interface. Your bundler selects it
-automatically — there is **no separate package to install and no import path to
-change**.
+There is nothing else to install, and the import path stays the same. Your bundler picks the web version of the package, which is plain JavaScript.
 
 ```ts
 // Same import on every platform.
 import { DeviceInfoModule, createDeviceInfo } from 'react-native-nitro-device-info';
 ```
 
-Selection happens through two complementary mechanisms, so it works across the
-common web toolchains:
+- **Metro / react-native-web (Expo web):** Metro looks for `index.web.ts` before `index.ts`, and also uses the `browser` export condition for the web platform.
+- **webpack / Next.js:** The `exports` map in `package.json` has a `"browser"` condition for the web version, and webpack uses it for `target: 'web'`.
 
-- **Metro / react-native-web (Expo web):** Metro resolves the `.web.ts` platform
-  extension (`index.web.ts` is tried before `index.ts`) and also asserts the
-  `browser` export condition for the web platform.
-- **webpack / Next.js:** the package's `package.json` `exports` map declares a
-  `"browser"` condition that points at the web build, which webpack honors for
-  `target: 'web'`.
-
-If a server bundler selects the native entry, its HybridObject is created lazily on first property access. Importing that entry does not create a HybridObject. Reading `DeviceInfoModule.model`, calling a method, or calling `createDeviceInfo()` still requires native bindings and can throw on the server.
+A server bundle can pick the native version instead. Read [SSR notes](#ssr-notes) before you read device values on the server.
 
 ## Hooks and compat entry
 
 <span class="rp-badge rp-badge--tip">Since v1.9.0</span>
 
-Hooks and the `/compat` entry import the `DeviceInfoModule` singleton
-through the package's conditional exports. Browser bundles select the web
-implementation without requiring `.web.js` extension priority. The root
-`browser` export takes precedence over `source` when both conditions are enabled.
+Hooks and the `/compat` entry point also use the web version in a browser. Your bundler does not have to prefer `.web.js` files for this. If your bundler turns on both the `browser` and the `source` conditions, the package root uses `browser`.
 
 ## What is real vs. fallback
-
-The fallback returns a real value where a browser API can answer, and otherwise
-the same neutral constants the native side uses for an unsupported platform
-(`"unknown"` / `-1` / `false` / `[]`). **Values are never fabricated to look
-real.**
 
 ### Derived from a browser API (when available)
 
@@ -59,18 +35,18 @@ real.**
 | `systemName` | parsed from `navigator.userAgent` (`"Windows"`/`"macOS"`/`"iOS"`/`"Android"`/`"Linux"`, else `"web"`) |
 | `systemLanguage` | `navigator.language` |
 | `brand`, `manufacturer` | `navigator.vendor` |
-| `totalMemory` | `navigator.deviceMemory` × 1024³ (coarse, spec-bucketed; `-1` if unsupported) |
+| `totalMemory` | `navigator.deviceMemory` × 1024³. A rough value, because browsers round it to fixed steps; `-1` if unsupported |
 | `getIsLandscape()` | `screen.width > screen.height` |
 | `getUserAgent()` | `navigator.userAgent` |
-| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()`, `getChargingState()` | Battery Status API (`navigator.getBattery()`), requested once; getters read the live BatteryManager; `-1` / `"unknown"` if absent or denied |
-| `isLowBatteryLevel(threshold)` | Compares the browser battery reading with the supplied threshold; returns `false` without a reading |
-| `addPowerStateListener()`, `addChargingStateListener()` | Browser battery events; never called if the API is absent or denied. The other listeners are never called on web |
+| `getBatteryLevel()`, `getPowerState()`, `getIsBatteryCharging()`, `getChargingState()` | Battery Status API (`navigator.getBattery()`). The package requests it once, and each call then reads the current value. If the API is missing or denied, you get `-1` / `"unknown"` |
+| `isLowBatteryLevel(threshold)` | Compares the browser battery level with your threshold; `false` without a level |
+| `addPowerStateListener()`, `addChargingStateListener()` | Browser battery events; never called if the API is missing or denied. The other listeners are never called on web |
 
-When the underlying global is missing (an older browser, or a server with no
-`navigator`/`screen`), each of these degrades to the fallback constant rather
-than throwing.
+In an older browser, or on a server without `navigator` and `screen`, these return the fallback value and do not throw.
 
 ### Always a fallback constant on web
+
+Most of these return `"unknown"`, `-1`, `false`, or `[]`. There are a few exceptions: `getMacAddress()` gives `"02:00:00:00:00:00"`, `getFontScale()` gives `1`, `previewSdkInt` is `0`, and `baseOs` is `""`.
 
 - All Android `Build.*` fields (`androidId`, `serialNumber`, `fingerprint`,
   `board`, `bootloader`, `apiLevel`, `securityPatch`, …)
@@ -81,29 +57,26 @@ than throwing.
 - Fold posture (`"unknown"`) and `getIsTabletSized()` (`false`)
 - `isiOSAppOnMac` (`false`)
 - Headphone, location, notch, and Dynamic Island checks
-- Airplane mode: `getIsAirplaneMode()` returns `false`; browsers cannot determine this state
+- Airplane mode: `getIsAirplaneMode()` returns `false`, because browsers do not tell
 - Integrity checks — `isDeviceCompromised()` returns `false`
 - App metadata (`version`, `buildNumber`, `bundleId`, `applicationName`, …)
 - Windows-only fields (`isMouseConnected`, `hostNames`, …)
 
 ### Promise methods
 
-Methods that return a `Promise` keep their signature and **resolve** the fallback
-— they do not reject — so existing `await` call sites keep working:
+Methods that return a Promise resolve with the fallback value and do not reject, so your `await` calls keep working:
 
 ```ts
 await DeviceInfoModule.getIpAddress();          // "unknown"
 await DeviceInfoModule.verifyDeviceIntegrity(); // false
 ```
 
-The one exception is `getDeviceToken()`, which **rejects** on web. It is Apple
-DeviceCheck, which has no web equivalent — this mirrors its documented behavior on
-Android.
+Only `getDeviceToken()` rejects on web, as it does on Android. It uses Apple DeviceCheck, which browsers do not have.
 
 ## SSR notes
 
-The web implementation guards browser globals and can return fallback values during server rendering. This applies only when your server bundle selects the web implementation.
+If your server bundle uses the web version, reading a value on the server is safe and can give you a fallback value.
 
-If the server selects the native entry, keep device reads in client-only code, such as a `useEffect`. React renders component bodies on the server; a property read in the component body can therefore trigger native initialization. Check your framework’s server resolver before reading device values during SSR.
+If the server bundle uses the native version, importing the package is still safe. Reading `DeviceInfoModule.model`, calling a method, or calling `createDeviceInfo()` can throw, because the server has no native code. React also runs component bodies on the server, so read device values in client-only code such as `useEffect`. To find out which version your server gets, check how your framework resolves modules on the server.
 
-Server and browser values can differ. Render a stable loading state first if browser-derived values would otherwise cause a hydration mismatch.
+The server and the browser can return different values. If that causes a hydration mismatch, render a loading state first and read the value after the component mounts.
