@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit reads this file from the branch of the pull request, or from the base for a fork.
+# Pull requests to `v2` are reviewed only on request: comment `@coderabbitai review`.
+# Keep it the same on `main` (1.x) and `v2` (2.x).
+
+language: "en-US"
+
+# At most 250 characters.
+tone_instructions: >-
+  Report defects that an app using this library can hit: wrong results, crashes, leaks,
+  races, and platform differences that the docs do not state. Say which input or event order
+  causes them. Do not report style or formatting.
+
+reviews:
+  profile: "chill"
+  # Reviews are advice. They never block or approve a merge.
+  auto_approvals:
+    enabled: false
+
+  # CodeRabbit already skips lock files, images, `.yarn/` and `generated/`.
+  path_filters:
+    - "!**/CHANGELOG.md"
+    - "!**/*.pbxproj"
+    - "!**/*.xcscheme"
+    - "!**/gradlew"
+    - "!**/gradlew.bat"
+    # Input and output samples of the migrate command. Their imports and unused names are intended.
+    - "!**/__testfixtures__/**"
+
+  path_instructions:
+    - path: "**"
+      instructions: |
+        - CI already checks lint (oxlint), types, and platform support tables, and on `main` the versions
+          in the docs. Do not report those.
+        - Version numbers and dates in `AGENTS.md` files are descriptions, not requirements. The
+          `package.json` files decide.
+        - If the pull request description names a follow-up pull request for a part, do not ask for that part here.
+        - Do not ask for a run on a physical device. Ask for one missing test only when you can
+          name the behavior that no test covers.
+
+    - path: "packages/{react-native-nitro-device-info,react-native,nitro-ui,core}/{android,ios}/**"
+      instructions: |
+        Native values and events. Check these before anything else:
+        - Missing values: return the fallback that `docs/docs/api/index.md#fallback-values` and the
+          section of the API name. An unknown battery level is `-1`, not `0`.
+        - Failures: a missing permission, a missing optional library (`NoClassDefFoundError` is not an
+          `Exception`) or a missing service returns that fallback and does not throw. Only
+          `getDeviceToken()` rejects.
+        - Declarations: an Android lookup of another app needs a `<queries>` entry, an optional dependency
+          a consumer R8 rule, and some iOS APIs an entry in `PrivacyInfo.xcprivacy`. The library declares
+          no permissions or URL schemes; the app adds them, for example with the config plugin.
+        - OS versions: check both sides of each version check, from Android API 24 and iOS 15.1. The code also
+          builds for tvOS and Mac Catalyst, where a value can be wrong without an error.
+        - Identifiers: read a device identifier only when the app asks for it, not to fill a shared cache.
+        - Listeners: the system observer goes away with the last listener and on a JavaScript reload.
+          A one-time result finishes once, also when a timeout and a callback both arrive. A slow
+          system call must not block the JavaScript thread or hold a lock.
+        - Model tables: each identifier maps to the name Apple uses, and an unknown one falls back to
+          the generic name.
+
+    - path: "packages/{react-native-nitro-device-info,react-native,nitro-ui,core}/src/**"
+      instructions: |
+        - Importing the main entry or `/compat` must not create a HybridObject. `/compat/expo` reads its
+          constants at import, as Expo does. The web build must import without Nitro.
+        - Hooks: a value can be `null` or a placeholder. Ignore callbacks that arrive after cleanup.
+          A read that throws must not escape from a timer.
+        - `/compat` keeps the names, units and sync or async form of `react-native-device-info`. A
+          failed async read rejects or returns the documented value; it does not throw at once.
+          Differences that `docs/docs/api/migration.md` lists are intended.
+        - Web versions return the documented fallback, or the browser value of an API marked `Web: limited`.
+
+    - path: "packages/{core,react-native,nitro-ui}/**"
+      instructions: |
+        `packages/core` is the source. `scripts/materialize.mjs` copies it into
+        `packages/react-native` and `packages/nitro-ui`, and CI compares the copies.
+        - Comment on the file in `packages/core`, not on its copies.
+        - The `hostOwned` files in that script are not copies. The same API must behave the same in
+          both packages, or the reference must state the difference.
+
+    - path: "packages/{react-native-nitro-device-info,react-native}/bin/**"
+      instructions: |
+        Static check that apps run on their own code. It does not run the code, so it cannot follow every form of JavaScript.
+        - Report a crash, an endless loop, or a wrong result of `check` for code that apps commonly write.
+        - `migrate` rewrites app files: report any input that it changes wrongly or skips without a message.
+        - Do not report `check` results that need reassigned aliases, shadowed names, `var`
+          redeclarations, or other rare forms. Put them in one comment at most.
+
+    - path: "packages/mcp-server/**"
+      instructions: |
+        While the server runs, standard output carries only protocol messages; `init` and `--help` print
+        to it. An index step that fails must say why, not
+        report the source as missing.
+
+    - path: "{docs/docs,packages/*/skills}/**"
+      instructions: |
+        - The site is built from the tag of the version on npm. Compare pages with the code in this
+          branch. A new API needs the badges that `docs/docs/contributing/documentation.md` describes,
+          with `Unreleased` until its version is on npm; the rest of the page does not need a note.
+        - Code examples must run, handle the placeholder values, and show values that can occur together.
+        - The page in `docs/docs/` and its copy in `docs/docs/ko/` must say the same: conditions,
+          limits, defaults and code. Report a difference once, on the page that is wrong.
+        - Report links that a renamed heading breaks in one comment for the pull request.
+        - Do not comment on wording or tone.
+
+    - path: "{README.md,README-ko.md,packages/*/README*.md}"
+      instructions: |
+        Readers see these files before the next release. Text about a feature that is not on npm yet
+        must say so. Both languages must say the same.
+
+    - path: ".github/workflows/**"
+      instructions: |
+        - A required gate job must fail when a job it needs fails, is cancelled, or is skipped by mistake.
+        - For release jobs, check what happens when a step after `npm publish` fails and the run is repeated.
+          A concurrency group must not drop a release run that waits.
+
+  tools:
+    # CI uses oxlint. The ESLint setup at the root does not work.
+    eslint:
+      enabled: false
+    markdownlint:
+      enabled: false
+    languagetool:
+      enabled: false
