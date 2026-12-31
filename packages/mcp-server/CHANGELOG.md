@@ -2,6 +2,12 @@
 
 Entries before 2.x are for the 1.x package `@react-native-nitro-device-info/mcp-server`.
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- 2f19def: Rewrite the READMEs. The React Native and NitroUI READMEs on npm now have a code example, the install steps, and what to check before you use a value. The MCP server README starts with the quick setup.
+
 ## 2.0.0-next.9
 
 ### Patch Changes
