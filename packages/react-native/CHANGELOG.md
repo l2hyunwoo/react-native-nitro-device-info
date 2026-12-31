@@ -2,6 +2,13 @@
 
 Release dates for v1.5.0–v1.8.3 use npm publication timestamps (UTC).
 
+## 2.0.0-next.11
+
+### Patch Changes
+
+- 817b922: `migrate --from-1x` now prints `npm uninstall react-native-nitro-device-info`. Before, the command also listed the `compat` import paths, which are not package names.
+- 2f19def: Rewrite the READMEs. The React Native and NitroUI READMEs on npm now have a code example, the install steps, and what to check before you use a value. The MCP server README starts with the quick setup.
+
 ## 2.0.0-next.10
 
 ### Minor Changes

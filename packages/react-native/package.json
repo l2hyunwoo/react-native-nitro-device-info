@@ -1,6 +1,6 @@
 {
   "name": "@nitro-device-info/react-native",
-  "version": "2.0.0-next.10",
+  "version": "2.0.0-next.11",
   "description": "Read device, battery, network, and app information in React Native, with a migration path from react-native-device-info.",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
