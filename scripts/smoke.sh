@@ -8,6 +8,7 @@
 # rn tvos: runs the same smoke runner in the app of .github/fixtures/tvos. NitroUI has no tvOS support.
 # nitro-ui: builds example-nitro-ui in Release with the NitroUI CLI (Bun on PATH, after
 # `bun install` in packages/nitro-ui and example-nitro-ui).
+# Both runners share the member table, checks and report format in example-shared/smoke.ts.
 # Then launches the app, reads `SMOKE ...` lines from the device log and exits 0 only
 # when fail=0, pass equals the expected item count, and the values the simulator/emulator
 # knows (model, OS version, app ID) are the same.

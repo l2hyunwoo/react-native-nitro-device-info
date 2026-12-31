@@ -38,7 +38,7 @@ const [HOST, PLATFORM] = process.argv.slice(2);
 const APPS = { 'rn': 'nitrodeviceinfo.example', 'nitro-ui': 'com.example.nitrodeviceinfoexample' };
 const APP = APPS[HOST];
 const METRO_PORT = process.env.METRO_PORT ?? '8081';
-const PORT = Number(METRO_PORT) + 54; // Also in ListenersApp.tsx (rn) and listeners.tsx (nitro-ui).
+const PORT = Number(METRO_PORT) + 54; // Also in example-shared/listeners.ts.
 const DEV_SERVER = `http://localhost:${METRO_PORT}`;
 const LIMIT_MS = 1000; // After the trigger command has returned: a busy computer can need seconds to run it.
 const RELOADS = 10;
@@ -347,6 +347,9 @@ function android() {
   // A finalizer also removes registrations, and React Native collects garbage on every reload of a debug build.
   // Without collections, only the cleanup at the end of the JS runtime is left.
   const noCollections = { 'extra-opts': '-XX:+DisableExplicitGC', heapminfree: '64m', heapmaxfree: '128m' };
+  // The values before `noCollections`, kept on the emulator for as long as `noCollections` can be: until it reboots.
+  // A run that loses the device cannot restore them, and the next run would count garbage as registrations.
+  const savedDefaults = 'debug.listeners.defaults';
   let defaults;
   const restartAndroid = async (options) => {
     const set = Object.entries(options).map(([name, value]) => `setprop dalvik.vm.${name} '${value}'`);
@@ -358,16 +361,24 @@ function android() {
     }
     await sleep(10000);
   };
+  const restoreDefaults = async (values) => {
+    await restartAndroid(values);
+    shell(`setprop ${savedDefaults} ''`);
+  };
   return {
     /** Apps of the system can register listeners until this app has started. */
     ignoreOtherListeners: () => (otherThermalListeners = thermalListeners()),
     async start() {
       adb('root');
       adb('wait-for-device');
+      const saved = shell(`getprop ${savedDefaults}`).trim();
       if (ONLY_SMALL_INFO || ONLY_FOLD) {
-        defaults = Object.fromEntries(Object.keys(noCollections).map((name) => [name, shell(`getprop dalvik.vm.${name}`).trim()]));
+        defaults = saved
+          ? JSON.parse(saved)
+          : Object.fromEntries(Object.keys(noCollections).map((name) => [name, shell(`getprop dalvik.vm.${name}`).trim()]));
+        shell(`setprop ${savedDefaults} '${JSON.stringify(defaults)}'`);
         await restartAndroid(noCollections);
-      }
+      } else if (saved) await restoreDefaults(JSON.parse(saved));
       if (ALL_EVENTS) enableHeadphones();
       for (const app of Object.values(APPS)) shell(`am force-stop ${app}`);
       server.listen(PORT);
@@ -391,7 +402,7 @@ function android() {
       adb('emu', 'power', 'status', 'charging');
       if (ALL_EVENTS) shell('settings put global low_power 0; cmd location set-location-enabled true');
       if (hasThermalStatus) shell('cmd thermalservice reset');
-      if (defaults) await restartAndroid(defaults);
+      if (defaults) await restoreDefaults(defaults);
     },
     // [label, trigger (may return when the signal is due), listener, the values it must receive, getThermalState() afterwards]
     // The system accepts only a trim level above the previous one, and the ones from HIDDEN up only in the background.

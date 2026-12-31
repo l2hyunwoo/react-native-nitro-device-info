@@ -10,6 +10,7 @@ module.exports = mergeConfig(getDefaultConfig(__dirname), {
     library,
     path.join(root, 'packages/core'),
     path.join(root, 'example/showcase/src/smoke'),
+    path.join(root, 'example-shared'),
   ],
   resolver: {
     extraNodeModules: { '@nitro-device-info/react-native': library },
